@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Serena Setup
+
+Serena is configured with `--context=claude-code --project-from-cwd` and auto-activates from `.serena/project.yml`. No manual `activate_project` call is needed.
+
 ## Project Overview
 
 NerdSEQ Mapping Editor - A web-based editor for creating and managing NerdSEQ hardware mappings. The editor allows users to configure 70 mapping rows that route signals between sources (CV, MIDI, triggers, etc.) and destinations (CV outputs, MIDI, I2C, etc.) on the NerdSEQ sequencer.

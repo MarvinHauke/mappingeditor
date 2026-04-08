@@ -54,101 +54,112 @@ All modification operations now check lock state:
 
 ## Recently Implemented Components
 
-| Component | Purpose | Recent Updates (2026-02-04) |
-|-----------|---------|------------------------------|
-| `MenuButton.vue` | Unified button styling with variants | Consider adding icon slot support for icon+text buttons |
-| `ToastNotifications.vue` | Transient notifications system | Currently underutilized - integrate for more events (save, export, etc.) |
-| `BasePanel.vue` | Foldable side panels (Variables, Settings, MidiMonitor) | Add drag-to-dock functionality (Phase 0.1 advanced) |
-| `SelectionToolbar.vue` | Multi-row operations toolbar | Consider moving to BasePanel-based implementation |
+| Component | Purpose | Status |
+|-----------|---------|--------|
+| `MenuButton.vue` | Unified button styling with variants (left toolbar) | ✅ Stable |
+| `IconButton.vue` | Small icon-only action buttons | ✅ Used in EditorApp, MidiLearnExtra, RowActionButtons |
+| `ClearButton.vue` | Clear/reset buttons with consistent styling | ✅ Used in MidiMonitor, LogMonitor |
+| `ToastNotifications.vue` | Transient notifications system | ✅ Widely used (file I/O, import, export, analyzer, row refs) |
+| `BasePanel.vue` | Foldable side panels (Variables, Settings, MidiMonitor) | ✅ Stable |
+| `SelectionToolbar.vue` | Multi-row operations toolbar | ✅ Stable |
 | `SettingsPanel.vue` | Settings & Info display | ✅ Added Auto-Advance section with MIDI Learn and Paste toggles |
-| `RowCommentSection.vue` | Row details and warnings display | Well-structured, minimal changes needed |
-| `RowActionButtons.vue` | Copy/paste/clear per-row actions | Could migrate to IconButton pattern |
+| `CollapsibleSection.vue` | Reusable expand/collapse section with localStorage | ✅ Used in SettingsPanel, SelectionToolbar |
+| `OpenFileModal.vue` | Unified file open + preset import modal | ✅ Replaced PresetImportPanel |
+| `RowCommentSection.vue` | Row details and warnings display | ✅ Stable |
+| `RowActionButtons.vue` | Copy/paste/clear per-row actions | ✅ Migrated to IconButton pattern |
 | `SkipDestinationExtra.vue` | Skip destination parameters | ✅ Refactored to two-dropdown pattern (matches source encoding) |
-| `MidiLearnExtra.vue` | MIDI learn mode UI | ✅ Added auto-start support, duplicate message prevention |
+| `MidiLearnExtra.vue` | MIDI learn mode UI | ✅ Uses IconButton, auto-start support, duplicate prevention |
 
 ---
 
 ## Recently Implemented Composables
 
-| Composable | Purpose | Recent Updates |
-|------------|---------|----------------|
-| `useMappingCache.ts` | A/B slot caching with IndexedDB | Add export/import of cached slots |
-| `useStaticAnalyzer.ts` | Logic validation & warning generation | ✅ 2026-01-31: Now accepts `displayRowIndexAsHex` ref, formats all warning messages accordingly |
-| `useWarningLog.ts` | Centralized warning logging | Add log export, filtering by severity |
-| `useClipboard.ts` | Row/source/dest copy-paste operations | ✅ 2026-01-31: Now swaps row comments when rows are moved, accepts optional `rowComments` ref |
-| `useMidi.ts` | Web MIDI API integration | Stable, works well |
-| `useMultiSelect.ts` | Multi-row selection state | Consider renaming to `useSelection.ts` |
+| Composable | Purpose | Status |
+|------------|---------|--------|
+| `useActionHistory.ts` | Command pattern undo/redo with IndexedDB persistence | ✅ Stable |
+| `useAutoAdvance.ts` | Paste and MIDI learn auto-advance logic | ✅ Extracted from EditorApp |
+| `useClipboard.ts` | Row/source/dest copy-paste operations | ✅ Swaps row comments on move |
+| `useDocumentSerialization.ts` | Document serialize/deserialize logic | ✅ Extracted from EditorApp |
+| `useFileHandling.ts` | File I/O (import/export) operations | ✅ Extracted from EditorApp |
+| `useKeyboardShortcuts.ts` | Global keyboard shortcut handling | ✅ Extracted from EditorApp |
+| `useMappingCache.ts` | A/B slot caching with IndexedDB | ✅ Stable |
+| `useMidi.ts` | Web MIDI API integration | ✅ Stable |
+| `usePanelLayout.ts` | Centralized panel positioning logic | ✅ Extracted from EditorApp |
+| `usePanelState.ts` | Panel visibility and expansion state | ✅ Extracted from EditorApp |
+| `usePresetImport.ts` | Preset browsing and import logic | ✅ Used by OpenFileModal |
+| `useResize.ts` | Window/element resize handling | ✅ Stable |
+| `useRowEditing.ts` | Source/dest selection handlers, debounced extra updates, downloads | ✅ Extracted from EditorApp |
+| `useRowSelection.ts` | Enhanced row selection with sticky comment state | ✅ Extracted from EditorApp |
+| `useSkipAnalysis.ts` | Skip source/destination chain analysis | ✅ Stable |
+| `useStaticAnalyzer.ts` | Logic validation & warning generation | ✅ Hex/dec-aware formatting |
+| `useVariableUsage.ts` | Variable read/write tracking | ✅ Stable |
+| `useWarningLog.ts` | Centralized warning logging with debug tier | ✅ Log export, debug-only entries |
 
 ---
 
 ## Architecture Observations
 
-### 1. EditorApp.vue is Large (~2,400 lines total, ~1,600 script lines after 2026-02-04 updates)
+### 1. EditorApp.vue is Large (~1,631 lines total, reduced from ~2,400 via extraction)
 
-**Recent Growth (2026-02-04):** Added ~280 lines for paste/MIDI learn auto-advance systems and enhanced row selection.
+**Progress:** Multiple composables have been successfully extracted, reducing the component significantly:
 
-The main component handles multiple concerns:
-- File I/O (import/export)
-- Serialization/deserialization
-- Row selection state (recently enhanced with 3-click cycle and sticky comment state)
-- Panel positioning coordination
-- Document state management
-- Skip analysis logic
-- Keyboard shortcuts
+**✅ Extracted composables:**
+- `useAutoAdvance.ts` — Paste and MIDI learn auto-advance logic
+- `useRowSelection.ts` — Enhanced selection with sticky comment state
+- `useFileHandling.ts` — File I/O (import/export)
+- `useDocumentSerialization.ts` — Document serialize/deserialize
+- `useKeyboardShortcuts.ts` — Global keyboard shortcuts
+- `usePanelLayout.ts` — Panel positioning coordination
+- `usePanelState.ts` — Panel visibility/expansion state
+- `useRowEditing.ts` — Source/destination selection handlers, debounced extra updates, download helpers
+
+**Remaining concerns in EditorApp.vue:**
+- Document state management (rows, variables, metadata)
 - Row metadata (colors, comments)
-- **NEW:** Auto-advance systems (paste and MIDI learn)
-- **NEW:** Comment section expansion tracking
+- Row editing handlers and extra update logic
+- Comment section expansion tracking
+- Coordination between composables
 
-**Solution: Phase 3.6 Modularization - MORE IMPORTANT THAN EVER**
+**Next extractions (Phase 3.6 continued):**
 
-See `docs/EditorApp_modules.md` for the complete extraction plan:
-- 6 composables to extract (~730 lines + recent 280 lines = ~1,010 lines)
-- Target: Reduce from ~1,600 to ~500 script lines
-- Incremental PR strategy with automated tests
-- Full implementation details and API designs
+1. ~~**`useRowEditing.ts`** (~298 lines)~~ ✅ DONE — Source/destination selection handlers, debounced extra updates, download helpers. EditorApp reduced from 1,929 → 1,631 lines.
 
-**NOTE:** The recent auto-advance and selection enhancements make modularization more valuable. These features could be extracted into:
-- `useAutoAdvance.ts` - Paste and MIDI learn auto-advance logic
-- `useRowSelection.ts` - Enhanced selection with sticky comment state
+2. **Remaining:** Row metadata (colors, comments), import/preview logic could still be extracted but are lower priority.
 
-### 2. Panel Positioning is Complex
+### 5. VariableMonitor.vue is Large (1,253 lines, 575 script)
 
-Multiple panels (SettingsPanel, MidiMonitor, VariablesPanel) track each other's expanded state for vertical positioning. This creates implicit coupling.
+The second-largest component mixes several concerns:
 
-**Current Pattern:**
-```vue
-:style="{ top: calculatedTop + 'px' }"
-```
+- **Calc evaluation engine** (~100 lines): `resolveCalcOperand()`, `evaluateCalc()` — pure functions with no Vue dependencies. Should move to a utility module (e.g., `modules/calcEvaluator.ts`).
+- **Dual resize logic** (~140 lines): Variables section and Rows section each have independent resize state and mouse handlers. Could extract a reusable `useResizeSection()` composable.
+- **Value formatting** (~80 lines): `formatValue()`, `getFormatPrefix()`, `formatRowIndex()`, `formatRowValue()` — pure formatting functions, could share with other components.
+- **Template** (676 lines): Complex multi-mode display. Consider extracting a `VariableRow.vue` or `RowValueDisplay.vue` sub-component for the rows subsection.
 
-**Possible Improvement:**
-- Create a `usePanelLayout.ts` composable to centralize panel positioning logic
-- Or move to CSS-based stacking (flexbox/grid) if possible
+### 6. LogMonitor.vue Template is Large (940 lines total, 640 template)
 
-### 3. Toast Notifications Underutilized
+Script is reasonable at 300 lines, but the template renders log entries, undo/redo history, and expanded detail views all inline. Consider extracting:
+- `LogEntryRow.vue` — individual log entry rendering with expand/collapse
+- `UndoHistoryView.vue` — undo/redo history list
 
-`ToastNotifications.vue` was created but is only used for row move warnings. Could be used for:
-- File save/export success
-- MIDI device connection status
-- Analyzer completion
-- Cache slot switches
+### ✅ 2. Panel Positioning — RESOLVED
 
-### 4. Remaining Bootstrap Button Classes
+**Solution:** Extracted `usePanelLayout.ts` composable to centralize all panel positioning logic. Panel state managed by `usePanelState.ts`.
 
-Some buttons still use raw Bootstrap `.btn` classes instead of `MenuButton.vue`:
+### ✅ 3. Toast Notifications — FULLY UTILIZED
 
-| File | Button | Line | Current Class |
-|------|--------|------|---------------|
-| `MidiMonitor.vue` | Clear button | ~125 | `btn btn-sm clear-btn` |
-| `EditorApp.vue` | Row clear (X) | ~1427 | `btn btn-sm clear-btn-fixed` |
-| `MidiLearnExtra.vue` | Learn button | ~214 | `btn btn-sm learn-btn` |
-| `MidiLearnExtra.vue` | Cancel button | ~224 | `btn btn-sm btn-danger` |
-| `RowActionButtons.vue` | Copy button | ~31 | `btn btn-sm copy-btn` |
-| `RowActionButtons.vue` | Paste button | ~43 | `btn btn-sm paste-btn` |
-| `SettingsPanel.vue` | HEX/DEC toggle | ~62 | `btn btn-sm toggle-btn` |
+Toasts are now used extensively: file load/export success (JSON, MAP, HTML, MD), import feedback (row counts, truncation warnings), preset load errors, analyzer warning summaries, and row reference update notifications.
 
-**Recommendation:** These could be migrated to:
-- `MenuButton.vue` with appropriate variants, OR
-- A new `IconButton.vue` component for small action buttons (icon-only or icon+label)
+### ✅ 4. Bootstrap Button Migration — COMPLETE
+
+All raw Bootstrap `.btn` classes have been replaced with unified button components:
+
+| Component | Used In |
+|-----------|---------|
+| `MenuButton.vue` | Left toolbar buttons (primary, secondary, download variants) |
+| `IconButton.vue` | EditorApp (row clear), MidiLearnExtra (learn/cancel), RowActionButtons (copy/paste/clear) |
+| `ClearButton.vue` | MidiMonitor, LogMonitor |
+
+`SettingsPanel.vue` uses plain `<button>` with fully custom `.toggle-btn` styling (no Bootstrap dependency).
 
 ---
 
@@ -177,9 +188,9 @@ See the **Detailed Implementation Plan** section below for the comprehensive pha
 
 ### Quick Reference
 
-- **Short-term (Low Effort):** Phase 1 - Toasts, Buttons, TypeDoc comments
-- **Medium-term (Medium Effort):** Phases 2-3 - Row Value Display, Global Documentation
-- **Long-term (High Effort):** Phases 4-7 - useFileIO, usePanelLayout, SelectionToolbar, Style Consolidation
+- ~~**Short-term (Low Effort):** Phase 1 - Toasts, Buttons, TypeDoc comments~~ ✅ COMPLETE
+- ~~**Medium-term (Medium Effort):** Phases 2-3 - Row Value Display, Global Documentation~~ ✅ COMPLETE
+- **Remaining (Medium-High Effort):** Phases 6-7 - SelectionToolbar Enhancement, Style Consolidation
 
 ---
 
@@ -187,19 +198,16 @@ See the **Detailed Implementation Plan** section below for the comprehensive pha
 
 ### ✅ Completed Phases
 
-- **Phase 1:** Short-term wins (ToastNotifications, Buttons, TypeDoc) - COMPLETE
-- **Phase 3:** Global Documentation Panel - COMPLETE
-
-### ⏳ Current Phase
-
-**Phase 3.6:** EditorApp Modularization - Extract composables from EditorApp.vue
-- Extract 730 lines into 6 new composables
-- Improve testability and maintainability
-- Foundation for debugger features (Phase 0.1, 0.11, 0.13)
-- See `docs/EditorApp_modules.md` for detailed implementation plan
+- **Phase 1:** Short-term wins — COMPLETE (Toasts fully utilized, all buttons migrated to MenuButton/IconButton/ClearButton, TypeDoc)
+- **Phase 3:** Global Documentation Panel — COMPLETE
+- **Phase 3.5:** Action Logging System — COMPLETE (`useActionHistory.ts` with command pattern, per-slot undo/redo, IndexedDB persistence)
+- **Phase 3.6:** EditorApp Modularization — MOSTLY COMPLETE (8 composables extracted, reduced from ~2,400 to ~1,631 lines)
 
 ### 🔜 Remaining Phases
 
+- **Phase 3.6 (continued):** EditorApp extractions — `useRowEditing.ts` (~270 lines), `useExportDownload.ts` (~55 lines)
+- **Phase 3.7:** VariableMonitor decomposition — extract `calcEvaluator.ts`, `useResizeSection.ts`, rows sub-component
+- **Phase 3.8:** LogMonitor template decomposition — extract `LogEntryRow.vue`, `UndoHistoryView.vue`
 - **Phase 6:** SelectionToolbar Enhancement
 - **Phase 7:** Style Consolidation & Unification
 - **Future:** Undo/Redo UI (builds on Phase 3.5 action log)
@@ -219,8 +227,8 @@ This plan combines strategic refactoring with forward-looking infrastructure. Th
 
 1. ~~**Phase 1:** Short-term wins~~ ✅ COMPLETE
 2. ~~**Phase 3:** Global Documentation~~ ✅ COMPLETE
-3. ~~**Phase 3.5:** Action Logging System~~ ✅ PARTIALLY COMPLETE (useActionHistory exists)
-4. **Phase 3.6:** EditorApp Modularization (CURRENT) - Extract 6 composables, foundation for debugger
+3. ~~**Phase 3.5:** Action Logging System~~ ✅ COMPLETE (useActionHistory with full command pattern)
+4. ~~**Phase 3.6:** EditorApp Modularization~~ ✅ MOSTLY COMPLETE (8 composables extracted, ~1,631 lines remaining)
 5. **Phase 6:** SelectionToolbar Enhancement
 6. **Future:** Undo/Redo UI (builds on Phase 3.5)
 7. **Future:** Debugger & Simulation Engine (builds on Phase 3.6 clean architecture)

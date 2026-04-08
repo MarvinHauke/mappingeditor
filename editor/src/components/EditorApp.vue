@@ -2,16 +2,14 @@
 import _ from "lodash";
 import { ref, shallowRef, computed, onMounted, watch } from 'vue';
 import {
-  DataModel, type MappingTuple, type MappingType, EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION, MIDI_NRPN_SOURCE_TYPE_KEY, CALC_SOURCE_TYPE_KEY, SKIP_SOURCE_TYPE_KEY,
+  DataModel, type MappingTuple, type MappingType, EMPTY_KEY, EMPTY_DESCRIPTION, MIDI_NRPN_SOURCE_TYPE_KEY, CALC_SOURCE_TYPE_KEY, SKIP_SOURCE_TYPE_KEY,
   EXTERNAL_SOURCE_TYPE_KEY, keyboardSourceExtras, segaGamepadSourceExtras, nerdseqButtonsSourceExtras, globalButtonsDestinationExtras, globalModesDestinationExtras, globalScreensDestinationExtras,
   KEYBOARD_EXTERNAL_SOURCE_FUNCTION_KEY, SEGA_GAMEPAD_EXTERNAL_SOURCE_FUNCTION_KEY, NERDSEQ_BUTTONS_EXTERNAL_SOURCE_FUNCTION_KEY, VAR_SOURCE_TYPE_KEY, GLOBAL_DESTINATION_TYPE_KEY, GLOBAL_BUTTONS_DESTINATION_FUNCTION_KEY,
   GLOBAL_SCREENS_DESTINATION_FUNCTION_KEY, GLOBAL_MODES_DESTINATION_FUNCTION_KEY, MIDI_CC_DESTINATION_TYPE_KEY, DUAL_DESTINATION_TYPE_KEY, SKIP_DESTINATION_TYPE_KEY, VISU_DESTINATION_TYPE_KEY, SETVAR_DESTINATION_TYPE_KEY,
   VISU_SHADER_SELECT_FUNCTION_KEY, VISU_SHADER_FUNCTIONS_FUNCTION_KEY, VISU_MODULATORS_FUNCTION_KEY, VISU_ENVELOPES_FUNCTION_KEY, VISU_LFOS_FUNCTION_KEY,
   visuShaderSelectExtras, visuShaderFunctionsExtras, visuModulatorsExtras, visuEnvelopesExtras, visuLfosExtras,
-  genVarSourceExtraDnA
 } from '../modules/dataModel';
 import { MappingDocument, Row as MappingRow, Source, SourceType, SourceFunction, SourceExtra, DestinationType, DestinationFunction, DestinationExtra, Destination } from '../modules/documentModel';
-import * as formatters from '../modules/formatters';
 
 import CalcSkipSourceExtra from './CalcSkipSourceExtra.vue';
 import NrpnSourceExtra from './NrpnSourceExtra.vue';
@@ -49,11 +47,11 @@ import { useFileHandling } from '../composables/useFileHandling';
 import { loadLocalFile, type LoadedFileResult, type ImportPreview, type GhostRow } from '../composables/usePresetImport';
 import {
   SetRowColorCommand, SetRowCommentCommand,
-  SetVariableValueCommand, SetSourceCommand, SetDestinationCommand,
-  type SourceSnapshot, type DestinationSnapshot
+  SetVariableValueCommand,
 } from '../commands';
 import { MIDI_LEARN_FUNCTION_KEY } from '../constants/midi';
 import { COLOR_PALETTE } from '../constants/colors';
+import { useRowEditing } from '../composables/useRowEditing';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
 // Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type for commands
@@ -780,329 +778,33 @@ function runAnalysis(): void {
   }
 }
 
-function sourceTypeSelectionChanged(event: Event, rowIndex: number) {
-  const sourceTypeSelectElement = event.target as HTMLSelectElement;
-  const selectedSourceTypeKey = parseInt(sourceTypeSelectElement.value);
-  const selectedSourceType = DataModel.sourceTypes.find(x => x.key === selectedSourceTypeKey) as MappingType;
-  const newSnapshot: SourceSnapshot = {
-    typeKey: selectedSourceTypeKey, typeAbbr: selectedSourceType.abbr, typeDesc: selectedSourceType.description,
-    funcKey: EMPTY_KEY, funcAbbr: EMPTY_ABBR, funcDesc: EMPTY_DESCRIPTION,
-    extraKey: EMPTY_KEY, extraAbbr: EMPTY_ABBR, extraDesc: EMPTY_DESCRIPTION,
-    selectedTypeKey: selectedSourceTypeKey
-  };
-  executeCommand(new SetSourceCommand(rowIndex, newSnapshot, doc(), currentlySelectedSourceTypes.value,
-    `Set source type for row ${rowIndex + 1}`));
-}
-
-function sourceFunctionSelectionChanged(event: Event, rowIndex: number) {
-  const sourceFunctionSelectElement = event.target as HTMLSelectElement;
-  const selectedSourceFunctionKey = parseInt(sourceFunctionSelectElement.value);
-  const selectedSourceFunction = currentlySelectedSourceTypes.value[rowIndex].functions.find(x => x.key === selectedSourceFunctionKey) as MappingTuple;
-  const row = mappingDocument.value.rows.find(x => x.index === rowIndex) as MappingRow;
-  // For Variable source, default to fader value (key 1) so the variable is immediately trackable
-  let extraKey = EMPTY_KEY, extraAbbr = EMPTY_ABBR, extraDesc = EMPTY_DESCRIPTION;
-  if (row.source.type.key === VAR_SOURCE_TYPE_KEY) {
-    const varExtra = genVarSourceExtraDnA(1);
-    extraKey = 1; extraAbbr = varExtra.abbr; extraDesc = varExtra.description;
-  }
-  const newSnapshot: SourceSnapshot = {
-    typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-    funcKey: selectedSourceFunctionKey, funcAbbr: selectedSourceFunction.abbr, funcDesc: selectedSourceFunction.description,
-    extraKey, extraAbbr, extraDesc,
-    selectedTypeKey: currentlySelectedSourceTypes.value[rowIndex]?.key ?? EMPTY_KEY
-  };
-  executeCommand(new SetSourceCommand(rowIndex, newSnapshot, doc(), currentlySelectedSourceTypes.value,
-    `Set source function for row ${rowIndex + 1}`));
-}
-
-enum SourceExtraVariant {
-  DEFAULT,
-  EXTERNAL_KEYBOARD,
-  EXTERNAL_SEGA_GAMEPAD,
-  EXTERNAL_NERDSEQ_BUTTONS,
-}
-
-function sourceExtraSelectionChanged(event: Event, rowIndex: number, extraVariant: SourceExtraVariant = SourceExtraVariant.DEFAULT) {
-  const sourceExtraSelectElement = event.target as HTMLSelectElement;
-  const selectedSourceExtraKey = parseInt(sourceExtraSelectElement.value);
-  let selectedSourceExtra: MappingTuple;
-
-  switch (extraVariant) {
-    case SourceExtraVariant.EXTERNAL_KEYBOARD:
-      selectedSourceExtra = keyboardSourceExtras.find(x => x.key === selectedSourceExtraKey) as MappingTuple;
-      break;
-    case SourceExtraVariant.EXTERNAL_SEGA_GAMEPAD:
-      selectedSourceExtra = segaGamepadSourceExtras.find(x => x.key === selectedSourceExtraKey) as MappingTuple;
-      break;
-    case SourceExtraVariant.EXTERNAL_NERDSEQ_BUTTONS:
-      selectedSourceExtra = nerdseqButtonsSourceExtras.find(x => x.key === selectedSourceExtraKey) as MappingTuple;
-      break;
-    default:
-      selectedSourceExtra = currentlySelectedSourceTypes.value[rowIndex].extras.find(x => x.key === selectedSourceExtraKey) as MappingTuple;
-      break;
-  }
-
-  const row = mappingDocument.value.rows.find(x => x.index === rowIndex) as MappingRow;
-  const newSnapshot: SourceSnapshot = {
-    typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-    funcKey: row.source.function.key, funcAbbr: row.source.function.abbr, funcDesc: row.source.function.description,
-    extraKey: selectedSourceExtraKey, extraAbbr: selectedSourceExtra.abbr, extraDesc: selectedSourceExtra.description,
-    selectedTypeKey: currentlySelectedSourceTypes.value[rowIndex]?.key ?? EMPTY_KEY
-  };
-  executeCommand(new SetSourceCommand(rowIndex, newSnapshot, doc(), currentlySelectedSourceTypes.value,
-    `Set source extra for row ${rowIndex + 1}`));
-}
-
-// Debounced source extra state — coalesces rapid fader changes into a single undo entry
-const pendingSourceExtra = ref<{
-  rowIndex: number;
-  oldSnapshot: SourceSnapshot;
-  timer: ReturnType<typeof setTimeout>;
-} | null>(null);
-
-// Handle source extra update from extra components (e.g. CalcSkipSourceExtra, NrpnSourceExtra, etc.)
-// Uses debounce to coalesce rapid fader drags into a single undo entry.
-function handleSourceExtraUpdate(rowIndex: number, newExtra: SourceExtra): void {
-  const row = mappingDocument.value.rows.find(x => x.index === rowIndex) as MappingRow;
-  if (!row) return;
-
-  // Capture old state or reuse from existing pending drag
-  let oldSnap: SourceSnapshot;
-  if (pendingSourceExtra.value && pendingSourceExtra.value.rowIndex === rowIndex) {
-    oldSnap = pendingSourceExtra.value.oldSnapshot;
-    clearTimeout(pendingSourceExtra.value.timer);
-  } else {
-    oldSnap = {
-      typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-      funcKey: row.source.function.key, funcAbbr: row.source.function.abbr, funcDesc: row.source.function.description,
-      extraKey: row.source.extra.keyOrValue, extraAbbr: row.source.extra.abbr, extraDesc: row.source.extra.description,
-      selectedTypeKey: currentlySelectedSourceTypes.value[rowIndex]?.key ?? EMPTY_KEY
-    };
-  }
-
-  // Apply immediately for responsive UI
-  row.source.extra = newExtra;
-
-  // Schedule commit after 400ms idle
-  const timer = setTimeout(() => {
-    const finalSnapshot: SourceSnapshot = {
-      typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-      funcKey: row.source.function.key, funcAbbr: row.source.function.abbr, funcDesc: row.source.function.description,
-      extraKey: row.source.extra.keyOrValue, extraAbbr: row.source.extra.abbr, extraDesc: row.source.extra.description,
-      selectedTypeKey: currentlySelectedSourceTypes.value[rowIndex]?.key ?? EMPTY_KEY
-    };
-    // Skip if value didn't actually change
-    if (oldSnap.extraKey === finalSnapshot.extraKey) {
-      pendingSourceExtra.value = null;
-      return;
-    }
-    // Create command with correct old→new snapshots (already applied, so use pushCommand)
-    const cmd = new SetSourceCommand(rowIndex, finalSnapshot, doc(), currentlySelectedSourceTypes.value);
-    (cmd as any).oldSnapshot = oldSnap;
-    pushCommand(cmd);
-    pendingSourceExtra.value = null;
-  }, 400);
-
-  pendingSourceExtra.value = { rowIndex, oldSnapshot: oldSnap, timer };
-}
-
-function destinationTypeSelectionChanged(event: Event, rowIndex: number) {
-  const destinationTypeSelectElement = event.target as HTMLSelectElement;
-  const selectedDestinationTypeKey = parseInt(destinationTypeSelectElement.value);
-  const selectedDestinationType = DataModel.destinationTypes.find(x => x.key === selectedDestinationTypeKey) as MappingType;
-  const newSnapshot: DestinationSnapshot = {
-    typeKey: selectedDestinationTypeKey, typeAbbr: selectedDestinationType.abbr, typeDesc: selectedDestinationType.description,
-    funcKey: EMPTY_KEY, funcAbbr: EMPTY_ABBR, funcDesc: EMPTY_DESCRIPTION,
-    extraKey: EMPTY_KEY, extraAbbr: EMPTY_ABBR, extraDesc: EMPTY_DESCRIPTION,
-    selectedTypeKey: selectedDestinationTypeKey
-  };
-  executeCommand(new SetDestinationCommand(rowIndex, newSnapshot, doc(), currentlySelectedDestinationTypes.value,
-    `Set destination type for row ${rowIndex + 1}`));
-}
-
-function destinationFunctionSelectionChanged(event: Event, rowIndex: number, isInit: boolean = false) {
-  const destinationFunctionSelectElement = event.target as HTMLSelectElement;
-  const selectedDestinationFunctionKey = parseInt(destinationFunctionSelectElement.value);
-  const selectedDestinationFunction = currentlySelectedDestinationTypes.value[rowIndex].functions.find(x => x.key === selectedDestinationFunctionKey) as MappingTuple;
-  const row = mappingDocument.value.rows.find(x => x.index === rowIndex) as MappingRow;
-  const newSnapshot: DestinationSnapshot = {
-    typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-    funcKey: selectedDestinationFunctionKey, funcAbbr: selectedDestinationFunction.abbr, funcDesc: selectedDestinationFunction.description,
-    extraKey: EMPTY_KEY, extraAbbr: EMPTY_ABBR, extraDesc: EMPTY_DESCRIPTION,
-    selectedTypeKey: currentlySelectedDestinationTypes.value[rowIndex]?.key ?? EMPTY_KEY
-  };
-  void isInit;
-  executeCommand(new SetDestinationCommand(rowIndex, newSnapshot, doc(), currentlySelectedDestinationTypes.value,
-    `Set destination function for row ${rowIndex + 1}`));
-}
-
-enum DestinationExtraVariant {
-  DEFAULT,
-  GLOBAL_BUTTONS,
-  GLOBAL_SCREENS,
-  GLOBAL_MODES,
-  GLOBAL_OTHER,
-  MIDI_CC,
-  SKIP_CALC,
-  DUAL_CHORD,
-  VISU_SHADER_SELECT,
-  VISU_SHADER_FUNCTIONS,
-  VISU_MODULATORS,
-  VISU_ENVELOPES,
-  VISU_LFOS,
-}
-
-function destinationExtraSelectionChanged(event: Event, rowIndex: number, isInit: boolean = false, extraVariant: DestinationExtraVariant = DestinationExtraVariant.DEFAULT) {
-  const destinationExtraSelectElement = event.target as HTMLSelectElement;
-  const selectedDestinationExtraKey = parseInt(destinationExtraSelectElement.value);
-  let selectedDestinationExtra: MappingTuple;
-  switch (extraVariant) {
-    case DestinationExtraVariant.GLOBAL_BUTTONS:
-      selectedDestinationExtra = globalButtonsDestinationExtras.find(x => x.key === selectedDestinationExtraKey) as MappingTuple;
-      break;
-    case DestinationExtraVariant.GLOBAL_SCREENS:
-      selectedDestinationExtra = globalScreensDestinationExtras.find(x => x.key === selectedDestinationExtraKey) as MappingTuple;
-      break;
-    case DestinationExtraVariant.GLOBAL_MODES:
-      selectedDestinationExtra = globalModesDestinationExtras.find(x => x.key === selectedDestinationExtraKey) as MappingTuple;
-      break;
-    case DestinationExtraVariant.VISU_SHADER_SELECT:
-      selectedDestinationExtra = visuShaderSelectExtras.find(x => x.key === selectedDestinationExtraKey) as MappingTuple;
-      break;
-    case DestinationExtraVariant.VISU_SHADER_FUNCTIONS:
-      selectedDestinationExtra = visuShaderFunctionsExtras.find(x => x.key === selectedDestinationExtraKey) as MappingTuple;
-      break;
-    case DestinationExtraVariant.VISU_MODULATORS:
-      selectedDestinationExtra = visuModulatorsExtras.find(x => x.key === selectedDestinationExtraKey) as MappingTuple;
-      break;
-    case DestinationExtraVariant.VISU_ENVELOPES:
-      selectedDestinationExtra = visuEnvelopesExtras.find(x => x.key === selectedDestinationExtraKey) as MappingTuple;
-      break;
-    case DestinationExtraVariant.VISU_LFOS:
-      selectedDestinationExtra = visuLfosExtras.find(x => x.key === selectedDestinationExtraKey) as MappingTuple;
-      break;
-    default:
-      selectedDestinationExtra = currentlySelectedDestinationTypes.value[rowIndex].extras.find(x => x.key === selectedDestinationExtraKey) as MappingTuple;
-      break;
-  }
-  const row = mappingDocument.value.rows.find(x => x.index === rowIndex) as MappingRow;
-  const newSnapshot: DestinationSnapshot = {
-    typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-    funcKey: row.destination.function.key, funcAbbr: row.destination.function.abbr, funcDesc: row.destination.function.description,
-    extraKey: selectedDestinationExtraKey, extraAbbr: selectedDestinationExtra.abbr, extraDesc: selectedDestinationExtra.description,
-    selectedTypeKey: currentlySelectedDestinationTypes.value[rowIndex]?.key ?? EMPTY_KEY
-  };
-  void isInit;
-  executeCommand(new SetDestinationCommand(rowIndex, newSnapshot, doc(), currentlySelectedDestinationTypes.value,
-    `Set destination extra for row ${rowIndex + 1}`));
-}
-
-// Debounced destination extra state — coalesces rapid fader changes into a single undo entry
-const pendingDestExtra = ref<{
-  rowIndex: number;
-  oldSnapshot: DestinationSnapshot;
-  timer: ReturnType<typeof setTimeout>;
-} | null>(null);
-
-// Handle destination extra update from extra components (e.g. MidiCcDestinationExtra, DualDestinationExtra, etc.)
-// Uses debounce to coalesce rapid fader drags into a single undo entry.
-function handleDestExtraUpdate(rowIndex: number, newExtra: DestinationExtra): void {
-  const row = mappingDocument.value.rows.find(x => x.index === rowIndex) as MappingRow;
-  if (!row) return;
-
-  // Capture old state or reuse from existing pending drag
-  let oldSnap: DestinationSnapshot;
-  if (pendingDestExtra.value && pendingDestExtra.value.rowIndex === rowIndex) {
-    oldSnap = pendingDestExtra.value.oldSnapshot;
-    clearTimeout(pendingDestExtra.value.timer);
-  } else {
-    oldSnap = {
-      typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-      funcKey: row.destination.function.key, funcAbbr: row.destination.function.abbr, funcDesc: row.destination.function.description,
-      extraKey: row.destination.extra.keyOrValue, extraAbbr: row.destination.extra.abbr, extraDesc: row.destination.extra.description,
-      selectedTypeKey: currentlySelectedDestinationTypes.value[rowIndex]?.key ?? EMPTY_KEY
-    };
-  }
-
-  // Apply immediately for responsive UI
-  row.destination.extra = newExtra;
-
-  // Schedule commit after 400ms idle
-  const timer = setTimeout(() => {
-    const finalSnapshot: DestinationSnapshot = {
-      typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-      funcKey: row.destination.function.key, funcAbbr: row.destination.function.abbr, funcDesc: row.destination.function.description,
-      extraKey: row.destination.extra.keyOrValue, extraAbbr: row.destination.extra.abbr, extraDesc: row.destination.extra.description,
-      selectedTypeKey: currentlySelectedDestinationTypes.value[rowIndex]?.key ?? EMPTY_KEY
-    };
-    // Skip if value didn't actually change
-    if (oldSnap.extraKey === finalSnapshot.extraKey) {
-      pendingDestExtra.value = null;
-      return;
-    }
-    // Create command with correct old→new snapshots (already applied, so use pushCommand)
-    const cmd = new SetDestinationCommand(rowIndex, finalSnapshot, doc(), currentlySelectedDestinationTypes.value);
-    (cmd as any).oldSnapshot = oldSnap;
-    pushCommand(cmd);
-    pendingDestExtra.value = null;
-  }, 400);
-
-  pendingDestExtra.value = { rowIndex, oldSnapshot: oldSnap, timer };
-}
-
-function downloadFile(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName; // name of the file to be downloaded
-  link.click();
-
-  URL.revokeObjectURL(url); // free up storage--remove the file blobs
-}
-
-function downloadHtml() {
-  const output = formatters.toHtml(mappingDocument.value as MappingDocument);
-  const blob = new Blob([output], { type: "text/html" });
-  downloadFile(blob, `${mappingDocument.value.header.fileName}.html`);
-  showToast('Exported to HTML successfully', 'success', 3000);
-}
-
-function downloadMarkdown(useAbbrs: boolean = false) {
-  const output = formatters.toMarkdown(mappingDocument.value as MappingDocument, useAbbrs, rowComments.value);
-  const blob = new Blob([output], { type: "text/markdown" });
-  downloadFile(blob, `${mappingDocument.value.header.fileName}.md`);
-  showToast('Exported to Markdown successfully', 'success', 3000);
-}
-
-function downloadJson() {
-  // Prepare editor metadata
-  const metadata: formatters.EditorMetadata = {};
-
-  // Convert rowColors Map to Record for JSON serialization
-  if (rowColors.value.size > 0) {
-    metadata.rowColors = {};
-    rowColors.value.forEach((color, index) => {
-      metadata.rowColors![index] = color;
-    });
-  }
-
-  // Add row comments if any
-  if (Object.keys(rowComments.value).length > 0) {
-    metadata.rowComments = rowComments.value;
-  }
-
-  const output = formatters.toJson(mappingDocument.value as MappingDocument, metadata);
-  const blob = new Blob([output], { type: "application/json" });
-  downloadFile(blob, `${mappingDocument.value.header.fileName}.json`);
-  showToast('Exported to JSON successfully', 'success', 3000);
-}
-
-function downloadMap() {
-  const blob = formatters.toBlob(mappingDocument.value as MappingDocument);
-  downloadFile(blob, `${mappingDocument.value.header.fileName}.map`);
-  showToast('Downloaded MAP file successfully', 'success', 3000);
-}
+// Row field editing: source/destination type, function, extra selection + download helpers
+const {
+  SourceExtraVariant,
+  DestinationExtraVariant,
+  sourceTypeSelectionChanged,
+  sourceFunctionSelectionChanged,
+  sourceExtraSelectionChanged,
+  handleSourceExtraUpdate,
+  destinationTypeSelectionChanged,
+  destinationFunctionSelectionChanged,
+  destinationExtraSelectionChanged,
+  handleDestExtraUpdate,
+  downloadHtml,
+  downloadMarkdown,
+  downloadJson,
+  downloadMap,
+} = useRowEditing({
+  mappingDocument,
+  doc,
+  currentlySelectedSourceTypes,
+  currentlySelectedDestinationTypes,
+  executeCommand,
+  pushCommand,
+  rowComments,
+  rowColors,
+  showToast,
+});
 
 </script>
 <template>
