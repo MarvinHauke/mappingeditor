@@ -71,7 +71,11 @@ done < <(git cherry "$DST" "$SRC")
 
 if [ ${#MIXED[@]} -gt 0 ]; then
     echo "These commits on $SRC touch workflow and other files together (or are merges); split them first:"
-    for m in "${MIXED[@]}"; do echo "  $(git log -1 --format='%h %s' "${m%% *}") ${m#* }"; done
+    for m in "${MIXED[@]}"; do
+        note=""
+        [[ "$m" == *" "* ]] && note=" ${m#* }"
+        echo "  $(git log -1 --format='%h %s' "${m%% *}")$note"
+    done
     exit 1
 fi
 
