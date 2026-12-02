@@ -21,11 +21,9 @@ npm run type-check # TypeScript strict mode validation
 npm run preview    # Preview production build
 ```
 
-Test files are in `/tests/` with validation scripts:
-```bash
-node run-tests.js                    # Validates and regenerates all test files
-cd tests && node validate-test-files.js  # Manual test validation
-```
+There is no test suite yet: a Vitest suite on the core is planned (plan 0001). The device's example
+files in `examples/` are the round-trip fixtures; the old scripts in `ai_working_folder/` are being
+retired.
 
 ## Architecture
 
@@ -167,17 +165,49 @@ Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any
 - AJV for JSON schema validation
 - IndexedDB for client-side persistence
 
-## Planning Documents
+## Plans and workflow
 
-- **FEATURE_PLAN.md**: Debugger & monitoring system roadmap with completed/planned features.
-- **REFACTORING_PLAN.md**: Recent implementations, architectural observations, and improvement opportunities.
+- **Plans:** `docs/feature-plans/`: numbered plans (the decision records), `README.md` (index and
+  order), `STATUS.md` (working state, backlog, ideas), `GLOSSARY.md` (the shared language: use its
+  words in plans, code and UI). No GitHub issues, no ADR folder.
+- **How we work:** `docs/agents/skills-workflow.md`: the feature lifecycle draft → grill → spec → steps
+  → build → review → test → ship with the `mattpocock-skills`, and which skill fits which situation.
+  Read it before starting a feature.
+- **Wayfinder maps:** `.scratch/<effort>/map.md` (gitignored); the current one is
+  `.scratch/nerdseq-v303/map.md`.
+- `docs/FEATURE_PLAN.md` and `docs/REFACTORING_PLAN.md` are being folded into the plans and STATUS;
+  until then they hold the old backlog.
 
-## Custom Claude Code Agents
+## Agent skills
 
-This project has custom agents configured for specialized tasks:
+- **Issue tracker:** the feature plans and STATUS. See `docs/agents/issue-tracker.md`.
+- **Triage labels:** the five default roles plus `[idea: not device-related]`, written as a tag on a
+  STATUS item. See `docs/agents/triage-labels.md`.
+- **Domain docs:** single context, `docs/feature-plans/GLOSSARY.md`; the numbered plans are the
+  decision records. See `docs/agents/domain.md`.
 
-- **map-export-guardian**: Protects .MAP binary export functionality from breaking changes.
-- **vue-refactoring-architect**: Assists with Vue component refactoring and clean architecture.
-- **feature-research**: Explores and evaluates new feature ideas.
+## Agent team
 
-See Serena memory "custom-agents" for detailed usage guidance.
+Peer Claude sessions that message each other (`SendMessage`), started by `scripts/agents.sh`
+(`status`, `stop <name>`, `--resume <name>`, `DRY_RUN=1`; its header has the details):
+
+| Name             | Agent file                     | Model  | Job                                                        |
+| ---------------- | ------------------------------ | ------ | ---------------------------------------------------------- |
+| `nerd-architect` | `.claude/agents/architect.md`  | opus   | lead; plans, tasks, contract decisions, browser checks     |
+| `nerd-core`      | `.claude/agents/core.md`       | sonnet | pure-TS core: model, `.MAP`/JSON formats, tables, matching |
+| `nerd-ui`        | `.claude/agents/ui.md`         | sonnet | the Vue app                                                |
+| `nerd-reviewer`  | `.claude/agents/reviewer.md`   | opus   | read-only review, incl. the `.MAP` format check            |
+
+- Flow: architect gives a plan step to a builder → builder → reviewer → builder commits → short
+  overview with a browser test list to the architect → the architect runs it.
+- **Code mode** (experimental) runs in core, ui and reviewer; the architect runs without it because
+  Claude in Chrome is unavailable in code mode, so **only the architect runs browser checks**
+  (`docs/agents/browser-checks.md`).
+- **One agent per area.** Before editing a file, check `git diff <file>`; commit only your own files
+  by path, `git commit -- <files>` (the index is shared).
+- **Branches:** all work, the workflow included, is committed on **`dev`** (fork only). **`marvin`**
+  is the PR branch for `XORElectronics/mappingeditor`, built from `dev` by `scripts/pr-branch.sh`,
+  which leaves the workflow paths out (the list is in the script). So a commit touches either
+  workflow paths or other paths, never both: the script stops at a mixed commit.
+- Only the architect pushes or opens pull requests, and only when the user asks: push to the fork
+  (`origin`) first; PRs come from the fork's `marvin`.
