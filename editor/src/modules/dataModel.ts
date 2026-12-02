@@ -1341,6 +1341,13 @@ export function decodeByteExtra(byteVal: number): {
     const indexHex = index.toString(16).toUpperCase().padStart(2, "0");
     return { abbr: `${indexHex}`, description: `Row ${index}` };
   }
+  // Firmware v3.03: codes 96-254 are the constants 9-167 (code - 96 + 9), shown by the device as
+  // 2-digit hex 09-A7 drawn inverted (Appendix A of the v3.03 mapping reference).
+  if (byteVal >= 96 && byteVal <= 254) {
+    const constant = byteVal - 96 + 9;
+    const constantHex = constant.toString(16).toUpperCase().padStart(2, "0");
+    return { abbr: constantHex, description: `Constant ${constant}` };
+  }
 
   throw new Error(`Unexpected byte value ${byteVal}`);
 }
