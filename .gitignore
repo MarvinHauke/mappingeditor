@@ -61,7 +61,8 @@ Thumbs.db
 
 # AI Assistant specific
 .serena/
-.claude/
+.claude/*
+!.claude/agents/
 CLAUDE.md
 
 # Local reference material (manuals, vendor docs) — not distributed
