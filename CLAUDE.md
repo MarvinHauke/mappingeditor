@@ -110,7 +110,16 @@ editor/src/
 
 ### Binary Format Reference
 
-See `/docs/mapping_file_definition.txt` for complete .MAP file format specification including all source/destination type codes and their parameters.
+See `/docs/mapping_file_definition.txt` for the **pre-v3.03** .MAP spec the editor was built against.
+
+### Local references (`/docs/references/`, gitignored — vendor material, never commit)
+
+Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any mapping feature:
+
+- `docs/references/nerdseq_mapping_coding.md` — XOR's official mapping programming guide. Appendix A (~line 1196) is the current .MAP definition + complete lookup tables (supersedes `docs/mapping_file_definition.txt`); §11 has per-destination value scaling; Appendix B is a reference writer.
+- `docs/references/nerdseq-json-reference-revC/` — Project JSON (.NRD ↔ JSON, tools.xor.eu/jsonio) reference. `JSON_SCHEMA.md` §10 `projectExtra.sourceDestinationMapping` / `mappingVariable` hold the 70 mapping rows + variables A–P; `VALUE_REFERENCE.md` §10 is the mapping vocabulary.
+- `docs/references/nerdseq-mapping-guide.pdf` — "The mapping field guide" (xor.eu/tutorials/mapping-guide/).
+- `docs/references/nerdseq-manual-light.pdf`, `docs/references/nerdseq_manual_eng.odt` — full device manual.
 
 ## Important Constants
 

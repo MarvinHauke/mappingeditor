@@ -63,3 +63,9 @@ Thumbs.db
 .serena/
 .claude/
 CLAUDE.md
+
+# Local reference material (manuals, vendor docs) — not distributed
+docs/references/
+
+# Wayfinder maps and other scratch work (never committed)
+.scratch/
