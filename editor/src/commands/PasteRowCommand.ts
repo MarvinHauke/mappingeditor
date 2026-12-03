@@ -5,7 +5,7 @@
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import type { MappingDocument } from '@/core';
 import type { MappingType } from '@/core';
-import { type RowSnapshot, applyRowSnapshot } from './snapshotHelpers';
+import { type RowSnapshot, applyRowSnapshot, captureRowWords } from './snapshotHelpers';
 import { EMPTY_KEY } from '@/core';
 
 function buildRowSnapshot(doc: MappingDocument, rowIndex: number, selectedSourceTypes: MappingType[], selectedDestTypes: MappingType[], rowComments: Record<number, string>): RowSnapshot {
@@ -24,7 +24,9 @@ function buildRowSnapshot(doc: MappingDocument, rowIndex: number, selectedSource
       extraKey: row.destination.extra.keyOrValue, extraAbbr: row.destination.extra.abbr, extraDesc: row.destination.extra.description,
       selectedTypeKey: selectedDestTypes[rowIndex]?.key ?? EMPTY_KEY
     },
-    comment: rowComments[rowIndex] ?? null
+    comment: rowComments[rowIndex] ?? null,
+    // Words 6–9 too, so undoing an import gives the target row its old words back
+    words: captureRowWords(row)
   };
 }
 
