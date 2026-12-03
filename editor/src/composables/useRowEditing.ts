@@ -20,6 +20,7 @@ import {
   MappingDocument, Row as MappingRow, SourceExtra, DestinationExtra,
 } from '@/core';
 import * as formatters from '../modules/formatters';
+import { writeMap } from '@/core';
 import {
   SetSourceCommand, SetDestinationCommand,
   type SourceSnapshot, type DestinationSnapshot,
@@ -454,7 +455,14 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   function downloadMap(): void {
-    const blob = formatters.toBlob(mappingDocument.value as MappingDocument);
+    let bytes: Uint8Array;
+    try {
+      bytes = writeMap(mappingDocument.value as MappingDocument);
+    } catch (error) {
+      showToast(`MAP file not saved: ${error instanceof Error ? error.message : String(error)}`, 'error', 6000);
+      return;
+    }
+    const blob = new Blob([bytes], { type: 'application/octet-stream' });
     downloadFile(blob, `${mappingDocument.value.header.fileName}.map`);
     showToast('Downloaded MAP file successfully', 'success', 3000);
   }

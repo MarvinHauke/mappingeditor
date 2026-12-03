@@ -66,6 +66,12 @@ export class Header {
     public set fileName(value: string) { this._filename = value; }
     public get reserved(): Uint8Array { return this._reserved; }
     public set reserved(value: Uint8Array) { this._reserved = value; }
+    /**
+     * The 12 filename bytes as read from a .MAP file, or null for a new mapping. The writer uses
+     * them while they still read as `fileName`; after a rename it pads the new name as the device does.
+     */
+    public get fileNameBytes(): Uint8Array | null { return this._fileNameBytes; }
+    public set fileNameBytes(value: Uint8Array | null) { this._fileNameBytes = value; }
 
     // TODO: Ensure that none of the the above properties exceed their maximum length or values on construction
     // and in the setters.
@@ -77,6 +83,7 @@ export class Header {
     private _variant: string;
     private _filename: string;
     private _reserved: Uint8Array;
+    private _fileNameBytes: Uint8Array | null = null;
 
     constructor(headerText?: string, majorVersion?: number, minorVersion?: number, variant?: string, FileName?: string) {
         this._headerText = headerText ?? Header.DEFAULT_HEADER_TEXT;
@@ -84,7 +91,8 @@ export class Header {
         this._minorVersion = minorVersion ?? Header.DEFAULT_MINOR_VERSION;
         this._variant = variant ?? Header.DEFAULT_VARIANT;
         this._filename = FileName ?? Header.DEFAULT_FILENAME;
-        this._reserved = new Uint8Array(Header.RESERVED_BYTES);
+        // Bytes 30-69 of a new mapping: 0xFF, as the device writes them (complete mapping)
+        this._reserved = new Uint8Array(Header.RESERVED_BYTES).fill(0xFF);
     }
 }
 
@@ -140,7 +148,8 @@ export class Row {
         this._unused1 = 65535;
         this._unused2 = 65535;
         this._unused3 = 65535;
-        this._unused4 = 65535;
+        // Word 9 (SPECIALS): runtime skip flags the device clears on load; it writes 0
+        this._unused4 = 0;
     }
 }
 
