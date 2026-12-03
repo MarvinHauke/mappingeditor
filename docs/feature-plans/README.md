@@ -11,20 +11,24 @@ Stages: **draft** → **grilled** → **decided** (spec + steps) → **in work**
 
 | # | Plan | Stage | Owner |
 |---|---|---|---|
-| 0001 | Architecture: the pure-TS core, layers, tests | not written (wayfinder ticket 06) | architect |
+| 0001 | [Architecture: the pure-TS core, layers, tests](0001-architecture.md) | decided | architect, nerd-core |
 | 0002 | v3.03 parity: lookup tables generated from Appendix A | not written (ticket 07) | nerd-core |
 | 0003 | Help line | not written (ticket 08) | nerd-ui |
 | 0004 | Mapping fields as the device draws them; the field picker | not written (ticket 09) | nerd-ui |
 | 0005 | Layout: side columns and floating panels | not written (ticket 10) | nerd-ui |
 | 0006 | Connections and the MIDI monitor | not written (ticket 11) | nerd-core, nerd-ui |
+| 0007 | [Simulation and debugger](0007-simulation-debugger.md) `[idea: not device-related]` | draft stub | nerd-core, nerd-ui |
+| 0008 | [Style consolidation and the xor.eu look](0008-style-consolidation.md) | draft stub | nerd-ui |
 
 The numbers are reserved by the wayfinder map `.scratch/nerdseq-v303/map.md` (charted 2026-12-02);
-each plan is written when its ticket resolves.
+each plan is written when its ticket resolves. 0007 and 0008 are stubs from the old FEATURE_PLAN and
+REFACTORING_PLAN (folded in by ticket 05; their open items are in STATUS). The old plan's MIDI "trace
+mode" (5.1) is part of 0006, its draggable/dockable panels of 0005.
 
 ## Next, in dependency order
 
 1. 0001 architecture, then 0002 v3.03 parity (the generated tables feed everything after).
 2. 0003 help line, then 0004 field display and picker.
 3. 0005 layout, then 0006 Connections and the monitor.
-Later: the Assign flow, the project-JSON bridge, the agent bridge (MCP), the xor.eu restyle, the user
-documentation site.
+Later: the Assign flow, the project-JSON bridge, the agent bridge (MCP), 0008 style consolidation and
+the xor.eu restyle, the user documentation site, 0007 simulation and debugger.

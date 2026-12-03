@@ -175,8 +175,9 @@ Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any
   Read it before starting a feature.
 - **Wayfinder maps:** `.scratch/<effort>/map.md` (gitignored); the current one is
   `.scratch/nerdseq-v303/map.md`.
-- `docs/FEATURE_PLAN.md` and `docs/REFACTORING_PLAN.md` are being folded into the plans and STATUS;
-  until then they hold the old backlog.
+- The old `docs/FEATURE_PLAN.md`, `docs/REFACTORING_PLAN.md` and `docs/EditorApp_modules.md` were
+  folded into STATUS (backlog, feature audit) and the stubs 0007 / 0008 on 2026-12-02 and deleted;
+  they are in the git history.
 
 ## Agent skills
 

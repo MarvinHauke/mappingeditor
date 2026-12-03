@@ -4,13 +4,15 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-02 (scaffold from the UC4 Editor, wayfinder ticket 04)._
+_Last updated: 2026-12-03 (plan 0001 spec written)._
 
 ## In work
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
-  device labels, layout, Connections + MIDI monitor. Frontier: ticket 05 (fold the old plans) and
-  ticket 06 (plan 0001).
+  device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
+- [ready-for-agent] **0001 architecture**: spec written 2026-12-03 (stage decided); next
+  `/to-tickets`, then step 1 to nerd-core (core folder, vitest, model + formats moved, round-trip
+  tests).
 
 ## On hold
 
@@ -22,12 +24,83 @@ _Last updated: 2026-12-02 (scaffold from the UC4 Editor, wayfinder ticket 04)._
 
 - [needs-triage] DUAL destination extras ≥68 were re-keyed in v3.03 (`Set Preset` 150 → 160); the
   editor writes the old keys. Decided in 0002.
+- [ready-for-agent] A changed function must keep the extra; only a changed base clears function +
+  extra (wayfinder Q19, NerdSEQ Mapping Selector §3.1). Today `sourceFunctionSelectionChanged` and
+  `destinationFunctionSelectionChanged` in `useRowEditing.ts` reset it. Was the old plan's deferred
+  "extra field reset" bug.
+- [needs-triage] Word 9 of a row is `SPECIALS` (runtime skip flags, Appendix A); the editor's
+  `unused4` should say so. Settled by 0001 Decision 5 (kept as read, 0 for new rows).
+- [needs-info] Switching a Variable source between a fader value and "From Row/Var" may leave a stale
+  extra that the NerdSEQ didn't read after export (old FEATURE_PLAN 0.13; the user's own note says the
+  description is unclear). Needs a repro with a device file.
+- [needs-triage] Log source `'reference'` is declared and has an "R" filter in LogMonitor, but nothing
+  logs with it: wire `rowReferenceService` warnings through `useWarningLog`, or drop source and button.
 
 ## Backlog
 
-_Filled from FEATURE_PLAN.md and REFACTORING_PLAN.md by wayfinder ticket 05._
+Open items from the old `docs/FEATURE_PLAN.md`, `docs/REFACTORING_PLAN.md` and
+`docs/EditorApp_modules.md` (deleted 2026-12-02; read them in git history before `dev`'s fold commit).
+Items a reserved plan will settle name it.
+
+**Mapping table**
+
+- [needs-triage] Resizable Source/Destination type, function and extra columns (old 0.11). Goes into
+  0004 (fields as the device draws them) or 0005 (layout).
+- [needs-triage] Status column between source and destination: `>` runs, `X` skip type, from static
+  analysis first (old 0.11, 3.1); later the breakpoint column of 0007.
+- [needs-triage] Drag-and-drop to move a single row, plus Alt+Up/Down (old 4.4).
+- [needs-triage] Merge the global comment window with the filename field; shortcut to switch windows
+  (old 0.12). Goes into 0005.
+
+**Analyzer, monitors, references**
+
+- [needs-triage] Warnings with several references fold out (old 1.2).
+- [needs-triage] References: count per row/variable, click to jump from the Row and Variable monitors
+  (old "search for references"; `RowRefBadge` covers part of it).
+- [needs-triage] Variable monitor: Reads column, last-write time, precedence when a fader and a SetVar
+  write the same variable, Calc chains deeper than one level (old 1.2.2, 3.3).
+- [needs-triage] Row readers: circular-reference warnings, reference chains, most/least referenced
+  (old 3.4 future list).
+- [needs-triage] Global documentation (old 1.6, "revision needed"): author, version, changelog fields;
+  JSON only. Waits for the "JSON on XOR's names" question (map fog).
+
+**Undo and presets**
+
+- [needs-triage] Undo history UI: history panel or timeline, export/import of the history; variable
+  initial values through undo (`SetVariableValueCommand`) (old 6.4 future list).
+- [needs-triage] Preset library: more presets, metadata (description, tags, author), preview (old 7).
+
+**Code health** (old REFACTORING_PLAN; the core split in 0001 decides where the pure parts go)
+
+- [needs-triage] `VariableMonitor.vue` (≈1,250 lines): Calc evaluator out to the core, the two resize
+  handlers into one composable, value formatting shared, rows section as its own component.
+- [needs-triage] `LogMonitor.vue` template: `LogEntryRow.vue`, `UndoHistoryView.vue`.
+- [needs-triage] `EditorApp.vue` (≈1,630 lines): row metadata (colours, comments) and import/preview
+  logic still inside.
+- [needs-triage] Style consolidation: ≈160 hard-coded colours and ≈75 spacings across 23 components
+  into CSS variables and a few utility classes, appearance unchanged (old Phase 7). See 0008.
+
+### Feature audit: doubled and dead code (wayfinder Q17, collected as found)
+
+- **Operand decoding, three copies that disagree.** `VariableMonitor.vue` `resolveCalcOperand`: 0–9
+  constants, 10–25 variables. `useSkipAnalysis.ts` `getConstantValue`: 0–25 a constant table
+  (0…10, 15…50, 100…4095). The parser hotfix (162315a): 96–254 constants 9–167. Appendix A is the
+  truth; one decoder in the core (0001/0002).
+- **Two evaluators.** Calc in `VariableMonitor.vue`, Skip conditions in `useSkipAnalysis.ts`; the
+  simulator (0007) would be a third. One pure module in the core.
+- **Two row-value displays.** RowCommentSection's value monitor and VariableMonitor's Rows section.
+- **Dead components** (not imported anywhere): `OpenFileModal.vue` (EditorApp uses
+  `PresetLibraryModal` + `LocalImportModal` since 16d5591), `MultiSelectionToolbar.vue` (only named in
+  a comment in `constants/colors.ts`), `GlobalDocumentationPanel.vue`.
 
 ## Ideas
+
+- [idea: not device-related] Simulation and debugger: engine, transport, running light, breakpoints,
+  mock inputs, execution history. Draft stub 0007.
+- [idea: not device-related] Virtual MIDI ports (editor ⇄ DAW) and MIDI test injection (old 5.2, 5.3).
+- [idea: not device-related] Dependency graph of the mapping, exportable as SVG/PNG (old 6.2).
+- [idea: not device-related] Per-row cost profiler in the simulator (old 6.3).
+- [idea: not device-related] Community-contributed analyzer rules (old open question 5).
 
 - [idea: not device-related] Generated lookup tables also written as plain JSON, for Ableton remote
   scripts and the remote-script MCP references (wayfinder Q23).

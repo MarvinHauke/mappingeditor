@@ -20,6 +20,11 @@ _Avoid_: slot, entry, line
 One of the 16 named values `A`–`P` (0–`FFF`) that mapping rows read and write.
 _Avoid_: register, parameter
 
+**Annotations**:
+What the editor keeps about a mapping that the NerdSEQ does not: row comments, row colours and the
+global comment. Saved in the editor's JSON, never in a `.MAP` file.
+_Avoid_: metadata, notes, editor data
+
 **Label**:
 The short name the NerdSEQ shows for a base, function or extra (`CALC`, `SETV`, `PLSE`), as listed in
 Appendix A.
