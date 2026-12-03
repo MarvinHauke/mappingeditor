@@ -6,6 +6,7 @@ import { MappingDocumentParser, type MapReadResult } from './parsers';
 export * from './documentModel';
 export * from './dataModel';
 export { MappingDocumentParser, type MapReadResult } from './parsers';
+export { writeMap } from './mapWriter';
 
 /**
  * Reads the bytes of a .MAP file into a mapping. Values the editor does not know are kept as read

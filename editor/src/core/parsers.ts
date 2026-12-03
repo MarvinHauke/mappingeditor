@@ -1,20 +1,7 @@
 import * as docModel from './documentModel.js'
 import * as dataModel from './dataModel.js'
+import { decodeText, trimName } from './text.js'
 
-/**
- * What the reader had to guess during the last parse (an unknown base, function or extra, kept
- * with a fallback label). The core does not log (plan 0001, Decision 10); it hands these back.
- */
-let readWarnings: string[] = [];
-function warn(message: string): void {
-  readWarnings.push(message);
-}
-
-/** The runtime's TextDecoder, without the DOM or Node types the core may not depend on. */
-function decodeText(bytes: Uint8Array): string {
-  const { TextDecoder } = globalThis as unknown as { TextDecoder: new () => { decode(input: Uint8Array): string } };
-  return new TextDecoder().decode(bytes);
-}
 
 export interface MapReadResult {
   document: docModel.MappingDocument;
@@ -28,12 +15,13 @@ export class MappingDocumentParser {
 
   /** Reads a .MAP file and reports what it did not know. Throws on a file too short to read. */
   public static parseWithWarnings(buffer: Uint8Array): MapReadResult {
-    const document = MappingDocumentParser.parse(buffer);
-    return { document, warnings: readWarnings };
+    const warnings: string[] = [];
+    const document = MappingDocumentParser.parse(buffer, warnings);
+    return { document, warnings };
   }
 
-  public static parse(buffer: Uint8Array): docModel.MappingDocument {
-    readWarnings = [];
+  /** `warnings` collects one line per value the reader did not know (the value is kept). */
+  public static parse(buffer: Uint8Array, warnings: string[] = []): docModel.MappingDocument {
     try {
 
       if (buffer.length < MappingDocumentParser.HEADER_LENGTH) {
@@ -48,7 +36,7 @@ export class MappingDocumentParser {
 
       // Parse rows
       const rowsData = buffer.slice(MappingDocumentParser.HEADER_LENGTH, MappingDocumentParser.VARIABLES_OFFSET);
-      document.rows = RowsParser.parse(rowsData);
+      document.rows = RowsParser.parse(rowsData, warnings);
 
       // Parse variables
       if (buffer.length < MappingDocumentParser.VARIABLES_OFFSET + 32) {
@@ -56,7 +44,7 @@ export class MappingDocumentParser {
       }
 
       const variablesData = buffer.slice(MappingDocumentParser.VARIABLES_OFFSET);
-      document.variables = VariablesParser.parse(new Uint16Array(variablesData.buffer, variablesData.byteOffset, variablesData.byteLength / 2));
+      document.variables = VariablesParser.parse(variablesData);
 
 
       return document;
@@ -174,10 +162,12 @@ class HeaderParser {
   public static parse(buffer: Uint8Array): docModel.Header {
     const header = new docModel.Header();
 
-    header.headerText = decodeText(buffer.slice(0, HeaderParser.HEADER_TEXT_LENGTH)).replace(/[\0\s]+$/, ''); // remove trailing nulls and spaces
+    header.headerText = trimName(decodeText(buffer.slice(0, HeaderParser.HEADER_TEXT_LENGTH))); // remove trailing nulls and spaces
     header.majorVersion = buffer[HeaderParser.MAJOR_VERSION_OFFSET];
     header.minorVersion = buffer[HeaderParser.MINOR_VERSION_OFFSET];
-    header.fileName = decodeText(buffer.slice(HeaderParser.FILE_NAME_OFFSET, HeaderParser.FILE_NAME_OFFSET + HeaderParser.FILE_NAME_LENGTH)).replace(/[\0\s]+$/, ''); // remove trailing nulls and spaces
+    // Keep the 12 filename bytes as read; the writer uses them while the name is unchanged
+    header.fileNameBytes = buffer.slice(HeaderParser.FILE_NAME_OFFSET, HeaderParser.FILE_NAME_OFFSET + HeaderParser.FILE_NAME_LENGTH);
+    header.fileName = trimName(decodeText(header.fileNameBytes)); // remove trailing nulls and spaces
     header.variant = ''; // variant is not encoded in the file yet
     // Preserve the 40 reserved bytes (30-69)
     header.reserved = buffer.slice(30, 70);
@@ -190,14 +180,15 @@ class RowsParser {
   private static readonly ROW_LENGTH = 20;
   private static readonly ROW_COUNT = 70;
 
-  public static parse(buffer: Uint8Array): docModel.Row[] {
+  public static parse(buffer: Uint8Array, warnings: string[]): docModel.Row[] {
+    const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
     const rows: docModel.Row[] = new Array<docModel.Row>(RowsParser.ROW_COUNT);
     for (let rowCount = 0; rowCount < RowsParser.ROW_COUNT; rowCount++) {
       const startIndex = rowCount * RowsParser.ROW_LENGTH;
       const endIndex = startIndex + RowsParser.ROW_LENGTH;
-      const rowBuffer8 = buffer.slice(startIndex, endIndex);
-      const rowBuffer16 = new Uint16Array(rowBuffer8.buffer);
-      const row = RowParser.parse(rowBuffer16, rowCount);
+      // Words are little-endian by the file format, whatever the host's byte order
+      const rowBuffer16 = Uint16Array.from({ length: (endIndex - startIndex) / 2 }, (_, w) => view.getUint16(startIndex + w * 2, true));
+      const row = RowParser.parse(rowBuffer16, rowCount, warnings);
       rows[rowCount] = row;
     }
     return rows;
@@ -205,7 +196,7 @@ class RowsParser {
 }
 
 class RowParser {
-  public static parse(buffer: Uint16Array, rowIndex: number): docModel.Row {
+  public static parse(buffer: Uint16Array, rowIndex: number, warnings: string[]): docModel.Row {
     const row = new docModel.Row();
 
     row.index = rowIndex;
@@ -224,6 +215,12 @@ class RowParser {
       row.destination.function = new docModel.DestinationFunction(dataModel.EMPTY_KEY, dataModel.EMPTY_ABBR, dataModel.EMPTY_DESCRIPTION);
       row.destination.extra = new docModel.DestinationExtra(dataModel.EMPTY_KEY, dataModel.EMPTY_ABBR, dataModel.EMPTY_DESCRIPTION);
       
+      // Words 6-9 as read (the device writes 0xFFFF there in an all-empty row)
+      row.unused1 = buffer[6];
+      row.unused2 = buffer[7];
+      row.unused3 = buffer[8];
+      row.unused4 = buffer[9];
+
       // Set default values for empty rows
       row.channel = 1;
       row.minValue = -2048;
@@ -234,9 +231,9 @@ class RowParser {
     }
     
     const sourceBuffer = buffer.slice(0, 3);
-    row.source = SourceParser.parse(sourceBuffer);
+    row.source = SourceParser.parse(sourceBuffer, warnings);
     const destinationBuffer = buffer.slice(3, 6);
-    row.destination = DestinationParser.parse(destinationBuffer);
+    row.destination = DestinationParser.parse(destinationBuffer, warnings);
     
     // Preserve the unused fields from the binary format
     row.unused1 = buffer[6];
@@ -255,24 +252,24 @@ class RowParser {
 }
 
 class SourceParser {
-  public static parse(buffer: Uint16Array): docModel.Source {
+  public static parse(buffer: Uint16Array, warnings: string[]): docModel.Source {
     const source = new docModel.Source();
     const typeKey = buffer[0];
     const functionKey = buffer[1];
     const extraKey = buffer[2];
-    const [sourceType, mappingType] = SourceTypeParser.parse(typeKey);
+    const [sourceType, mappingType] = SourceTypeParser.parse(typeKey, warnings);
     source.type = sourceType;
-    source.function = SourceFunctionParser.parse(functionKey, mappingType);
-    source.extra = SourceExtraParser.parse(extraKey, functionKey, mappingType);
+    source.function = SourceFunctionParser.parse(functionKey, mappingType, warnings);
+    source.extra = SourceExtraParser.parse(extraKey, functionKey, mappingType, warnings);
     return source;
   }
 }
 
 class SourceTypeParser {
-  public static parse(key: number): [docModel.SourceType, dataModel.MappingType] {
+  public static parse(key: number, warnings: string[]): [docModel.SourceType, dataModel.MappingType] {
     const sourceMappingType = dataModel.DataModel.sourceTypes.find((c) => c.key === key) as dataModel.MappingType;
     if (!sourceMappingType) {
-      warn(`Unknown source type ${key}, using fallback`);
+      warnings.push(`Unknown source type ${key}, using fallback`);
       const fallback: dataModel.MappingType = {
         key, abbr: `S?${key}`, description: `Unknown Source ${key}`,
         functions: [{ key: dataModel.EMPTY_KEY, abbr: dataModel.EMPTY_ABBR, description: dataModel.EMPTY_DESCRIPTION }],
@@ -286,10 +283,10 @@ class SourceTypeParser {
 }
 
 class SourceFunctionParser {
-  public static parse(key: number, sourceTypeLookup: dataModel.MappingType): docModel.SourceFunction {
+  public static parse(key: number, sourceTypeLookup: dataModel.MappingType, warnings: string[]): docModel.SourceFunction {
     const sourceMappingFunction = sourceTypeLookup?.functions.find((c) => c.key === key) as dataModel.MappingTuple;
     if (!sourceMappingFunction) {
-      warn(`Unknown source function ${key} for source type ${sourceTypeLookup.key}, using fallback`);
+      warnings.push(`Unknown source function ${key} for source type ${sourceTypeLookup.key}, using fallback`);
       return new docModel.SourceFunction(key, `F?${key}`, `Unknown Function ${key}`);
     }
     const sourceFunction = new docModel.SourceFunction(sourceMappingFunction.key, sourceMappingFunction.abbr, sourceMappingFunction.description);
@@ -298,7 +295,7 @@ class SourceFunctionParser {
 }
 
 export class SourceExtraParser {
-  public static parse(key: number, sourceFunctionKey: number, sourceMappingType: dataModel.MappingType): docModel.SourceExtra {
+  public static parse(key: number, sourceFunctionKey: number, sourceMappingType: dataModel.MappingType, warnings: string[] = []): docModel.SourceExtra {
     if
       (!sourceMappingType) {
       throw new Error(`sourceTypeLookup is null or undefined`);
@@ -344,7 +341,7 @@ export class SourceExtraParser {
               {
                 const sourceEx = dataModel.keyboardSourceExtras.find((c) => c.key === key) as dataModel.MappingTuple
                 if (!sourceEx) {
-                  warn(`Unknown Keyboard Source Function Extra ${key}, using fallback`);
+                  warnings.push(`Unknown Keyboard Source Function Extra ${key}, using fallback`);
                   sourceExtra = new docModel.SourceExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -355,7 +352,7 @@ export class SourceExtraParser {
               {
                 const sourceEx = dataModel.segaGamepadSourceExtras.find((c) => c.key === key) as dataModel.MappingTuple
                 if (!sourceEx) {
-                  warn(`Unknown Sega GamePad Source Function Extra ${key}, using fallback`);
+                  warnings.push(`Unknown Sega GamePad Source Function Extra ${key}, using fallback`);
                   sourceExtra = new docModel.SourceExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -366,7 +363,7 @@ export class SourceExtraParser {
               {
                 const sourceEx = dataModel.nerdseqButtonsSourceExtras.find((c) => c.key === key) as dataModel.MappingTuple
                 if (!sourceEx) {
-                  warn(`Unknown NerdSEQ Buttons Source Function Extra ${key}, using fallback`);
+                  warnings.push(`Unknown NerdSEQ Buttons Source Function Extra ${key}, using fallback`);
                   sourceExtra = new docModel.SourceExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -375,7 +372,7 @@ export class SourceExtraParser {
               }
             default:
               {
-                warn(`Unknown External Source Function ${sourceFunctionKey}, using fallback`);
+                warnings.push(`Unknown External Source Function ${sourceFunctionKey}, using fallback`);
                 sourceExtra = new docModel.SourceExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                 break;
               }
@@ -386,7 +383,7 @@ export class SourceExtraParser {
         {
           const sourceEx = sourceMappingType?.extras.find((e) => e.key === key) as dataModel.MappingTuple;
           if (!sourceEx) {
-            warn(`Unknown Source Function Extra ${key}, using fallback`);
+            warnings.push(`Unknown Source Function Extra ${key}, using fallback`);
             sourceExtra = new docModel.SourceExtra(key, `E?${key}`, `Unknown Extra ${key}`);
             break;
           }
@@ -399,24 +396,24 @@ export class SourceExtraParser {
 }
 
 class DestinationParser {
-  public static parse(buffer: Uint16Array): docModel.Destination {
+  public static parse(buffer: Uint16Array, warnings: string[]): docModel.Destination {
     const destination = new docModel.Destination();
     const typeKey = buffer[0];
     const functionKey = buffer[1];
     const extraKey = buffer[2];
-    const [destinationType, mappingType] = DestinationTypeParser.parse(typeKey);
+    const [destinationType, mappingType] = DestinationTypeParser.parse(typeKey, warnings);
     destination.type = destinationType;
-    destination.function = DestinationFunctionParser.parse(functionKey, mappingType);
-    destination.extra = DestinationExtraParser.parse(extraKey, functionKey, mappingType);
+    destination.function = DestinationFunctionParser.parse(functionKey, mappingType, warnings);
+    destination.extra = DestinationExtraParser.parse(extraKey, functionKey, mappingType, warnings);
     return destination;
   }
 }
 
 class DestinationTypeParser {
-  public static parse(key: number): [docModel.DestinationType, dataModel.MappingType] {
+  public static parse(key: number, warnings: string[]): [docModel.DestinationType, dataModel.MappingType] {
     const destinationMappingType = dataModel.DataModel.destinationTypes?.find((c) => c.key === key) as dataModel.MappingType;
     if (!destinationMappingType) {
-      warn(`Unknown destination type ${key}, using fallback`);
+      warnings.push(`Unknown destination type ${key}, using fallback`);
       const fallback: dataModel.MappingType = {
         key, abbr: `D?${key}`, description: `Unknown Destination ${key}`,
         functions: [{ key: dataModel.EMPTY_KEY, abbr: dataModel.EMPTY_ABBR, description: dataModel.EMPTY_DESCRIPTION }],
@@ -430,10 +427,10 @@ class DestinationTypeParser {
 }
 
 class DestinationFunctionParser {
-  public static parse(key: number, destinationMappingType: dataModel.MappingType): docModel.DestinationFunction {
+  public static parse(key: number, destinationMappingType: dataModel.MappingType, warnings: string[]): docModel.DestinationFunction {
     const destinationFunctionLookup = destinationMappingType?.functions.find((c) => c.key === key) as dataModel.MappingTuple;
     if (!destinationFunctionLookup) {
-      warn(`Unknown destination function ${key} for destination type ${destinationMappingType.key}, using fallback`);
+      warnings.push(`Unknown destination function ${key} for destination type ${destinationMappingType.key}, using fallback`);
       return new docModel.DestinationFunction(key, `F?${key}`, `Unknown Function ${key}`);
     }
     const destinationFunction = new docModel.DestinationFunction(destinationFunctionLookup.key, destinationFunctionLookup.abbr, destinationFunctionLookup.description);
@@ -442,7 +439,7 @@ class DestinationFunctionParser {
 }
 
 class DestinationExtraParser {
-  public static parse(key: number, destinationFunctionKey: number, destinationMappingType: dataModel.MappingType): docModel.DestinationExtra {
+  public static parse(key: number, destinationFunctionKey: number, destinationMappingType: dataModel.MappingType, warnings: string[]): docModel.DestinationExtra {
     if
       (!destinationMappingType) {
       throw new Error(`destinationMappingType is null or undefined`);
@@ -462,7 +459,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.globalButtonsDestinationExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  warn(`Unknown Global Buttons Destination Function Extra ${key}, using fallback`);
+                  warnings.push(`Unknown Global Buttons Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -473,7 +470,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.globalScreensDestinationExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  warn(`Unknown Global Screens Destination Function Extra ${key}, using fallback`);
+                  warnings.push(`Unknown Global Screens Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -484,7 +481,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.globalModesDestinationExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  warn(`Unknown Global Modes Destination Function Extra ${key}, using fallback`);
+                  warnings.push(`Unknown Global Modes Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -493,7 +490,7 @@ class DestinationExtraParser {
               }
             default:
               {
-                warn(`Unknown External Destination Function ${destinationFunctionKey}, using fallback`);
+                warnings.push(`Unknown External Destination Function ${destinationFunctionKey}, using fallback`);
                 destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                 break;
               }
@@ -513,7 +510,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.visuShaderSelectExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  warn(`Unknown VISU Shader Select Destination Function Extra ${key}, using fallback`);
+                  warnings.push(`Unknown VISU Shader Select Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -524,7 +521,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.visuShaderFunctionsExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  warn(`Unknown VISU Shader Functions Destination Function Extra ${key}, using fallback`);
+                  warnings.push(`Unknown VISU Shader Functions Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -535,7 +532,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.visuModulatorsExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  warn(`Unknown VISU Modulators Destination Function Extra ${key}, using fallback`);
+                  warnings.push(`Unknown VISU Modulators Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -546,7 +543,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.visuEnvelopesExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  warn(`Unknown VISU Envelopes Destination Function Extra ${key}, using fallback`);
+                  warnings.push(`Unknown VISU Envelopes Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -557,7 +554,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.visuLfosExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  warn(`Unknown VISU LFOs Destination Function Extra ${key}, using fallback`);
+                  warnings.push(`Unknown VISU LFOs Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -566,7 +563,7 @@ class DestinationExtraParser {
               }
             default:
               {
-                warn(`Unknown VISU Destination Function ${destinationFunctionKey}, using fallback`);
+                warnings.push(`Unknown VISU Destination Function ${destinationFunctionKey}, using fallback`);
                 destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                 break;
               }
@@ -583,7 +580,7 @@ class DestinationExtraParser {
         {
           const destExtra = destinationMappingType?.extras.find((e) => e.key === key) as dataModel.MappingTuple;
           if (!destExtra) {
-            warn(`Unknown Destination Function Extra ${key}, using fallback`);
+            warnings.push(`Unknown Destination Function Extra ${key}, using fallback`);
             destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
             break;
           }
@@ -597,13 +594,14 @@ class DestinationExtraParser {
 
 class VariablesParser {
   private static readonly VARIABLE_COUNT = 16;
-  public static parse(buffer: Uint16Array): docModel.Variable[] {
+  public static parse(buffer: Uint8Array): docModel.Variable[] {
+    const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
 
     const variables: docModel.Variable[] = new Array<docModel.Variable>(VariablesParser.VARIABLE_COUNT);
 
     for (let index = 0; index < VariablesParser.VARIABLE_COUNT; index++) {
       const varName = `Variable ${String.fromCharCode(65 + index)}`;
-      const varValue = buffer[index];
+      const varValue = view.getUint16(index * 2, true); // little-endian by the file format
       const variable = new docModel.Variable(varName, varValue);
       variables[index] = variable;
     }

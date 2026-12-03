@@ -59,6 +59,13 @@ describe('readMap: unknown values survive', () => {
     expect(warnings.join('\n')).toMatch(/source type 153/);
   });
 
+  it('starts each read with no warnings, even after a read with warnings', () => {
+    const bytes = bytesOf('FIVE.MAP');
+    new DataView(bytes.buffer).setUint16(70, 0x0099, true);
+    expect(readMap(bytes).warnings).not.toEqual([]);
+    expect(readMap(bytesOf('bounce/BOUNCE1.map')).warnings).toEqual([]);
+  });
+
   it('reports nothing for a file it fully knows', () => {
     expect(readMap(bytesOf('bounce/BOUNCE1.map')).warnings).toEqual([]);
   });
