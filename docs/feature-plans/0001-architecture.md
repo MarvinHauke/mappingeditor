@@ -1,6 +1,6 @@
 # 0001 — Architecture: the pure-TS core, layers, tests
 
-_Stage: in work; step 1 done, step 2 with nerd-core._
+_Stage: in work; steps 1–2 done, step 3 next._
 _Owner: architect (core steps: nerd-core) · Depends on: none_
 
 ## Problem Statement
@@ -227,7 +227,10 @@ here.
    App part (nerd-ui, Decision 12): an import copies all 10 words of each row and, with "slot
    name", the filename bytes; slots A/B keep header bytes 30–69 and the filename bytes.
    Checks: tests 1, 3, 4, 8. Browser: open FIVE.MAP, save, the saved file is byte-identical to the
-   original (`cmp`); rename and save, name padded as the device pads it. Done: —
+   original (`cmp`); rename and save, name padded as the device pads it. Done: 45769d7 (core), 68b6283 + a48ac49
+   (app, Decisions 12 and 14); browser check passed 2026-12-04: all 8 example files byte-identical
+   after import → save, after a reload and after a slot switch; redo; block import copies all
+   10 words; 11-character name; new mapping as the device writes one.
 3. **JSON and Annotations** — nerd-core · blocked by: step 2 · Delivers: JSON reader and writer, the
    schema check of uploaded JSON and the Annotations (row comments, row colours, global comment)
    in the core; the JSON shape is unchanged. Checks: tests 2, 5, 9. Browser: add a comment and a

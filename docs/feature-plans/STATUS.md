@@ -4,17 +4,14 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-04 (0001 step 1 done, step 2 to nerd-core)._
+_Last updated: 2026-12-04 (0001 steps 1–2 done)._
 
 ## In work
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
-- **0001 architecture**, step 2 "Saving gives back the same file": core part committed 45769d7
-  (`writeMap`, 61 tests, reviewed). App part (Decision 12: imports copy all 10 row words and the
-  filename bytes, slots keep header 30–69 + filename bytes) — nerd-ui (started 2026-12-04). Then
-  the browser check. **Browser check failed 2026-12-04** (68b6283): only TWO.MAP comes back
-  identical, the dialog caps the range at the last used row (Decision 14). Back to nerd-ui.
+- **0001 architecture**: steps 1–2 done (browser checks passed 2026-12-04). Next: step 3 "JSON
+  and Annotations" — nerd-core.
   Then steps 2–4 in a line (save byte-identical, JSON + Annotations, text exports + cleanup).
 
 ## On hold
@@ -45,6 +42,8 @@ _Last updated: 2026-12-04 (0001 step 1 done, step 2 to nerd-core)._
   `0x20`–`0x7E`, throw an error naming the character; the user can check the device's name editor.
 - [needs-triage] The header text ("NerdSEQ Mapping") is written as text + `00`, not from the bytes as
   read; all 8 examples come out the same. Strictly kept bytes would need `headerTextBytes`. Low.
+- [needs-triage] A value the tables don't know (FIVE row 16, ENV function 9) shows an empty field in
+  the table, not a label like `F?9`; the value is kept and saved. For 0002 / 0004.
 - [needs-triage] FIVE.MAP reads with "Unknown destination function 9 for destination type 4" (ENV):
   a gap in the old tables, kept and written back. For plan 0002.
 - [needs-info] Switching a Variable source between a fader value and "From Row/Var" may leave a stale
@@ -87,6 +86,15 @@ Items a reserved plan will settle name it.
   file that doesn't fit after the existing rows can't be imported until "Insert at" is set to 0 by
   hand (user, 2026-12-04: there is no row after 69). Improvement: when the selected rows don't fit,
   start at row 0, or offer "replace the whole mapping"; say why "Import Block" can't run. nerd-ui.
+
+- [needs-triage] Every import, block imports too, clears the undo history (`applyImportMetadata`
+  ends with `clearCurrentHistory()`), so an import can't be undone. Seen in the 0001 step 2 browser
+  check; older than step 2.
+- [needs-triage] A block import with the default options also takes the file's header (name,
+  version) and the 16 variables, not only the rows (ONE.MAP rows 0–8 into row 40 replaced FIVE's
+  variables). Intended? Older than step 2.
+- [needs-triage] Reloading within about a second of an import loses the import: the slot is saved
+  to the browser a moment later. Closing the tab right after an import would lose it too.
 
 **Undo and presets**
 
