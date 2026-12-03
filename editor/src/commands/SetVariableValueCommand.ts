@@ -3,7 +3,7 @@
  */
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
-import type { MappingDocument } from '../modules/documentModel';
+import type { MappingDocument } from '@/core';
 
 export class SetVariableValueCommand implements Command {
   private oldValue: number;

@@ -1,5 +1,5 @@
 import { type Ref } from 'vue';
-import { EMPTY_KEY, SKIP_SOURCE_TYPE_KEY, SKIP_DESTINATION_TYPE_KEY } from '../modules/dataModel';
+import { EMPTY_KEY, SKIP_SOURCE_TYPE_KEY, SKIP_DESTINATION_TYPE_KEY } from '@/core';
 
 // Type alias for row-like objects (works with both Row instances and plain objects)
 export type RowLike = {

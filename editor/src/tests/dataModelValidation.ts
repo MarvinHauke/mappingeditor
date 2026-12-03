@@ -1,4 +1,4 @@
-import { DataModel, type MappingTuple, type MappingType } from '../modules/dataModel';
+import { DataModel, type MappingTuple, type MappingType } from '@/core';
 
 const dataModel = DataModel;
 

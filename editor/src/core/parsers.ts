@@ -1,13 +1,40 @@
 import * as docModel from './documentModel.js'
 import * as dataModel from './dataModel.js'
 
+/**
+ * What the reader had to guess during the last parse (an unknown base, function or extra, kept
+ * with a fallback label). The core does not log (plan 0001, Decision 10); it hands these back.
+ */
+let readWarnings: string[] = [];
+function warn(message: string): void {
+  readWarnings.push(message);
+}
+
+/** The runtime's TextDecoder, without the DOM or Node types the core may not depend on. */
+function decodeText(bytes: Uint8Array): string {
+  const { TextDecoder } = globalThis as unknown as { TextDecoder: new () => { decode(input: Uint8Array): string } };
+  return new TextDecoder().decode(bytes);
+}
+
+export interface MapReadResult {
+  document: docModel.MappingDocument;
+  /** One line per value the reader did not know; the value itself is kept in the document. */
+  warnings: string[];
+}
+
 export class MappingDocumentParser {
   private static readonly HEADER_LENGTH = 70;
   private static readonly VARIABLES_OFFSET = 1470;
 
+  /** Reads a .MAP file and reports what it did not know. Throws on a file too short to read. */
+  public static parseWithWarnings(buffer: Uint8Array): MapReadResult {
+    const document = MappingDocumentParser.parse(buffer);
+    return { document, warnings: readWarnings };
+  }
+
   public static parse(buffer: Uint8Array): docModel.MappingDocument {
+    readWarnings = [];
     try {
-      console.log(`Parsing binary file: ${buffer.length} bytes`);
 
       if (buffer.length < MappingDocumentParser.HEADER_LENGTH) {
         throw new Error(`File too short: ${buffer.length} bytes, expected at least ${MappingDocumentParser.HEADER_LENGTH} bytes for header`);
@@ -17,7 +44,6 @@ export class MappingDocumentParser {
 
       // Parse header
       const headerData = buffer.slice(0, MappingDocumentParser.HEADER_LENGTH);
-      console.log(`Parsing header: ${headerData.length} bytes`);
       document.header = HeaderParser.parse(headerData);
 
       // Parse rows
@@ -35,7 +61,6 @@ export class MappingDocumentParser {
 
       return document;
     } catch (error) {
-      console.error('Binary parsing error:', error);
       throw new Error(`Binary file parsing failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
@@ -148,12 +173,11 @@ class HeaderParser {
 
   public static parse(buffer: Uint8Array): docModel.Header {
     const header = new docModel.Header();
-    const textDecoder = new TextDecoder();
 
-    header.headerText = textDecoder.decode(buffer.slice(0, HeaderParser.HEADER_TEXT_LENGTH)).replace(/[\0\s]+$/, ''); // remove trailing nulls and spaces
+    header.headerText = decodeText(buffer.slice(0, HeaderParser.HEADER_TEXT_LENGTH)).replace(/[\0\s]+$/, ''); // remove trailing nulls and spaces
     header.majorVersion = buffer[HeaderParser.MAJOR_VERSION_OFFSET];
     header.minorVersion = buffer[HeaderParser.MINOR_VERSION_OFFSET];
-    header.fileName = textDecoder.decode(buffer.slice(HeaderParser.FILE_NAME_OFFSET, HeaderParser.FILE_NAME_OFFSET + HeaderParser.FILE_NAME_LENGTH)).replace(/[\0\s]+$/, ''); // remove trailing nulls and spaces
+    header.fileName = decodeText(buffer.slice(HeaderParser.FILE_NAME_OFFSET, HeaderParser.FILE_NAME_OFFSET + HeaderParser.FILE_NAME_LENGTH)).replace(/[\0\s]+$/, ''); // remove trailing nulls and spaces
     header.variant = ''; // variant is not encoded in the file yet
     // Preserve the 40 reserved bytes (30-69)
     header.reserved = buffer.slice(30, 70);
@@ -248,7 +272,7 @@ class SourceTypeParser {
   public static parse(key: number): [docModel.SourceType, dataModel.MappingType] {
     const sourceMappingType = dataModel.DataModel.sourceTypes.find((c) => c.key === key) as dataModel.MappingType;
     if (!sourceMappingType) {
-      console.warn(`Unknown source type ${key}, using fallback`);
+      warn(`Unknown source type ${key}, using fallback`);
       const fallback: dataModel.MappingType = {
         key, abbr: `S?${key}`, description: `Unknown Source ${key}`,
         functions: [{ key: dataModel.EMPTY_KEY, abbr: dataModel.EMPTY_ABBR, description: dataModel.EMPTY_DESCRIPTION }],
@@ -265,7 +289,7 @@ class SourceFunctionParser {
   public static parse(key: number, sourceTypeLookup: dataModel.MappingType): docModel.SourceFunction {
     const sourceMappingFunction = sourceTypeLookup?.functions.find((c) => c.key === key) as dataModel.MappingTuple;
     if (!sourceMappingFunction) {
-      console.warn(`Unknown source function ${key} for source type ${sourceTypeLookup.key}, using fallback`);
+      warn(`Unknown source function ${key} for source type ${sourceTypeLookup.key}, using fallback`);
       return new docModel.SourceFunction(key, `F?${key}`, `Unknown Function ${key}`);
     }
     const sourceFunction = new docModel.SourceFunction(sourceMappingFunction.key, sourceMappingFunction.abbr, sourceMappingFunction.description);
@@ -320,7 +344,7 @@ export class SourceExtraParser {
               {
                 const sourceEx = dataModel.keyboardSourceExtras.find((c) => c.key === key) as dataModel.MappingTuple
                 if (!sourceEx) {
-                  console.warn(`Unknown Keyboard Source Function Extra ${key}, using fallback`);
+                  warn(`Unknown Keyboard Source Function Extra ${key}, using fallback`);
                   sourceExtra = new docModel.SourceExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -331,7 +355,7 @@ export class SourceExtraParser {
               {
                 const sourceEx = dataModel.segaGamepadSourceExtras.find((c) => c.key === key) as dataModel.MappingTuple
                 if (!sourceEx) {
-                  console.warn(`Unknown Sega GamePad Source Function Extra ${key}, using fallback`);
+                  warn(`Unknown Sega GamePad Source Function Extra ${key}, using fallback`);
                   sourceExtra = new docModel.SourceExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -342,7 +366,7 @@ export class SourceExtraParser {
               {
                 const sourceEx = dataModel.nerdseqButtonsSourceExtras.find((c) => c.key === key) as dataModel.MappingTuple
                 if (!sourceEx) {
-                  console.warn(`Unknown NerdSEQ Buttons Source Function Extra ${key}, using fallback`);
+                  warn(`Unknown NerdSEQ Buttons Source Function Extra ${key}, using fallback`);
                   sourceExtra = new docModel.SourceExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -351,7 +375,7 @@ export class SourceExtraParser {
               }
             default:
               {
-                console.warn(`Unknown External Source Function ${sourceFunctionKey}, using fallback`);
+                warn(`Unknown External Source Function ${sourceFunctionKey}, using fallback`);
                 sourceExtra = new docModel.SourceExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                 break;
               }
@@ -362,7 +386,7 @@ export class SourceExtraParser {
         {
           const sourceEx = sourceMappingType?.extras.find((e) => e.key === key) as dataModel.MappingTuple;
           if (!sourceEx) {
-            console.warn(`Unknown Source Function Extra ${key}, using fallback`);
+            warn(`Unknown Source Function Extra ${key}, using fallback`);
             sourceExtra = new docModel.SourceExtra(key, `E?${key}`, `Unknown Extra ${key}`);
             break;
           }
@@ -392,7 +416,7 @@ class DestinationTypeParser {
   public static parse(key: number): [docModel.DestinationType, dataModel.MappingType] {
     const destinationMappingType = dataModel.DataModel.destinationTypes?.find((c) => c.key === key) as dataModel.MappingType;
     if (!destinationMappingType) {
-      console.warn(`Unknown destination type ${key}, using fallback`);
+      warn(`Unknown destination type ${key}, using fallback`);
       const fallback: dataModel.MappingType = {
         key, abbr: `D?${key}`, description: `Unknown Destination ${key}`,
         functions: [{ key: dataModel.EMPTY_KEY, abbr: dataModel.EMPTY_ABBR, description: dataModel.EMPTY_DESCRIPTION }],
@@ -409,7 +433,7 @@ class DestinationFunctionParser {
   public static parse(key: number, destinationMappingType: dataModel.MappingType): docModel.DestinationFunction {
     const destinationFunctionLookup = destinationMappingType?.functions.find((c) => c.key === key) as dataModel.MappingTuple;
     if (!destinationFunctionLookup) {
-      console.warn(`Unknown destination function ${key} for destination type ${destinationMappingType.key}, using fallback`);
+      warn(`Unknown destination function ${key} for destination type ${destinationMappingType.key}, using fallback`);
       return new docModel.DestinationFunction(key, `F?${key}`, `Unknown Function ${key}`);
     }
     const destinationFunction = new docModel.DestinationFunction(destinationFunctionLookup.key, destinationFunctionLookup.abbr, destinationFunctionLookup.description);
@@ -438,7 +462,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.globalButtonsDestinationExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  console.warn(`Unknown Global Buttons Destination Function Extra ${key}, using fallback`);
+                  warn(`Unknown Global Buttons Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -449,7 +473,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.globalScreensDestinationExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  console.warn(`Unknown Global Screens Destination Function Extra ${key}, using fallback`);
+                  warn(`Unknown Global Screens Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -460,7 +484,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.globalModesDestinationExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  console.warn(`Unknown Global Modes Destination Function Extra ${key}, using fallback`);
+                  warn(`Unknown Global Modes Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -469,7 +493,7 @@ class DestinationExtraParser {
               }
             default:
               {
-                console.warn(`Unknown External Destination Function ${destinationFunctionKey}, using fallback`);
+                warn(`Unknown External Destination Function ${destinationFunctionKey}, using fallback`);
                 destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                 break;
               }
@@ -489,7 +513,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.visuShaderSelectExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  console.warn(`Unknown VISU Shader Select Destination Function Extra ${key}, using fallback`);
+                  warn(`Unknown VISU Shader Select Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -500,7 +524,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.visuShaderFunctionsExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  console.warn(`Unknown VISU Shader Functions Destination Function Extra ${key}, using fallback`);
+                  warn(`Unknown VISU Shader Functions Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -511,7 +535,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.visuModulatorsExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  console.warn(`Unknown VISU Modulators Destination Function Extra ${key}, using fallback`);
+                  warn(`Unknown VISU Modulators Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -522,7 +546,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.visuEnvelopesExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  console.warn(`Unknown VISU Envelopes Destination Function Extra ${key}, using fallback`);
+                  warn(`Unknown VISU Envelopes Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -533,7 +557,7 @@ class DestinationExtraParser {
               {
                 const destExtra = dataModel.visuLfosExtras.find((e) => e.key === key) as dataModel.MappingTuple;
                 if (!destExtra) {
-                  console.warn(`Unknown VISU LFOs Destination Function Extra ${key}, using fallback`);
+                  warn(`Unknown VISU LFOs Destination Function Extra ${key}, using fallback`);
                   destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                   break;
                 }
@@ -542,7 +566,7 @@ class DestinationExtraParser {
               }
             default:
               {
-                console.warn(`Unknown VISU Destination Function ${destinationFunctionKey}, using fallback`);
+                warn(`Unknown VISU Destination Function ${destinationFunctionKey}, using fallback`);
                 destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                 break;
               }
@@ -559,7 +583,7 @@ class DestinationExtraParser {
         {
           const destExtra = destinationMappingType?.extras.find((e) => e.key === key) as dataModel.MappingTuple;
           if (!destExtra) {
-            console.warn(`Unknown Destination Function Extra ${key}, using fallback`);
+            warn(`Unknown Destination Function Extra ${key}, using fallback`);
             destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
             break;
           }

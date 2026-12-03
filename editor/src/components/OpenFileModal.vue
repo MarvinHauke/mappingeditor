@@ -4,7 +4,7 @@ import {
   usePresetImport, loadLocalFile, buildGhostRows,
   type PresetManifestEntry, type ImportPreview
 } from '../composables/usePresetImport';
-import type { Row, MappingDocument } from '../modules/documentModel';
+import type { Row, MappingDocument } from '@/core';
 
 interface MappingDocumentLike {
   rows: Array<{ source: { type: { key: number } } }>;

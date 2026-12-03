@@ -6,8 +6,8 @@ import {
   Source, SourceType, SourceFunction, SourceExtra,
   Destination, DestinationType, DestinationFunction, DestinationExtra,
   Row as MappingRow
-} from '../modules/documentModel';
-import { DataModel, EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION, type MappingType } from '../modules/dataModel';
+} from '@/core';
+import { DataModel, EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION, type MappingType } from '@/core';
 
 export interface SourceSnapshot {
   typeKey: number; typeAbbr: string; typeDesc: string;

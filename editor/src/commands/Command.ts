@@ -2,8 +2,8 @@
  * Base command interface for undo/redo system
  */
 
-import type { MappingDocument } from '../modules/documentModel';
-import type { MappingType } from '../modules/dataModel';
+import type { MappingDocument } from '@/core';
+import type { MappingType } from '@/core';
 
 export interface CommandMetadata {
   timestamp: number;

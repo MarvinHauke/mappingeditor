@@ -1,0 +1,74 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { readMap, EMPTY_KEY } from './index';
+
+const EXAMPLES = fileURLToPath(new URL('../../../examples/', import.meta.url));
+const bytesOf = (name: string) => new Uint8Array(readFileSync(EXAMPLES + name));
+const load = (name: string) => readMap(bytesOf(name)).document;
+
+// Testing Decision 6: rows with a source (source base != 0xFFFF), as the device counts them.
+const ROW_COUNTS: [string, number][] = [
+  ['FIVE.MAP', 21],
+  ['FOUR.MAP', 28],
+  ['ONE.MAP', 9],
+  ['SIX.MAP', 9],
+  ['THREE.MAP', 28],
+  ['TWO.MAP', 33],
+  ['bounce/BOUNCE1.map', 12],
+  ['turing/TURING1.map', 46],
+];
+
+describe('readMap: the example files', () => {
+  it.each(ROW_COUNTS)('%s has %i mapping rows with a source', (name, count) => {
+    const doc = load(name);
+    expect(doc.rows).toHaveLength(70);
+    expect(doc.variables).toHaveLength(16);
+    expect(doc.rows.filter((r) => r.source.type.key !== EMPTY_KEY)).toHaveLength(count);
+  });
+
+  it.each(ROW_COUNTS)('%s reads the header text "NerdSEQ Mapping"', (name) => {
+    expect(load(name).header.headerText).toBe('NerdSEQ Mapping');
+  });
+});
+
+describe('readMap: BOUNCE1 Skip sources (Testing Decision 7)', () => {
+  // Appendix A: FUNCTION = (N - 1) * 6 + condition; 0 <, 1 <=, 2 >, 3 >=, 4 =, 5 <>
+  const cases: [row: number, fn: number, count: number, cond: string][] = [
+    [0, 4, 1, '='],
+    [4, 8, 2, '>'],
+    [8, 26, 5, '>'],
+    [9, 18, 4, '<'],
+  ];
+  const doc = load('bounce/BOUNCE1.map');
+
+  it.each(cases)('row %i: SKIP function %i = skip %i rows if A %s B', (row, fn, count, cond) => {
+    const src = doc.rows[row].source;
+    expect(src.type.key).toBe(11);
+    expect(src.function.key).toBe(fn);
+    expect(src.function.description).toBe(`Skip ${count} Rows If Param1 ${cond} Param2`);
+  });
+});
+
+describe('readMap: unknown values survive', () => {
+  it('keeps an unknown source base and reports it', () => {
+    const bytes = bytesOf('FIVE.MAP');
+    new DataView(bytes.buffer).setUint16(70, 0x0099, true); // row 0, word 0 (source base)
+    const { document, warnings } = readMap(bytes);
+    expect(document.rows[0].source.type.key).toBe(0x99);
+    expect(warnings.join('\n')).toMatch(/source type 153/);
+  });
+
+  it('reports nothing for a file it fully knows', () => {
+    expect(readMap(bytesOf('bounce/BOUNCE1.map')).warnings).toEqual([]);
+  });
+});
+
+describe('readMap: bad input', () => {
+  it('throws an error naming the size for a short file', () => {
+    expect(() => readMap(new Uint8Array(10))).toThrow(/10 bytes/);
+  });
+  it('throws an error naming the size when the variables are missing', () => {
+    expect(() => readMap(new Uint8Array(1470).fill(0xff))).toThrow(/1470 bytes/);
+  });
+});

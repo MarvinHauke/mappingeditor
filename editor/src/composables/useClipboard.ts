@@ -5,7 +5,7 @@ import {
   EMPTY_KEY,
   EMPTY_ABBR,
   EMPTY_DESCRIPTION
-} from '../modules/dataModel';
+} from '@/core';
 import {
   buildPositionMapping,
   updateRowReferencesAfterMove,
@@ -22,7 +22,7 @@ import {
   DestinationType,
   DestinationFunction,
   DestinationExtra
-} from '../modules/documentModel';
+} from '@/core';
 import type { Command, CommandResult } from '../commands/Command';
 import {
   BatchCommand,
@@ -342,7 +342,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
       const cmd = new PasteRowCommand(
         rowIndex,
         pasteData,
-        mappingDocument.value as import('../modules/documentModel').MappingDocument,
+        mappingDocument.value as import('@/core').MappingDocument,
         options.rowComments.value as Record<number, string>,
         currentlySelectedSourceTypes.value,
         currentlySelectedDestinationTypes.value
@@ -369,7 +369,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
       if (!targetRow) return;
       const cmd = new ClearRowCommand(
         rowIndex,
-        mappingDocument.value as import('../modules/documentModel').MappingDocument,
+        mappingDocument.value as import('@/core').MappingDocument,
         options.rowComments.value as Record<number, string>,
         currentlySelectedSourceTypes.value,
         currentlySelectedDestinationTypes.value
@@ -411,7 +411,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
       const cmd = new PasteSourceCommand(
         rowIndex,
         pasteData,
-        mappingDocument.value as import('../modules/documentModel').MappingDocument,
+        mappingDocument.value as import('@/core').MappingDocument,
         currentlySelectedSourceTypes.value
       );
       execCmd(cmd);
@@ -454,7 +454,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
       const cmd = new PasteDestinationCommand(
         rowIndex,
         pasteData,
-        mappingDocument.value as import('../modules/documentModel').MappingDocument,
+        mappingDocument.value as import('@/core').MappingDocument,
         currentlySelectedDestinationTypes.value
       );
       execCmd(cmd);
@@ -514,7 +514,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
         cmds.push(new PasteRowCommand(
           targetIndex,
           pasteData,
-          mappingDocument.value as import('../modules/documentModel').MappingDocument,
+          mappingDocument.value as import('@/core').MappingDocument,
           options.rowComments.value as Record<number, string>,
           currentlySelectedSourceTypes.value,
           currentlySelectedDestinationTypes.value
@@ -551,7 +551,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
     if (execCmd && options.rowComments) {
       const cmds = rowIndices.map(idx => new ClearRowCommand(
         idx,
-        mappingDocument.value as import('../modules/documentModel').MappingDocument,
+        mappingDocument.value as import('@/core').MappingDocument,
         options.rowComments!.value as Record<number, string>,
         currentlySelectedSourceTypes.value,
         currentlySelectedDestinationTypes.value
@@ -604,7 +604,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
       cmds.push(new PasteRowCommand(
         targetIndex,
         pasteData,
-        mappingDocument.value as import('../modules/documentModel').MappingDocument,
+        mappingDocument.value as import('@/core').MappingDocument,
         options.rowComments.value as Record<number, string>,
         currentlySelectedSourceTypes.value,
         currentlySelectedDestinationTypes.value
@@ -697,7 +697,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
       const cmd = new MoveRowsCommand(
         rowIndices,
         'up',
-        mappingDocument.value as import('../modules/documentModel').MappingDocument,
+        mappingDocument.value as import('@/core').MappingDocument,
         options.rowComments.value as Record<number, string>,
         currentlySelectedSourceTypes.value,
         currentlySelectedDestinationTypes.value
@@ -713,7 +713,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
       const cmd = new MoveRowsCommand(
         rowIndices,
         'down',
-        mappingDocument.value as import('../modules/documentModel').MappingDocument,
+        mappingDocument.value as import('@/core').MappingDocument,
         options.rowComments.value as Record<number, string>,
         currentlySelectedSourceTypes.value,
         currentlySelectedDestinationTypes.value

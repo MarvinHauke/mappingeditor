@@ -15,10 +15,10 @@ import {
   visuShaderSelectExtras, visuShaderFunctionsExtras, visuModulatorsExtras,
   visuEnvelopesExtras, visuLfosExtras,
   genVarSourceExtraDnA,
-} from '../modules/dataModel';
+} from '@/core';
 import {
   MappingDocument, Row as MappingRow, SourceExtra, DestinationExtra,
-} from '../modules/documentModel';
+} from '@/core';
 import * as formatters from '../modules/formatters';
 import {
   SetSourceCommand, SetDestinationCommand,

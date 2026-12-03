@@ -4,9 +4,9 @@
  */
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
-import type { MappingDocument } from '../modules/documentModel';
-import type { MappingType } from '../modules/dataModel';
-import { EMPTY_KEY } from '../modules/dataModel';
+import type { MappingDocument } from '@/core';
+import type { MappingType } from '@/core';
+import { EMPTY_KEY } from '@/core';
 import { type SourceSnapshot, applySourceSnapshot } from './snapshotHelpers';
 
 function buildSourceSnapshot(doc: MappingDocument, rowIndex: number, selectedSourceTypes: MappingType[]): SourceSnapshot {

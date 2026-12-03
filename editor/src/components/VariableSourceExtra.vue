@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineModel, nextTick, onMounted, ref, watch } from 'vue';
-import { EMPTY_ABBR, EMPTY_DESCRIPTION, EMPTY_KEY, genNrpnSourceExtraDnA, genVarSourceExtraDnA } from '../modules/dataModel';
-import { SourceExtra } from '../modules/documentModel';
+import { EMPTY_ABBR, EMPTY_DESCRIPTION, EMPTY_KEY, genNrpnSourceExtraDnA, genVarSourceExtraDnA } from '@/core';
+import { SourceExtra } from '@/core';
 
 const props = defineProps<{
   isLocked?: boolean;

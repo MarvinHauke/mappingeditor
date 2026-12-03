@@ -1,5 +1,5 @@
-import { MappingDocumentParser } from './parsers';
-import type { MappingDocument } from './documentModel';
+import { MappingDocumentParser } from '@/core';
+import type { MappingDocument } from '@/core';
 
 export interface JsonParseResult {
   doc: MappingDocument;

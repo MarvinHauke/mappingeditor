@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { DestinationExtra } from '../modules/documentModel';
-import { type MappingTuple, EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION } from '../modules/dataModel';
+import { DestinationExtra } from '@/core';
+import { type MappingTuple, EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION } from '@/core';
 
 const props = defineProps<{
   modelValue: DestinationExtra,
