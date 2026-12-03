@@ -111,6 +111,19 @@ Items a reserved plan will settle name it.
 - [needs-triage] Style consolidation: ≈160 hard-coded colours and ≈75 spacings across 23 components
   into CSS variables and a few utility classes, appearance unchanged (old Phase 7). See 0008.
 
+### From the branch review of 0001 steps 1–2 (2026-12-04)
+
+Findings planned into steps 3 and 4 are in the plan; these are left, all judgement calls.
+
+- [needs-triage] `unused1..unused4` (`snapshotHelpers.ts`, `RowWords`) name words that are now kept
+  on purpose; word 9 is `SPECIALS`. Rename with the glossary.
+- [needs-triage] The app logs the reader's warnings in two places: `useFileHandling.ts` and
+  `usePresetImport.ts` (`readMapLogged`). One helper.
+- [needs-triage] Leftovers of the import rename: several `@/core` import lines per file, nine inline
+  `import('@/core').MappingDocument` casts in `useClipboard.ts`.
+- [needs-triage] Core tests import `./index`, not `@/core` (the layer guard forbids `@/` in
+  `core/`); CLAUDE.md's "through `@/core`" should say "through the front door".
+
 ### Feature audit: doubled and dead code (wayfinder Q17, collected as found)
 
 - **Operand decoding, three copies that disagree.** `VariableMonitor.vue` `resolveCalcOperand`: 0–9

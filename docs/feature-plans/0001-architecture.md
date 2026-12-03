@@ -159,7 +159,8 @@ The first step moves only the mapping and the file formats; the rest moves later
    is byte-identical, filename padding included. A new mapping is written as the device writes one:
    filename padded as the device pads it (the name, one `00`, then spaces) (corrected 2026-12-04, below), header bytes 30–32 = `FF` (complete mapping), 33–69 = `FF`, row
    words 6–8 = `FFFF`, word 9 (`SPECIALS`) = `0`. Fact (Appendix A): word 9 holds runtime skip flags
-   the device clears on load; the 3s and 5s in FIVE/FOUR are those flags. Header bytes 30–32 are the
+   the device clears on load; the 3s and 5s in FIVE are those flags (TWO has `FFF8`; FOUR only `0`;
+   corrected 2026-12-04, branch review). Header bytes 30–32 are the
    v3.03 partial-mapping flag and row range (a feature for a later plan).
 6. **Annotations** (row comments, row colours, global comment) are a separate object in the core,
    next to the mapping; the `.MAP` writer ignores them, the JSON writer carries them (user,
@@ -188,7 +189,7 @@ The first step moves only the mapping and the file formats; the rest moves later
 
 12. **Opening a file keeps every byte of its rows** (architect, 2026-12-04, from nerd-reviewer's
     step 2 review). Files open through the import dialog, which pastes rows; it copied only words
-    0–5, so the device's skip flags (word 9, 3 or 5 in FIVE and FOUR) were lost and load → save was
+    0–5, so the device's skip flags (word 9, 3 or 5 in FIVE) were lost and load → save was
     not byte-identical. Now an import copies all 10 words of each row (whole-file and block imports
     alike), with "slot name" also the 12 filename bytes as read, and slots A/B store header bytes
     30–69 and the filename bytes. Rejected: replacing the document on a whole-file import (two
@@ -248,7 +249,11 @@ here.
    (app, Decisions 12 and 14); browser check passed 2026-12-04: all 8 example files byte-identical
    after import → save, after a reload and after a slot switch; redo; block import copies all
    10 words; 11-character name; new mapping as the device writes one.
-3. **JSON and Annotations** — nerd-core · blocked by: step 2 · Delivers: JSON reader and writer, the
+3. **JSON and Annotations** — nerd-core · blocked by: step 2 · First, as its own commit, from the
+   branch review of steps 1–2 (2026-12-04): the `.MAP` layout sizes (header 70, filename 12, header
+   bytes 30–69, row 20 bytes) in one place in the core; one word in warnings, "base" (GLOSSARY);
+   words 6–9 read in one place in `parsers.ts`; test 4 also reads a device empty row (words 0–5
+   `FFFF`, word 9 `0`, e.g. FOUR). Then delivers: JSON reader and writer, the
    schema check of uploaded JSON and the Annotations (row comments, row colours, global comment)
    in the core; the JSON shape is unchanged. Checks: tests 2, 5, 9. Browser: add a comment and a
    colour, export JSON, import it, both kept; export `.MAP`, unchanged by them.
@@ -259,7 +264,11 @@ here.
 4. **Text exports and cleaning up** — nerd-core · blocked by: step 3 · Delivers: HTML and Markdown
    export in the core (the app does the download); `ai_working_folder/` and
    `editor/src/tests/dataModelValidation.ts` deleted after checking every check from ticket 03 is
-   covered. Import as a core function (Decision 16), the dialogs call it (nerd-ui). Checks: a test
+   covered. Import as a core function (Decision 16), the dialogs call it (nerd-ui); with it, from
+   the branch review: the range logic shared by `LocalImportModal` and `PresetLibraryModal` (no
+   hard-coded `69`), "empty slot" means no row in use (not only no source), a file named `DEFAULT`
+   brings its filename bytes too (Decision 12), the header copied by one core helper instead of
+   field by field in `EditorApp.vue`. Checks: a test
    per export on one example file; import → `writeMap` byte-identical for every example file.
    Browser: HTML and Markdown export as before; the import dialogs as in step 2's check. Done: —
 
