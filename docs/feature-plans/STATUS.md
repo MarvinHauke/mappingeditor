@@ -73,6 +73,15 @@ Items a reserved plan will settle name it.
 - [needs-triage] Global documentation (old 1.6, "revision needed"): author, version, changelog fields;
   JSON only. Waits for the "JSON on XOR's names" question (map fog).
 
+**Import**
+
+- [needs-info] With a mapping already in the slot, the user can't overwrite it with the import
+  dialog (user, 2026-12-04). Seen in the 0001 step 1 browser check: "Insert at" defaults to the
+  first empty row, so a second file is appended (BOUNCE1 after FIVE at row 21), not put over the
+  old one; "Import Block" is disabled only when the slot is locked. Repro needed: which dialog,
+  which "Insert at", is the slot full to row 69? Likely improvement: a "replace the whole mapping"
+  choice in the dialog.
+
 **Undo and presets**
 
 - [needs-triage] Undo history UI: history panel or timeline, export/import of the history; variable
