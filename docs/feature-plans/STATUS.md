@@ -75,12 +75,10 @@ Items a reserved plan will settle name it.
 
 **Import**
 
-- [needs-info] With a mapping already in the slot, the user can't overwrite it with the import
-  dialog (user, 2026-12-04). Seen in the 0001 step 1 browser check: "Insert at" defaults to the
-  first empty row, so a second file is appended (BOUNCE1 after FIVE at row 21), not put over the
-  old one; "Import Block" is disabled only when the slot is locked. Repro needed: which dialog,
-  which "Insert at", is the slot full to row 69? Likely improvement: a "replace the whole mapping"
-  choice in the dialog.
+- [ready-for-agent] The import dialog appends by default ("Insert at" = first empty row), so a
+  file that doesn't fit after the existing rows can't be imported until "Insert at" is set to 0 by
+  hand (user, 2026-12-04: there is no row after 69). Improvement: when the selected rows don't fit,
+  start at row 0, or offer "replace the whole mapping"; say why "Import Block" can't run. nerd-ui.
 
 **Undo and presets**
 
