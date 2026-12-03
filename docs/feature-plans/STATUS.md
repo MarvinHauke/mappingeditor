@@ -11,7 +11,11 @@ _Last updated: 2026-12-04 (0001 steps 1–2 done)._
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
 - **0001 architecture**: steps 1–2 done (browser checks passed 2026-12-04). Next: step 3 "JSON
-  and Annotations" — nerd-core.
+  and Annotations" — nerd-core. **Open for the user before step 3 starts:** fold the two proposals
+  below (slots store `.MAP` bytes and restore through `readMap`; import as a core function with a
+  core test) into step 3, or keep step 3 as planned? Architect recommends folding them in.
+  Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
+  `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
   Then steps 2–4 in a line (save byte-identical, JSON + Annotations, text exports + cleanup).
 
 ## On hold
