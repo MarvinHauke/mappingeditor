@@ -1,6 +1,6 @@
 # 0001 — Architecture: the pure-TS core, layers, tests
 
-_Stage: in work (steps cut 2026-12-03); step 1 with nerd-core._
+_Stage: in work; step 1 done, step 2 with nerd-core._
 _Owner: architect (core steps: nerd-core) · Depends on: none_
 
 ## Problem Statement
@@ -201,7 +201,8 @@ here.
    the mapping model and the `.MAP` reader moved into the core behind `@/core`; the app loads files
    through it. Checks: tests 6, 7, 10 of "Testing Decisions" (row counts, BOUNCE1 Skip rows, layer
    guard); type-check and build pass. Browser: open each example file, rows and variables show as
-   before; A/B slots restore. Done: —
+   before; A/B slots restore. Done: 7e1ff53, browser check passed 2026-12-04 (8 files, row counts,
+   BOUNCE1 Skip rows, preset library, JSON import, both slots restore, no console errors).
 2. **Saving gives back the same file** — nerd-core · blocked by: step 1 · Delivers: the `.MAP` writer
    in the core, returning plain bytes; the app wraps them for the download; filename bytes kept as
    read, new or renamed mappings padded with spaces; new rows written as the device writes them.

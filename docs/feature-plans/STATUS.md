@@ -4,16 +4,15 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-03 (plan 0001 steps cut, step 1 to nerd-core)._
+_Last updated: 2026-12-04 (0001 step 1 done, step 2 to nerd-core)._
 
 ## In work
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
-- **0001 architecture**, step 1 "The core exists and reads files" — committed 7e1ff53 (reviewed,
-  37 tests); waits for the architect's browser check (Chrome extension not connected). Notes for
-  step 2 from review: warnings via a collector parameter, not a module-level array; 16-bit words
-  through `DataView` little-endian, not `Uint16Array` (host byte order); an all-`0xFFFF` row keeps
+- **0001 architecture**, step 2 "Saving gives back the same file" — nerd-core (started 2026-12-04).
+  Step 1 done (7e1ff53, browser check passed). Review notes carried into step 2: warnings via a
+  collector parameter; 16-bit words through `DataView` little-endian; an all-`0xFFFF` row keeps
   constructor defaults for words 6–9.
   Then steps 2–4 in a line (save byte-identical, JSON + Annotations, text exports + cleanup).
 
