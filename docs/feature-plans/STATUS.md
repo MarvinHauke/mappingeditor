@@ -33,6 +33,13 @@ _Last updated: 2026-12-04 (0001 step 1 done, step 2 to nerd-core)._
   "extra field reset" bug.
 - [needs-triage] Word 9 of a row is `SPECIALS` (runtime skip flags, Appendix A); the editor's
   `unused4` should say so. Settled by 0001 Decision 5 (kept as read, 0 for new rows).
+- [needs-triage] Slots A/B could store the `.MAP` bytes (+ Annotations) and restore through
+  `readMap`: one reader instead of a second copy of the unknown-value handling in
+  `useDocumentSerialization` (nerd-ui + nerd-reviewer, 0001 step 2). Candidate for 0001 step 3.
+- [needs-triage] "Import rows and header into a document" as a core function, so a core test covers
+  import → `writeMap` byte-identical (nerd-ui, 0001 step 2). Candidate for 0001 step 3 or 4.
+- Decided (architect, 2026-12-04): ordinary copy/paste, clear and move keep carrying words 0–5 only;
+  they are edits, not file loads, and the device ignores words 6–8 and clears word 9 on load.
 - [needs-info] Which characters does the NerdSEQ allow in a mapping name? The writer encodes UTF-8
   and cuts at 11 bytes, so "MÜLL" can split a character. Proposal (nerd-reviewer): allow only
   `0x20`–`0x7E`, throw an error naming the character; the user can check the device's name editor.
