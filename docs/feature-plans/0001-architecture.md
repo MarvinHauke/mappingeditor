@@ -23,7 +23,7 @@ Then test the core the simplest way possible: **put a file in, take a file out, 
 of the 8 example files the NerdSEQ wrote must come out byte for byte the same after load and save.
 
 Nothing visible changes in the editor. The two places where saving differs today get fixed: the
-filename is padded with spaces as the NerdSEQ does, and new rows are written as the NerdSEQ writes
+filename is padded as the NerdSEQ pads it, and new rows are written as the NerdSEQ writes
 them.
 
 What goes where (the test: _does it make sense without a screen?_):
@@ -45,9 +45,9 @@ The first step moves only the mapping and the file formats; the rest moves later
 1. As a NerdSEQ user, I want a `.MAP` file I load and save without changes to be exactly the file I
    loaded, so that I can trust the editor not to alter my device's mapping behind my back.
 2. As a NerdSEQ user, I want a new mapping saved by the editor to look like one the NerdSEQ saved
-   (filename padded with spaces, reserved fields filled as the device fills them), so that the
+   (filename padded as the device pads it, reserved fields filled as the device fills them), so that the
    device reads it like its own.
-3. As a NerdSEQ user, I want renaming a mapping to pad the new name with spaces, so that the name
+3. As a NerdSEQ user, I want renaming a mapping to pad the new name as the device does, so that the name
    shows correctly on the device.
 4. As a NerdSEQ user, I want a mapping saved as JSON and loaded again to give the same `.MAP` bytes,
    so that JSON is a safe way to keep and share mappings.
@@ -106,7 +106,7 @@ The first step moves only the mapping and the file formats; the rest moves later
   writer builds a browser `Blob`, which the core may not use.
 - **Unknown bytes are kept as read** (Decision 5): the 12 filename bytes as read (today the editor
   trims and re-pads with `00`), the 40 header bytes 30–69, row words 6–9. A new or renamed mapping:
-  filename padded with spaces, header bytes 30–69 `FF`, row words 6–8 `FFFF`, word 9 `0`.
+  filename padded as the device pads it (the name, one `00`, then spaces), header bytes 30–69 `FF`, row words 6–8 `FFFF`, word 9 `0`.
 - **Annotations** (row comments, row colours, global comment) are their own object next to the
   mapping, read and written by the JSON functions only (Decision 6). The JSON shape itself does not
   change in this plan.
@@ -157,7 +157,7 @@ The first step moves only the mapping and the file formats; the rest moves later
    move with its tests.
 5. **Unknown bytes are kept as read** (user, 2026-12-03, Q5): a `.MAP` loaded and saved without edits
    is byte-identical, filename padding included. A new mapping is written as the device writes one:
-   filename padded with spaces, header bytes 30–32 = `FF` (complete mapping), 33–69 = `FF`, row
+   filename padded as the device pads it (the name, one `00`, then spaces) (corrected 2026-12-04, below), header bytes 30–32 = `FF` (complete mapping), 33–69 = `FF`, row
    words 6–8 = `FFFF`, word 9 (`SPECIALS`) = `0`. Fact (Appendix A): word 9 holds runtime skip flags
    the device clears on load; the 3s and 5s in FIVE/FOUR are those flags. Header bytes 30–32 are the
    v3.03 partial-mapping flag and row range (a feature for a later plan).
@@ -186,6 +186,18 @@ The first step moves only the mapping and the file formats; the rest moves later
     `ai_working_folder/` and `editor/src/tests/dataModelValidation.ts`. `viewers/` stays. Deleting
     the three dead components stays a STATUS small item.
 
+12. **Opening a file keeps every byte of its rows** (architect, 2026-12-04, from nerd-reviewer's
+    step 2 review). Files open through the import dialog, which pastes rows; it copied only words
+    0–5, so the device's skip flags (word 9, 3 or 5 in FIVE and FOUR) were lost and load → save was
+    not byte-identical. Now an import copies all 10 words of each row (whole-file and block imports
+    alike), with "slot name" also the 12 filename bytes as read, and slots A/B store header bytes
+    30–69 and the filename bytes. Rejected: replacing the document on a whole-file import (two
+    import behaviours to explain) and accepting "identical except word 9" (weakens Decision 5).
+    Changes nothing on the device: it ignores words 6–8 and clears word 9 on load.
+13. **Filename padding corrected** (architect, 2026-12-04, from the device files): the NerdSEQ
+    writes the name, one `00`, then spaces up to 12 bytes (`RANDOM` + `00` + 5 spaces); Decision 5's
+    "padded with spaces" meant this. Appendix B's writer pads with `00` only; the device files win.
+
 ## Open questions
 
 None. The test seam was confirmed in `/to-spec` (user, 2026-12-03): one seam, the core's front door.
@@ -205,9 +217,11 @@ here.
    BOUNCE1 Skip rows, preset library, JSON import, both slots restore, no console errors).
 2. **Saving gives back the same file** — nerd-core · blocked by: step 1 · Delivers: the `.MAP` writer
    in the core, returning plain bytes; the app wraps them for the download; filename bytes kept as
-   read, new or renamed mappings padded with spaces; new rows written as the device writes them.
+   read, new or renamed mappings padded as the device pads it (the name, one `00`, then spaces); new rows written as the device writes them.
+   App part (nerd-ui, Decision 12): an import copies all 10 words of each row and, with "slot
+   name", the filename bytes; slots A/B keep header bytes 30–69 and the filename bytes.
    Checks: tests 1, 3, 4, 8. Browser: open FIVE.MAP, save, the saved file is byte-identical to the
-   original (`cmp`); rename and save, name padded with spaces. Done: —
+   original (`cmp`); rename and save, name padded as the device pads it. Done: —
 3. **JSON and Annotations** — nerd-core · blocked by: step 2 · Delivers: JSON reader and writer, the
    schema check of uploaded JSON and the Annotations (row comments, row colours, global comment)
    in the core; the JSON shape is unchanged. Checks: tests 2, 5, 9. Browser: add a comment and a
