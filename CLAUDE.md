@@ -19,11 +19,13 @@ npm run dev        # Start Vite dev server (http://localhost:5173)
 npm run build      # Production build (runs type-check + build-only)
 npm run type-check # TypeScript strict mode validation
 npm run preview    # Preview production build
+npm test           # Vitest on the core (core/**/*.test.ts)
 ```
 
-There is no test suite yet: a Vitest suite on the core is planned (plan 0001). The device's example
-files in `examples/` are the round-trip fixtures; the old scripts in `ai_working_folder/` are being
-retired.
+Tests cover the core only and go in through its front door (`@/core`): file in, file out, compare.
+Fixtures are the device's files in `examples/`, read in place with their real names
+(`bounce/BOUNCE1.map`); edge cases are built in memory. The old scripts in `ai_working_folder/` are
+being retired (plan 0001 step 4).
 
 ## Architecture
 
@@ -31,9 +33,10 @@ retired.
 
 ```
 editor/src/
+├── core/                # The core: NerdSEQ knowledge, plain TypeScript (see "The core")
 ├── components/          # Vue components
 ├── composables/         # Vue 3 Composition API composables
-├── modules/             # Core data models and utilities
+├── modules/             # Not yet moved to the core: JSON reader, formatters, app entry
 ├── services/            # Business logic services
 ├── constants/           # Shared constants (colors, MIDI)
 └── assets/              # Static assets (styles, images, fonts)
@@ -45,15 +48,30 @@ editor/src/
 .MAP/.JSON file → Parsers → MappingDocument → Vue UI → Formatters → Export
 ```
 
-### Key Modules (`editor/src/modules/`)
+### The core (`editor/src/core/`, plan 0001)
 
-- **documentModel.ts**: `MappingDocument` class containing 70 `Row` objects + 16 `Variable` objects (A-P). Each row has source/function/extra triplet and destination/function/extra triplet.
+The NerdSEQ knowledge, separated from the screen: the test is _does it make sense without a screen?_
+It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits in `modules/`.
 
-- **dataModel.ts**: Lookup tables for all source types (0-14: CV, Trigger, Track, Automator, Envelope, MIDI, MIDI CC, NRPN, I2C, Variable, Calc, Skip, Global, External, Control) and destination types (0-16: CV, Trigger, Track, Automator, Envelope, MIDI CC, I2C, Audio, SetVar, RandomRange, Global, CV16, Table, MIDI, Dual, Skip, Visu).
+- **One front door**: the app imports only from `@/core` (`core/index.ts`), never from a core file.
+  Reading a `.MAP` is `readMap(bytes)` → `{ document, warnings }`.
+- **One-way**: components → composables → core. The core imports only from inside `core/`: no Vue,
+  no DOM or browser types (`tsconfig.core.json` leaves them out), no Web MIDI. `layerGuard.test.ts`
+  fails on a stray import.
+- **The core reports, the app decides**: core code returns warnings or throws an error naming the
+  field and value; the app writes them to the log (`useWarningLog`), a toast or the help line.
+- **Unknown bytes are kept as read**; a new mapping is written as the device writes one (plan 0001,
+  Decision 5).
 
-- **parsers.ts**: `MappingDocumentParser` handles the 1502-byte binary .MAP format (70-byte header, 1400 bytes for 70 rows × 10 uint16 values each, 32 bytes for 16 variables). All values are Little Endian. `0xFFFF` (65535) represents empty/unused fields.
+### Key Modules (`editor/src/core/` and `editor/src/modules/`)
 
-- **formatters.ts**: Export to JSON, HTML, Markdown, and binary .MAP blob.
+- **core/documentModel.ts**: `MappingDocument` class containing 70 `Row` objects + 16 `Variable` objects (A-P). Each row has source/function/extra triplet and destination/function/extra triplet.
+
+- **core/dataModel.ts**: Lookup tables for all source types (0-14: CV, Trigger, Track, Automator, Envelope, MIDI, MIDI CC, NRPN, I2C, Variable, Calc, Skip, Global, External, Control) and destination types (0-16: CV, Trigger, Track, Automator, Envelope, MIDI CC, I2C, Audio, SetVar, RandomRange, Global, CV16, Table, MIDI, Dual, Skip, Visu).
+
+- **core/parsers.ts**: `MappingDocumentParser` handles the 1502-byte binary .MAP format (70-byte header, 1400 bytes for 70 rows × 10 uint16 values each, 32 bytes for 16 variables). All values are Little Endian. `0xFFFF` (65535) represents empty/unused fields.
+
+- **modules/formatters.ts**: Export to JSON, HTML, Markdown, and binary .MAP blob.
 
 ### UI Components (`editor/src/components/`)
 

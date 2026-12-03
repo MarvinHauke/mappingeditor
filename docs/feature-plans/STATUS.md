@@ -10,7 +10,11 @@ _Last updated: 2026-12-03 (plan 0001 steps cut, step 1 to nerd-core)._
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
-- **0001 architecture**, step 1 "The core exists and reads files" — nerd-core (started 2026-12-03).
+- **0001 architecture**, step 1 "The core exists and reads files" — committed 7e1ff53 (reviewed,
+  37 tests); waits for the architect's browser check (Chrome extension not connected). Notes for
+  step 2 from review: warnings via a collector parameter, not a module-level array; 16-bit words
+  through `DataView` little-endian, not `Uint16Array` (host byte order); an all-`0xFFFF` row keeps
+  constructor defaults for words 6–9.
   Then steps 2–4 in a line (save byte-identical, JSON + Annotations, text exports + cleanup).
 
 ## On hold
@@ -88,6 +92,13 @@ Items a reserved plan will settle name it.
 - **Two evaluators.** Calc in `VariableMonitor.vue`, Skip conditions in `useSkipAnalysis.ts`; the
   simulator (0007) would be a third. One pure module in the core.
 - **Two row-value displays.** RowCommentSection's value monitor and VariableMonitor's Rows section.
+- **`EMPTY_KEY = 65535` defined four times**: core `dataModel`, core `documentModel`,
+  `useVariableUsage.ts`, `VariableMonitor.vue` (nerd-core, 0001 step 1).
+- **JSON read two ways**: `MappingDocumentParser.parseJson` (via `jsonParser.ts`, preset/import
+  dialogs) and `useFileHandling.ts` with its own Ajv check and `MappingDocumentLike` type. Step 3 of
+  0001 makes it one.
+- **The empty source/destination triplet** is built by hand in `RowParser`, `parseJson` and the
+  commands.
 - **Dead components** (not imported anywhere): `OpenFileModal.vue` (EditorApp uses
   `PresetLibraryModal` + `LocalImportModal` since 16d5591), `MultiSelectionToolbar.vue` (only named in
   a comment in `constants/colors.ts`), `GlobalDocumentationPanel.vue`.
