@@ -40,9 +40,11 @@ const importGlobalComment = ref(false);
 
 onMounted(() => {
   const used = usedRowCount.value;
+  const appendAt = findAppendIndex(props.mappingDocument.rows);
   startLine.value = 0;
-  endLine.value = used > 0 ? used - 1 : 0;
-  targetRow.value = findAppendIndex(props.mappingDocument.rows);
+  // An empty slot takes the whole file, all 70 rows into row 0 (plan 0001, Decision 14)
+  endLine.value = appendAt === 0 ? rowCount.value - 1 : (used > 0 ? used - 1 : 0);
+  targetRow.value = appendAt;
   document.addEventListener('keydown', onKeyDown);
 });
 
@@ -65,7 +67,8 @@ watch(() => startLine.value, (val) => {
 
 watch(() => endLine.value, (val) => {
   if (val < startLine.value) startLine.value = val;
-  const max = Math.min(usedRowCount.value - 1, rowCount.value - 1);
+  // The range reaches the file's last row, empty rows included (plan 0001, Decision 14)
+  const max = rowCount.value - 1;
   if (val > max) endLine.value = max;
 });
 
@@ -75,7 +78,7 @@ function clampStart(val: number): void {
 }
 
 function clampEnd(val: number): void {
-  const max = Math.min(usedRowCount.value - 1, rowCount.value - 1);
+  const max = rowCount.value - 1;
   endLine.value = Math.max(startLine.value, Math.min(val, max));
 }
 
@@ -162,7 +165,7 @@ watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
               class="lim-range-input"
               :value="startLine"
               :min="0"
-              :max="usedRowCount - 1"
+              :max="rowCount - 1"
               @change="clampStart(+($event.target as HTMLInputElement).value)"
             />
             <div class="lim-num-btns">
@@ -177,7 +180,7 @@ watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
               class="lim-range-input"
               :value="endLine"
               :min="startLine"
-              :max="usedRowCount - 1"
+              :max="rowCount - 1"
               @change="clampEnd(+($event.target as HTMLInputElement).value)"
             />
             <div class="lim-num-btns">

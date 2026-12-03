@@ -113,9 +113,11 @@ async function onPresetChange(id: string | null): Promise<void> {
     const doc = await loadPreset(preset.filename);
     loadedPresetDoc.value = doc;
     const used = getUsedRowCount(doc);
+    const appendAt = findAppendIndex(props.mappingDocument.rows);
     startLine.value = 0;
-    endLine.value = used > 0 ? used - 1 : 0;
-    targetRow.value = findAppendIndex(props.mappingDocument.rows);
+    // An empty slot takes the whole file, all 70 rows into row 0 (plan 0001, Decision 14)
+    endLine.value = appendAt === 0 ? doc.rows.length - 1 : (used > 0 ? used - 1 : 0);
+    targetRow.value = appendAt;
   } catch (e) {
     props.showToast(`Failed to load preset "${preset.label}".`, 'error');
   } finally {
@@ -133,7 +135,8 @@ watch(() => startLine.value, (val) => {
 watch(() => endLine.value, (val) => {
   if (val < startLine.value) startLine.value = val;
   if (loadedPresetDoc.value) {
-    const max = Math.min(usedRowCount.value - 1, loadedPresetDoc.value.rows.length - 1);
+    // The range reaches the file's last row, empty rows included (plan 0001, Decision 14)
+    const max = loadedPresetDoc.value.rows.length - 1;
     if (val > max) endLine.value = max;
   }
 });
@@ -146,7 +149,7 @@ function clampStart(val: number): void {
 
 function clampEnd(val: number): void {
   if (!loadedPresetDoc.value) return;
-  const max = Math.min(usedRowCount.value - 1, loadedPresetDoc.value.rows.length - 1);
+  const max = loadedPresetDoc.value.rows.length - 1;
   endLine.value = Math.max(startLine.value, Math.min(val, max));
 }
 
@@ -270,7 +273,7 @@ watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
                   class="range-input"
                   :value="startLine"
                   :min="0"
-                  :max="usedRowCount - 1"
+                  :max="presetRowCount - 1"
                   @change="clampStart(+($event.target as HTMLInputElement).value)"
                 />
                 <div class="num-btns">
@@ -285,7 +288,7 @@ watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
                   class="range-input"
                   :value="endLine"
                   :min="startLine"
-                  :max="usedRowCount - 1"
+                  :max="presetRowCount - 1"
                   @change="clampEnd(+($event.target as HTMLInputElement).value)"
                 />
                 <div class="num-btns">
