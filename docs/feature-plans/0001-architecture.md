@@ -198,6 +198,12 @@ The first step moves only the mapping and the file formats; the rest moves later
     writes the name, one `00`, then spaces up to 12 bytes (`RANDOM` + `00` + 5 spaces); Decision 5's
     "padded with spaces" meant this. Appendix B's writer pads with `00` only; the device files win.
 
+14. **A whole-file import takes all 70 rows** (architect, 2026-12-04, step 2 browser check). The
+    import dialog capped its range at the file's last used row, so the empty rows after it never
+    came from the file; device files fill those rows differently by firmware (word 9 `0`, `5` or
+    `FFFF`), and only TWO.MAP came back identical. Now the range reaches row 69, and when the slot is
+    empty the dialog starts at rows 0–69 into row 0. A block import still picks its rows by hand.
+
 ## Open questions
 
 None. The test seam was confirmed in `/to-spec` (user, 2026-12-03): one seam, the core's front door.

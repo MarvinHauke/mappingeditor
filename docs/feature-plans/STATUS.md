@@ -13,7 +13,8 @@ _Last updated: 2026-12-04 (0001 step 1 done, step 2 to nerd-core)._
 - **0001 architecture**, step 2 "Saving gives back the same file": core part committed 45769d7
   (`writeMap`, 61 tests, reviewed). App part (Decision 12: imports copy all 10 row words and the
   filename bytes, slots keep header 30–69 + filename bytes) — nerd-ui (started 2026-12-04). Then
-  the browser check.
+  the browser check. **Browser check failed 2026-12-04** (68b6283): only TWO.MAP comes back
+  identical, the dialog caps the range at the last used row (Decision 14). Back to nerd-ui.
   Then steps 2–4 in a line (save byte-identical, JSON + Annotations, text exports + cleanup).
 
 ## On hold
