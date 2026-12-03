@@ -26,6 +26,10 @@ interface SerializedHeader {
   majorVersion: number;
   minorVersion: number;
   fileName: string;
+  /** Header bytes 30–69; absent in slots saved before plan 0001 step 2 */
+  reserved?: number[];
+  /** The 12 filename bytes as read, null for a new mapping; absent in older slots */
+  fileNameBytes?: number[] | null;
 }
 
 interface SerializedDocument {

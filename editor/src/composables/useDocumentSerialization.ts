@@ -1,12 +1,22 @@
 import { nextTick, type Ref, type ComputedRef } from 'vue';
 import {
-  DataModel, type MappingTuple, type MappingType
+  DataModel, EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION, type MappingTuple, type MappingType
 } from '@/core';
 import {
-  MappingDocument, SourceType, SourceFunction, SourceExtra,
+  MappingDocument, Header, SourceType, SourceFunction, SourceExtra,
   DestinationType, DestinationFunction, DestinationExtra
 } from '@/core';
 import type { CachedMapping, CacheSlot } from './useMappingCache';
+
+/** A value under an unknown type, labelled as the .MAP reader labels it (F?k, E?k; empty stays empty). */
+function unknownLabelled<T>(Ctor: new (key: number, abbr: string, desc: string) => T, key: number, prefix: string, kind: string): T {
+  return key === EMPTY_KEY
+    ? new Ctor(key, EMPTY_ABBR, EMPTY_DESCRIPTION)
+    : new Ctor(key, `${prefix}?${key}`, `Unknown ${kind} ${key}`);
+}
+
+/** Length of the .MAP filename field (bytes 18–29). */
+const FILE_NAME_BYTES = 12;
 
 // Pre-indexed lookup tables for O(1) type/function resolution during deserialization.
 // Built lazily on first use, then cached for the lifetime of the page.
@@ -47,6 +57,8 @@ interface MappingDocumentLike {
     majorVersion: number;
     minorVersion: number;
     fileName: string;
+    reserved: Uint8Array;
+    fileNameBytes: Uint8Array | null;
   };
   rows: Array<{
     source: { type: { key: number }; function: { key: number }; extra: { keyOrValue: number } };
@@ -122,7 +134,10 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
           headerText: doc.header.headerText,
           majorVersion: doc.header.majorVersion,
           minorVersion: doc.header.minorVersion,
-          fileName: doc.header.fileName
+          fileName: doc.header.fileName,
+          // Header bytes 30–69 and the filename bytes as read (plan 0001, Decision 12)
+          reserved: Array.from(doc.header.reserved),
+          fileNameBytes: doc.header.fileNameBytes ? Array.from(doc.header.fileNameBytes) : null
         },
         rows: doc.rows.map(row => ({
           sourceType: row.source.type.key,
@@ -155,6 +170,12 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     doc.header.majorVersion = cached.document.header.majorVersion;
     doc.header.minorVersion = cached.document.header.minorVersion;
     doc.header.fileName = cached.document.header.fileName;
+    // Slots saved before these were stored keep the new mapping's defaults (0xFF × 40, null)
+    const { reserved, fileNameBytes } = cached.document.header;
+    if (reserved?.length === Header.RESERVED_BYTES) {
+      doc.header.reserved = Uint8Array.from(reserved);
+    }
+    doc.header.fileNameBytes = fileNameBytes?.length === FILE_NAME_BYTES ? Uint8Array.from(fileNameBytes) : null;
 
     // Restore rows using pre-indexed lookups for O(1) type/function resolution
     const srcIndex = getSourceTypeIndex();
@@ -174,9 +195,18 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
           const sourceFuncData = sourceEntry.functions.get(serialized.sourceFunction);
           if (sourceFuncData) {
             row.source.function = new SourceFunction(sourceFuncData.key, sourceFuncData.abbr, sourceFuncData.description);
+          } else if (serialized.sourceFunction !== EMPTY_KEY) {
+            // Unknown values are kept as read (plan 0001, Decision 5), labelled as the reader labels them
+            const k = serialized.sourceFunction;
+            row.source.function = new SourceFunction(k, `F?${k}`, `Unknown Function ${k}`);
           }
 
           row.source.extra = new SourceExtra(serialized.sourceExtra, '', '');
+        } else if (serialized.sourceType !== EMPTY_KEY) {
+          const k = serialized.sourceType;
+          row.source.type = new SourceType(k, `S?${k}`, `Unknown Source ${k}`);
+          row.source.function = unknownLabelled(SourceFunction, serialized.sourceFunction, 'F', 'Function');
+          row.source.extra = unknownLabelled(SourceExtra, serialized.sourceExtra, 'E', 'Extra');
         }
 
         // Destination
@@ -189,9 +219,17 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
           const destFuncData = destEntry.functions.get(serialized.destinationFunction);
           if (destFuncData) {
             row.destination.function = new DestinationFunction(destFuncData.key, destFuncData.abbr, destFuncData.description);
+          } else if (serialized.destinationFunction !== EMPTY_KEY) {
+            const k = serialized.destinationFunction;
+            row.destination.function = new DestinationFunction(k, `F?${k}`, `Unknown Function ${k}`);
           }
 
           row.destination.extra = new DestinationExtra(serialized.destinationExtra, '', '');
+        } else if (serialized.destinationType !== EMPTY_KEY) {
+          const k = serialized.destinationType;
+          row.destination.type = new DestinationType(k, `D?${k}`, `Unknown Destination ${k}`);
+          row.destination.function = unknownLabelled(DestinationFunction, serialized.destinationFunction, 'F', 'Function');
+          row.destination.extra = unknownLabelled(DestinationExtra, serialized.destinationExtra, 'E', 'Extra');
         }
 
         // Unused fields

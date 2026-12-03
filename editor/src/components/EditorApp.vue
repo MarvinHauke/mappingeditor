@@ -608,6 +608,9 @@ function applyImportMetadata(
     const importedFileName = (loadedDoc as any).header?.fileName;
     if (importedFileName && importedFileName !== 'DEFAULT') {
       (mappingDocument.value as any).header.fileName = importedFileName;
+      // The 12 filename bytes as read, so saving writes them back unchanged (plan 0001, Decision 12)
+      const importedBytes: Uint8Array | null = (loadedDoc as any).header?.fileNameBytes ?? null;
+      (mappingDocument.value as any).header.fileNameBytes = importedBytes ? importedBytes.slice() : null;
     }
   }
 
@@ -628,7 +631,7 @@ function applyImportMetadata(
     currentHeader.majorVersion = loadedHeader.majorVersion;
     currentHeader.minorVersion = loadedHeader.minorVersion;
     if (loadedHeader.reserved) {
-      currentHeader.reserved = loadedHeader.reserved;
+      currentHeader.reserved = loadedHeader.reserved.slice();
     }
   }
 

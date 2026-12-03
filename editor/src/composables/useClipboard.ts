@@ -33,7 +33,8 @@ import {
   MoveRowsCommand,
   captureRowSnapshot,
   captureSourceSnapshot,
-  captureDestinationSnapshot
+  captureDestinationSnapshot,
+  importRowSnapshot
 } from '../commands';
 
 // Types for structural matching
@@ -583,24 +584,8 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
       const targetIndex = targetStartIndex + i;
       if (targetIndex >= maxRows) break;
 
-      const src = block[i].source;
-      const dst = block[i].destination;
-      const pasteData = {
-        rowIndex: targetIndex,
-        source: {
-          typeKey: src.type.key, typeAbbr: src.type.abbr, typeDesc: src.type.description,
-          funcKey: src.function.key, funcAbbr: src.function.abbr, funcDesc: src.function.description,
-          extraKey: src.extra.keyOrValue, extraAbbr: src.extra.abbr, extraDesc: src.extra.description,
-          selectedTypeKey: src.type.key
-        },
-        destination: {
-          typeKey: dst.type.key, typeAbbr: dst.type.abbr, typeDesc: dst.type.description,
-          funcKey: dst.function.key, funcAbbr: dst.function.abbr, funcDesc: dst.function.description,
-          extraKey: dst.extra.keyOrValue, extraAbbr: dst.extra.abbr, extraDesc: dst.extra.description,
-          selectedTypeKey: dst.type.key
-        },
-        comment: null
-      };
+      // All 10 words of the row (plan 0001, Decision 12)
+      const pasteData = importRowSnapshot(block[i], targetIndex);
       cmds.push(new PasteRowCommand(
         targetIndex,
         pasteData,
