@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { defineModel, ref, computed, watch, onUnmounted } from 'vue'
 import { useMidi, type ParsedMidiMessage } from '../composables/useMidi'
-import { SourceExtra, DestinationExtra } from '../modules/documentModel'
-import { EMPTY_ABBR, EMPTY_DESCRIPTION } from '../modules/dataModel'
+import { SourceExtra, DestinationExtra } from '@/core'
+import { EMPTY_ABBR, EMPTY_DESCRIPTION } from '@/core'
 import {
   MIDI_INTERFACES,
   LEARN_TIMEOUT_MS,

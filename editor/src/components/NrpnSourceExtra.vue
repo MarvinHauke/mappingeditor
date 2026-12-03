@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineModel, onMounted, ref } from 'vue';
-import { EMPTY_KEY, genNrpnSourceExtraDnA } from '../modules/dataModel';
-import { SourceExtra } from '../modules/documentModel';
+import { EMPTY_KEY, genNrpnSourceExtraDnA } from '@/core';
+import { SourceExtra } from '@/core';
 
 const props = defineProps<{
   isLocked?: boolean

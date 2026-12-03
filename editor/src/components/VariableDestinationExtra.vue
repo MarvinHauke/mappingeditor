@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { EMPTY_ABBR, EMPTY_DESCRIPTION, EMPTY_KEY } from '../modules/dataModel';
-import { DestinationExtra } from '../modules/documentModel';
+import { EMPTY_ABBR, EMPTY_DESCRIPTION, EMPTY_KEY } from '@/core';
+import { DestinationExtra } from '@/core';
 
 const props = defineProps<{
   isLocked?: boolean

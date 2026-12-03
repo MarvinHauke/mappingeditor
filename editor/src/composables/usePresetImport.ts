@@ -1,7 +1,8 @@
-import { MappingDocumentParser } from '../modules/parsers';
+import { readMap } from '@/core';
+import { useWarningLog } from './useWarningLog';
 import { parseJsonMapping } from '../modules/jsonParser';
-import type { MappingDocument } from '../modules/documentModel';
-import { EMPTY_KEY } from '../modules/dataModel';
+import type { MappingDocument } from '@/core';
+import { EMPTY_KEY } from '@/core';
 
 export interface LoadedFileResult {
   doc: MappingDocument;
@@ -34,10 +35,18 @@ export interface ImportPreview {
   cutCount: number;
 }
 
+/** Reads a .MAP file; what the core did not know goes to the debug log, as in useFileHandling. */
+function readMapLogged(bytes: Uint8Array): MappingDocument {
+  const { document, warnings } = readMap(bytes);
+  const { addDebug } = useWarningLog();
+  warnings.forEach((w) => addDebug('system', w));
+  return document;
+}
+
 export async function loadLocalFile(file: File): Promise<LoadedFileResult> {
   const name = file.name.toLowerCase();
   if (name.endsWith('.map')) {
-    const doc = MappingDocumentParser.parse(new Uint8Array(await file.arrayBuffer()));
+    const doc = readMapLogged(new Uint8Array(await file.arrayBuffer()));
     return { doc, rowComments: {}, rowColors: {} };
   }
   if (name.endsWith('.json')) {
@@ -120,7 +129,7 @@ export function usePresetImport() {
       throw new Error(`Failed to load preset "${filename}": ${response.statusText}`);
     }
     const buffer = await response.arrayBuffer();
-    return MappingDocumentParser.parse(new Uint8Array(buffer));
+    return readMapLogged(new Uint8Array(buffer));
   }
 
   return {

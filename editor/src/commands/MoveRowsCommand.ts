@@ -4,13 +4,13 @@
  */
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
-import type { MappingDocument, Row as MappingRow } from '../modules/documentModel';
-import type { MappingType } from '../modules/dataModel';
-import { EMPTY_KEY } from '../modules/dataModel';
+import type { MappingDocument, Row as MappingRow } from '@/core';
+import type { MappingType } from '@/core';
+import { EMPTY_KEY } from '@/core';
 import {
   Source, SourceType, SourceFunction, SourceExtra,
   Destination, DestinationType, DestinationFunction, DestinationExtra
-} from '../modules/documentModel';
+} from '@/core';
 import {
   buildPositionMapping,
   updateRowReferencesAfterMove,

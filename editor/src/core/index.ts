@@ -1,0 +1,16 @@
+// The core's front door (plan 0001, Decision 9): the app imports only from '@/core'.
+// Plain TypeScript: no Vue, no DOM, no Web MIDI, no logging (Decisions 1, 2, 10).
+
+import { MappingDocumentParser, type MapReadResult } from './parsers';
+
+export * from './documentModel';
+export * from './dataModel';
+export { MappingDocumentParser, type MapReadResult } from './parsers';
+
+/**
+ * Reads the bytes of a .MAP file into a mapping. Values the editor does not know are kept as read
+ * and listed in `warnings`. Throws an error naming the size when the file is too short to read.
+ */
+export function readMap(bytes: Uint8Array): MapReadResult {
+  return MappingDocumentParser.parseWithWarnings(bytes);
+}

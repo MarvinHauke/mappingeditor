@@ -1,0 +1,14 @@
+{
+  // The core (plan 0001, Decision 2): plain ES2022, no DOM and no Node types, so a stray
+  // `window`, `Blob` or `document` fails the type-check. Tests have their own config.
+  "extends": "@vue/tsconfig/tsconfig.json",
+  "include": ["src/core/**/*.ts"],
+  "exclude": ["src/core/**/*.test.ts"],
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": true,
+    "lib": ["ES2022"],
+    "types": [],
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.core.tsbuildinfo"
+  }
+}

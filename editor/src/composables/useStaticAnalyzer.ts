@@ -6,7 +6,7 @@ import {
   SKIP_SOURCE_TYPE_KEY,
   SETVAR_DESTINATION_TYPE_KEY,
   SKIP_DESTINATION_TYPE_KEY
-} from '../modules/dataModel';
+} from '@/core';
 
 /**
  * Interfaces for reactive document structure (Vue unwraps class instances)

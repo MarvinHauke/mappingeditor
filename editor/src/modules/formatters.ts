@@ -1,4 +1,4 @@
-import { MappingDocument } from "./documentModel";
+import { MappingDocument } from "@/core";
 
 export function toHtml(document: MappingDocument, useBsStyles: boolean = false): string {
     let output = `<table ${useBsStyles ? "class='table table-dark'" : ''}><tbody>`;

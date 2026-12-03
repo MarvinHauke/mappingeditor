@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineModel, onMounted, ref, defineEmits } from 'vue';
-import { EMPTY_ABBR, EMPTY_DESCRIPTION, EMPTY_KEY, genMidiCcDestinationDnA, type MappingTuple } from '../modules/dataModel';
-import { DestinationExtra } from '../modules/documentModel';
+import { EMPTY_ABBR, EMPTY_DESCRIPTION, EMPTY_KEY, genMidiCcDestinationDnA, type MappingTuple } from '@/core';
+import { DestinationExtra } from '@/core';
 
 const MAX_VALUE = 4095;
 const model = defineModel<DestinationExtra>({ required: true });

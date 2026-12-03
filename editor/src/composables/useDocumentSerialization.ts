@@ -1,11 +1,11 @@
 import { nextTick, type Ref, type ComputedRef } from 'vue';
 import {
   DataModel, type MappingTuple, type MappingType
-} from '../modules/dataModel';
+} from '@/core';
 import {
   MappingDocument, SourceType, SourceFunction, SourceExtra,
   DestinationType, DestinationFunction, DestinationExtra
-} from '../modules/documentModel';
+} from '@/core';
 import type { CachedMapping, CacheSlot } from './useMappingCache';
 
 // Pre-indexed lookup tables for O(1) type/function resolution during deserialization.

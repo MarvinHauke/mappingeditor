@@ -4,12 +4,12 @@ import { useWarningLog } from './useWarningLog';
 import {
   DataModel, type MappingTuple, type MappingType,
   EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION
-} from '../modules/dataModel';
+} from '@/core';
 import {
   MappingDocument, Source, SourceType, SourceFunction, SourceExtra,
   DestinationType, DestinationFunction, DestinationExtra, Destination
-} from '../modules/documentModel';
-import { MappingDocumentParser } from '../modules/parsers';
+} from '@/core';
+import { readMap } from '@/core';
 import schema from '../modules/documentModel.schema.json';
 
 interface MappingDocumentLike {
@@ -69,7 +69,9 @@ export function useFileHandling(options: UseFileHandlingOptions) {
           try {
             const fileData = new Uint8Array(e.target.result);
             addDebug('system', `Loading .map file: ${file.name} (${fileData.length} bytes)`);
-            mappingDocument.value = MappingDocumentParser.parse(fileData);
+            const { document, warnings } = readMap(fileData);
+            warnings.forEach((w) => addDebug('system', w));
+            mappingDocument.value = document;
             init();
             clearCurrentHistory(); // Clear undo history after loading new file
             addDebug('system', '.map file loaded successfully');

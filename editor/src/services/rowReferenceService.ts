@@ -24,7 +24,7 @@ import {
   SETVAR_DESTINATION_TYPE_KEY,
   genCalcSkipSourceExtraDnA,
   EMPTY_KEY,
-} from "../modules/dataModel";
+} from "@/core";
 import {
   Row,
   Source,
@@ -32,7 +32,7 @@ import {
   SourceExtra,
   DestinationExtra,
   DestinationFunction,
-} from "../modules/documentModel";
+} from "@/core";
 
 // Constants for row reference byte encoding (used in EXTRA field)
 export const ROW_REF_MIN = 26;

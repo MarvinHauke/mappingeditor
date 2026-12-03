@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineModel, ref, watch, onMounted, computed } from 'vue';
-import { genCalcSkipSourceByteExtras, genCalcSkipSourceExtraDnA, EMPTY_KEY_SHORT } from '../modules/dataModel';
-import { DestinationExtra } from '../modules/documentModel';
+import { genCalcSkipSourceByteExtras, genCalcSkipSourceExtraDnA, EMPTY_KEY_SHORT } from '@/core';
+import { DestinationExtra } from '@/core';
 
 const props = defineProps<{
   displayRowIndexAsHex: boolean

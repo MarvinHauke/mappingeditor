@@ -3,9 +3,9 @@
  */
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
-import type { MappingDocument } from '../modules/documentModel';
-import type { MappingType } from '../modules/dataModel';
-import { EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION, DataModel } from '../modules/dataModel';
+import type { MappingDocument } from '@/core';
+import type { MappingType } from '@/core';
+import { EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION, DataModel } from '@/core';
 import { type RowSnapshot, applyRowSnapshot } from './snapshotHelpers';
 
 function buildRowSnapshot(doc: MappingDocument, rowIndex: number, selectedSourceTypes: MappingType[], selectedDestTypes: MappingType[], rowComments: Record<number, string>): RowSnapshot {
