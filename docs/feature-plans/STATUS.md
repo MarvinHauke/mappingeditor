@@ -11,7 +11,8 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
 - **0001 architecture**: steps 1–2 done (browser checks passed 2026-12-04). Next: step 3 "JSON
-  and Annotations" — nerd-core, plus the slot change (Decision 15, nerd-ui). Import as a core
+  and Annotations" — **nerd-core working on it (2026-12-04)**: part A review cleanup, part B JSON
+  + Annotations; then nerd-ui on the slots (Decision 15). Import as a core
   function moved to step 4 (Decision 16); **open for the user before step 4:** does a block import
   take header + variables, and should an import clear undo (plan 0001 "Open questions")?
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
