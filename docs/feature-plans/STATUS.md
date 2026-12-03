@@ -4,16 +4,16 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-04 (0001 steps 1–2 done)._
+_Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; import into the core in step 4)._
 
 ## In work
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
 - **0001 architecture**: steps 1–2 done (browser checks passed 2026-12-04). Next: step 3 "JSON
-  and Annotations" — nerd-core. **Open for the user before step 3 starts:** fold the two proposals
-  below (slots store `.MAP` bytes and restore through `readMap`; import as a core function with a
-  core test) into step 3, or keep step 3 as planned? Architect recommends folding them in.
+  and Annotations" — nerd-core, plus the slot change (Decision 15, nerd-ui). Import as a core
+  function moved to step 4 (Decision 16); **open for the user before step 4:** does a block import
+  take header + variables, and should an import clear undo (plan 0001 "Open questions")?
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
   Then steps 2–4 in a line (save byte-identical, JSON + Annotations, text exports + cleanup).
@@ -34,11 +34,6 @@ _Last updated: 2026-12-04 (0001 steps 1–2 done)._
   "extra field reset" bug.
 - [needs-triage] Word 9 of a row is `SPECIALS` (runtime skip flags, Appendix A); the editor's
   `unused4` should say so. Settled by 0001 Decision 5 (kept as read, 0 for new rows).
-- [needs-triage] Slots A/B could store the `.MAP` bytes (+ Annotations) and restore through
-  `readMap`: one reader instead of a second copy of the unknown-value handling in
-  `useDocumentSerialization` (nerd-ui + nerd-reviewer, 0001 step 2). Candidate for 0001 step 3.
-- [needs-triage] "Import rows and header into a document" as a core function, so a core test covers
-  import → `writeMap` byte-identical (nerd-ui, 0001 step 2). Candidate for 0001 step 3 or 4.
 - Decided (architect, 2026-12-04): ordinary copy/paste, clear and move keep carrying words 0–5 only;
   they are edits, not file loads, and the device ignores words 6–8 and clears word 9 on load.
 - [needs-info] Which characters does the NerdSEQ allow in a mapping name? The writer encodes UTF-8

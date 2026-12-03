@@ -204,9 +204,26 @@ The first step moves only the mapping and the file formats; the rest moves later
     `FFFF`), and only TWO.MAP came back identical. Now the range reaches row 69, and when the slot is
     empty the dialog starts at rows 0–69 into row 0. A block import still picks its rows by hand.
 
+15. **Slots A/B keep the `.MAP` bytes** (user, 2026-12-04, from nerd-ui and nerd-reviewer in step 2).
+    A slot stores the bytes `writeMap` gives plus the Annotations, and comes back through `readMap`:
+    one reader, so nothing extra has to keep unknown values a second time. Old slots are not converted
+    (the user backed up the files they need): a slot in the old form comes back empty, with one debug
+    line in the log. Warnings from reading a slot back go to the debug log only; they were shown when
+    the file was opened. Undo history and lock state must still survive a reload.
+
+16. **Import becomes a core function, in step 4** (user, 2026-12-04, from nerd-ui in step 2): "import
+    rows and header into a document" in the core, so a test covers import → `writeMap` for every
+    example file. Waits for the two questions under "Open questions"; its options are part of the
+    core's front door and go to the user before nerd-core builds it.
+
 ## Open questions
 
-None. The test seam was confirmed in `/to-spec` (user, 2026-12-03): one seam, the core's front door.
+The test seam was confirmed in `/to-spec` (user, 2026-12-03): one seam, the core's front door.
+Open before step 4 (Decision 16):
+
+- Does a block import also take the file's header (name, version) and its 16 variables, or only
+  the rows? Today it takes all three with the default options.
+- Should an import clear the undo history (as today), or become one step you can undo?
 
 ## Steps
 
@@ -234,12 +251,17 @@ here.
 3. **JSON and Annotations** — nerd-core · blocked by: step 2 · Delivers: JSON reader and writer, the
    schema check of uploaded JSON and the Annotations (row comments, row colours, global comment)
    in the core; the JSON shape is unchanged. Checks: tests 2, 5, 9. Browser: add a comment and a
-   colour, export JSON, import it, both kept; export `.MAP`, unchanged by them. Done: —
+   colour, export JSON, import it, both kept; export `.MAP`, unchanged by them.
+   App part (nerd-ui, Decision 15): slots A/B store `.MAP` bytes + Annotations and restore through
+   `readMap`; the restore half of `useDocumentSerialization.ts` goes. Browser: every example file
+   byte-identical after a reload and a slot switch, comments and colours kept, undo works after a
+   reload, an old-form slot comes back empty without errors. Done: —
 4. **Text exports and cleaning up** — nerd-core · blocked by: step 3 · Delivers: HTML and Markdown
    export in the core (the app does the download); `ai_working_folder/` and
    `editor/src/tests/dataModelValidation.ts` deleted after checking every check from ticket 03 is
-   covered. Checks: a test per export on one example file. Browser: HTML and Markdown export as
-   before. Done: —
+   covered. Import as a core function (Decision 16), the dialogs call it (nerd-ui). Checks: a test
+   per export on one example file; import → `writeMap` byte-identical for every example file.
+   Browser: HTML and Markdown export as before; the import dialogs as in step 2's check. Done: —
 
 ## Out of Scope
 
