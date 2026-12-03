@@ -10,10 +10,10 @@ _Last updated: 2026-12-04 (0001 step 1 done, step 2 to nerd-core)._
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
-- **0001 architecture**, step 2 "Saving gives back the same file" — nerd-core (started 2026-12-04).
-  Step 1 done (7e1ff53, browser check passed). Review notes carried into step 2: warnings via a
-  collector parameter; 16-bit words through `DataView` little-endian; an all-`0xFFFF` row keeps
-  constructor defaults for words 6–9.
+- **0001 architecture**, step 2 "Saving gives back the same file": core part committed 45769d7
+  (`writeMap`, 61 tests, reviewed). App part (Decision 12: imports copy all 10 row words and the
+  filename bytes, slots keep header 30–69 + filename bytes) — nerd-ui (started 2026-12-04). Then
+  the browser check.
   Then steps 2–4 in a line (save byte-identical, JSON + Annotations, text exports + cleanup).
 
 ## On hold
@@ -32,6 +32,13 @@ _Last updated: 2026-12-04 (0001 step 1 done, step 2 to nerd-core)._
   "extra field reset" bug.
 - [needs-triage] Word 9 of a row is `SPECIALS` (runtime skip flags, Appendix A); the editor's
   `unused4` should say so. Settled by 0001 Decision 5 (kept as read, 0 for new rows).
+- [needs-info] Which characters does the NerdSEQ allow in a mapping name? The writer encodes UTF-8
+  and cuts at 11 bytes, so "MÜLL" can split a character. Proposal (nerd-reviewer): allow only
+  `0x20`–`0x7E`, throw an error naming the character; the user can check the device's name editor.
+- [needs-triage] The header text ("NerdSEQ Mapping") is written as text + `00`, not from the bytes as
+  read; all 8 examples come out the same. Strictly kept bytes would need `headerTextBytes`. Low.
+- [needs-triage] FIVE.MAP reads with "Unknown destination function 9 for destination type 4" (ENV):
+  a gap in the old tables, kept and written back. For plan 0002.
 - [needs-info] Switching a Variable source between a fader value and "From Row/Var" may leave a stale
   extra that the NerdSEQ didn't read after export (old FEATURE_PLAN 0.13; the user's own note says the
   description is unclear). Needs a repro with a device file.
