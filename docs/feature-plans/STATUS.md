@@ -4,15 +4,14 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-03 (plan 0001 spec written)._
+_Last updated: 2026-12-03 (plan 0001 steps cut, step 1 to nerd-core)._
 
 ## In work
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
-- [ready-for-agent] **0001 architecture**: spec written 2026-12-03 (stage decided); next
-  `/to-tickets`, then step 1 to nerd-core (core folder, vitest, model + formats moved, round-trip
-  tests).
+- **0001 architecture**, step 1 "The core exists and reads files" — nerd-core (started 2026-12-03).
+  Then steps 2–4 in a line (save byte-identical, JSON + Annotations, text exports + cleanup).
 
 ## On hold
 

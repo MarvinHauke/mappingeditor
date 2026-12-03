@@ -11,7 +11,7 @@ Stages: **draft** → **grilled** → **decided** (spec + steps) → **in work**
 
 | # | Plan | Stage | Owner |
 |---|---|---|---|
-| 0001 | [Architecture: the pure-TS core, layers, tests](0001-architecture.md) | decided | architect, nerd-core |
+| 0001 | [Architecture: the pure-TS core, layers, tests](0001-architecture.md) | in work | architect, nerd-core |
 | 0002 | v3.03 parity: lookup tables generated from Appendix A | not written (ticket 07) | nerd-core |
 | 0003 | Help line | not written (ticket 08) | nerd-ui |
 | 0004 | Mapping fields as the device draws them; the field picker | not written (ticket 09) | nerd-ui |

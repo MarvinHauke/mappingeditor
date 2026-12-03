@@ -1,6 +1,6 @@
 # 0001 — Architecture: the pure-TS core, layers, tests
 
-_Stage: decided (spec 2026-12-03); next `/to-tickets`._
+_Stage: in work (steps cut 2026-12-03); step 1 with nerd-core._
 _Owner: architect (core steps: nerd-core) · Depends on: none_
 
 ## Problem Statement
@@ -192,7 +192,30 @@ None. The test seam was confirmed in `/to-spec` (user, 2026-12-03): one seam, th
 
 ## Steps
 
-Written by `/to-tickets`.
+Cut by `/to-tickets` (user, 2026-12-03): a straight line, each step checked in the browser by the
+architect. Decision 10's "commands stop logging" lands with the later move of the undo commands, not
+here.
+
+1. **The core exists and reads files** — nerd-core · blocked by: none · Delivers: the core folder
+   with its own TypeScript settings (no browser types), vitest (`npm test`), the layer guard test;
+   the mapping model and the `.MAP` reader moved into the core behind `@/core`; the app loads files
+   through it. Checks: tests 6, 7, 10 of "Testing Decisions" (row counts, BOUNCE1 Skip rows, layer
+   guard); type-check and build pass. Browser: open each example file, rows and variables show as
+   before; A/B slots restore. Done: —
+2. **Saving gives back the same file** — nerd-core · blocked by: step 1 · Delivers: the `.MAP` writer
+   in the core, returning plain bytes; the app wraps them for the download; filename bytes kept as
+   read, new or renamed mappings padded with spaces; new rows written as the device writes them.
+   Checks: tests 1, 3, 4, 8. Browser: open FIVE.MAP, save, the saved file is byte-identical to the
+   original (`cmp`); rename and save, name padded with spaces. Done: —
+3. **JSON and Annotations** — nerd-core · blocked by: step 2 · Delivers: JSON reader and writer, the
+   schema check of uploaded JSON and the Annotations (row comments, row colours, global comment)
+   in the core; the JSON shape is unchanged. Checks: tests 2, 5, 9. Browser: add a comment and a
+   colour, export JSON, import it, both kept; export `.MAP`, unchanged by them. Done: —
+4. **Text exports and cleaning up** — nerd-core · blocked by: step 3 · Delivers: HTML and Markdown
+   export in the core (the app does the download); `ai_working_folder/` and
+   `editor/src/tests/dataModelValidation.ts` deleted after checking every check from ticket 03 is
+   covered. Checks: a test per export on one example file. Browser: HTML and Markdown export as
+   before. Done: —
 
 ## Out of Scope
 
