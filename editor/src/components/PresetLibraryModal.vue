@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref, shallowRef, computed, onMounted, onUnmounted, watch } from 'vue';
 import {
-  usePresetImport, buildGhostRows,
+  usePresetImport,
   type PresetManifestEntry, type ImportPreview
 } from '../composables/usePresetImport';
-import type { Row, MappingDocument } from '@/core';
+import { useImportRange } from '../composables/useImportRange';
+import type { MappingDocument, MappingWithAnnotations, ImportChoice, ImportResult } from '@/core';
 
 interface MappingDocumentLike {
   rows: Array<{ source: { type: { key: number } } }>;
@@ -12,9 +13,9 @@ interface MappingDocumentLike {
 
 const props = defineProps<{
   mappingDocument: MappingDocumentLike;
+  slotIsEmpty: boolean;
   isLocked: boolean;
-  pastePresetBlock: (block: Row[], targetStartIndex: number) => void;
-  scheduleCacheSave: () => void;
+  importIntoSlot: (from: MappingWithAnnotations, choice: ImportChoice, label: string) => ImportResult | null;
   showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error', duration?: number) => void;
 }>();
 
@@ -23,7 +24,7 @@ const emit = defineEmits<{
   'preview-change': [preview: ImportPreview | null];
 }>();
 
-const { fetchPresetManifest, loadPreset, getUsedRowCount, findAppendIndex } = usePresetImport();
+const { fetchPresetManifest, loadPreset, getUsedRowCount } = usePresetImport();
 
 // ─── Filter state ─────────────────────────────────────────────────────────────
 const filterText = ref('');
@@ -34,9 +35,11 @@ const isLoading = ref(false);
 const presets = ref<PresetManifestEntry[]>([]);
 const selectedPresetId = ref<string | null>(null);
 const loadedPresetDoc = shallowRef<MappingDocument | null>(null);
-const startLine = ref(0);
-const endLine = ref(0);
-const targetRow = ref(0);
+
+const {
+  LAST_ROW, startLine, endLine, targetRow, wholeFile, selectedRangeCount, lastTargetRow,
+  resetFor, appendIndex, clampStart, clampEnd, clampTargetRow, choice, preview,
+} = useImportRange(() => loadedPresetDoc.value?.rows ?? null, () => props.mappingDocument.rows, () => props.slotIsEmpty);
 
 onMounted(async () => {
   try {
@@ -89,10 +92,6 @@ const usedRowCount = computed(() =>
   loadedPresetDoc.value ? getUsedRowCount(loadedPresetDoc.value) : 0
 );
 
-const selectedRangeCount = computed(() =>
-  loadedPresetDoc.value ? endLine.value - startLine.value + 1 : 0
-);
-
 const selectedPreset = computed(() =>
   presets.value.find(p => p.id === selectedPresetId.value) ?? null
 );
@@ -112,12 +111,7 @@ async function onPresetChange(id: string | null): Promise<void> {
   try {
     const doc = await loadPreset(preset.filename);
     loadedPresetDoc.value = doc;
-    const used = getUsedRowCount(doc);
-    const appendAt = findAppendIndex(props.mappingDocument.rows);
-    startLine.value = 0;
-    // An empty slot takes the whole file, all 70 rows into row 0 (plan 0001, Decision 14)
-    endLine.value = appendAt === 0 ? doc.rows.length - 1 : (used > 0 ? used - 1 : 0);
-    targetRow.value = appendAt;
+    resetFor(doc.rows);
   } catch (e) {
     props.showToast(`Failed to load preset "${preset.label}".`, 'error');
   } finally {
@@ -125,89 +119,23 @@ async function onPresetChange(id: string | null): Promise<void> {
   }
 }
 
-watch(() => startLine.value, (val) => {
-  if (val > endLine.value) endLine.value = val;
-  if (loadedPresetDoc.value && val >= loadedPresetDoc.value.rows.length) {
-    startLine.value = loadedPresetDoc.value.rows.length - 1;
-  }
-});
-
-watch(() => endLine.value, (val) => {
-  if (val < startLine.value) startLine.value = val;
-  if (loadedPresetDoc.value) {
-    // The range reaches the file's last row, empty rows included (plan 0001, Decision 14)
-    const max = loadedPresetDoc.value.rows.length - 1;
-    if (val > max) endLine.value = max;
-  }
-});
-
-function clampStart(val: number): void {
-  if (!loadedPresetDoc.value) return;
-  const max = loadedPresetDoc.value.rows.length - 1;
-  startLine.value = Math.max(0, Math.min(val, Math.min(endLine.value, max)));
-}
-
-function clampEnd(val: number): void {
-  if (!loadedPresetDoc.value) return;
-  const max = loadedPresetDoc.value.rows.length - 1;
-  endLine.value = Math.max(startLine.value, Math.min(val, max));
-}
-
-function clampTargetRow(val: number): void {
-  const maxStart = Math.max(0, 69 - (selectedRangeCount.value - 1));
-  targetRow.value = Math.max(0, Math.min(val, maxStart));
-}
-
-const canImport = computed(() => {
-  if (!loadedPresetDoc.value) return false;
-  if (props.isLocked) return false;
-  if (startLine.value > endLine.value) return false;
-  return true;
-});
+const canImport = computed(() =>
+  !!loadedPresetDoc.value && !props.isLocked && startLine.value <= endLine.value
+);
 
 function handleImport(): void {
-  if (!loadedPresetDoc.value || !canImport.value) return;
-
-  const block = loadedPresetDoc.value.rows.slice(startLine.value, endLine.value + 1);
-  const targetStart = targetRow.value;
-  const rowsFit = Math.min(block.length, 70 - targetStart);
-
-  if (rowsFit <= 0) {
-    props.showToast('No rows imported: target position is beyond row 70.', 'warning');
-    return;
-  }
-
-  if (rowsFit < block.length) {
-    props.showToast(
-      `Block truncated: ${rowsFit} of ${block.length} rows imported (mapping is full).`,
-      'warning'
-    );
-  }
-
-  const truncatedBlock = block.slice(0, rowsFit);
-  props.pastePresetBlock(truncatedBlock, targetStart);
-  props.scheduleCacheSave();
-
-  props.showToast(
-    `Preset imported: ${truncatedBlock.length} rows from rows ${startLine.value}–${endLine.value}.`,
-    'success'
+  const doc = loadedPresetDoc.value;
+  if (!doc || !canImport.value) return;
+  // A .MAP has no Annotations: the slot keeps its own
+  const result = props.importIntoSlot(
+    { document: doc, annotations: { rowComments: {}, rowColors: {}, globalComment: '' } },
+    choice({ rowComments: false, rowColors: false, globalComment: false }),
+    selectedPreset.value?.label ?? 'preset',
   );
-
-  emit('close');
+  if (result) emit('close');
 }
 
-// ─── Import preview ───────────────────────────────────────────────────────────
-const activePreview = computed<ImportPreview | null>(() => {
-  if (!loadedPresetDoc.value) return null;
-  const blockSize = endLine.value - startLine.value + 1;
-  if (blockSize <= 0) return null;
-  const { ghostRows, cutCount } = buildGhostRows(
-    loadedPresetDoc.value.rows, startLine.value, endLine.value, targetRow.value
-  );
-  return { targetIndex: targetRow.value, blockSize, ghostRows, cutCount };
-});
-
-watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
+watch(preview, (p) => emit('preview-change', p), { immediate: true });
 </script>
 
 <template>
@@ -261,7 +189,12 @@ watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
           {{ usedRowCount }} used / {{ presetRowCount }} total
         </div>
 
-        <template v-if="loadedPresetDoc">
+        <div v-if="loadedPresetDoc && wholeFile" class="whole-info">
+          The slot is empty: the whole preset comes in, all {{ presetRowCount }} rows at row 0, with its
+          name, version and variables.
+        </div>
+
+        <template v-if="loadedPresetDoc && !wholeFile">
           <!-- Source range (From file) -->
           <div class="control-row">
             <label class="control-label">From file</label>
@@ -310,7 +243,7 @@ watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
                   class="range-input"
                   :value="targetRow"
                   :min="0"
-                  :max="69"
+                  :max="LAST_ROW"
                   @change="clampTargetRow(+($event.target as HTMLInputElement).value)"
                 />
                 <div class="num-btns">
@@ -318,25 +251,25 @@ watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
                   <button class="num-btn" @click="clampTargetRow(targetRow + 1)">▾</button>
                 </div>
               </div>
-              <button class="append-btn" @click="targetRow = findAppendIndex(mappingDocument.rows)" title="Jump to first empty row">↓ Append</button>
+              <button class="append-btn" @click="clampTargetRow(appendIndex())" title="Jump to first empty row">↓ Append</button>
             </div>
           </div>
           <div v-if="selectedRangeCount > 0" class="overwrite-info">
-            Rows {{ targetRow }}–{{ Math.min(targetRow + selectedRangeCount - 1, 69) }} will be overwritten
-          </div>
-
-          <!-- Import button -->
-          <div class="import-row">
-            <button
-              class="import-btn"
-              :disabled="!canImport"
-              @click="handleImport"
-              title="Import the selected row range into the current mapping"
-            >
-              Import Block
-            </button>
+            Rows {{ targetRow }}–{{ lastTargetRow }} will be overwritten
           </div>
         </template>
+
+        <!-- Import button -->
+        <div v-if="loadedPresetDoc" class="import-row">
+          <button
+            class="import-btn"
+            :disabled="!canImport"
+            @click="handleImport"
+            :title="wholeFile ? 'Import the whole preset into the empty slot' : 'Import the selected row range into the current mapping'"
+          >
+            {{ wholeFile ? 'Import File' : 'Import Block' }}
+          </button>
+        </div>
 
         <div v-else-if="!isLoading && presets.length === 0" class="no-presets">
           No presets available.
@@ -595,6 +528,11 @@ watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
 
 .append-btn:hover {
   background-color: rgba(52, 204, 153, 0.3);
+}
+
+.whole-info {
+  color: rgba(52, 204, 153, 0.8);
+  font-size: 9px;
 }
 
 .overwrite-info {

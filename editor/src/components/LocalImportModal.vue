@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
-import {
-  buildGhostRows, getUsedRowCount, findAppendIndex,
-  type ImportPreview
-} from '../composables/usePresetImport';
-import type { Row, MappingDocument } from '@/core';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { getUsedRowCount, type ImportPreview } from '../composables/usePresetImport';
+import { useImportRange } from '../composables/useImportRange';
+import type {
+  Annotations, MappingDocument, MappingWithAnnotations, ImportChoice, ImportResult,
+} from '@/core';
 
 interface MappingDocumentLike {
   rows: Array<{ source: { type: { key: number } } }>;
@@ -12,13 +12,12 @@ interface MappingDocumentLike {
 
 const props = defineProps<{
   loadedDoc: MappingDocument;
+  loadedAnnotations: Annotations;
   fileName: string;
   mappingDocument: MappingDocumentLike;
+  slotIsEmpty: boolean;
   isLocked: boolean;
-  pastePresetBlock: (block: Row[], targetStartIndex: number) => void;
-  scheduleCacheSave: () => void;
-  showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error', duration?: number) => void;
-  applyMetadata?: (srcStart: number, srcEnd: number, targetStart: number, options: { slotName: boolean; rowComments: boolean; globalComment: boolean }) => void;
+  importIntoSlot: (from: MappingWithAnnotations, choice: ImportChoice, label: string) => ImportResult | null;
 }>();
 
 const emit = defineEmits<{
@@ -29,22 +28,18 @@ const emit = defineEmits<{
 const usedRowCount = computed(() => getUsedRowCount(props.loadedDoc));
 const rowCount = computed(() => props.loadedDoc.rows.length);
 
-const startLine = ref(0);
-const endLine = ref(0);
-const targetRow = ref(0);
+const {
+  LAST_ROW, startLine, endLine, targetRow, wholeFile, selectedRangeCount, lastTargetRow,
+  resetFor, appendIndex, clampStart, clampEnd, clampTargetRow, choice, preview,
+} = useImportRange(() => props.loadedDoc.rows, () => props.mappingDocument.rows, () => props.slotIsEmpty);
 
-// Metadata import options
-const importSlotName = ref(true);
-const importRowComments = ref(true);
+// Annotations to take along; on by default when the file has them (a .MAP has none)
+const importRowComments = ref(Object.keys(props.loadedAnnotations.rowComments).length > 0);
+const importRowColors = ref(Object.keys(props.loadedAnnotations.rowColors).length > 0);
 const importGlobalComment = ref(false);
 
 onMounted(() => {
-  const used = usedRowCount.value;
-  const appendAt = findAppendIndex(props.mappingDocument.rows);
-  startLine.value = 0;
-  // An empty slot takes the whole file, all 70 rows into row 0 (plan 0001, Decision 14)
-  endLine.value = appendAt === 0 ? rowCount.value - 1 : (used > 0 ? used - 1 : 0);
-  targetRow.value = appendAt;
+  resetFor(props.loadedDoc.rows);
   document.addEventListener('keydown', onKeyDown);
 });
 
@@ -56,91 +51,25 @@ function onKeyDown(e: KeyboardEvent): void {
   if (e.key === 'Escape') emit('close');
 }
 
-const selectedRangeCount = computed(() =>
-  endLine.value - startLine.value + 1
-);
-
-watch(() => startLine.value, (val) => {
-  if (val > endLine.value) endLine.value = val;
-  if (val >= rowCount.value) startLine.value = rowCount.value - 1;
-});
-
-watch(() => endLine.value, (val) => {
-  if (val < startLine.value) startLine.value = val;
-  // The range reaches the file's last row, empty rows included (plan 0001, Decision 14)
-  const max = rowCount.value - 1;
-  if (val > max) endLine.value = max;
-});
-
-function clampStart(val: number): void {
-  const max = rowCount.value - 1;
-  startLine.value = Math.max(0, Math.min(val, Math.min(endLine.value, max)));
-}
-
-function clampEnd(val: number): void {
-  const max = rowCount.value - 1;
-  endLine.value = Math.max(startLine.value, Math.min(val, max));
-}
-
-function clampTargetRow(val: number): void {
-  const maxStart = Math.max(0, 69 - (selectedRangeCount.value - 1));
-  targetRow.value = Math.max(0, Math.min(val, maxStart));
-}
-
 const canImport = computed(() =>
   !props.isLocked && startLine.value <= endLine.value
 );
 
 function handleImport(): void {
   if (!canImport.value) return;
-
-  const block = props.loadedDoc.rows.slice(startLine.value, endLine.value + 1) as Row[];
-  const targetStart = targetRow.value;
-  const rowsFit = Math.min(block.length, 70 - targetStart);
-
-  if (rowsFit <= 0) {
-    props.showToast('No rows imported: target position is beyond row 70.', 'warning');
-    return;
-  }
-
-  if (rowsFit < block.length) {
-    props.showToast(
-      `Block truncated: ${rowsFit} of ${block.length} rows imported (mapping is full).`,
-      'warning'
-    );
-  }
-
-  const truncatedBlock = block.slice(0, rowsFit);
-  props.pastePresetBlock(truncatedBlock, targetStart);
-
-  // Import metadata (rowComments, rowColors, globalComment, fileName, variables)
-  if (props.applyMetadata) {
-    const effectiveEnd = startLine.value + rowsFit - 1;
-    props.applyMetadata(startLine.value, effectiveEnd, targetStart, {
-      slotName: importSlotName.value,
+  const result = props.importIntoSlot(
+    { document: props.loadedDoc, annotations: props.loadedAnnotations },
+    choice({
       rowComments: importRowComments.value,
+      rowColors: importRowColors.value,
       globalComment: importGlobalComment.value,
-    });
-  }
-
-  props.scheduleCacheSave();
-  props.showToast(
-    `File imported: ${truncatedBlock.length} rows from rows ${startLine.value}–${startLine.value + rowsFit - 1}.`,
-    'success'
+    }),
+    props.fileName,
   );
-  emit('close');
+  if (result) emit('close');
 }
 
-const activePreview = computed<ImportPreview | null>(() => {
-  const blockSize = endLine.value - startLine.value + 1;
-  if (blockSize <= 0) return null;
-  const { ghostRows, cutCount } = buildGhostRows(
-    props.loadedDoc.rows, startLine.value, endLine.value, targetRow.value
-  );
-  return { targetIndex: targetRow.value, blockSize, ghostRows, cutCount };
-});
-
-watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
+watch(preview, (p) => emit('preview-change', p), { immediate: true });
 </script>
 
 <template>
@@ -154,6 +83,12 @@ watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
     <div class="lim-body">
       <div class="lim-meta">{{ usedRowCount }} used / {{ rowCount }} total</div>
 
+      <div v-if="wholeFile" class="lim-whole-info">
+        The slot is empty: the whole file comes in, all {{ rowCount }} rows at row 0, with its name,
+        version and variables.
+      </div>
+
+      <template v-else>
       <!-- Source range -->
       <div class="lim-control-row">
         <span class="lim-label">From file</span>
@@ -202,7 +137,7 @@ watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
               class="lim-range-input"
               :value="targetRow"
               :min="0"
-              :max="69"
+              :max="LAST_ROW"
               @change="clampTargetRow(+($event.target as HTMLInputElement).value)"
             />
             <div class="lim-num-btns">
@@ -212,25 +147,26 @@ watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
           </div>
           <button
             class="lim-append-btn"
-            @click="targetRow = findAppendIndex(mappingDocument.rows)"
+            @click="clampTargetRow(appendIndex())"
             title="Jump to first empty row"
           >↓ Append</button>
         </div>
       </div>
 
       <div v-if="selectedRangeCount > 0" class="lim-overwrite-info">
-        Rows {{ targetRow }}–{{ Math.min(targetRow + selectedRangeCount - 1, 69) }} will be overwritten
+        Rows {{ targetRow }}–{{ lastTargetRow }} will be overwritten
       </div>
+      </template>
 
-      <!-- Metadata import options -->
+      <!-- Annotations to take along -->
       <div class="lim-options">
-        <label class="lim-option"><input type="checkbox" v-model="importSlotName" /> Slot name</label>
         <label class="lim-option"><input type="checkbox" v-model="importRowComments" /> Row comments</label>
-        <label class="lim-option"><input type="checkbox" v-model="importGlobalComment" /> Global comment</label>
+        <label class="lim-option"><input type="checkbox" v-model="importRowColors" /> Row colours</label>
+        <label v-if="wholeFile" class="lim-option"><input type="checkbox" v-model="importGlobalComment" /> Global comment</label>
       </div>
 
       <div class="lim-action-row">
-        <button class="lim-import-btn" :disabled="!canImport" @click="handleImport">Import Block</button>
+        <button class="lim-import-btn" :disabled="!canImport" @click="handleImport">{{ wholeFile ? 'Import File' : 'Import Block' }}</button>
         <button class="lim-load-btn" @click="$emit('close')">Cancel</button>
       </div>
     </div>
@@ -408,6 +344,11 @@ watch(activePreview, (p) => emit('preview-change', p), { immediate: true });
 
 .lim-append-btn:hover {
   background-color: rgba(52, 204, 153, 0.3);
+}
+
+.lim-whole-info {
+  color: rgba(52, 204, 153, 0.8);
+  font-size: 9px;
 }
 
 .lim-overwrite-info {

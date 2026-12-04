@@ -9,6 +9,7 @@ import {
   VISU_SHADER_SELECT_FUNCTION_KEY, VISU_SHADER_FUNCTIONS_FUNCTION_KEY, VISU_MODULATORS_FUNCTION_KEY, VISU_ENVELOPES_FUNCTION_KEY, VISU_LFOS_FUNCTION_KEY,
   visuShaderSelectExtras, visuShaderFunctionsExtras, visuModulatorsExtras, visuEnvelopesExtras, visuLfosExtras,
 } from '@/core';
+import type { Annotations } from '@/core';
 import { MappingDocument, Row as MappingRow, Source, SourceType, SourceFunction, SourceExtra, DestinationType, DestinationFunction, DestinationExtra, Destination } from '@/core';
 
 import CalcSkipSourceExtra from './CalcSkipSourceExtra.vue';
@@ -43,8 +44,8 @@ import { usePanelState } from '../composables/usePanelState';
 import { useKeyboardShortcuts } from '../composables/useKeyboardShortcuts';
 import { useAutoAdvance } from '../composables/useAutoAdvance';
 import { useDocumentSerialization } from '../composables/useDocumentSerialization';
-import { useFileHandling } from '../composables/useFileHandling';
 import { loadLocalFile, type LoadedFileResult, type ImportPreview, type GhostRow } from '../composables/usePresetImport';
+import { useMappingImport } from '../composables/useMappingImport';
 import {
   SetRowColorCommand, SetRowCommentCommand,
   SetVariableValueCommand,
@@ -62,9 +63,7 @@ const importPreview = ref<ImportPreview | null>(null);
 const showLocalImportModal = ref(false);
 const localImportDoc = shallowRef<MappingDocument | null>(null);
 const localImportFileName = ref('');
-const localImportRowComments = ref<Record<number, string>>({});
-const localImportRowColors = ref<Record<number, string>>({});
-const localImportGlobalComment = ref('');
+const localImportAnnotations = shallowRef<Annotations>({ rowComments: {}, rowColors: {}, globalComment: '' });
 
 // Skip analysis composable
 const { isRowSkipped } = useSkipAnalysis(mappingDocument);
@@ -231,7 +230,6 @@ const {
   moveRowsUp,
   moveRowsDown,
   copySource,
-  pastePresetBlock,
   pasteSource,
   clearSource,
   copyDestination,
@@ -273,16 +271,18 @@ const {
   loadFromSlot
 });
 
-// File I/O (MAP/JSON loading)
-const { readFile } = useFileHandling({
-  mappingDocument,
-  rowColors,
+// Import into the active slot (LocalImportModal, PresetLibraryModal): one undo step
+const { slotIsEmpty, importIntoSlot } = useMappingImport({
+  doc,
   rowComments,
+  rowColors,
   globalComment,
-  fileInput,
-  init,
-  clearCurrentHistory,
-  showToast
+  currentlySelectedSourceTypes,
+  currentlySelectedDestinationTypes,
+  executeCommand,
+  analyze: () => runAnalysis(),
+  showToast,
+  notify: (message, type, duration) => toastNotifications.value?.show(message, type, duration),
 });
 
 // Helper function for MIDI learn source function update
@@ -561,9 +561,11 @@ async function onLocalFileSelected(file: File): Promise<void> {
   try {
     const result: LoadedFileResult = await loadLocalFile(file);
     localImportDoc.value = result.doc;
-    localImportRowComments.value = result.rowComments;
-    localImportRowColors.value = result.rowColors;
-    localImportGlobalComment.value = result.globalComment;
+    localImportAnnotations.value = {
+      rowComments: result.rowComments,
+      rowColors: result.rowColors,
+      globalComment: result.globalComment,
+    };
     localImportFileName.value = file.name;
     showPresetLibraryModal.value = false;
     showLocalImportModal.value = true;
@@ -571,80 +573,6 @@ async function onLocalFileSelected(file: File): Promise<void> {
     const msg = e instanceof Error ? e.message : String(e);
     showToast(`Failed to load "${file.name}": ${msg}`, 'error');
   }
-}
-
-function applyImportMetadata(
-  srcStart: number, srcEnd: number, targetStart: number,
-  options: { slotName: boolean; rowComments: boolean; globalComment: boolean }
-): void {
-  const loadedDoc = localImportDoc.value;
-  if (!loadedDoc) return;
-
-  // Map row comments from source range to target positions
-  if (options.rowComments) {
-    const importedComments = localImportRowComments.value;
-    for (let i = 0; i <= srcEnd - srcStart; i++) {
-      const srcIdx = srcStart + i;
-      const tgtIdx = targetStart + i;
-      if (tgtIdx >= 70) break;
-      const comment = importedComments[srcIdx];
-      if (comment) {
-        rowComments.value[tgtIdx] = comment;
-      }
-    }
-  }
-
-  // Map row colors from source range to target positions
-  const importedColors = localImportRowColors.value;
-  for (let i = 0; i <= srcEnd - srcStart; i++) {
-    const srcIdx = srcStart + i;
-    const tgtIdx = targetStart + i;
-    if (tgtIdx >= 70) break;
-    const color = importedColors[srcIdx];
-    if (color) {
-      rowColors.value.set(tgtIdx, color);
-    }
-  }
-
-  // Set global comment from imported file
-  if (options.globalComment && localImportGlobalComment.value) {
-    globalComment.value = localImportGlobalComment.value;
-  }
-
-  // Set fileName from imported file
-  if (options.slotName) {
-    const importedFileName = (loadedDoc as any).header?.fileName;
-    if (importedFileName && importedFileName !== 'DEFAULT') {
-      (mappingDocument.value as any).header.fileName = importedFileName;
-      // The 12 filename bytes as read, so saving writes them back unchanged (plan 0001, Decision 12)
-      const importedBytes: Uint8Array | null = (loadedDoc as any).header?.fileNameBytes ?? null;
-      (mappingDocument.value as any).header.fileNameBytes = importedBytes ? importedBytes.slice() : null;
-    }
-  }
-
-  // Set variables from imported file
-  const loadedVars = (loadedDoc as any).variables;
-  const currentVars = (mappingDocument.value as any).variables;
-  if (loadedVars && currentVars) {
-    for (let i = 0; i < loadedVars.length && i < currentVars.length; i++) {
-      currentVars[i].value = loadedVars[i].value;
-    }
-  }
-
-  // Import header fields (version, headerText, reserved bytes)
-  const loadedHeader = (loadedDoc as any).header;
-  const currentHeader = (mappingDocument.value as any).header;
-  if (loadedHeader && currentHeader) {
-    currentHeader.headerText = loadedHeader.headerText;
-    currentHeader.majorVersion = loadedHeader.majorVersion;
-    currentHeader.minorVersion = loadedHeader.minorVersion;
-    if (loadedHeader.reserved) {
-      currentHeader.reserved = loadedHeader.reserved.slice();
-    }
-  }
-
-  // Clear undo history after full import
-  clearCurrentHistory();
 }
 
 // Clear preview when modals are closed
@@ -733,30 +661,6 @@ function reset() {
   clearCurrentHistory(); // Clear undo history when resetting
   // Clear analysis warnings for empty document
   analyzeDocument();
-}
-
-function init() {
-  clearRowSelection();
-  for (let i = 0; i < mappingDocument.value.rows.length; i++) {
-    const row = mappingDocument.value.rows[i];
-    // Use row.index instead of i to match template lookup
-    const rowIndex = row.index;
-
-    // Only find and set types if they're not empty
-    if (row.source.type.key !== EMPTY_KEY) {
-      currentlySelectedSourceTypes.value[rowIndex] = DataModel.sourceTypes.find(x => x.key === row.source.type.key) as MappingType;
-    }
-    if (row.destination.type.key !== EMPTY_KEY) {
-      currentlySelectedDestinationTypes.value[rowIndex] = DataModel.destinationTypes.find(x => x.key === row.destination.type.key) as MappingType;
-    }
-  }
-  // Run static analysis after loading
-  runAnalysis();
-
-  // Show toast if warnings found
-  if (warningCount.value > 0) {
-    showToast(`Analysis found ${warningCount.value} warning${warningCount.value !== 1 ? 's' : ''}`, 'warning', 4000);
-  }
 }
 
 function runAnalysis(): void {
@@ -931,9 +835,9 @@ const {
   <PresetLibraryModal
     v-if="showPresetLibraryModal"
     :mapping-document="mappingDocument"
+    :slot-is-empty="slotIsEmpty"
     :is-locked="isCurrentLocked"
-    :paste-preset-block="pastePresetBlock"
-    :schedule-cache-save="scheduleCacheSave"
+    :import-into-slot="importIntoSlot"
     :show-toast="showToast"
     @close="showPresetLibraryModal = false"
     @preview-change="importPreview = $event"
@@ -943,13 +847,12 @@ const {
   <LocalImportModal
     v-if="showLocalImportModal && localImportDoc"
     :loaded-doc="localImportDoc"
+    :loaded-annotations="localImportAnnotations"
     :file-name="localImportFileName"
     :mapping-document="mappingDocument"
+    :slot-is-empty="slotIsEmpty"
     :is-locked="isCurrentLocked"
-    :paste-preset-block="pastePresetBlock"
-    :schedule-cache-save="scheduleCacheSave"
-    :show-toast="showToast"
-    :apply-metadata="applyImportMetadata"
+    :import-into-slot="importIntoSlot"
     @close="showLocalImportModal = false"
     @preview-change="importPreview = $event"
   />
