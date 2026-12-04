@@ -18,8 +18,8 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
 
-- **0002 v3.03 parity: in work.** Steps 1, 2, 3, 4 (c42d782) and 9 (4ae6264) done and checked. Frontier:
-  step 5 (nerd-ui, packed-word fields); then 6, 8, 7. No PR before step 5 (operands still write FF). For step 4: the name field to 10 characters.
+- **0002 v3.03 parity: in work.** Steps 1, 2, 3, 4 (c42d782) and 9 (4ae6264) done and checked. Step 5 done
+  (abb9751, b0236e8). Frontier: step 6 (nerd-ui); then 8, 7. Branch review after step 5 running. For step 4: the name field to 10 characters.
 
 ## On hold
 
