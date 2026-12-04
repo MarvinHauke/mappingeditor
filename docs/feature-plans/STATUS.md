@@ -11,8 +11,7 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
 - **0001 architecture**: all 4 steps built and browser-checked (2026-12-04). Branch review done:
-  5 must-fix + Decision 20 (empty slot counts variables): nerd-core (`isRowInUse`, layout sizes
-  in one place, `isEmptyMapping` with variables, "Global" in the GLOB warning), then nerd-ui
+  5 must-fix + Decision 20 (empty slot counts variables): core part done (32f88df), now nerd-ui
   (dialogs use `isRowInUse`/`ROW_COUNT`, no `70`, "First free row" not "Append"). Then a short
   browser check and the plan closes; then 0002 (ticket 07). Open check from step 3: the debug
   line for an old-form slot was seen only in the code (`useMappingCache.ts:168`).
@@ -74,6 +73,9 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
   `core/references.ts` with 0002/0010 (nerd-reviewer, 0001 step 4).
 - [needs-triage] The header text ("NerdSEQ Mapping") is written as text + `00`, not from the bytes as
   read; all 8 examples come out the same. Strictly kept bytes would need `headerTextBytes`. Low.
+- [needs-triage] GLOB destination functions 14–19 (scope inputs, fill pattern; Appendix A ~l.557)
+  are missing from the tables; a known GLOB function's extra shows "E?K / Unknown Extra K" instead
+  of a value label. Plan 0002 (nerd-core, 0001 branch-review fix 32f88df).
 - [needs-triage] A value the tables don't know (FIVE row 16, ENV function 9) shows an empty field in
   the table, not a label like `F?9`; the value is kept and saved. For 0002 / 0004.
 - [needs-triage] FIVE.MAP reads with "Unknown destination function 9 for destination base 4" (ENV):
