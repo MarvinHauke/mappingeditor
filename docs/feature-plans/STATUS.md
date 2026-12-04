@@ -64,7 +64,10 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
   cell colour"). The editor has 8 and saves `rgba(…)` strings in the JSON. Needed: the device's
   actual RGB values (a screenshot of the device or XOR); proposal: save the colour number 0–15
   instead of a CSS string, with plan 0009 (JSON shape).
-- [needs-triage] Row numbers are formatted as hex in 4 files; one helper. Named base constants in
+- [needs-triage] Row numbers: the import dialogs, toasts and undo descriptions show decimal rows, the
+  core's warnings hex (GLOSSARY: `00`–`45`). One helper, hex everywhere. A core `cloneMapping`
+  instead of copying through `importMapping` (nerd-reviewer, 0001 step 4).
+- [needs-triage] Row numbers are formatted as hex in 5 files; one helper. Named base constants in
   `core/references.ts` with 0002/0010 (nerd-reviewer, 0001 step 4).
 - [needs-triage] The header text ("NerdSEQ Mapping") is written as text + `00`, not from the bytes as
   read; all 8 examples come out the same. Strictly kept bytes would need `headerTextBytes`. Low.

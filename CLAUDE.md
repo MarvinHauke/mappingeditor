@@ -35,7 +35,7 @@ editor/src/
 ├── core/                # The core: NerdSEQ knowledge, plain TypeScript (see "The core")
 ├── components/          # Vue components
 ├── composables/         # Vue 3 Composition API composables
-├── modules/             # Not yet moved to the core: app entry (formatters.ts is a shim until 0001 step 4 ends)
+├── modules/             # App entry (main.ts)
 ├── services/            # Business logic services
 ├── constants/           # Shared constants (colors, MIDI)
 └── assets/              # Static assets (styles, images, fonts)
@@ -44,7 +44,7 @@ editor/src/
 ### Core Data Flow
 
 ```
-.MAP/.JSON file → Parsers → MappingDocument → Vue UI → Formatters → Export
+.MAP/.JSON file → readMap/readJson → MappingDocument + Annotations → Vue UI → writeMap/writeJson/toHtml/toMarkdown → download
 ```
 
 ### The core (`editor/src/core/`, plan 0001)
