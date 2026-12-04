@@ -56,7 +56,7 @@ describe('readMap: unknown values survive', () => {
     new DataView(bytes.buffer).setUint16(70, 0x0099, true); // row 0, word 0 (source base)
     const { document, warnings } = readMap(bytes);
     expect(document.rows[0].source.type.key).toBe(0x99);
-    expect(warnings.join('\n')).toMatch(/source type 153/);
+    expect(warnings.join('\n')).toMatch(/source base 153/);
   });
 
   it('starts each read with no warnings, even after a read with warnings', () => {
