@@ -3,7 +3,7 @@
 
 import { SOURCE_BASES, DESTINATION_BASES } from './tables/generated/tables.js';
 import type { TableBase, TableEntry, TableExtras, Packing, RangeRule } from './tables/types.js';
-import { isV303OrLater } from './mapLayout.js';
+import { isV303OrLater, EMPTY_KEY as EMPTY } from './mapLayout.js';
 
 export type Side = 'source' | 'destination';
 export type FieldName = 'base' | 'function' | 'extra';
@@ -57,7 +57,6 @@ export type Choices =
   | { kind: 'range'; min: number; max: number; entries: Entry[] }
   | { kind: 'packed'; packing: Packing; parts: Choices[] };
 
-const EMPTY = 0xffff;
 const LETTERS = 'ABCDEFGHIJKLMNOP';
 const hex = (n: number, width: number) => n.toString(16).toUpperCase().padStart(width, '0');
 

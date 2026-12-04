@@ -3,9 +3,8 @@
 import { MappingDocument, Header, Row, Source, Destination, DestinationExtra, Variable } from './documentModel.js'
 import type { Annotations } from './annotations.js'
 import { referencesOf } from './references.js'
-import { ROW_COUNT, isV303OrLater } from './mapLayout.js'
+import { ROW_COUNT, EMPTY_KEY, isV303OrLater } from './mapLayout.js'
 import { describeTriplet, convertOldI2cExtra } from './lookup.js'
-import { EMPTY_KEY } from './dataModel.js'
 
 /** A mapping (what a .MAP holds) together with its Annotations. */
 export interface MappingWithAnnotations {

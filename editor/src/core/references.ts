@@ -2,7 +2,7 @@
 // Used by the import to warn about them; the variable merge (plan 0010) will use the same list.
 
 import type { Row } from './documentModel.js'
-import { ROW_COUNT, VARIABLE_COUNT } from './mapLayout.js'
+import { ROW_COUNT, VARIABLE_COUNT, EMPTY_KEY } from './mapLayout.js'
 
 export interface RowReferences {
   /** Variables used, 0-15 for A-P, sorted, no repeats. */
@@ -22,7 +22,7 @@ export function referencesOf(row: Row): RowReferences {
   }
   // CALC / SKIP operands: two bytes, 10-25 variables A-P, 26-95 rows 0-69
   const operands = (word: number) => {
-    if (word === 0xffff) return
+    if (word === EMPTY_KEY) return
     field(word >> 8, 10)
     field(word & 0xff, 10)
   }

@@ -51,6 +51,15 @@ describe('layer guard', () => {
     expect(offences).toEqual([]);
   });
 
+  // Plan 0002 step 7 deletes dataModel.ts: until then only the front door re-exports it for the app.
+  it('no core file imports the old tables (dataModel.ts) except the front door', () => {
+    const allowed = ['dataModel.ts', 'index.ts', 'layerGuard.test.ts'];
+    const users = coreFiles(CORE_DIR).filter((f) => !allowed.includes(relative(CORE_DIR, f)))
+      .filter((file) => importsOf(readFileSync(file, 'utf8')).some((spec) => /(^|\/)dataModel(\.js|\.ts)?$/.test(spec)))
+      .map((f) => relative(CORE_DIR, f));
+    expect(users).toEqual([]);
+  });
+
   // The guard itself: these must be caught, or the test above proves nothing.
   const fake = join(CORE_DIR, 'some.ts');
   it.each([
