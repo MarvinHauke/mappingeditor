@@ -39,11 +39,12 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 - [needs-info] Which characters does the NerdSEQ allow in a mapping name? The writer encodes UTF-8
   and cuts at 11 bytes, so "MÜLL" can split a character. Proposal (nerd-reviewer): allow only
   `0x20`–`0x7E`, throw an error naming the character; the user can check the device's name editor.
+  The name field takes at most 11 characters (e5abd21), but counts characters, not bytes; a name
+  arriving another way (JSON `filename`, local import) isn't limited and shows whole until a reload
+  cuts it. Idea (nerd-reviewer): one core helper `fitFileName(name)` used by the field and the
+  loaders, once the allowed characters are known.
 - [needs-triage] `.MAP` → JSON → `.MAP` is byte-identical only when the filename is padded as the
   device pads it (all 8 examples are): JSON has no field for the 12 filename bytes (0001 Decision 17).
-- [ready-for-agent] The file-name field in `SelectionToolbar.vue` takes more than 11 characters; a
-  slot keeps what a `.MAP` keeps, so a longer name comes back cut after a reload. `maxlength="11"`
-  (architect, 2026-12-04). nerd-ui.
 - [needs-triage] Opening a `.MAP` through the import dialog keeps the previous global comment, even
   with "Global comment" ticked (`EditorApp.vue:610` takes it only when the file has one). Settle
   with step 4's import questions.
