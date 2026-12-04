@@ -19,7 +19,8 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
 
 - **0002 v3.03 parity: in work.** Steps 1, 2, 3, 4 (c42d782) and 9 (4ae6264) done and checked. Step 5 done
-  (abb9751, b0236e8). Frontier: step 6 (nerd-ui); then 8, 7. Branch review after step 5 running. For step 4: the name field to 10 characters.
+  (abb9751, b0236e8). Branch review after 5 done: steps 5a/5b added (Decisions
+  30–32). Frontier: 5a (nerd-core) ∥ 6 (nerd-ui); then 5b, 8, 7a, 7b. For step 4: the name field to 10 characters.
 
 ## On hold
 
