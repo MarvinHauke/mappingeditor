@@ -38,6 +38,24 @@ export function useMappingImport(options: UseMappingImportOptions) {
   } = options;
   const { addEntry } = useWarningLog();
 
+  /**
+   * What the core reported about a file, visible: one log entry with the warnings as children
+   * and one toast (`title` e.g. "Opened FIVE.MAP"). Unknown values and a partial file (Decision 19).
+   */
+  function reportWarnings(title: string, warnings: string[]): void {
+    if (warnings.length === 0) return;
+    addEntry({
+      type: 'warning',
+      source: 'system',
+      message: `${title}: ${warnings.length} warning${warnings.length === 1 ? '' : 's'}`,
+      children: warnings.map((message) => ({ type: 'warning' as const, message })),
+    });
+    notify(
+      warnings.length === 1 ? `${title}: ${warnings[0]}` : `${title}: ${warnings.length} warnings, see the log.`,
+      'warning', 8000,
+    );
+  }
+
   /** "Empty slot" (GLOSSARY): no row in use; the dialogs then offer the whole-file import. */
   const slotIsEmpty = computed(() => isEmptyMapping(doc()));
 
@@ -121,22 +139,9 @@ export function useMappingImport(options: UseMappingImportOptions) {
         : `File imported: ${affected.length} rows from rows ${choice.first}–${choice.first + affected.length - 1}.`,
       'success',
     );
-    if (result.warnings.length > 0) {
-      addEntry({
-        type: 'warning',
-        source: 'system',
-        message: `Import ${label}: ${result.warnings.length} warning${result.warnings.length === 1 ? '' : 's'}`,
-        children: result.warnings.map((message) => ({ type: 'warning' as const, message })),
-      });
-      notify(
-        result.warnings.length === 1
-          ? result.warnings[0]
-          : `Import: ${result.warnings.length} warnings, see the log.`,
-        'warning', 8000,
-      );
-    }
+    reportWarnings(`Import ${label}`, result.warnings);
     return result;
   }
 
-  return { slotIsEmpty, importIntoSlot };
+  return { slotIsEmpty, importIntoSlot, reportWarnings };
 }

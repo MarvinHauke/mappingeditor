@@ -41,32 +41,6 @@ export function captureRowWords(row: MappingRow): RowWords {
   return { unused1: row.unused1, unused2: row.unused2, unused3: row.unused3, unused4: row.unused4 };
 }
 
-/**
- * A row of an imported file as a paste snapshot for `targetIndex`: all 10 words (plan 0001,
- * Decision 12), no comment (comments come with the import metadata).
- */
-export function importRowSnapshot(row: MappingRow, targetIndex: number): RowSnapshot {
-  const src = row.source;
-  const dst = row.destination;
-  return {
-    rowIndex: targetIndex,
-    source: {
-      typeKey: src.type.key, typeAbbr: src.type.abbr, typeDesc: src.type.description,
-      funcKey: src.function.key, funcAbbr: src.function.abbr, funcDesc: src.function.description,
-      extraKey: src.extra.keyOrValue, extraAbbr: src.extra.abbr, extraDesc: src.extra.description,
-      selectedTypeKey: src.type.key
-    },
-    destination: {
-      typeKey: dst.type.key, typeAbbr: dst.type.abbr, typeDesc: dst.type.description,
-      funcKey: dst.function.key, funcAbbr: dst.function.abbr, funcDesc: dst.function.description,
-      extraKey: dst.extra.keyOrValue, extraAbbr: dst.extra.abbr, extraDesc: dst.extra.description,
-      selectedTypeKey: dst.type.key
-    },
-    comment: null,
-    words: captureRowWords(row)
-  };
-}
-
 export function captureSourceSnapshot(row: MappingRow, selectedSourceTypes: MappingType[]): SourceSnapshot {
   return {
     typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,

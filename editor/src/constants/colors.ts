@@ -9,7 +9,7 @@ export interface ColorDefinition {
 
 /**
  * Available row highlight colors with their RGBA values.
- * Used by MultiSelectionToolbar for the color picker UI.
+ * Used by SelectionToolbar for the color picker UI.
  */
 export const ROW_COLORS: ColorDefinition[] = [
   { name: 'red', value: 'rgba(220, 53, 69, 0.35)' },
