@@ -36,7 +36,7 @@ editor/src/
 ├── core/                # The core: NerdSEQ knowledge, plain TypeScript (see "The core")
 ├── components/          # Vue components
 ├── composables/         # Vue 3 Composition API composables
-├── modules/             # Not yet moved to the core: JSON reader, formatters, app entry
+├── modules/             # Not yet moved to the core: HTML/Markdown formatters, app entry
 ├── services/            # Business logic services
 ├── constants/           # Shared constants (colors, MIDI)
 └── assets/              # Static assets (styles, images, fonts)
@@ -69,9 +69,13 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 - **core/dataModel.ts**: Lookup tables for all source types (0-14: CV, Trigger, Track, Automator, Envelope, MIDI, MIDI CC, NRPN, I2C, Variable, Calc, Skip, Global, External, Control) and destination types (0-16: CV, Trigger, Track, Automator, Envelope, MIDI CC, I2C, Audio, SetVar, RandomRange, Global, CV16, Table, MIDI, Dual, Skip, Visu).
 
-- **core/parsers.ts**: `MappingDocumentParser` handles the 1502-byte binary .MAP format (70-byte header, 1400 bytes for 70 rows × 10 uint16 values each, 32 bytes for 16 variables). All values are Little Endian. `0xFFFF` (65535) represents empty/unused fields.
+- **core/parsers.ts**: the `.MAP` reader behind `readMap` (internal `MappingDocumentParser`) for the 1502-byte binary .MAP format (70-byte header, 1400 bytes for 70 rows × 10 uint16 values each, 32 bytes for 16 variables). All values are Little Endian. `0xFFFF` (65535) represents empty/unused fields.
 
-- **modules/formatters.ts**: Export to JSON, HTML, Markdown, and binary .MAP blob.
+- **core/mapWriter.ts** / **core/mapLayout.ts**: `writeMap` (plain bytes; the app wraps them for the download) and the `.MAP` layout sizes, defined once.
+
+- **core/jsonFormat.ts**: `readJson` → `{ document, annotations, warnings }` and `writeJson(document, annotations)`; the JSON shape lives in one place (`toJsonObject` / `fromJsonObject`); the schema check (Ajv) is in `core/jsonSchema.ts`. `Annotations` = row comments, row colours, global comment (plain records), never in a `.MAP`.
+
+- **modules/formatters.ts**: Export to HTML and Markdown (moves to the core in plan 0001 step 4).
 
 ### UI Components (`editor/src/components/`)
 

@@ -11,8 +11,9 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
 - **0001 architecture**: steps 1–2 done (browser checks passed 2026-12-04). Next: step 3 "JSON
-  and Annotations" — **nerd-core working on it (2026-12-04)**: part A review cleanup, part B JSON
-  + Annotations; then nerd-ui on the slots (Decision 15). Import as a core
+  and Annotations" — core part done (15c1756 part A, 7744519 part B, reviewed); next nerd-ui on
+  the slots and moving the global comment off `MappingDocument` (Decisions 15, 17), then the
+  browser check of the whole step. Import as a core
   function moved to step 4 (Decision 16); **open for the user before step 4:** does a block import
   take header + variables, and should an import clear undo (plan 0001 "Open questions")?
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
@@ -40,6 +41,8 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 - [needs-info] Which characters does the NerdSEQ allow in a mapping name? The writer encodes UTF-8
   and cuts at 11 bytes, so "MÜLL" can split a character. Proposal (nerd-reviewer): allow only
   `0x20`–`0x7E`, throw an error naming the character; the user can check the device's name editor.
+- [needs-triage] `.MAP` → JSON → `.MAP` is byte-identical only when the filename is padded as the
+  device pads it (all 8 examples are): JSON has no field for the 12 filename bytes (0001 Decision 17).
 - [needs-triage] The header text ("NerdSEQ Mapping") is written as text + `00`, not from the bytes as
   read; all 8 examples come out the same. Strictly kept bytes would need `headerTextBytes`. Low.
 - [needs-triage] A value the tables don't know (FIVE row 16, ENV function 9) shows an empty field in
@@ -140,11 +143,7 @@ Findings planned into steps 3 and 4 are in the plan; these are left, all judgeme
 - **Two row-value displays.** RowCommentSection's value monitor and VariableMonitor's Rows section.
 - **`EMPTY_KEY = 65535` defined four times**: core `dataModel`, core `documentModel`,
   `useVariableUsage.ts`, `VariableMonitor.vue` (nerd-core, 0001 step 1).
-- **JSON read two ways**: `MappingDocumentParser.parseJson` (via `jsonParser.ts`, preset/import
-  dialogs) and `useFileHandling.ts` with its own Ajv check and `MappingDocumentLike` type. Step 3 of
-  0001 makes it one.
-- **The empty source/destination triplet** is built by hand in `RowParser`, `parseJson` and the
-  commands.
+- **The empty source/destination triplet** is built by hand in `RowParser` and the commands.
 - **Dead components** (not imported anywhere): `OpenFileModal.vue` (EditorApp uses
   `PresetLibraryModal` + `LocalImportModal` since 16d5591), `MultiSelectionToolbar.vue` (only named in
   a comment in `constants/colors.ts`), `GlobalDocumentationPanel.vue`.
