@@ -109,6 +109,10 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
 
 ## Backlog
 
+- The static analyzer's rules (read before write, definition order after a row move, destination
+  conflicts) into the core, on referencesOf / operandOf, with front-door tests (from plan 0002
+  step 5b, 2026-12-04: they stay app-side there).
+
 Open items from the old `docs/FEATURE_PLAN.md`, `docs/REFACTORING_PLAN.md` and
 `docs/EditorApp_modules.md` (deleted 2026-12-02; read them in git history before `dev`'s fold commit).
 Items a reserved plan will settle name it.
