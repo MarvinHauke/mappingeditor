@@ -172,6 +172,17 @@ export function convertOldI2cExtra(value: number, version: Version): number | nu
 }
 const OLD_FORM_I2C_ADDRESS = 0x31;
 
+/**
+ * The I2C address a newly set I2C destination extra gets (Appendix A, DST 6 extras note): 0x41 for
+ * AESC/BESC (functions 8-9), 0x31 otherwise. No version: an edit always writes the packed form
+ * (Decision 5), and the device converts only a high byte of 00, so a packed 31pp is address 31 everywhere.
+ */
+export function defaultI2cAddress(fn: number): number {
+  return fn === 8 || fn === 9 ? ESCO_I2C_ADDRESS : DEFAULT_I2C_ADDRESS;
+}
+const DEFAULT_I2C_ADDRESS = 0x31;
+const ESCO_I2C_ADDRESS = 0x41;
+
 // I2C: Appendix A lines 1787-1790 and Decision 16; MIDI CC event word: lines 1366-1373. Names written here.
 function describePacked(packing: Packing, value: number, version: Version): FieldMeaning {
   if (packing === 'operands') {
