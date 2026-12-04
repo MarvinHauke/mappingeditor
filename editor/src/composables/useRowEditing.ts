@@ -20,7 +20,7 @@ import {
   MappingDocument, Row as MappingRow, SourceExtra, DestinationExtra,
 } from '@/core';
 import * as formatters from '../modules/formatters';
-import { writeMap } from '@/core';
+import { writeMap, writeJson } from '@/core';
 import {
   SetSourceCommand, SetDestinationCommand,
   type SourceSnapshot, type DestinationSnapshot,
@@ -435,20 +435,17 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   function downloadJson(): void {
-    const metadata: formatters.EditorMetadata = {};
-
-    if (rowColors.value.size > 0) {
-      metadata.rowColors = {};
-      rowColors.value.forEach((color, index) => {
-        metadata.rowColors![index] = color;
+    let output: string;
+    try {
+      output = writeJson(mappingDocument.value as MappingDocument, {
+        rowComments: rowComments.value,
+        rowColors: Object.fromEntries(rowColors.value),
+        globalComment: mappingDocument.value.globalComment ?? '',
       });
+    } catch (error) {
+      showToast(`JSON file not saved: ${error instanceof Error ? error.message : String(error)}`, 'error', 6000);
+      return;
     }
-
-    if (Object.keys(rowComments.value).length > 0) {
-      metadata.rowComments = rowComments.value;
-    }
-
-    const output = formatters.toJson(mappingDocument.value as MappingDocument, metadata);
     const blob = new Blob([output], { type: 'application/json' });
     downloadFile(blob, `${mappingDocument.value.header.fileName}.json`);
     showToast('Exported to JSON successfully', 'success', 3000);
