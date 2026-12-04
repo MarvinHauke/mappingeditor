@@ -144,6 +144,23 @@ export function controllerOptions(triplet: Triplet, version: Version): FieldOpti
   return withCurrent(list, 'destination', 'extra', triplet, version);
 }
 
+/** A row field holding a value the device doesn't have (Decision 12: the MIDI CC destination's LRN). */
+export interface EditorOnlyField { rowIndex: number; side: Side; label: string }
+
+/** The fields of a mapping set to an editor-only value, for the warning on .MAP save. */
+export function editorOnlyFields(rows: { index: number; source: Triplet; destination: Triplet }[], version: Version): EditorOnlyField[] {
+  const found: EditorOnlyField[] = [];
+  for (const row of rows) {
+    for (const side of ['source', 'destination'] as const) {
+      const m = describeTriplet(side, row[side], version);
+      for (const field of [m.base, m.function, m.extra]) {
+        if (field.editorOnly) found.push({ rowIndex: row.index, side, label: field.label });
+      }
+    }
+  }
+  return found;
+}
+
 /**
  * The labels the row model stores for a triplet, from the lookup, so a row edited in the app reads
  * as the same row loaded from a file (an empty field keeps the editor's `----`, as the reader does).
