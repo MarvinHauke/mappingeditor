@@ -111,15 +111,19 @@ function describeExtra(side: Side, base: TableBase | undefined, t: Triplet, vers
     // The device ignores it and clamps it on the next edit (Appendix A, "A note on the extras")
     return { ...unknown('extra', value), note: 'Not used by ' + fnEntry.label + '; kept as read' };
   }
+  // The device keeps it and clamps it on the next edit (Decision 19)
+  const outOfRange = (): FieldMeaning => fnEntry
+    ? { ...unknown('extra', value), note: 'Out of range for ' + fnEntry.label + '; kept until edited' }
+    : unknown('extra', value);
   switch (x.kind) {
     case 'list': {
       const e = x.entries.find((e) => e.value === value);
-      return e ? known(e) : unknown('extra', value);
+      return e ? known(e) : outOfRange();
     }
     case 'range': {
       const e = x.entries.find((e) => e.value === value);
       if (e) return known(e);
-      return value >= x.min && value <= x.max ? known(rangeEntry(x.rule, value)) : unknown('extra', value);
+      return value >= x.min && value <= x.max ? known(rangeEntry(x.rule, value)) : outOfRange();
     }
     case 'packed':
       return describePacked(x.packing, value, version);
