@@ -31,6 +31,10 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
 
 ## Small items
 
+- [needs-info] On the device: a MIDI source row (base MIDI) with a per-note extra, e.g. note on/off C3,
+  then LRN and play E3: does the extra become note on/off E3? And with extra `GATE`, does only the
+  channel change? (0002 Decision 33.)
+
 - [needs-info] For the user / release notes: mappings saved by older editor versions with a MIDI CC
   destination NRPN number are read by the NerdSEQ one lower than the old editor showed (it wrote
   127 + n, the device reads 128 + n; 0002 Decision 29). The editor now shows what the device reads.
