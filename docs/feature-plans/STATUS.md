@@ -20,8 +20,8 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
 
 - **0002 v3.03 parity: in work.** Steps 1, 2, 3, 4 (c42d782) and 9 (4ae6264) done and checked. Step 5 done
   (abb9751, b0236e8). Branch review after 5 done: steps 5a/5b added (Decisions
-  30–32). Step 6 done (e2fca61). In work: 5a (nerd-core, plus the extra-fit
-  rule for step 8) ∥ 8 (nerd-ui); then 5b, 7a, 7b. For step 4: the name field to 10 characters.
+  30–32). Step 6 done (e2fca61). 5a done (fc9f3a9). In work: 8 (nerd-ui); then
+  5b, 7a, 7b. For step 4: the name field to 10 characters.
 
 ## On hold
 
