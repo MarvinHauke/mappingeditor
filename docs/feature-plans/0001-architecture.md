@@ -217,6 +217,18 @@ The first step moves only the mapping and the file formats; the rest moves later
     example file. Waits for the two questions under "Open questions"; its options are part of the
     core's front door and go to the user before nerd-core builds it.
 
+17. **JSON in the core** (user, 2026-12-04, nerd-core's step 3 proposal): the front door gets
+    `Annotations { rowComments, rowColors, globalComment }` (plain records, no `Map`),
+    `readJson(text)` → `{ document, annotations, warnings }` (throws an error naming the field on bad
+    JSON or a failed schema check) and `writeJson(document, annotations)` in today's shape;
+    `MappingDocumentParser` leaves the front door. The global comment moves into the Annotations and
+    off `MappingDocument` within step 3. Reading JSON keeps unknown values with a warning, through the
+    same row decoder as `readMap` (Decision 5). No JSON field for the 12 filename bytes: a name not
+    padded as the device pads it comes back device-padded after `.MAP` → JSON → `.MAP`. The user
+    prefers moving our JSON to XOR's project-JSON names (`sourceBase` … `specials`,
+    `mappingVariable`) over fields of our own; keeping JSON from older editor versions readable is
+    not needed. That move is its own plan; the core keeps the JSON shape in one place for it.
+
 ## Open questions
 
 The test seam was confirmed in `/to-spec` (user, 2026-12-03): one seam, the core's front door.

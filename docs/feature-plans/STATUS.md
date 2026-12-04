@@ -52,6 +52,10 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 - [needs-triage] Log source `'reference'` is declared and has an "R" filter in LogMonitor, but nothing
   logs with it: wire `rowReferenceService` warnings through `useWarningLog`, or drop source and button.
 
+- [needs-triage] Move our JSON to XOR's project-JSON names (user, 2026-12-04, Decision 17 of 0001);
+  JSON from older editor versions need not stay readable. XOR's rows have no words 6–8, no filename
+  or header bytes 30–69 and no Annotations: where those go needs a grill. Own plan or 0002.
+
 ## Backlog
 
 Open items from the old `docs/FEATURE_PLAN.md`, `docs/REFACTORING_PLAN.md` and
