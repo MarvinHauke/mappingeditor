@@ -60,3 +60,15 @@ describe('toHtml: BOUNCE1', () => {
     expect(html.match(/<tr><td>Variable [A-P]: <\/td><td>\d+<\/td><\/tr>/g)).toHaveLength(16);
   });
 });
+
+describe('text exports say base, as XOR does (plan 0002, Decision 14)', () => {
+  it('Markdown: Source Base / Destination Base', () => {
+    expect(toMarkdown(bounce(), none)).toContain('| Index | Source Base | Source Function | Source Extra | Destination Base | Destination Function | Destination Extra | Row Comment |');
+  });
+  it('HTML: Source Base / Destination Base', () => {
+    const html = toHtml(bounce(), false);
+    expect(html).toContain('<th>Source Base </th>');
+    expect(html).toContain('<th>Destination Base </th>');
+    expect(html).not.toMatch(/Type </);
+  });
+});

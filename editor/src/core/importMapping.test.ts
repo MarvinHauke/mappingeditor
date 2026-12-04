@@ -222,3 +222,47 @@ describe('isEmptyMapping: no row in use and all variables 0 (Decision 20)', () =
     expect(isEmptyMapping(readMap(bytes).document)).toBe(false);
   });
 });
+
+describe('importMapping: old-form I2C in a block import (plan 0002, Decision 17 as corrected)', () => {
+  const i2cWord = (doc: MappingDocument, row: number) => doc.rows[row].destination.extra.keyOrValue;
+  const NOTE = 'Row 02: I2C extra 0005 → 3105, as the NerdSEQ converts files below 3.03';
+
+  it.each(['device-tests/OLDV22.MAP', 'device-tests/OLDV30.MAP'])('%s rows into a new mapping: 0005 → 3105, listed', (name) => {
+    const result = importMapping(empty(), mapping(bytesOf(name)), block(0, 69, 0));
+    expect(i2cWord(result.document, 2)).toBe(0x3105);
+    expect(result.document.rows[2].destination.extra.abbr).toBe('31|05');
+    expect(i2cWord(result.document, 3)).toBe(0x3105);
+    expect(result.warnings).toContain(NOTE);
+    expect(result.warnings.filter((w) => /I2C/.test(w))).toEqual([NOTE]);
+    expect(writeMap(result.document)[70 + 2 * 20 + 10]).toBe(0x05);
+    expect(writeMap(result.document)[70 + 2 * 20 + 11]).toBe(0x31);
+  });
+
+  it('lists the converted row at its new place', () => {
+    const result = importMapping(empty(), mapping(bytesOf('device-tests/OLDV22.MAP')), block(2, 2, 40));
+    expect(i2cWord(result.document, 40)).toBe(0x3105);
+    expect(result.warnings).toContain('Row 28: I2C extra 0005 → 3105, as the NerdSEQ converts files below 3.03');
+  });
+
+  it('NEWV33 rows: unchanged, no warning', () => {
+    const result = importMapping(empty(), mapping(bytesOf('device-tests/NEWV33.MAP')), block(0, 69, 0));
+    expect(i2cWord(result.document, 2)).toBe(0x0005);
+    expect(result.document.rows[2].destination.extra.abbr).toBe('00|05');
+    expect(result.warnings.filter((w) => /I2C/.test(w))).toEqual([]);
+  });
+
+  it('a block from a file below 3.03 into a mapping below 3.03: unchanged', () => {
+    const into = mapping(bytesOf('FIVE.MAP')); // version 3.00
+    const result = importMapping(into, mapping(bytesOf('device-tests/OLDV22.MAP')), block(2, 2, 2));
+    expect(i2cWord(result.document, 2)).toBe(0x0005);
+    expect(result.warnings.filter((w) => /I2C/.test(w))).toEqual([]);
+  });
+
+  it.each(['device-tests/OLDV22.MAP', 'device-tests/OLDV30.MAP', 'device-tests/NEWV33.MAP', 'EMPTY303.MAP', 'TEST303.MAP'])(
+    'a whole-file import of %s keeps version and bytes', (name) => {
+      const original = bytesOf(name);
+      const result = importMapping(empty(), mapping(original), WHOLE);
+      expect(writeMap(result.document)).toEqual(original);
+      expect(result.warnings).toEqual([]);
+    });
+});
