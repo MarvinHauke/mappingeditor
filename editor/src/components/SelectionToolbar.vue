@@ -206,6 +206,7 @@ function onExpandedChange(expanded: boolean): void {
             <input
               type="text"
               class="filename-input"
+              maxlength="11"
               :value="fileName"
               :disabled="isLocked"
               :class="{ 'input-locked': isLocked }"
