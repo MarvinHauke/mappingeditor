@@ -108,7 +108,6 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **MidiCcDestinationExtra.vue**: MIDI CC destination parameters.
 - **SkipDestinationExtra.vue**: Skip destination parameters.
 - **VariableDestinationExtra.vue**: Variable destination parameters.
-- **VisuDestinationExtra.vue**: Visualization destination parameters.
 
 ### Composables (`editor/src/composables/`)
 
