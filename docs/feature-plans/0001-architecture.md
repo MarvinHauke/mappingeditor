@@ -290,7 +290,10 @@ here.
    the branch review: the range logic shared by `LocalImportModal` and `PresetLibraryModal` (no
    hard-coded `69`), "empty slot" means no row in use (not only no source), a file named `DEFAULT`
    brings its filename bytes too (Decision 12), the header copied by one core helper instead of
-   field by field in `EditorApp.vue`. Checks: a test
+   field by field in `EditorApp.vue`. Decision 18: a block import takes rows only (never name or
+   version), is one undo step, and until 0010 leaves the variables alone with a warning when the
+   imported rows use variables (0010 Decision 6); a whole-file import into an empty slot takes all
+   70 rows and the 16 variables. The dead `useFileHandling.readFile` goes. Checks: a test
    per export on one example file; import → `writeMap` byte-identical for every example file.
    Browser: HTML and Markdown export as before; the import dialogs as in step 2's check. Done: —
 
