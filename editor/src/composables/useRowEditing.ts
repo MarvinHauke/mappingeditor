@@ -19,7 +19,7 @@ import {
   type SourceSnapshot, type DestinationSnapshot,
   type Command,
 } from '../commands';
-import { tripletLabels } from './fieldChoices';
+import { tripletLabels, editorOnlyFields } from './fieldChoices';
 
 // ---------------------------------------------------------------------------
 // Options interface
@@ -329,6 +329,25 @@ export function useRowEditing(options: UseRowEditingOptions) {
     const blob = new Blob([bytes], { type: 'application/octet-stream' });
     downloadFile(blob, `${mappingDocument.value.header.fileName}.map`);
     showToast('Downloaded MAP file successfully', 'success', 3000);
+    warnEditorOnly();
+  }
+
+  /**
+   * Warns (toast + log) about rows still set to a value only the editor has, the MIDI CC
+   * destination's LRN (plan 0002, Decision 12). The file is saved as it is, bytes kept.
+   */
+  function warnEditorOnly(): void {
+    const rows = doc().rows.map((row) => ({
+      index: row.index,
+      source: { base: row.source.type.key, function: row.source.function.key, extra: row.source.extra.keyOrValue },
+      destination: { base: row.destination.type.key, function: row.destination.function.key, extra: row.destination.extra.keyOrValue },
+    }));
+    const hexRow = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
+    // Only the MIDI CC destination's LRN is editor-only today (Decision 12), hence the wording
+    const fields = editorOnlyFields(rows, version());
+    if (fields.length === 0) return;
+    const where = (fields.length === 1 ? 'Row ' : 'Rows ') + fields.map((f) => hexRow(f.rowIndex)).join(', ');
+    showToast(`${where}: MIDI CC destination is still on LRN, which the NerdSEQ doesn't have; finish the learn or pick a channel`, 'warning', 8000);
   }
 
   // -------------------------------------------------------------------------

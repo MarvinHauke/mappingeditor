@@ -26,7 +26,7 @@ const nrpnValue = ref<number>(isNrpnWord(props.modelValue.keyOrValue) ? props.mo
 // Follow the row when it changes from outside (undo, paste)
 watch(() => props.modelValue.keyOrValue, (v) => {
     if (isNrpnWord(v)) { showNrpn.value = true; nrpnValue.value = v - NRPN_OFFSET; }
-    else if (v !== EMPTY_KEY) showNrpn.value = false;
+    else showNrpn.value = false;
 });
 
 function checkChanged(event: Event) {
