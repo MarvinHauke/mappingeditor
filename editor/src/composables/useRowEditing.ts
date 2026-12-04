@@ -1,5 +1,5 @@
 /**
- * Composable for row field editing: source/destination type, function, and extra
+ * Composable for row field editing: source/destination base, function, and extra
  * selection handlers with debounced undo coalescing, plus document download helpers.
  *
  * Extracted from EditorApp.vue to keep the main component focused on orchestration.
@@ -7,14 +7,8 @@
 
 import { ref, type Ref } from 'vue';
 import {
-  DataModel, type MappingTuple, type MappingType,
-  EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION,
-  keyboardSourceExtras, segaGamepadSourceExtras, nerdseqButtonsSourceExtras,
-  globalButtonsDestinationExtras, globalModesDestinationExtras, globalScreensDestinationExtras,
-  VAR_SOURCE_TYPE_KEY,
-  visuShaderSelectExtras, visuShaderFunctionsExtras, visuModulatorsExtras,
-  visuEnvelopesExtras, visuLfosExtras,
-  genVarSourceExtraDnA,
+  type MappingType, type Triplet, type Version,
+  EMPTY_KEY, VAR_SOURCE_TYPE_KEY,
 } from '@/core';
 import {
   MappingDocument, Row as MappingRow, SourceExtra, DestinationExtra,
@@ -25,33 +19,7 @@ import {
   type SourceSnapshot, type DestinationSnapshot,
   type Command,
 } from '../commands';
-
-// ---------------------------------------------------------------------------
-// Variant enums — kept here so callers can reference them via the return value
-// ---------------------------------------------------------------------------
-
-export enum SourceExtraVariant {
-  DEFAULT,
-  EXTERNAL_KEYBOARD,
-  EXTERNAL_SEGA_GAMEPAD,
-  EXTERNAL_NERDSEQ_BUTTONS,
-}
-
-export enum DestinationExtraVariant {
-  DEFAULT,
-  GLOBAL_BUTTONS,
-  GLOBAL_SCREENS,
-  GLOBAL_MODES,
-  GLOBAL_OTHER,
-  MIDI_CC,
-  SKIP_CALC,
-  DUAL_CHORD,
-  VISU_SHADER_SELECT,
-  VISU_SHADER_FUNCTIONS,
-  VISU_MODULATORS,
-  VISU_ENVELOPES,
-  VISU_LFOS,
-}
+import { tripletLabels } from './fieldChoices';
 
 // ---------------------------------------------------------------------------
 // Options interface
@@ -105,91 +73,45 @@ export function useRowEditing(options: UseRowEditingOptions) {
     showToast,
   } = options;
 
-  // -------------------------------------------------------------------------
-  // Source: type selection
-  // -------------------------------------------------------------------------
-
-  function sourceTypeSelectionChanged(event: Event, rowIndex: number): void {
-    const el = event.target as HTMLSelectElement;
-    const selectedSourceTypeKey = parseInt(el.value);
-    const selectedSourceType = DataModel.sourceTypes.find((x: MappingType) => x.key === selectedSourceTypeKey) as MappingType;
-    const newSnapshot: SourceSnapshot = {
-      typeKey: selectedSourceTypeKey, typeAbbr: selectedSourceType.abbr, typeDesc: selectedSourceType.description,
-      funcKey: EMPTY_KEY, funcAbbr: EMPTY_ABBR, funcDesc: EMPTY_DESCRIPTION,
-      extraKey: EMPTY_KEY, extraAbbr: EMPTY_ABBR, extraDesc: EMPTY_DESCRIPTION,
-      selectedTypeKey: selectedSourceTypeKey,
-    };
-    executeCommand(new SetSourceCommand(rowIndex, newSnapshot, doc(), currentlySelectedSourceTypes.value,
-      `Set source type for row ${rowIndex + 1}`));
-  }
+  /** The mapping's version, for the lookup (I2C extras read differently below 3.03). */
+  const version = (): Version => doc().header;
 
   // -------------------------------------------------------------------------
-  // Source: function selection
+  // Source: base, function and extra selection (select drop-downs)
   // -------------------------------------------------------------------------
 
-  function sourceFunctionSelectionChanged(event: Event, rowIndex: number): void {
-    const el = event.target as HTMLSelectElement;
-    const selectedSourceFunctionKey = parseInt(el.value);
-    const selectedSourceFunction = currentlySelectedSourceTypes.value[rowIndex].functions.find(
-      (x: MappingTuple) => x.key === selectedSourceFunctionKey
-    ) as MappingTuple;
-    const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
-
-    // For Variable source, default to fader value (key 1) so the variable is immediately trackable
-    let extraKey = EMPTY_KEY, extraAbbr = EMPTY_ABBR, extraDesc = EMPTY_DESCRIPTION;
-    if (row.source.type.key === VAR_SOURCE_TYPE_KEY) {
-      const varExtra = genVarSourceExtraDnA(1);
-      extraKey = 1; extraAbbr = varExtra.abbr; extraDesc = varExtra.description;
-    }
-
-    const newSnapshot: SourceSnapshot = {
-      typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-      funcKey: selectedSourceFunctionKey, funcAbbr: selectedSourceFunction.abbr, funcDesc: selectedSourceFunction.description,
-      extraKey, extraAbbr, extraDesc,
+  /** The row's source with one field changed, labelled by the lookup (plan 0002, step 4). */
+  function sourceSnapshot(rowIndex: number, triplet: Triplet): SourceSnapshot {
+    return {
+      ...tripletLabels('source', triplet, version()),
       selectedTypeKey: currentlySelectedSourceTypes.value[rowIndex]?.key ?? EMPTY_KEY,
     };
-    executeCommand(new SetSourceCommand(rowIndex, newSnapshot, doc(), currentlySelectedSourceTypes.value,
+  }
+
+  function sourceTriplet(rowIndex: number): Triplet {
+    const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
+    return { base: row.source.type.key, function: row.source.function.key, extra: row.source.extra.keyOrValue };
+  }
+
+  function sourceTypeSelectionChanged(event: Event, rowIndex: number): void {
+    const base = parseInt((event.target as HTMLSelectElement).value);
+    const snapshot = { ...sourceSnapshot(rowIndex, { base, function: EMPTY_KEY, extra: EMPTY_KEY }), selectedTypeKey: base };
+    executeCommand(new SetSourceCommand(rowIndex, snapshot, doc(), currentlySelectedSourceTypes.value,
+      `Set source base for row ${rowIndex + 1}`));
+  }
+
+  function sourceFunctionSelectionChanged(event: Event, rowIndex: number): void {
+    const fn = parseInt((event.target as HTMLSelectElement).value);
+    const { base } = sourceTriplet(rowIndex);
+    // For Variable source, default to fader value (key 1) so the variable is immediately trackable
+    const extra = base === VAR_SOURCE_TYPE_KEY ? 1 : EMPTY_KEY;
+    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot(rowIndex, { base, function: fn, extra }), doc(), currentlySelectedSourceTypes.value,
       `Set source function for row ${rowIndex + 1}`));
   }
 
-  // -------------------------------------------------------------------------
-  // Source: extra selection (select dropdowns)
-  // -------------------------------------------------------------------------
-
-  function sourceExtraSelectionChanged(
-    event: Event,
-    rowIndex: number,
-    extraVariant: SourceExtraVariant = SourceExtraVariant.DEFAULT,
-  ): void {
-    const el = event.target as HTMLSelectElement;
-    const selectedSourceExtraKey = parseInt(el.value);
-    let selectedSourceExtra: MappingTuple;
-
-    switch (extraVariant) {
-      case SourceExtraVariant.EXTERNAL_KEYBOARD:
-        selectedSourceExtra = keyboardSourceExtras.find((x: MappingTuple) => x.key === selectedSourceExtraKey) as MappingTuple;
-        break;
-      case SourceExtraVariant.EXTERNAL_SEGA_GAMEPAD:
-        selectedSourceExtra = segaGamepadSourceExtras.find((x: MappingTuple) => x.key === selectedSourceExtraKey) as MappingTuple;
-        break;
-      case SourceExtraVariant.EXTERNAL_NERDSEQ_BUTTONS:
-        selectedSourceExtra = nerdseqButtonsSourceExtras.find((x: MappingTuple) => x.key === selectedSourceExtraKey) as MappingTuple;
-        break;
-      default:
-        selectedSourceExtra = currentlySelectedSourceTypes.value[rowIndex].extras.find(
-          (x: MappingTuple) => x.key === selectedSourceExtraKey
-        ) as MappingTuple;
-        break;
-    }
-
-    const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
-    const newSnapshot: SourceSnapshot = {
-      typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-      funcKey: row.source.function.key, funcAbbr: row.source.function.abbr, funcDesc: row.source.function.description,
-      extraKey: selectedSourceExtraKey, extraAbbr: selectedSourceExtra.abbr, extraDesc: selectedSourceExtra.description,
-      selectedTypeKey: currentlySelectedSourceTypes.value[rowIndex]?.key ?? EMPTY_KEY,
-    };
-    executeCommand(new SetSourceCommand(rowIndex, newSnapshot, doc(), currentlySelectedSourceTypes.value,
+  function sourceExtraSelectionChanged(event: Event, rowIndex: number): void {
+    const extra = parseInt((event.target as HTMLSelectElement).value);
+    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot(rowIndex, { ...sourceTriplet(rowIndex), extra }), doc(), currentlySelectedSourceTypes.value,
       `Set source extra for row ${rowIndex + 1}`));
   }
 
@@ -252,102 +174,40 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   // -------------------------------------------------------------------------
-  // Destination: type selection
+  // Destination: base, function and extra selection (select drop-downs)
   // -------------------------------------------------------------------------
 
-  function destinationTypeSelectionChanged(event: Event, rowIndex: number): void {
-    const el = event.target as HTMLSelectElement;
-    const selectedDestinationTypeKey = parseInt(el.value);
-    const selectedDestinationType = DataModel.destinationTypes.find(
-      (x: MappingType) => x.key === selectedDestinationTypeKey
-    ) as MappingType;
-    const newSnapshot: DestinationSnapshot = {
-      typeKey: selectedDestinationTypeKey, typeAbbr: selectedDestinationType.abbr, typeDesc: selectedDestinationType.description,
-      funcKey: EMPTY_KEY, funcAbbr: EMPTY_ABBR, funcDesc: EMPTY_DESCRIPTION,
-      extraKey: EMPTY_KEY, extraAbbr: EMPTY_ABBR, extraDesc: EMPTY_DESCRIPTION,
-      selectedTypeKey: selectedDestinationTypeKey,
-    };
-    executeCommand(new SetDestinationCommand(rowIndex, newSnapshot, doc(), currentlySelectedDestinationTypes.value,
-      `Set destination type for row ${rowIndex + 1}`));
-  }
-
-  // -------------------------------------------------------------------------
-  // Destination: function selection
-  // -------------------------------------------------------------------------
-
-  function destinationFunctionSelectionChanged(event: Event, rowIndex: number, isInit: boolean = false): void {
-    const el = event.target as HTMLSelectElement;
-    const selectedDestinationFunctionKey = parseInt(el.value);
-    const selectedDestinationFunction = currentlySelectedDestinationTypes.value[rowIndex].functions.find(
-      (x: MappingTuple) => x.key === selectedDestinationFunctionKey
-    ) as MappingTuple;
-    const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
-    const newSnapshot: DestinationSnapshot = {
-      typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-      funcKey: selectedDestinationFunctionKey, funcAbbr: selectedDestinationFunction.abbr, funcDesc: selectedDestinationFunction.description,
-      extraKey: EMPTY_KEY, extraAbbr: EMPTY_ABBR, extraDesc: EMPTY_DESCRIPTION,
+  /** The row's destination with one field changed, labelled by the lookup (plan 0002, step 4). */
+  function destinationSnapshot(rowIndex: number, triplet: Triplet): DestinationSnapshot {
+    return {
+      ...tripletLabels('destination', triplet, version()),
       selectedTypeKey: currentlySelectedDestinationTypes.value[rowIndex]?.key ?? EMPTY_KEY,
     };
-    void isInit;
-    executeCommand(new SetDestinationCommand(rowIndex, newSnapshot, doc(), currentlySelectedDestinationTypes.value,
+  }
+
+  function destinationTriplet(rowIndex: number): Triplet {
+    const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
+    return { base: row.destination.type.key, function: row.destination.function.key, extra: row.destination.extra.keyOrValue };
+  }
+
+  function destinationTypeSelectionChanged(event: Event, rowIndex: number): void {
+    const base = parseInt((event.target as HTMLSelectElement).value);
+    const snapshot = { ...destinationSnapshot(rowIndex, { base, function: EMPTY_KEY, extra: EMPTY_KEY }), selectedTypeKey: base };
+    executeCommand(new SetDestinationCommand(rowIndex, snapshot, doc(), currentlySelectedDestinationTypes.value,
+      `Set destination base for row ${rowIndex + 1}`));
+  }
+
+  function destinationFunctionSelectionChanged(event: Event, rowIndex: number): void {
+    const fn = parseInt((event.target as HTMLSelectElement).value);
+    const { base } = destinationTriplet(rowIndex);
+    const extra = EMPTY_KEY;
+    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot(rowIndex, { base, function: fn, extra }), doc(), currentlySelectedDestinationTypes.value,
       `Set destination function for row ${rowIndex + 1}`));
   }
 
-  // -------------------------------------------------------------------------
-  // Destination: extra selection (select dropdowns)
-  // -------------------------------------------------------------------------
-
-  function destinationExtraSelectionChanged(
-    event: Event,
-    rowIndex: number,
-    isInit: boolean = false,
-    extraVariant: DestinationExtraVariant = DestinationExtraVariant.DEFAULT,
-  ): void {
-    const el = event.target as HTMLSelectElement;
-    const selectedDestinationExtraKey = parseInt(el.value);
-    let selectedDestinationExtra: MappingTuple;
-
-    switch (extraVariant) {
-      case DestinationExtraVariant.GLOBAL_BUTTONS:
-        selectedDestinationExtra = globalButtonsDestinationExtras.find((x: MappingTuple) => x.key === selectedDestinationExtraKey) as MappingTuple;
-        break;
-      case DestinationExtraVariant.GLOBAL_SCREENS:
-        selectedDestinationExtra = globalScreensDestinationExtras.find((x: MappingTuple) => x.key === selectedDestinationExtraKey) as MappingTuple;
-        break;
-      case DestinationExtraVariant.GLOBAL_MODES:
-        selectedDestinationExtra = globalModesDestinationExtras.find((x: MappingTuple) => x.key === selectedDestinationExtraKey) as MappingTuple;
-        break;
-      case DestinationExtraVariant.VISU_SHADER_SELECT:
-        selectedDestinationExtra = visuShaderSelectExtras.find((x: MappingTuple) => x.key === selectedDestinationExtraKey) as MappingTuple;
-        break;
-      case DestinationExtraVariant.VISU_SHADER_FUNCTIONS:
-        selectedDestinationExtra = visuShaderFunctionsExtras.find((x: MappingTuple) => x.key === selectedDestinationExtraKey) as MappingTuple;
-        break;
-      case DestinationExtraVariant.VISU_MODULATORS:
-        selectedDestinationExtra = visuModulatorsExtras.find((x: MappingTuple) => x.key === selectedDestinationExtraKey) as MappingTuple;
-        break;
-      case DestinationExtraVariant.VISU_ENVELOPES:
-        selectedDestinationExtra = visuEnvelopesExtras.find((x: MappingTuple) => x.key === selectedDestinationExtraKey) as MappingTuple;
-        break;
-      case DestinationExtraVariant.VISU_LFOS:
-        selectedDestinationExtra = visuLfosExtras.find((x: MappingTuple) => x.key === selectedDestinationExtraKey) as MappingTuple;
-        break;
-      default:
-        selectedDestinationExtra = currentlySelectedDestinationTypes.value[rowIndex].extras.find(
-          (x: MappingTuple) => x.key === selectedDestinationExtraKey
-        ) as MappingTuple;
-        break;
-    }
-
-    const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
-    const newSnapshot: DestinationSnapshot = {
-      typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-      funcKey: row.destination.function.key, funcAbbr: row.destination.function.abbr, funcDesc: row.destination.function.description,
-      extraKey: selectedDestinationExtraKey, extraAbbr: selectedDestinationExtra.abbr, extraDesc: selectedDestinationExtra.description,
-      selectedTypeKey: currentlySelectedDestinationTypes.value[rowIndex]?.key ?? EMPTY_KEY,
-    };
-    void isInit;
-    executeCommand(new SetDestinationCommand(rowIndex, newSnapshot, doc(), currentlySelectedDestinationTypes.value,
+  function destinationExtraSelectionChanged(event: Event, rowIndex: number): void {
+    const extra = parseInt((event.target as HTMLSelectElement).value);
+    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot(rowIndex, { ...destinationTriplet(rowIndex), extra }), doc(), currentlySelectedDestinationTypes.value,
       `Set destination extra for row ${rowIndex + 1}`));
   }
 
@@ -471,10 +331,6 @@ export function useRowEditing(options: UseRowEditingOptions) {
   // -------------------------------------------------------------------------
 
   return {
-    // Enum objects — needed by the template via destructuring
-    SourceExtraVariant,
-    DestinationExtraVariant,
-
     // Source handlers
     sourceTypeSelectionChanged,
     sourceFunctionSelectionChanged,

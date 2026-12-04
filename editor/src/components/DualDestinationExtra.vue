@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { DestinationExtra } from '@/core';
-import { type MappingTuple, EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION } from '@/core';
+import { EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION } from '@/core';
+import type { FieldOption } from '../composables/fieldChoices';
 
 const props = defineProps<{
   modelValue: DestinationExtra,
-  dualExtras: MappingTuple[],
+  dualExtras: FieldOption[],
   isLocked?: boolean
 }>();
 
@@ -30,11 +31,11 @@ const keyOrValue = computed({
 </script>
 
 <template>
-  <select v-model.number="keyOrValue" :title="props.modelValue.abbr" class="form-select border-dark pt-1"
+  <select v-model.number="keyOrValue" :title="props.modelValue.description" class="form-select border-dark pt-1"
     :class="{ 'select-empty': props.modelValue.keyOrValue === EMPTY_KEY, 'select-locked': isLocked }"
     :disabled="isLocked">
-    <option v-for="extra in props.dualExtras" :key="extra.key" :value="extra.key" :title="extra.abbr">
-      {{ extra.description }}
+    <option v-for="extra in props.dualExtras" :key="extra.key" :value="extra.key" :title="extra.title">
+      {{ extra.text }}
     </option>
   </select>
 </template>

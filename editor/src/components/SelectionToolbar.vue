@@ -4,6 +4,7 @@ import BasePanel from './BasePanel.vue';
 import CollapsibleSection from './CollapsibleSection.vue';
 import { ROW_COLORS } from '../constants/colors';
 import { usePanelLayout } from '../composables/usePanelLayout';
+import { Header } from '@/core';
 
 // Props and emits first — everything else may reference them
 const props = defineProps<{
@@ -206,7 +207,7 @@ function onExpandedChange(expanded: boolean): void {
             <input
               type="text"
               class="filename-input"
-              maxlength="11"
+              :maxlength="Header.MAX_FILENAME_LENGTH"
               :value="fileName"
               :disabled="isLocked"
               :class="{ 'input-locked': isLocked }"

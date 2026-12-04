@@ -2,12 +2,9 @@
 import _ from "lodash";
 import { ref, shallowRef, computed, onMounted, watch } from 'vue';
 import {
-  DataModel, type MappingTuple, type MappingType, EMPTY_KEY, EMPTY_DESCRIPTION, MIDI_NRPN_SOURCE_TYPE_KEY, CALC_SOURCE_TYPE_KEY, SKIP_SOURCE_TYPE_KEY,
-  EXTERNAL_SOURCE_TYPE_KEY, keyboardSourceExtras, segaGamepadSourceExtras, nerdseqButtonsSourceExtras, globalButtonsDestinationExtras, globalModesDestinationExtras, globalScreensDestinationExtras,
-  KEYBOARD_EXTERNAL_SOURCE_FUNCTION_KEY, SEGA_GAMEPAD_EXTERNAL_SOURCE_FUNCTION_KEY, NERDSEQ_BUTTONS_EXTERNAL_SOURCE_FUNCTION_KEY, VAR_SOURCE_TYPE_KEY, GLOBAL_DESTINATION_TYPE_KEY, GLOBAL_BUTTONS_DESTINATION_FUNCTION_KEY,
-  GLOBAL_SCREENS_DESTINATION_FUNCTION_KEY, GLOBAL_MODES_DESTINATION_FUNCTION_KEY, MIDI_CC_DESTINATION_TYPE_KEY, DUAL_DESTINATION_TYPE_KEY, SKIP_DESTINATION_TYPE_KEY, VISU_DESTINATION_TYPE_KEY, SETVAR_DESTINATION_TYPE_KEY,
-  VISU_SHADER_SELECT_FUNCTION_KEY, VISU_SHADER_FUNCTIONS_FUNCTION_KEY, VISU_MODULATORS_FUNCTION_KEY, VISU_ENVELOPES_FUNCTION_KEY, VISU_LFOS_FUNCTION_KEY,
-  visuShaderSelectExtras, visuShaderFunctionsExtras, visuModulatorsExtras, visuEnvelopesExtras, visuLfosExtras,
+  type MappingType, EMPTY_KEY, EMPTY_DESCRIPTION, MIDI_NRPN_SOURCE_TYPE_KEY, CALC_SOURCE_TYPE_KEY, SKIP_SOURCE_TYPE_KEY,
+  VAR_SOURCE_TYPE_KEY, MIDI_CC_DESTINATION_TYPE_KEY, DUAL_DESTINATION_TYPE_KEY, SKIP_DESTINATION_TYPE_KEY, SETVAR_DESTINATION_TYPE_KEY,
+  type Triplet, type Version,
 } from '@/core';
 import type { Annotations } from '@/core';
 import { MappingDocument, Row as MappingRow, Source, SourceType, SourceFunction, SourceExtra, DestinationType, DestinationFunction, DestinationExtra, Destination } from '@/core';
@@ -18,7 +15,6 @@ import VariableSourceExtra from './VariableSourceExtra.vue';
 import MidiCcDestinationExtra from './MidiCcDestinationExtra.vue';
 import SkipDestinationExtra from './SkipDestinationExtra.vue';
 import DualDestinationExtra from './DualDestinationExtra.vue';
-import VisuDestinationExtra from './VisuDestinationExtra.vue';
 import VariableDestinationExtra from './VariableDestinationExtra.vue';
 import MidiMonitor from './MidiMonitor.vue';
 import VariableMonitor from './VariableMonitor.vue';
@@ -53,6 +49,7 @@ import {
 import { MIDI_LEARN_FUNCTION_KEY } from '../constants/midi';
 import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
+import { baseOptions, functionOptions, extraOptions, controllerOptions, tripletLabels } from '../composables/fieldChoices';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
 // Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type for commands
@@ -285,12 +282,22 @@ const { slotIsEmpty, importIntoSlot, reportWarnings } = useMappingImport({
   notify: (message, type, duration) => toastNotifications.value?.show(message, type, duration),
 });
 
+// A row's stored words for the lookup (plan 0002, step 4): the drop-downs and labels come from the core
+interface TripletView { type: { key: number }; function: { key: number }; extra: { keyOrValue: number } }
+const toTriplet = (side: TripletView): Triplet =>
+  ({ base: side.type.key, function: side.function.key, extra: side.extra.keyOrValue });
+const sourceTriplet = (row: { source: TripletView }): Triplet => toTriplet(row.source);
+const destinationTriplet = (row: { destination: TripletView }): Triplet => toTriplet(row.destination);
+/** Destination base 18 CALC (v3.03): its extra is an operand pair, edited like SKIP's. */
+const CALC_DESTINATION_BASE_KEY = 18;
+/** The mapping's version: I2C extras read differently below 3.03 (Decision 16). */
+const mappingVersion = (): Version => mappingDocument.value.header;
+
 // Helper function for MIDI learn source function update
 function handleSourceMidiLearnFunctionUpdate(rowIndex: number, functionKey: number): void {
-  const sourceFunc = currentlySelectedSourceTypes.value[rowIndex].functions.find((f: MappingTuple) => f.key === functionKey);
-  if (sourceFunc) {
-    mappingDocument.value.rows[rowIndex].source.function = new SourceFunction(functionKey, sourceFunc.abbr, sourceFunc.description);
-  }
+  const row = mappingDocument.value.rows[rowIndex];
+  const labels = tripletLabels('source', { ...sourceTriplet(row), function: functionKey }, mappingVersion());
+  row.source.function = new SourceFunction(functionKey, labels.funcAbbr, labels.funcDesc);
   // Reset auto-start flag and advance to next MIDI Learn row
   midiLearnAutoStartRow.value = null;
   handleMidiLearnComplete(rowIndex);
@@ -298,10 +305,9 @@ function handleSourceMidiLearnFunctionUpdate(rowIndex: number, functionKey: numb
 
 // Helper function for MIDI learn destination function update
 function handleDestMidiLearnFunctionUpdate(rowIndex: number, functionKey: number): void {
-  const destFunc = currentlySelectedDestinationTypes.value[rowIndex].functions.find((f: MappingTuple) => f.key === functionKey);
-  if (destFunc) {
-    mappingDocument.value.rows[rowIndex].destination.function = new DestinationFunction(functionKey, destFunc.abbr, destFunc.description);
-  }
+  const row = mappingDocument.value.rows[rowIndex];
+  const labels = tripletLabels('destination', { ...destinationTriplet(row), function: functionKey }, mappingVersion());
+  row.destination.function = new DestinationFunction(functionKey, labels.funcAbbr, labels.funcDesc);
   // Reset auto-start flag and advance to next MIDI Learn row
   midiLearnAutoStartRow.value = null;
   handleMidiLearnComplete(rowIndex);
@@ -567,7 +573,7 @@ async function onLocalFileSelected(file: File): Promise<void> {
       globalComment: result.globalComment,
     };
     localImportFileName.value = file.name;
-    reportWarnings(`Opened ${file.name}`, result.warnings);
+    reportWarnings(`Opened ${file.name}`, result.warnings, result.notes);
     showPresetLibraryModal.value = false;
     showLocalImportModal.value = true;
   } catch (e) {
@@ -697,8 +703,6 @@ function runAnalysis(): void {
 
 // Row field editing: source/destination type, function, extra selection + download helpers
 const {
-  SourceExtraVariant,
-  DestinationExtraVariant,
   sourceTypeSelectionChanged,
   sourceFunctionSelectionChanged,
   sourceExtraSelectionChanged,
@@ -863,11 +867,11 @@ const {
     <div id="docEditor" class="pt-3">
       <div id="rowsGridContainerHeader" class="pt-3">
         <div>Row</div>
-        <div>Source Type</div>
+        <div>Source Base</div>
         <div>Source Function</div>
         <div>Source Extra(s)</div>
         <div title="Row status: > = Active (default), X = Skip row (conditional)">●</div>
-        <div>Destination Type</div>
+        <div>Destination Base</div>
         <div>Destination Function</div>
         <div>Destination Extra</div>
         <div>Clear</div>
@@ -891,13 +895,13 @@ const {
 
         <div class="gridItem">
           <select :value="row.source.type.key" @change="sourceTypeSelectionChanged($event, row.index)"
-            :title="row.source.type.abbr" class="form-select pt-1"
+            :title="row.source.type.description" class="form-select pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.source.type.key === EMPTY_KEY, 'select-locked': isCurrentLocked }">
 
-            <option v-for="sourceType in DataModel.sourceTypes" :key="sourceType.key" :value="sourceType.key"
-              :title="sourceType.abbr">
-              {{ sourceType.description }}
+            <option v-for="base in baseOptions('source', sourceTriplet(row), mappingVersion())" :key="base.key" :value="base.key"
+              :title="base.title">
+              {{ base.text }}
             </option>
           </select>
         </div>
@@ -907,13 +911,13 @@ const {
           }}</label>
 
           <select v-else :value="row.source.function.key" @change="sourceFunctionSelectionChanged($event, row.index)"
-            :title="row.source.function.abbr" class="form-select border-dark pt-1"
+            :title="row.source.function.description" class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.source.function.key === EMPTY_KEY, 'select-locked': isCurrentLocked }">
 
-            <option v-for="func in currentlySelectedSourceTypes[row.index]?.functions" :key="func.key" :value="func.key"
-              :title="func.abbr">
-              {{ func.description }}</option>
+            <option v-for="func in functionOptions('source', sourceTriplet(row), mappingVersion())" :key="func.key" :value="func.key"
+              :title="func.title">
+              {{ func.text }}</option>
           </select>
         </div>
 
@@ -961,54 +965,15 @@ const {
             :is-locked="isCurrentLocked"
             :incoming-value="getVariableSourceIncomingValue(row)" />
 
-          <!-- External Source Type, Keyboard Function -->
-          <select
-            v-else-if="row.source.type.key == EXTERNAL_SOURCE_TYPE_KEY && row.source.function.key == KEYBOARD_EXTERNAL_SOURCE_FUNCTION_KEY"
-            :value="row.source.extra.keyOrValue"
-            @change="sourceExtraSelectionChanged($event, row.index, SourceExtraVariant.EXTERNAL_KEYBOARD)"
-            :title="row.source.extra.abbr" class="form-select border-dark pt-1"
-            :disabled="isCurrentLocked"
-            :class="{ 'select-empty': row.source.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-
-            <option v-for="extra in keyboardSourceExtras" :key="extra.key" :value="extra.key" :title="extra.abbr">
-              {{ extra.description }}</option>
-          </select>
-
-          <!-- External Source Type, Sega Gamepad Function  -->
-          <select
-            v-else-if="row.source.type.key == EXTERNAL_SOURCE_TYPE_KEY && row.source.function.key == SEGA_GAMEPAD_EXTERNAL_SOURCE_FUNCTION_KEY"
-            :value="row.source.extra.keyOrValue"
-            @change="sourceExtraSelectionChanged($event, row.index, SourceExtraVariant.EXTERNAL_SEGA_GAMEPAD)"
-            :title="row.source.extra.abbr" class="form-select border-dark pt-1"
-            :disabled="isCurrentLocked"
-            :class="{ 'select-empty': row.source.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-
-            <option v-for="extra in segaGamepadSourceExtras" :key="extra.key" :value="extra.key" :title="extra.abbr">
-              {{ extra.description }}</option>
-          </select>
-
-          <!-- External Source Type, NerdSEQ Buttons Function  -->
-          <select
-            v-else-if="row.source.type.key == EXTERNAL_SOURCE_TYPE_KEY && row.source.function.key == NERDSEQ_BUTTONS_EXTERNAL_SOURCE_FUNCTION_KEY"
-            :value="row.source.extra.keyOrValue"
-            @change="sourceExtraSelectionChanged($event, row.index, SourceExtraVariant.EXTERNAL_NERDSEQ_BUTTONS)"
-            :title="row.source.extra.abbr" class="form-select border-dark pt-1"
-            :disabled="isCurrentLocked"
-            :class="{ 'select-empty': row.source.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-
-            <option v-for="extra in nerdseqButtonsSourceExtras" :key="extra.key" :value="extra.key" :title="extra.abbr">
-              {{ extra.description }}</option>
-          </select>
-
           <!-- Else show a select with all the extras for this source type -->
           <select v-else :value="row.source.extra.keyOrValue" @change="sourceExtraSelectionChanged($event, row.index)"
-            :title="row.source.extra.abbr" class="form-select border-dark pt-1"
+            :title="row.source.extra.description" class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.source.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
 
-            <option v-for="extra in currentlySelectedSourceTypes[row.index]?.extras" :key="extra.key" :value="extra.key"
-              :title="extra.abbr">
-              {{ extra.description }}</option>
+            <option v-for="extra in extraOptions('source', sourceTriplet(row), mappingVersion())" :key="extra.key" :value="extra.key"
+              :title="extra.title">
+              {{ extra.text }}</option>
           </select>
 
         </div>
@@ -1021,13 +986,13 @@ const {
 
         <div class="gridItem">
           <select :value="row.destination.type.key" @change="destinationTypeSelectionChanged($event, row.index)"
-            :title="row.destination.type.abbr" class="form-select border-dark pt-1"
+            :title="row.destination.type.description" class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.destination.type.key === EMPTY_KEY, 'select-locked': isCurrentLocked }">
 
-            <option v-for="destinationType in DataModel.destinationTypes" :key="destinationType.key"
-              :value="destinationType.key" :title="destinationType.abbr">
-              {{ destinationType.description }}</option>
+            <option v-for="base in baseOptions('destination', destinationTriplet(row), mappingVersion())" :key="base.key"
+              :value="base.key" :title="base.title">
+              {{ base.text }}</option>
 
           </select>
         </div>
@@ -1037,13 +1002,13 @@ const {
           }}</label>
 
           <select v-else :value="row.destination.function.key"
-            @change="destinationFunctionSelectionChanged($event, row.index)" :title="row.destination.function.abbr"
+            @change="destinationFunctionSelectionChanged($event, row.index)" :title="row.destination.function.description"
             class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.destination.function.key === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-            <option v-for="func in currentlySelectedDestinationTypes[row.index]?.functions" :key="func.key"
-              :value="func.key" :title="func.abbr">
-              {{ func.description }}</option>
+            <option v-for="func in functionOptions('destination', destinationTriplet(row), mappingVersion())" :key="func.key"
+              :value="func.key" :title="func.title">
+              {{ func.text }}</option>
           </select>
 
         </div>
@@ -1073,14 +1038,14 @@ const {
             :model-value="row.destination.extra as DestinationExtra"
             @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
             v-else-if="row.destination.type.key === MIDI_CC_DESTINATION_TYPE_KEY && row.destination.function.key !== MIDI_LEARN_FUNCTION_KEY"
-            :midi-cc-extras="currentlySelectedDestinationTypes[row.index]?.extras"
+            :midi-cc-extras="controllerOptions(destinationTriplet(row), mappingVersion())"
             :is-locked="isCurrentLocked" />
 
-          <!-- Skip Destination Type -->
+          <!-- Skip and Calc Destination Bases: two operands -->
           <SkipDestinationExtra
             :model-value="row.destination.extra as DestinationExtra"
             @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
-            v-else-if="row.destination.type.key === SKIP_DESTINATION_TYPE_KEY"
+            v-else-if="row.destination.type.key === SKIP_DESTINATION_TYPE_KEY || row.destination.type.key === CALC_DESTINATION_BASE_KEY"
             :display-row-index-as-hex="displayRowIndexAsHex"
             :is-locked="isCurrentLocked" />
 
@@ -1096,97 +1061,18 @@ const {
             :model-value="row.destination.extra as DestinationExtra"
             @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
             v-else-if="row.destination.type.key === DUAL_DESTINATION_TYPE_KEY"
-            :dual-extras="currentlySelectedDestinationTypes[row.index]?.extras"
+            :dual-extras="extraOptions('destination', destinationTriplet(row), mappingVersion())"
             :is-locked="isCurrentLocked" />
-
-          <!-- VISU Destination Type - Shader Select -->
-          <VisuDestinationExtra
-            :model-value="row.destination.extra as DestinationExtra"
-            @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
-            v-else-if="row.destination.type.key === VISU_DESTINATION_TYPE_KEY && row.destination.function.key === VISU_SHADER_SELECT_FUNCTION_KEY"
-            :visu-extras="visuShaderSelectExtras"
-            :is-locked="isCurrentLocked" />
-
-          <!-- VISU Destination Type - Shader Functions -->
-          <VisuDestinationExtra
-            :model-value="row.destination.extra as DestinationExtra"
-            @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
-            v-else-if="row.destination.type.key === VISU_DESTINATION_TYPE_KEY && row.destination.function.key === VISU_SHADER_FUNCTIONS_FUNCTION_KEY"
-            :visu-extras="visuShaderFunctionsExtras"
-            :is-locked="isCurrentLocked" />
-
-          <!-- VISU Destination Type - Modulators -->
-          <VisuDestinationExtra
-            :model-value="row.destination.extra as DestinationExtra"
-            @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
-            v-else-if="row.destination.type.key === VISU_DESTINATION_TYPE_KEY && row.destination.function.key === VISU_MODULATORS_FUNCTION_KEY"
-            :visu-extras="visuModulatorsExtras"
-            :is-locked="isCurrentLocked" />
-
-          <!-- VISU Destination Type - Envelopes -->
-          <VisuDestinationExtra
-            :model-value="row.destination.extra as DestinationExtra"
-            @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
-            v-else-if="row.destination.type.key === VISU_DESTINATION_TYPE_KEY && row.destination.function.key === VISU_ENVELOPES_FUNCTION_KEY"
-            :visu-extras="visuEnvelopesExtras"
-            :is-locked="isCurrentLocked" />
-
-          <!-- VISU Destination Type - LFOs -->
-          <VisuDestinationExtra
-            :model-value="row.destination.extra as DestinationExtra"
-            @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
-            v-else-if="row.destination.type.key === VISU_DESTINATION_TYPE_KEY && row.destination.function.key === VISU_LFOS_FUNCTION_KEY"
-            :visu-extras="visuLfosExtras"
-            :is-locked="isCurrentLocked" />
-
-          <!-- Global Buttons Destination Type -->
-          <select
-            v-else-if="row.destination.type.key === GLOBAL_DESTINATION_TYPE_KEY && row.destination.function.key === GLOBAL_BUTTONS_DESTINATION_FUNCTION_KEY"
-            :value="row.destination.extra.keyOrValue"
-            @change="destinationExtraSelectionChanged($event, row.index, false, DestinationExtraVariant.GLOBAL_BUTTONS)"
-            :title="row.destination.extra.abbr" class="form-select border-dark pt-1"
-            :disabled="isCurrentLocked"
-            :class="{ 'select-empty': row.destination.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-            <option v-for="extra in globalButtonsDestinationExtras" :key="extra.key" :value="extra.key"
-              :title="extra.abbr">
-              {{ extra.description }}</option>
-          </select>
-
-          <!-- Global Screens Destination Type -->
-          <select
-            v-else-if="row.destination.type.key === GLOBAL_DESTINATION_TYPE_KEY && row.destination.function.key === GLOBAL_SCREENS_DESTINATION_FUNCTION_KEY"
-            :value="row.destination.extra.keyOrValue"
-            @change="destinationExtraSelectionChanged($event, row.index, false, DestinationExtraVariant.GLOBAL_SCREENS)"
-            :title="row.destination.extra.abbr" class="form-select border-dark pt-1"
-            :disabled="isCurrentLocked"
-            :class="{ 'select-empty': row.destination.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-            <option v-for="extra in globalScreensDestinationExtras" :key="extra.key" :value="extra.key"
-              :title="extra.abbr">
-              {{ extra.description }}</option>
-          </select>
-
-          <!-- Global Modes Destination Type -->
-          <select
-            v-else-if="row.destination.type.key === GLOBAL_DESTINATION_TYPE_KEY && row.destination.function.key === GLOBAL_MODES_DESTINATION_FUNCTION_KEY"
-            :value="row.destination.extra.keyOrValue"
-            @change="destinationExtraSelectionChanged($event, row.index, false, DestinationExtraVariant.GLOBAL_MODES)"
-            :title="row.destination.extra.abbr" class="form-select border-dark pt-1"
-            :disabled="isCurrentLocked"
-            :class="{ 'select-empty': row.destination.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-            <option v-for="extra in globalModesDestinationExtras" :key="extra.key" :value="extra.key"
-              :title="extra.abbr">
-              {{ extra.description }}</option>
-          </select>
 
           <!-- Else show a select with all the extras for this destination type -->
           <select v-else :value="row.destination.extra.keyOrValue"
-            @change="destinationExtraSelectionChanged($event, row.index)" :title="row.destination.extra.abbr"
+            @change="destinationExtraSelectionChanged($event, row.index)" :title="row.destination.extra.description"
             class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.destination.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-            <option v-for="extra in currentlySelectedDestinationTypes[row.index]?.extras" :key="extra.key"
-              :value="extra.key" :title="extra.abbr">
-              {{ extra.description }}</option>
+            <option v-for="extra in extraOptions('destination', destinationTriplet(row), mappingVersion())" :key="extra.key"
+              :value="extra.key" :title="extra.title">
+              {{ extra.text }}</option>
           </select>
         </div>
 
