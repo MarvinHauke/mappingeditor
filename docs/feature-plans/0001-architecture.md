@@ -158,7 +158,7 @@ The first step moves only the mapping and the file formats; the rest moves later
    move with its tests.
 5. **Unknown bytes are kept as read** (user, 2026-12-03, Q5): a `.MAP` loaded and saved without edits
    is byte-identical, filename padding included. A new mapping is written as the device writes one:
-   filename padded as the device pads it (the name, one `00`, then spaces) (corrected 2026-12-04, below), header bytes 30–32 = `FF` (complete mapping), 33–69 = `FF`, row
+   filename padded as the device pads it (the name, one `00`, then spaces) (corrected 2026-12-04, below), header bytes 30–32 = `FF` (complete mapping), 33–69 = `FF` (new-mapping header replaced by 0002 Decision 15: v3.03 form), row
    words 6–8 = `FFFF`, word 9 (`SPECIALS`) = `0`. Fact (Appendix A): word 9 holds runtime skip flags
    the device clears on load; the 3s and 5s in FIVE are those flags (TWO has `FFF8`; FOUR only `0`;
    corrected 2026-12-04, branch review). Header bytes 30–32 are the
