@@ -52,6 +52,26 @@ describe('writeMap: empty fields (Testing Decision 4)', () => {
     for (let w = 0; w < 6; w++) expect(rowWord(out, 69, w)).toBe(0xffff);
   });
 
+  it('reads a device empty row (words 0-5 0xFFFF, word 9 0) as empty and writes it back', () => {
+    const original = bytesOf('FOUR.MAP');
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((w) => rowWord(original, 20, w)))
+      .toEqual([0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0]);
+    const { document, warnings } = readMap(original);
+    expect(document.rows[20].source.type.key).toBe(0xffff);
+    expect(document.rows[20].destination.type.key).toBe(0xffff);
+    expect(warnings).toEqual([]);
+    expect(Array.from(writeMap(document).slice(70 + 20 * 20, 70 + 21 * 20)))
+      .toEqual(Array.from(original.slice(70 + 20 * 20, 70 + 21 * 20)));
+  });
+
+  it('keeps a function and extra stored under an empty base', () => {
+    const bytes = bytesOf('FOUR.MAP');
+    const view = new DataView(bytes.buffer);
+    view.setUint16(70 + 20 * 20 + 2, 3, true); // row 20, source function
+    view.setUint16(70 + 20 * 20 + 10, 7, true); // row 20, destination extra
+    expect(writeMap(readMap(bytes).document)).toEqual(bytes);
+  });
+
   it('round-trips a row of ten 0xFFFF words', () => {
     const bytes = bytesOf('FIVE.MAP');
     bytes.fill(0xff, 70, 90); // row 0, all ten words

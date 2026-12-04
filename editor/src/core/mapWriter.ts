@@ -1,20 +1,11 @@
 import type { MappingDocument, Header } from './documentModel.js'
 import { decodeText, encodeText, trimName } from './text.js'
+import {
+  FILE_LENGTH, HEADER_TEXT_LENGTH, MAJOR_VERSION_OFFSET, MINOR_VERSION_OFFSET, FILE_NAME_OFFSET,
+  FILE_NAME_LENGTH, RESERVED_OFFSET, RESERVED_LENGTH, ROWS_OFFSET, ROW_COUNT, ROW_LENGTH,
+  VARIABLES_OFFSET, VARIABLE_COUNT,
+} from './mapLayout.js'
 
-// The .MAP layout (Appendix A): 70-byte header, 70 rows x 10 little-endian words, 16 variables.
-const FILE_LENGTH = 1502;
-const HEADER_TEXT_LENGTH = 16;
-const MAJOR_VERSION_OFFSET = 16;
-const MINOR_VERSION_OFFSET = 17;
-const FILE_NAME_OFFSET = 18;
-const FILE_NAME_LENGTH = 12;
-const RESERVED_OFFSET = 30;
-const RESERVED_LENGTH = 40;
-const ROWS_OFFSET = 70;
-const ROW_COUNT = 70;
-const ROW_LENGTH = 20;
-const VARIABLES_OFFSET = 1470;
-const VARIABLE_COUNT = 16;
 
 /**
  * Writes a mapping as the bytes of a .MAP file. Bytes the editor does not interpret (filename
