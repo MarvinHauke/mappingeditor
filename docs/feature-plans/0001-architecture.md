@@ -199,6 +199,9 @@ The first step moves only the mapping and the file formats; the rest moves later
 13. **Filename padding corrected** (architect, 2026-12-04, from the device files): the NerdSEQ
     writes the name, one `00`, then spaces up to 12 bytes (`RANDOM` + `00` + 5 spaces); Decision 5's
     "padded with spaces" meant this. Appendix B's writer pads with `00` only; the device files win.
+    Changed (user, 2026-12-04, plan 0002 Decision 15): those files came from older firmware; a new
+    mapping is now written as v3.03 writes one (`EMPTY303.MAP`): version `03 03`, the name, `00` up
+    to byte 27, two spaces, header byte 30 = `00`, 31–69 = `FF`.
 
 14. **A whole-file import takes all 70 rows** (architect, 2026-12-04, step 2 browser check). The
     import dialog capped its range at the file's last used row, so the empty rows after it never
