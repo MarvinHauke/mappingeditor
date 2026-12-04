@@ -12,8 +12,8 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
 - **0001 architecture**: steps 1–3 done (browser checks passed 2026-12-04). Step 4 "Text exports
   and cleaning up" + import as a core function (Decisions 16, 18): rows only, never name/version,
-  one undo step. **Open for the user:** the 0010 questions (variable merge; what a block import
-  does with variables until 0010 lands). Open check from step 3: the debug line for an old-form slot
+  one undo step; until 0010 a block import leaves the variables alone and warns (0010 Decision 6).
+  **nerd-core working on it (2026-12-04).** Open check from step 3: the debug line for an old-form slot
   was seen only in the code (`useMappingCache.ts:168`), not in the log download (log panel hidden).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.

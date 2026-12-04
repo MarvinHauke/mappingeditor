@@ -30,7 +30,27 @@ The short name the NerdSEQ shows for a base, function or extra (`CALC`, `SETV`, 
 Appendix A.
 _Avoid_: abbreviation, short name, code
 
+**Reference**:
+A place in a mapping row that names a variable or another mapping row (a Variable source, SetVar, a
+CALC or SKIP operand, "selected by variable", "From Row/Var"), as Appendix A lists them.
+_Avoid_: link, pointer
+
 ### The editor
+
+**Whole-file import**:
+Opening a file into an empty slot: all 70 rows and the 16 variables come in unchanged.
+_Avoid_: load (for the dialog), open preset
+
+**Block import**:
+Taking chosen rows of a file into the current mapping at a chosen row; never the file's name or
+version; one undo step. Its variables come in by the variable merge.
+_Avoid_: paste, append
+
+**Variable merge**:
+What a block import does with the file's variables: a variable the imported rows use that is already
+in use moves to a free letter, its start value with it, and the imported rows' references change to
+match.
+_Avoid_: variable remap, renumbering
 
 **Help line**:
 The single line at the bottom of the editor that describes whatever the pointer or focus is on, in the
