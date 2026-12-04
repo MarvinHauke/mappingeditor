@@ -1,5 +1,4 @@
 import { readMap, readJson } from '@/core';
-import { useWarningLog } from './useWarningLog';
 import type { MappingDocument } from '@/core';
 import { EMPTY_KEY } from '@/core';
 
@@ -8,6 +7,8 @@ export interface LoadedFileResult {
   rowComments: Record<number, string>;
   rowColors: Record<number, string>;
   globalComment: string;
+  /** What the core reported while reading (unknown values, a partial file); the app shows them. */
+  warnings: string[];
 }
 
 export interface PresetManifestEntry {
@@ -35,25 +36,15 @@ export interface ImportPreview {
   cutCount: number;
 }
 
-/** Reads a .MAP file; what the core did not know goes to the debug log, as in useFileHandling. */
-function readMapLogged(bytes: Uint8Array): MappingDocument {
-  const { document, warnings } = readMap(bytes);
-  const { addDebug } = useWarningLog();
-  warnings.forEach((w) => addDebug('system', w));
-  return document;
-}
-
 export async function loadLocalFile(file: File): Promise<LoadedFileResult> {
   const name = file.name.toLowerCase();
   if (name.endsWith('.map')) {
-    const doc = readMapLogged(new Uint8Array(await file.arrayBuffer()));
-    return { doc, rowComments: {}, rowColors: {}, globalComment: '' };
+    const { document, warnings } = readMap(new Uint8Array(await file.arrayBuffer()));
+    return { doc: document, rowComments: {}, rowColors: {}, globalComment: '', warnings };
   }
   if (name.endsWith('.json')) {
     const { document, annotations, warnings } = readJson(await file.text());
-    const { addDebug } = useWarningLog();
-    warnings.forEach((w) => addDebug('system', w));
-    return { doc: document, ...annotations };
+    return { doc: document, ...annotations, warnings };
   }
   throw new Error(`Unsupported file type: ${file.name}`);
 }
@@ -125,13 +116,14 @@ export function usePresetImport() {
     return data.presets;
   }
 
-  async function loadPreset(filename: string): Promise<MappingDocument> {
+  async function loadPreset(filename: string): Promise<{ doc: MappingDocument; warnings: string[] }> {
     const response = await fetch(`/examples/${filename}`);
     if (!response.ok) {
       throw new Error(`Failed to load preset "${filename}": ${response.statusText}`);
     }
     const buffer = await response.arrayBuffer();
-    return readMapLogged(new Uint8Array(buffer));
+    const { document, warnings } = readMap(new Uint8Array(buffer));
+    return { doc: document, warnings };
   }
 
   return {

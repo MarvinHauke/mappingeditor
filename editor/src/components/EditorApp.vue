@@ -272,7 +272,7 @@ const {
 });
 
 // Import into the active slot (LocalImportModal, PresetLibraryModal): one undo step
-const { slotIsEmpty, importIntoSlot } = useMappingImport({
+const { slotIsEmpty, importIntoSlot, reportWarnings } = useMappingImport({
   doc,
   rowComments,
   rowColors,
@@ -567,6 +567,7 @@ async function onLocalFileSelected(file: File): Promise<void> {
       globalComment: result.globalComment,
     };
     localImportFileName.value = file.name;
+    reportWarnings(`Opened ${file.name}`, result.warnings);
     showPresetLibraryModal.value = false;
     showLocalImportModal.value = true;
   } catch (e) {
@@ -838,6 +839,7 @@ const {
     :slot-is-empty="slotIsEmpty"
     :is-locked="isCurrentLocked"
     :import-into-slot="importIntoSlot"
+    :report-warnings="reportWarnings"
     :show-toast="showToast"
     @close="showPresetLibraryModal = false"
     @preview-change="importPreview = $event"

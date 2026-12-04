@@ -33,8 +33,7 @@ import {
   MoveRowsCommand,
   captureRowSnapshot,
   captureSourceSnapshot,
-  captureDestinationSnapshot,
-  importRowSnapshot
+  captureDestinationSnapshot
 } from '../commands';
 
 // Types for structural matching
@@ -171,9 +170,6 @@ export interface UseClipboardReturn {
   clearRows: (rowIndices: number[]) => void;
   moveRowsUp: (rowIndices: number[]) => MoveRowsResult;
   moveRowsDown: (rowIndices: number[]) => MoveRowsResult;
-
-  // Preset block import
-  pastePresetBlock: (block: MappingRow[], targetStartIndex: number) => void;
 
   // Source operations
   copySource: (rowIndex: number) => void;
@@ -574,35 +570,6 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
     clearRows(rowIndices);
   }
 
-  function pastePresetBlock(block: MappingRow[], targetStartIndex: number): void {
-    if (!execCmd || !options.rowComments) return;
-
-    const cmds: import('../commands/Command').Command[] = [];
-    const maxRows = mappingDocument.value.rows.length;
-
-    for (let i = 0; i < block.length; i++) {
-      const targetIndex = targetStartIndex + i;
-      if (targetIndex >= maxRows) break;
-
-      // All 10 words of the row (plan 0001, Decision 12)
-      const pasteData = importRowSnapshot(block[i], targetIndex);
-      cmds.push(new PasteRowCommand(
-        targetIndex,
-        pasteData,
-        mappingDocument.value as import('@/core').MappingDocument,
-        options.rowComments.value as Record<number, string>,
-        currentlySelectedSourceTypes.value,
-        currentlySelectedDestinationTypes.value
-      ));
-    }
-
-    if (cmds.length === 1) {
-      execCmd(cmds[0]);
-    } else if (cmds.length > 1) {
-      execCmd(new BatchCommand(cmds, `Import ${cmds.length} preset rows`));
-    }
-  }
-
   // Helper: Swap row contents between two rows
   function swapRowContents(rowA: NonNullable<ReturnType<typeof findRow>>, rowB: NonNullable<ReturnType<typeof findRow>>): void {
     const tempSource = deepCloneSource(rowA.source);
@@ -729,7 +696,6 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
     pasteRows,
     cutRows,
     clearRows,
-    pastePresetBlock,
     moveRowsUp,
     moveRowsDown,
     copySource,
