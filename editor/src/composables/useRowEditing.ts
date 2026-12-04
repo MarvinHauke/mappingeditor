@@ -82,6 +82,8 @@ export interface UseRowEditingOptions {
   rowComments: Ref<Record<number, string>>;
   /** Row colors keyed by row index — needed for JSON export. */
   rowColors: Ref<Map<number, string>>;
+  /** The global comment (Annotations) — needed for Markdown and JSON export. */
+  globalComment: Ref<string>;
   /** Show a toast notification. */
   showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error', duration?: number) => void;
 }
@@ -100,6 +102,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
     pushCommand,
     rowComments,
     rowColors,
+    globalComment,
     showToast,
   } = options;
 
@@ -428,7 +431,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   function downloadMarkdown(useAbbrs: boolean = false): void {
-    const output = formatters.toMarkdown(mappingDocument.value as MappingDocument, useAbbrs, rowComments.value);
+    const output = formatters.toMarkdown(mappingDocument.value as MappingDocument, useAbbrs, rowComments.value, globalComment.value);
     const blob = new Blob([output], { type: 'text/markdown' });
     downloadFile(blob, `${mappingDocument.value.header.fileName}.md`);
     showToast('Exported to Markdown successfully', 'success', 3000);
@@ -440,7 +443,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
       output = writeJson(mappingDocument.value as MappingDocument, {
         rowComments: rowComments.value,
         rowColors: Object.fromEntries(rowColors.value),
-        globalComment: mappingDocument.value.globalComment ?? '',
+        globalComment: globalComment.value,
       });
     } catch (error) {
       showToast(`JSON file not saved: ${error instanceof Error ? error.message : String(error)}`, 'error', 6000);

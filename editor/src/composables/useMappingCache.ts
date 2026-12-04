@@ -1,4 +1,6 @@
 import { ref, computed, watch, type Ref, type ComputedRef } from 'vue';
+import type { Annotations } from '@/core';
+import { useWarningLog } from './useWarningLog';
 
 /**
  * Slot identifier for cached mappings
@@ -6,47 +8,27 @@ import { ref, computed, watch, type Ref, type ComputedRef } from 'vue';
 export type CacheSlot = 'A' | 'B';
 
 /**
- * Serialized form of the mapping document for storage
+ * What a slot stores (plan 0001, Decision 15): the mapping as the .MAP bytes `writeMap` writes,
+ * restored through `readMap`, plus the Annotations the .MAP leaves out.
  */
-interface SerializedRow {
-  sourceType: number;
-  sourceFunction: number;
-  sourceExtra: number;
-  destinationType: number;
-  destinationFunction: number;
-  destinationExtra: number;
-  unused1: number;
-  unused2: number;
-  unused3: number;
-  unused4: number;
-}
-
-interface SerializedHeader {
-  headerText: string;
-  majorVersion: number;
-  minorVersion: number;
-  fileName: string;
-  /** Header bytes 30–69; absent in slots saved before plan 0001 step 2 */
-  reserved?: number[];
-  /** The 12 filename bytes as read, null for a new mapping; absent in older slots */
-  fileNameBytes?: number[] | null;
-}
-
-interface SerializedDocument {
-  header: SerializedHeader;
-  rows: SerializedRow[];
-  variables: number[];
+export interface CachedMapping {
+  mapBytes: Uint8Array;
+  annotations: Annotations;
+  timestamp: number;
 }
 
 /**
- * Cached mapping with metadata
+ * A stored value in the current form. Slots saved before Decision 15 (a document tree instead of
+ * bytes) are not converted: they come back empty (user, 2026-12-04).
  */
-export interface CachedMapping {
-  document: SerializedDocument;
-  rowColors: Record<number, string>;
-  rowComments: Record<number, string>;
-  globalComment?: string;
-  timestamp: number;
+function isCachedMapping(value: unknown): value is CachedMapping {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as Partial<CachedMapping>;
+  return v.mapBytes instanceof Uint8Array
+    && typeof v.annotations === 'object' && v.annotations !== null
+    && typeof v.annotations.globalComment === 'string'
+    && typeof v.annotations.rowComments === 'object' && v.annotations.rowComments !== null
+    && typeof v.annotations.rowColors === 'object' && v.annotations.rowColors !== null;
 }
 
 /**
@@ -137,7 +119,7 @@ async function saveToIndexedDB(key: string, data: CachedMapping): Promise<void> 
 /**
  * Load data from IndexedDB
  */
-async function loadFromIndexedDB(key: string): Promise<CachedMapping | null> {
+async function loadFromIndexedDB(key: string): Promise<unknown> {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE_NAME, 'readonly');
@@ -179,6 +161,14 @@ const slotCache: Record<CacheSlot, CachedMapping | null> = { A: null, B: null };
 let slotCacheInitialized = false;
 let cacheInitPromise: Promise<void> | null = null;
 
+/** A stored slot in the current form, or null; an old-form slot is left empty with one debug line. */
+function slotFromStore(slot: CacheSlot, stored: unknown): CachedMapping | null {
+  if (stored === null || stored === undefined) return null;
+  if (isCachedMapping(stored)) return stored;
+  useWarningLog().addDebug('system', `Slot ${slot === 'A' ? '1' : '2'} was saved in an older form and is not restored; it starts empty`);
+  return null;
+}
+
 /**
  * Load both slots from IndexedDB into memory (called once on init)
  */
@@ -189,8 +179,8 @@ async function initSlotCache(): Promise<void> {
       loadFromIndexedDB('slot-A'),
       loadFromIndexedDB('slot-B')
     ]);
-    slotCache.A = dataA;
-    slotCache.B = dataB;
+    slotCache.A = slotFromStore('A', dataA);
+    slotCache.B = slotFromStore('B', dataB);
   } catch {
     // Slots stay null on error — same as empty
   }
