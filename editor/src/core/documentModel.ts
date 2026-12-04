@@ -1,11 +1,13 @@
 
+import { ROW_COUNT, VARIABLE_COUNT, RESERVED_LENGTH } from './mapLayout.js';
+
 const EMPTY_KEY = 65535;
 const EMPTY_ABBR = "----";
 const EMPTY_DESCRIPTION = "----";
 
 export class MappingDocument {
-    public static readonly ROW_COUNT = 70;
-    public static readonly VARIABLE_COUNT = 16;
+    public static readonly ROW_COUNT = ROW_COUNT;
+    public static readonly VARIABLE_COUNT = VARIABLE_COUNT;
 
     public get header(): Header { return this._header; }
     public set header(value: Header) { this._header = value; }
@@ -44,7 +46,7 @@ export class MappingDocument {
 }
 
 export class Header {
-    public static readonly RESERVED_BYTES = 40;
+    public static readonly RESERVED_BYTES = RESERVED_LENGTH;
     public static readonly DEFAULT_HEADER_TEXT = "NerdSEQ Mapping";
     public static readonly DEFAULT_MAJOR_VERSION = 3;
     public static readonly DEFAULT_MINOR_VERSION = 0;

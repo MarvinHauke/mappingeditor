@@ -8,10 +8,11 @@ export * from './dataModel';
 export type { MapReadResult } from './parsers';
 export type { Annotations } from './annotations';
 export { writeMap } from './mapWriter';
+export { ROW_COUNT } from './mapLayout';
 export { readJson, writeJson, type JsonReadResult } from './jsonFormat';
 export { toHtml, toMarkdown } from './textExport';
 export {
-  importMapping, isEmptyMapping,
+  importMapping, isEmptyMapping, isRowInUse,
   type MappingWithAnnotations, type ImportChoice, type ImportResult,
 } from './importMapping';
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { readMap, EMPTY_KEY } from './index';
+import { readMap, writeMap, MappingDocument, EMPTY_KEY } from './index';
 
 const EXAMPLES = fileURLToPath(new URL('../../../examples/', import.meta.url));
 const bytesOf = (name: string) => new Uint8Array(readFileSync(EXAMPLES + name));
@@ -57,6 +57,30 @@ describe('readMap: unknown values survive', () => {
     const { document, warnings } = readMap(bytes);
     expect(document.rows[0].source.type.key).toBe(0x99);
     expect(warnings.join('\n')).toMatch(/source base 153/);
+  });
+
+  it('keeps an unknown Global destination function with its extra and names it as Global', () => {
+    const bytes = bytesOf('FIVE.MAP');
+    const view = new DataView(bytes.buffer);
+    view.setUint16(70 + 6, 10, true);  // row 0, word 3: destination base GLOB
+    view.setUint16(70 + 8, 99, true);  // word 4: destination function 99 (unknown)
+    view.setUint16(70 + 10, 5, true);  // word 5: destination extra 5
+    const { document, warnings } = readMap(bytes);
+    expect(document.rows[0].destination.function.key).toBe(99);
+    expect(document.rows[0].destination.extra.keyOrValue).toBe(5);
+    expect(warnings.join('\n')).toMatch(/Unknown Global destination function 99/);
+    expect(warnings.join('\n')).not.toMatch(/External/);
+  });
+
+  it('keeps the extra of a known Global destination function without a warning', () => {
+    const bytes = writeMap(new MappingDocument());
+    const view = new DataView(bytes.buffer);
+    view.setUint16(70 + 6, 10, true);  // row 0: destination base GLOB
+    view.setUint16(70 + 8, 0, true);   // function 0, transpose
+    view.setUint16(70 + 10, 0x123, true);
+    const { document, warnings } = readMap(bytes);
+    expect(document.rows[0].destination.extra.keyOrValue).toBe(0x123);
+    expect(warnings).toEqual([]);
   });
 
   it('starts each read with no warnings, even after a read with warnings', () => {

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  readMap, writeMap, importMapping, isEmptyMapping, MappingDocument,
+  readMap, writeMap, importMapping, isEmptyMapping, isRowInUse, MappingDocument, ROW_COUNT,
   type Annotations, type MappingWithAnnotations, type ImportChoice,
 } from './index';
 
@@ -171,7 +171,31 @@ describe('importMapping, block: the rows only', () => {
   });
 });
 
-describe('isEmptyMapping: no row in use', () => {
+describe('isRowInUse: any of words 0-5 is not 0xFFFF', () => {
+  it('is false for a new row and true for each of words 0-5 set alone', () => {
+    expect(isRowInUse(new MappingDocument().rows[3])).toBe(false);
+    for (let w = 0; w < 6; w++) {
+      const bytes = writeMap(new MappingDocument());
+      setWord(bytes, 3, w, 0);
+      expect(isRowInUse(readMap(bytes).document.rows[3])).toBe(true);
+    }
+  });
+  it('does not count words 6-9', () => {
+    const bytes = writeMap(new MappingDocument());
+    for (let w = 6; w < 10; w++) setWord(bytes, 3, w, 5);
+    expect(isRowInUse(readMap(bytes).document.rows[3])).toBe(false);
+  });
+});
+
+describe('ROW_COUNT from the front door', () => {
+  it('is the .MAP row count and the model\'s', () => {
+    expect(ROW_COUNT).toBe(70);
+    expect(MappingDocument.ROW_COUNT).toBe(ROW_COUNT);
+    expect(new MappingDocument().rows).toHaveLength(ROW_COUNT);
+  });
+});
+
+describe('isEmptyMapping: no row in use and all variables 0 (Decision 20)', () => {
   it('is true for a new mapping and false for a file', () => {
     expect(isEmptyMapping(new MappingDocument())).toBe(true);
     expect(isEmptyMapping(readMap(bytesOf('FIVE.MAP')).document)).toBe(false);
@@ -182,10 +206,14 @@ describe('isEmptyMapping: no row in use', () => {
     setWord(bytes, 7, 3, 0);
     expect(isEmptyMapping(readMap(bytes).document)).toBe(false);
   });
-  it('does not count words 6-9 or variables', () => {
+  it('does not count words 6-9', () => {
     const bytes = writeMap(new MappingDocument());
     setWord(bytes, 7, 9, 5);
-    bytes[1470] = 7;
     expect(isEmptyMapping(readMap(bytes).document)).toBe(true);
+  });
+  it.each([0, 15])('counts a variable that is not 0 (variable %i)', (v) => {
+    const bytes = writeMap(new MappingDocument());
+    bytes[1470 + v * 2] = 7;
+    expect(isEmptyMapping(readMap(bytes).document)).toBe(false);
   });
 });
