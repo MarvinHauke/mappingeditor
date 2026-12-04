@@ -1,8 +1,11 @@
-// Where a row refers to a variable (A-P) or another row (0-69), from Appendix A (v3.03).
-// Used by the import to warn about them; the variable merge (plan 0010) will use the same list.
+// Where a row refers to a variable (A-P) or another row (0-69), from Appendix A (v3.03): one list of
+// reference fields, read by referencesOf (analysis, import warnings) and moveRowReferences (moving rows).
+// The same in every firmware version, so neither takes one. references.test.ts checks this list
+// against every value the generated tables mark with a reference, and the operands against operandOf.
 
-import type { Row } from './documentModel.js'
+import type { Side, Triplet } from './lookup.js'
 import { ROW_COUNT, VARIABLE_COUNT, EMPTY_KEY } from './mapLayout.js'
+import { SOURCE_BASE, DESTINATION_BASE } from './bases.js'
 
 export interface RowReferences {
   /** Variables used, 0-15 for A-P, sorted, no repeats. */
@@ -11,42 +14,87 @@ export interface RowReferences {
   rows: number[]
 }
 
-export function referencesOf(row: Row): RowReferences {
+/** One side of a row as the reference rules read it: a Row, or any object of that shape. */
+interface TripletWords {
+  type: { key: number }
+  function: { key: number }
+  extra: { keyOrValue: number }
+}
+
+/**
+ * A field that can hold a reference: values first..first+15 are variables A-P, the next 70 rows 0-69.
+ * operands: the extra is a CALC / SKIP word, each byte one such field (first 10), FFFF empty.
+ */
+interface ReferenceField { field: 'function' | 'extra'; first: number; operands?: true }
+
+const OPERANDS: ReferenceField = { field: 'extra', first: 10, operands: true }
+
+function referenceFields(side: Side, t: Triplet): ReferenceField[] {
+  if (side === 'source') {
+    switch (t.base) {
+      case SOURCE_BASE.VAR: return [{ field: 'function', first: 0 }] // variable A-P or row 0-69
+      case SOURCE_BASE.CALC:
+      case SOURCE_BASE.SKIP: return [OPERANDS]
+      // Multi-IO / PC keyboard encoder, step size from a variable or a row
+      case SOURCE_BASE.EXT: return t.function === 3 || t.function === 4 ? [{ field: 'extra', first: 0 }] : []
+    }
+  } else {
+    switch (t.base) {
+      case DESTINATION_BASE.TRCK: return [{ field: 'function', first: 9 }] // track selected by variable / row
+      case DESTINATION_BASE.AUTM: // slot selected by variable / row
+      case DESTINATION_BASE.ENV: return [{ field: 'function', first: 8 }] // envelope selected by variable / row
+      case DESTINATION_BASE.SETV: return [{ field: 'function', first: 0 }] // variable A-P or row 0-69
+      case DESTINATION_BASE.SKIP:
+      case DESTINATION_BASE.CALC: return [OPERANDS]
+    }
+  }
+  return []
+}
+
+/** Applies fn to each reference code of a field's value; returns the value with the codes fn gave back. */
+function mapCodes(f: ReferenceField, value: number, fn: (code: number) => number): number {
+  if (!f.operands) return fn(value - f.first) + f.first
+  if (value === EMPTY_KEY) return value
+  return ((fn((value >> 8) - f.first) + f.first) << 8) | (fn((value & 0xff) - f.first) + f.first)
+}
+
+const tripletOf = (w: TripletWords): Triplet => ({ base: w.type.key, function: w.function.key, extra: w.extra.keyOrValue })
+
+/** The variables and rows a row refers to. Takes a Row or any object of its shape. */
+export function referencesOf(row: { source: TripletWords; destination: TripletWords }): RowReferences {
   const variables = new Set<number>()
   const rows = new Set<number>()
-  // A field where "first..first+15" are variables A-P and the next 70 are rows 0-69
-  const field = (value: number, first: number) => {
-    const n = value - first
-    if (n >= 0 && n < VARIABLE_COUNT) variables.add(n)
-    else if (n >= VARIABLE_COUNT && n < VARIABLE_COUNT + ROW_COUNT) rows.add(n - VARIABLE_COUNT)
+  for (const side of ['source', 'destination'] as const) {
+    const t = tripletOf(row[side])
+    for (const f of referenceFields(side, t)) {
+      mapCodes(f, t[f.field], (n) => {
+        if (n >= 0 && n < VARIABLE_COUNT) variables.add(n)
+        else if (n >= VARIABLE_COUNT && n < VARIABLE_COUNT + ROW_COUNT) rows.add(n - VARIABLE_COUNT)
+        return n
+      })
+    }
   }
-  // CALC / SKIP operands: two bytes, 10-25 variables A-P, 26-95 rows 0-69
-  const operands = (word: number) => {
-    if (word === EMPTY_KEY) return
-    field(word >> 8, 10)
-    field(word & 0xff, 10)
-  }
-
-  const src = row.source
-  switch (src.type.key) {
-    case 9: field(src.function.key, 0); break // VAR: variable A-P or row 0-69
-    case 10: // CALC
-    case 11: operands(src.extra.keyOrValue); break // SKIP
-    case 13: // EXT: Multi-IO / PC keyboard encoder, step size from a variable or a row
-      if (src.function.key === 3 || src.function.key === 4) field(src.extra.keyOrValue, 0)
-      break
-  }
-
-  const dst = row.destination
-  switch (dst.type.key) {
-    case 2: field(dst.function.key, 9); break // TRCK: track selected by variable / row
-    case 3: // AUTM: slot selected by variable / row
-    case 4: field(dst.function.key, 8); break // ENV: envelope selected by variable / row
-    case 8: field(dst.function.key, 0); break // SETV: variable A-P or row 0-69
-    case 15: // SKIP
-    case 18: operands(dst.extra.keyOrValue); break // CALC
-  }
-
   const sorted = (s: Set<number>) => [...s].sort((a, b) => a - b)
   return { variables: sorted(variables), rows: sorted(rows) }
+}
+
+/**
+ * The triplet with every row reference re-pointed: a reference to row r becomes one to moved.get(r).
+ * A reference to a row not in moved, and every other value, stays as it is. Throws naming the value
+ * for a target that is not a row (0-69).
+ */
+export function moveRowReferences(side: Side, triplet: Triplet, moved: ReadonlyMap<number, number>): Triplet {
+  for (const [from, to] of moved) {
+    if (!Number.isInteger(to) || to < 0 || to >= ROW_COUNT) {
+      throw new Error('moveRowReferences: row ' + from + ' moved to ' + to + ', which is not a row (0-' + (ROW_COUNT - 1) + ')')
+    }
+  }
+  const out = { ...triplet }
+  for (const f of referenceFields(side, triplet)) {
+    out[f.field] = mapCodes(f, triplet[f.field], (n) => {
+      const to = n >= VARIABLE_COUNT && n < VARIABLE_COUNT + ROW_COUNT ? moved.get(n - VARIABLE_COUNT) : undefined
+      return to === undefined ? n : to + VARIABLE_COUNT
+    })
+  }
+  return out
 }

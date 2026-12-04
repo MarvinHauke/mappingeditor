@@ -16,6 +16,7 @@ export {
   type FieldMeaning, type TripletMeaning, type RowMeaning, type Choices, type Packing,
 } from './lookup';
 export { editPackedExtra } from './packedEdit';
+export { referencesOf, moveRowReferences, type RowReferences } from './references';
 export {
   learnedExtra, rangeWord, rangeNumber, rangeLimits, fitExtra,
   type LearnMessage, type MidiPort, type RangeNumber,

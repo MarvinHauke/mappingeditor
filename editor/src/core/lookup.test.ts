@@ -128,6 +128,12 @@ describe('describe: unknown and empty values are kept, never thrown (Decision 24
   });
   it('notes an extra under a function that takes none: not used, kept', () => {
     expect(dst(10, 0, 0x123).extra).toMatchObject({ label: 'E?291', known: false, note: 'Not used by TPS; kept as read' });
+    // GLOB SYNC (6) after a function change from FILL with 52 (plan 0002 step 8 check)
+    expect(dst(10, 6, 52).extra).toMatchObject({ label: 'E?52', known: false, note: 'Not used by SYNC; kept as read' });
+  });
+  it('notes an extra out of range for its function: kept until edited', () => {
+    expect(dst(10, 11, 52).extra).toMatchObject({ label: 'E?52', known: false, note: 'Out of range for MODE; kept until edited' });
+    expect(src(9, 0, 4097).extra).toMatchObject({ label: 'E?4097', known: false, note: 'Out of range for #  A; kept until edited' });
   });
   it('labels empty fields ----', () => {
     const t = src(EMPTY);
