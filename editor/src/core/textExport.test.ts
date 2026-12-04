@@ -25,9 +25,9 @@ describe('toMarkdown: BOUNCE1', () => {
   });
   it('has 70 rows with the labels and the row comments, trimmed', () => {
     expect(lines.filter((l) => /^\| \d+ \|/.test(l))).toHaveLength(70);
-    expect(md).toContain('| 0 | Skip | Skip 1 Rows If Param1 = Param2 | Constant 0 : Constant 0 | ---- | ---- | ---- | first row |');
-    expect(md).toContain('| 5 | Variable | Variable B | Set Variable/Row to 0h (0) | ---- | ---- | ---- | five |');
-    expect(md).toContain('| 9 | Skip | Skip 4 Rows If Param1 < Param2 | Variable E : Variable A | ---- | ---- | ---- | ---- |');
+    expect(md).toContain('| 0 | Skip rows on a condition | Skip 01 rows while = | Operand A: constant 0, Operand B: constant 0 | ---- | ---- | ---- | first row |');
+    expect(md).toContain('| 5 | A variable or a row value | Variable B | Set Variable/Row to 0/000 | ---- | ---- | ---- | five |');
+    expect(md).toContain('| 9 | Skip rows on a condition | Skip 04 rows while < | Operand A: variable E, Operand B: variable A | ---- | ---- | ---- | ---- |');
   });
   it('ends with the 16 variables', () => {
     expect(md).toContain('## Variables\n\n| Name | Value |\n| --- | --- |\n| Variable A | ');
@@ -53,8 +53,8 @@ describe('toHtml: BOUNCE1', () => {
     expect(html).not.toMatch(/title="[^"]*>[^"]*"/);
   });
   it('escapes the text of a cell', () => {
-    expect(html).toContain('>Skip 4 Rows If Param1 &lt; Param2</td>');
-    expect(html).toContain('>Skip 2 Rows If Param1 &gt; Param2</td>');
+    expect(html).toContain('>Skip 04 rows while &lt;</td>');
+    expect(html).toContain('>Skip 02 rows while &gt;</td>');
   });
   it('has the 16 variables', () => {
     expect(html.match(/<tr><td>Variable [A-P]: <\/td><td>\d+<\/td><\/tr>/g)).toHaveLength(16);
