@@ -45,8 +45,6 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
   arriving another way (JSON `filename`, local import) isn't limited and shows whole until a reload
   cuts it. Idea (nerd-reviewer): one core helper `fitFileName(name)` used by the field and the
   loaders, once the allowed characters are known.
-- [needs-triage] `.MAP` → JSON → `.MAP` is byte-identical only when the filename is padded as the
-  device pads it (all 8 examples are): JSON has no field for the 12 filename bytes (0001 Decision 17).
 - [needs-triage] Opening a `.MAP` through the import dialog keeps the previous global comment, even
   with "Global comment" ticked (`EditorApp.vue:610` takes it only when the file has one). Settle
   with step 4's import questions.
