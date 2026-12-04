@@ -163,18 +163,25 @@ const hex4 = (n: number) => n.toString(16).toUpperCase().padStart(4, '0')
 /**
  * Decision 17 (corrected): a row from a file below 3.03 going into a 3.03 mapping gets its old-form
  * I2C extra (00pp) converted as the NerdSEQ converts it on load: address 31, for every function.
- * Relabels the row's I2C extra for the mapping it lands in. Returns the warning, or null.
+ * Relabels the row's I2C extra for the mapping it lands in. Decision 25: address 00 from a 3.03 file
+ * into a mapping below 3.03 is kept, with a warning. Returns the warning, or null.
  */
 function convertOldI2c(row: Row, fromHeader: Header, intoHeader: Header): string | null {
   const d = row.destination
   if (d.type.key !== I2C_DESTINATION || d.extra.keyOrValue === EMPTY_KEY) return null
   const intoNew = isV303OrLater(intoHeader.majorVersion, intoHeader.minorVersion)
+  const fromNew = isV303OrLater(fromHeader.majorVersion, fromHeader.minorVersion)
   const old = d.extra.keyOrValue
   const value = (intoNew ? convertOldI2cExtra(old, fromHeader) : null) ?? old
   const extra = describeTriplet('destination', { base: d.type.key, function: d.function.key, extra: value }, intoHeader).extra
   row.destination = new Destination(d.type, d.function, new DestinationExtra(value, extra.label, extra.longName))
-  return value === old ? null
-    : `Row ${hex(row.index)}: I2C extra ${hex4(old)} → ${hex4(value)}, as the NerdSEQ converts files below 3.03`
+  if (value !== old) return `Row ${hex(row.index)}: I2C extra ${hex4(old)} → ${hex4(value)}, as the NerdSEQ converts files below 3.03`
+  // Decision 25: address 00 from a 3.03 file has no old form; the value is kept, the device reads 31
+  const readAs = fromNew ? convertOldI2cExtra(old, intoHeader) : null
+  if (readAs !== null) {
+    return `Row ${hex(row.index)}: I2C extra ${hex4(old)} reads as address ${hex(readAs >> 8)} in a mapping below 3.03`
+  }
+  return null
 }
 
 /** The header, every field and byte, as one copy (name, version, bytes 30-69, filename bytes as read). */

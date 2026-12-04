@@ -258,6 +258,15 @@ describe('importMapping: old-form I2C in a block import (plan 0002, Decision 17 
     expect(result.warnings.filter((w) => /I2C/.test(w))).toEqual([]);
   });
 
+  it('a 3.03 block with address 00 into a mapping below 3.03: kept, with a warning (Decision 25)', () => {
+    const into = mapping(bytesOf('FIVE.MAP')); // version 3.00
+    const result = importMapping(into, mapping(bytesOf('device-tests/NEWV33.MAP')), block(2, 3, 2));
+    expect(i2cWord(result.document, 2)).toBe(0x0005);
+    expect(result.document.rows[2].destination.extra.abbr).toBe('31|05');
+    expect(i2cWord(result.document, 3)).toBe(0x3105);
+    expect(result.warnings.filter((w) => /I2C/.test(w))).toEqual(['Row 02: I2C extra 0005 reads as address 31 in a mapping below 3.03']);
+  });
+
   it.each(['device-tests/OLDV22.MAP', 'device-tests/OLDV30.MAP', 'device-tests/NEWV33.MAP', 'EMPTY303.MAP', 'TEST303.MAP'])(
     'a whole-file import of %s keeps version and bytes', (name) => {
       const original = bytesOf(name);
