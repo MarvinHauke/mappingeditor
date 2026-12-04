@@ -9,6 +9,11 @@ export type { MapReadResult } from './parsers';
 export type { Annotations } from './annotations';
 export { writeMap } from './mapWriter';
 export { ROW_COUNT } from './mapLayout';
+export {
+  describeRow, describeTriplet, choicesFor, packExtra, unpackExtra,
+  type Side, type FieldName, type Version, type Triplet, type Reference, type Entry, type PartMeaning,
+  type FieldMeaning, type TripletMeaning, type RowMeaning, type Choices, type Packing,
+} from './lookup';
 export { readJson, writeJson, type JsonReadResult } from './jsonFormat';
 export { toHtml, toMarkdown } from './textExport';
 export {

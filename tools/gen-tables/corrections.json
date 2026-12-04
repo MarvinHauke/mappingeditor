@@ -1,0 +1,214 @@
+{
+  "_about": "Corrections and rules the generator cannot read from Appendix A (plan 0002, research 02 §4). Each item says why.",
+  "baseLabels": {
+    "destination:11": {
+      "label": "CV16",
+      "why": "Appendix A writes [CV 16] (5 characters); VALUE_REFERENCE and the device show CV16"
+    }
+  },
+  "templates": [
+    {
+      "from": "(1-(1-16)",
+      "to": "1-(1-16)",
+      "why": "stray opening parenthesis; VALUE_REFERENCE: 1- 1 ... 1-16"
+    },
+    {
+      "from": "(2-(1-16)",
+      "to": "2-(1-16)",
+      "why": "stray opening parenthesis"
+    },
+    {
+      "from": "(3-(1-16)",
+      "to": "3-(1-16)",
+      "why": "stray opening parenthesis"
+    },
+    {
+      "from": "(4-(1-16)",
+      "to": "4-(1-16)",
+      "why": "stray opening parenthesis"
+    },
+    {
+      "from": "M(1-(1-16)",
+      "to": "M(1-8)(1-16)",
+      "why": "track 1-8 x cell 1-16 (70 + track*16 + cell); VALUE_REFERENCE: M1 1 ... M116"
+    },
+    {
+      "from": "V(AP)",
+      "to": "V(A-P)",
+      "why": "typo, as Appendix A writes it for AUTM and ENV"
+    }
+  ],
+  "omitExtras": [
+    {
+      "side": "destination",
+      "base": 2,
+      "from": 192,
+      "to": 225,
+      "why": "Appendix A: handled by the player but not reachable from the UI (clamped at 191), no label given"
+    }
+  ],
+  "extraGroupHeadings": {
+    "source:13": {
+      "Keyboard Numpad selected:": [
+        0
+      ],
+      "Sega Gamepad selected:": [
+        1
+      ],
+      "NerdSEQ Buttons pressed:": [
+        2
+      ],
+      "Multi-IO Encoder or PC Keyboard Encoder selected:": [
+        3,
+        4
+      ]
+    }
+  },
+  "extrasOwnedByFunctionAbove": {
+    "destination:10": "GLOB: each <DESTINATION_GLOBAL_EXTRA> marker belongs to the function just above it (buttons 9, screens 10, modes 11, FILL 19)",
+    "destination:16": "VISU: one <DESTINATION_VISUALS_EXTRA> marker per function"
+  },
+  "extrasRules": {
+    "source:6": {
+      "kind": "packed",
+      "packing": "mccEvent",
+      "why": "level 0..127 or event word 0x8000 | cc<<8 | value"
+    },
+    "source:7": {
+      "kind": "range",
+      "min": 0,
+      "max": 9999,
+      "rule": "nrpn",
+      "why": "NRPN controller 0..9999"
+    },
+    "source:9": {
+      "kind": "range",
+      "min": 0,
+      "max": 4096,
+      "rule": "var",
+      "why": "0 = SRC, 1..4096 = set to 0..FFF"
+    },
+    "source:10": {
+      "kind": "packed",
+      "packing": "operands",
+      "why": "operand pair (A<<8)|B"
+    },
+    "source:11": {
+      "kind": "packed",
+      "packing": "operands",
+      "why": "operand pair (A<<8)|B"
+    },
+    "destination:5": {
+      "kind": "range",
+      "min": 0,
+      "max": 10127,
+      "rule": "mcon",
+      "why": "CC 0..127, NRPN 128..10127 = 0..9999"
+    },
+    "destination:6": {
+      "kind": "packed",
+      "packing": "i2c",
+      "why": "packed word address<<8 | port"
+    },
+    "destination:15": {
+      "kind": "packed",
+      "packing": "operands",
+      "why": "operand pair (A<<8)|B"
+    },
+    "destination:18": {
+      "kind": "packed",
+      "packing": "operands",
+      "why": "operand pair (A<<8)|B"
+    }
+  },
+  "additions": [
+    {
+      "side": "destination",
+      "base": 5,
+      "field": "function",
+      "entry": {
+        "value": 48,
+        "label": "LRN",
+        "longName": "Learn (editor)",
+        "help": "The editor's own MIDI learn; the NerdSEQ has no learn here. Replace it before saving a .MAP.",
+        "editorOnly": true
+      },
+      "why": "plan 0002, Decision 12"
+    }
+  ],
+  "knownDisagreements": [
+    {
+      "side": "source",
+      "base": 5,
+      "field": "extra",
+      "why": "MIDI extras: Appendix A 0-365, VALUE_REFERENCE 0-253"
+    },
+    {
+      "side": "source",
+      "base": 6,
+      "field": "extra",
+      "why": "MCC extra: level + event word; VALUE_REFERENCE 0-252"
+    },
+    {
+      "side": "source",
+      "base": 7,
+      "field": "extra",
+      "why": "NRPN extra 0-9999; VALUE_REFERENCE 0-253"
+    },
+    {
+      "side": "source",
+      "base": 9,
+      "field": "extra",
+      "why": "VAR extra 0-4096; VALUE_REFERENCE 0-253"
+    },
+    {
+      "side": "source",
+      "base": 10,
+      "field": "extra",
+      "why": "CALC operand pair; VALUE_REFERENCE lists 0-254 per byte"
+    },
+    {
+      "side": "source",
+      "base": 11,
+      "field": "extra",
+      "why": "SKIP operand pair"
+    },
+    {
+      "side": "destination",
+      "base": 2,
+      "field": "extra",
+      "why": "TRCK extras 192-225 unreachable; VALUE_REFERENCE 0-191"
+    },
+    {
+      "side": "destination",
+      "base": 5,
+      "field": "extra",
+      "why": "MCON extra 0-10127; VALUE_REFERENCE 0-253"
+    },
+    {
+      "side": "destination",
+      "base": 6,
+      "field": "extra",
+      "why": "I2C packed AAPP; VALUE_REFERENCE 252 plain ports"
+    },
+    {
+      "side": "destination",
+      "base": 5,
+      "field": "function",
+      "value": 48,
+      "why": "LRN is the editor's own (Decision 12)"
+    },
+    {
+      "side": "destination",
+      "base": 15,
+      "field": "extra",
+      "why": "SKIP operand pair"
+    },
+    {
+      "side": "destination",
+      "base": 18,
+      "field": "extra",
+      "why": "CALC operand pair"
+    }
+  ]
+}

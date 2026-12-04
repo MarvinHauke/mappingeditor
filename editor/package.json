@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "build-only": "vite build",
     "type-check": "vue-tsc --build --force",
-    "test": "vitest run"
+    "test": "vitest run",
+    "gen:tables": "node ../tools/gen-tables/generate.ts"
   },
   "dependencies": {
     "@types/lodash": "^4.14.202",
