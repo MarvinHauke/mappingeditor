@@ -1,6 +1,7 @@
 # 0001 — Architecture: the pure-TS core, layers, tests
 
-_Stage: built; steps 1–4 done (2026-12-04); fixes from the branch review, then it closes._
+_Stage: built and closed (2026-12-04): steps 1–4 done; branch-review fixes 32f88df, 41e2538, 1bf33f2
+checked in the browser. Open items live in STATUS._
 _Owner: architect (core steps: nerd-core) · Depends on: none_
 
 ## Problem Statement

@@ -10,11 +10,10 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
-- **0001 architecture**: all 4 steps built and browser-checked (2026-12-04). Branch review done:
-  5 must-fix + Decision 20 (empty slot counts variables): core part done (32f88df), now nerd-ui
-  (dialogs use `isRowInUse`/`ROW_COUNT`, no `70`, "First free row" not "Append"). Then a short
-  browser check and the plan closes; then 0002 (ticket 07). Open check from step 3: the debug
-  line for an old-form slot was seen only in the code (`useMappingCache.ts:168`).
+- **0001 architecture: built and closed (2026-12-04).** Branch-review fixes 32f88df, 41e2538,
+  1bf33f2 browser-checked. Next: plan 0002 (v3.03 tables, wayfinder ticket 07): write and grill it.
+  Open check from 0001 step 3: the debug line for an old-form slot was seen only in the code
+  (`useMappingCache.ts:168`).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
 
@@ -146,6 +145,10 @@ Items a reserved plan will settle name it.
   into CSS variables and a few utility classes, appearance unchanged (old Phase 7). See 0008.
 
 ### From the branch review of 0001 (2026-12-04)
+
+- [needs-triage] "↓ First free row" with the last row (45) in use lands on a used row; better a
+  toast "No free row after the last row in use" and stay put. Title "Jump to first empty row" →
+  "Jump to the row after the last row in use". nerd-ui.
 
 - [needs-triage] The 10 row words are listed by hand in 6 places (`parsers.ts`, `mapWriter.ts`,
   `jsonFormat.ts` ×2, `importMapping.ts` ×2), the new-row defaults in 3; one `rowWords` /
