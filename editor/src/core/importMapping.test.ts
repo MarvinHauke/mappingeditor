@@ -185,6 +185,11 @@ describe('isRowInUse: any of words 0-5 is not 0xFFFF', () => {
     for (let w = 6; w < 10; w++) setWord(bytes, 3, w, 5);
     expect(isRowInUse(readMap(bytes).document.rows[3])).toBe(false);
   });
+  it('takes any object with the six words, not only a Row (e.g. a Vue-unwrapped row)', () => {
+    const side = (k: number) => ({ type: { key: k }, function: { key: 0xFFFF }, extra: { keyOrValue: 0xFFFF } });
+    expect(isRowInUse({ source: side(0xFFFF), destination: side(0xFFFF) })).toBe(false);
+    expect(isRowInUse({ source: side(0xFFFF), destination: side(2) })).toBe(true);
+  });
 });
 
 describe('ROW_COUNT from the front door', () => {
