@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 // Testing Decision 10 / Decision 2: the core imports nothing from Vue, the app or anything
 // outside core/. Packages the core may use are listed here; test files may also use vitest and node:*.
 const CORE_DIR = dirname(fileURLToPath(import.meta.url));
-const ALLOWED_PACKAGES: string[] = [];
+const ALLOWED_PACKAGES: string[] = ['ajv']; // the JSON schema check (plan 0001, Decision 3)
 const ALLOWED_IN_TESTS = ['vitest'];
 
 const IMPORT_RE = /(?:^|[^\w.])(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|(?:^|[^\w.])import\s*\(?\s*['"]([^'"]+)['"]/g;

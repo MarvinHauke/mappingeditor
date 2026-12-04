@@ -75,6 +75,9 @@ describe('readMap: bad input', () => {
   it('throws an error naming the size for a short file', () => {
     expect(() => readMap(new Uint8Array(10))).toThrow(/10 bytes/);
   });
+  it('throws an error naming the size for a file that ends inside the rows', () => {
+    expect(() => readMap(new Uint8Array(500).fill(0xff))).toThrow(/500 bytes.*1502/);
+  });
   it('throws an error naming the size when the variables are missing', () => {
     expect(() => readMap(new Uint8Array(1470).fill(0xff))).toThrow(/1470 bytes/);
   });

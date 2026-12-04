@@ -1,6 +1,5 @@
-import { readMap } from '@/core';
+import { readMap, readJson } from '@/core';
 import { useWarningLog } from './useWarningLog';
-import { parseJsonMapping } from '../modules/jsonParser';
 import type { MappingDocument } from '@/core';
 import { EMPTY_KEY } from '@/core';
 
@@ -50,8 +49,12 @@ export async function loadLocalFile(file: File): Promise<LoadedFileResult> {
     return { doc, rowComments: {}, rowColors: {} };
   }
   if (name.endsWith('.json')) {
-    const { doc, rowComments, rowColors } = parseJsonMapping(await file.text());
-    return { doc, rowComments, rowColors };
+    const { document, annotations, warnings } = readJson(await file.text());
+    const { addDebug } = useWarningLog();
+    warnings.forEach((w) => addDebug('system', w));
+    // The global comment still lives on the document until it moves to the app's state
+    if (annotations.globalComment) document.globalComment = annotations.globalComment;
+    return { doc: document, rowComments: annotations.rowComments, rowColors: annotations.rowColors };
   }
   throw new Error(`Unsupported file type: ${file.name}`);
 }
