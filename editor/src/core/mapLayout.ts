@@ -10,6 +10,11 @@ export const FILE_NAME_LENGTH = 12;
 /** Header bytes 30-69: the v3.03 partial-mapping flag and row range (30-32), the rest unused. */
 export const RESERVED_OFFSET = 30;
 export const RESERVED_LENGTH = 40;
+/** Byte 30 = 0x01: a partial file; 31/32 = its first and last row. Any other flag = complete. */
+export const PARTIAL_FLAG_OFFSET = 30;
+export const PARTIAL_FLAG = 0x01;
+export const PARTIAL_FIRST_ROW_OFFSET = 31;
+export const PARTIAL_LAST_ROW_OFFSET = 32;
 
 export const ROWS_OFFSET = HEADER_LENGTH;
 export const ROW_COUNT = 70;
