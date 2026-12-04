@@ -71,6 +71,36 @@ describe('readMap: unknown values survive', () => {
   });
 });
 
+describe('readMap: the bases (ticket 03 check 6)', () => {
+  // Appendix A (v3.03): source bases 0-14, destination bases 0-18; 17 CTRL and 18 CALC come with
+  // the 0002 tables. A base outside the tables is kept and reported (see "unknown values survive").
+  const withRow0 = (sourceBase: number, destinationBase: number) => {
+    const bytes = bytesOf('FIVE.MAP');
+    const view = new DataView(bytes.buffer);
+    view.setUint16(70, sourceBase, true);
+    view.setUint16(76, destinationBase, true);
+    return readMap(bytes);
+  };
+  const baseWarnings = (warnings: string[]) => warnings.filter((w) => /Unknown (source|destination) base/.test(w));
+
+  it.each(Array.from({ length: 15 }, (_, i) => i))('source base %i is known', (base) => {
+    const { document, warnings } = withRow0(base, 0);
+    expect(document.rows[0].source.type.key).toBe(base);
+    expect(baseWarnings(warnings)).toEqual([]);
+  });
+  it.each(Array.from({ length: 17 }, (_, i) => i))('destination base %i is known', (base) => {
+    const { document, warnings } = withRow0(0, base);
+    expect(document.rows[0].destination.type.key).toBe(base);
+    expect(baseWarnings(warnings)).toEqual([]);
+  });
+  // 17 is today's edge: when 0002 adds 17 CTRL and 18 CALC, this test fails on purpose
+  it('keeps destination base 17, not yet in the tables, and reports it', () => {
+    const { document, warnings } = withRow0(0, 17);
+    expect(document.rows[0].destination.type.key).toBe(17);
+    expect(baseWarnings(warnings)).toEqual(['Unknown destination base 17, using fallback']);
+  });
+});
+
 describe('readMap: bad input', () => {
   it('throws an error naming the size for a short file', () => {
     expect(() => readMap(new Uint8Array(10))).toThrow(/10 bytes/);
