@@ -296,7 +296,9 @@ here.
    70 rows and the 16 variables. The dead `useFileHandling.readFile` goes. Checks: a test
    per export on one example file; import → `writeMap` byte-identical for every example file.
    Browser: HTML and Markdown export as before; the import dialogs as in step 2's check.
-   Progress: 27d53f2 (exports in the core, cleanup). Ticket 03: checks 1–7, 9, 10 covered; 8 waits
+   Progress: 27d53f2 (exports in the core, cleanup; browser check passed 2026-12-04: BOUNCE1
+   Markdown with comment and "## Description", 70 rows, hex rows and labels with abbreviations; HTML
+   renders, Skip rows whole, hover labels; no console errors). Ticket 03: checks 1–7, 9, 10 covered; 8 waits
    for the 0002 tables; 11 dropped (112 labels break the 4-character rule, Appendix A labels vary).
    Import (user, 2026-12-04, nerd-core's proposal): `importMapping(into, from, choice)` →
    `{ document, annotations, rows, cut, warnings }` on `MappingWithAnnotations` pairs, a new
