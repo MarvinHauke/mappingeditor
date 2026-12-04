@@ -19,8 +19,7 @@ import {
 import {
   MappingDocument, Row as MappingRow, SourceExtra, DestinationExtra,
 } from '@/core';
-import * as formatters from '../modules/formatters';
-import { writeMap, writeJson } from '@/core';
+import { writeMap, writeJson, toHtml, toMarkdown } from '@/core';
 import {
   SetSourceCommand, SetDestinationCommand,
   type SourceSnapshot, type DestinationSnapshot,
@@ -424,14 +423,14 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   function downloadHtml(): void {
-    const output = formatters.toHtml(mappingDocument.value as MappingDocument);
+    const output = toHtml(mappingDocument.value as MappingDocument);
     const blob = new Blob([output], { type: 'text/html' });
     downloadFile(blob, `${mappingDocument.value.header.fileName}.html`);
     showToast('Exported to HTML successfully', 'success', 3000);
   }
 
   function downloadMarkdown(useAbbrs: boolean = false): void {
-    const output = formatters.toMarkdown(mappingDocument.value as MappingDocument, useAbbrs, rowComments.value, globalComment.value);
+    const output = toMarkdown(mappingDocument.value as MappingDocument, { rowComments: rowComments.value, rowColors: Object.fromEntries(rowColors.value), globalComment: globalComment.value }, useAbbrs);
     const blob = new Blob([output], { type: 'text/markdown' });
     downloadFile(blob, `${mappingDocument.value.header.fileName}.md`);
     showToast('Exported to Markdown successfully', 'success', 3000);

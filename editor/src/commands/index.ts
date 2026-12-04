@@ -78,6 +78,7 @@ export type { MoveRowsResult, MoveDirection } from './MoveRowsCommand';
 export { SetVariableValueCommand } from './SetVariableValueCommand';
 export { SetSourceCommand } from './SetSourceCommand';
 export { SetDestinationCommand } from './SetDestinationCommand';
+export { ImportMappingCommand, copyMapping, type ImportTarget } from './ImportMappingCommand';
 export type { SourceSnapshot, DestinationSnapshot, RowSnapshot } from './snapshotHelpers';
 export {
   captureSourceSnapshot,
