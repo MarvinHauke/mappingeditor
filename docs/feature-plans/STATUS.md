@@ -11,8 +11,8 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
 - **0001 architecture: built and closed (2026-12-04).** Branch-review fixes 32f88df, 41e2538,
-  1bf33f2 browser-checked. Next: plan 0002 (v3.03 tables, wayfinder ticket 07): draft written 2026-12-04
-  (`0002-v303-parity.md`, 13 open questions); waits for `/grill-with-docs`.
+  1bf33f2 browser-checked. Next: plan 0002 (v3.03 tables, wayfinder ticket 07): grilled 2026-12-04
+  (rounds 1–4, Decisions 1–22); next `/to-spec`, then `/to-tickets`.
   Open check from 0001 step 3: the debug line for an old-form slot was seen only in the code
   (`useMappingCache.ts:168`).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
@@ -26,8 +26,6 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
 
 ## Small items
 
-- [needs-triage] DUAL destination extras ≥68 were re-keyed in v3.03 (`Set Preset` 150 → 160); the
-  editor writes the old keys. Decided in 0002.
 - [ready-for-agent] A changed function must keep the extra; only a changed base clears function +
   extra (wayfinder Q19, NerdSEQ Mapping Selector §3.1). Today `sourceFunctionSelectionChanged` and
   `destinationFunctionSelectionChanged` in `useRowEditing.ts` reset it. Was the old plan's deferred
@@ -36,7 +34,8 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
   `unused4` should say so. Settled by 0001 Decision 5 (kept as read, 0 for new rows).
 - Decided (architect, 2026-12-04): ordinary copy/paste, clear and move keep carrying words 0–5 only;
   they are edits, not file loads, and the device ignores words 6–8 and clears word 9 on load.
-- [needs-info] Which characters does the NerdSEQ allow in a mapping name? The writer encodes UTF-8
+- [needs-info] Name length settled: at most 10 characters (user's device check, 0002 Decision 22);
+  the field allows 11 today. Which characters does the NerdSEQ allow in a mapping name? The writer encodes UTF-8
   and cuts at 11 bytes, so "MÜLL" can split a character. Proposal (nerd-reviewer): allow only
   `0x20`–`0x7E`, throw an error naming the character; the user can check the device's name editor.
   The name field takes at most 11 characters (e5abd21), but counts characters, not bytes; a name
