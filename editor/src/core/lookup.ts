@@ -3,7 +3,9 @@
 
 import { SOURCE_BASES, DESTINATION_BASES } from './tables/generated/tables.js';
 import type { TableBase, TableEntry, TableExtras, Packing, RangeRule } from './tables/types.js';
+export type { RangeRule } from './tables/types.js';
 import { isV303OrLater, EMPTY_KEY as EMPTY } from './mapLayout.js';
+import { EMPTY_LABEL } from './bases.js';
 
 export type Side = 'source' | 'destination';
 export type FieldName = 'base' | 'function' | 'extra';
@@ -54,7 +56,7 @@ export type Choices =
   | { kind: 'list'; entries: Entry[] }
   | { kind: 'none' }
   /** min..max; `entries` are the values in it with a name of their own (VAR source 0 = SRC). */
-  | { kind: 'range'; min: number; max: number; entries: Entry[] }
+  | { kind: 'range'; min: number; max: number; entries: Entry[]; rule?: RangeRule }
   | { kind: 'packed'; packing: Packing; parts: Choices[] };
 
 const LETTERS = 'ABCDEFGHIJKLMNOP';
@@ -75,7 +77,7 @@ function extrasOf(base: TableBase, fn: number): TableExtras {
 
 const known = (e: Entry, more: Partial<FieldMeaning> = {}): FieldMeaning => ({ ...e, known: true, empty: false, ...more });
 const empty = (more: Partial<FieldMeaning> = {}): FieldMeaning =>
-  ({ value: EMPTY, label: '----', longName: 'Empty', known: true, empty: true, ...more });
+  ({ value: EMPTY, label: EMPTY_LABEL, longName: 'Empty', known: true, empty: true, ...more });
 const unknown = (field: FieldName, value: number): FieldMeaning =>
   ({ value, label: (field === 'base' ? 'B' : field === 'function' ? 'F' : 'E') + '?' + value,
     longName: 'Unknown ' + field + ' ' + value, known: false, empty: false });
@@ -144,21 +146,57 @@ function rangeEntry(rule: RangeRule, value: number): Entry {
 
 // ---- operands (Appendix A §4.1 operand table, lines 1510-1519; names written here, not generated)
 
-function operand(code: number, which: 'A' | 'B'): PartMeaning {
-  const longName = (s: string) => 'Operand ' + which + ': ' + s;
-  if (code <= 8) return { value: code, label: '=' + code, longName: longName('constant ' + code) };
-  if (code === 9) return { value: code, label: 'TH', longName: longName('threshold (Nerd Menu)') };
+export type OperandKind = 'constant' | 'threshold' | 'variable' | 'row';
+export type OperandGroup = 'constants' | 'threshold' | 'variables' | 'rows' | 'invertedConstants';
+
+/** What an operand code (one half of a CALC/SKIP extra) means: plain data (Decision 32). */
+export interface Operand {
+  code: number;
+  kind: OperandKind;
+  /** The constant's number, the variable's index (0-15, A-P) or the row's index (0-69); null for the threshold. */
+  value: number | null;
+  group: OperandGroup;
+  groupName: string;
+  /** The device's label: '=3', 'TH', 'VA', '00', 'A8'. */
+  label: string;
+  longName: string;
+  /** Drawn inverted on the device (constants 9-168). */
+  inverted?: true;
+  reference?: Reference;
+}
+
+const OPERAND_GROUP_NAMES: Record<OperandGroup, string> = {
+  constants: 'Constants 0-8',
+  threshold: 'Threshold',
+  variables: 'Variables A-P',
+  rows: 'Rows 00-45',
+  invertedConstants: 'Constants 9-168 (inverted on the device)',
+};
+
+/** Decodes an operand code 0-255. Throws naming the code outside that range. */
+export function operandOf(code: number): Operand {
+  if (!Number.isInteger(code) || code < 0 || code > 255) throw new Error('operand: ' + code + ' is out of range (0-255)');
+  const op = (kind: OperandKind, value: number | null, group: OperandGroup, label: string, longName: string,
+    more: Partial<Operand> = {}): Operand => ({ code, kind, value, group, groupName: OPERAND_GROUP_NAMES[group], label, longName, ...more });
+  if (code <= 8) return op('constant', code, 'constants', '=' + code, 'constant ' + code);
+  if (code === 9) return op('threshold', null, 'threshold', 'TH', 'threshold (Nerd Menu)');
   if (code <= 25) {
     const i = code - 10;
-    return { value: code, label: 'V' + LETTERS[i], longName: longName('variable ' + LETTERS[i]), reference: { kind: 'variable', index: i } };
+    return op('variable', i, 'variables', 'V' + LETTERS[i], 'variable ' + LETTERS[i], { reference: { kind: 'variable', index: i } });
   }
   if (code <= 95) {
     const i = code - 26;
-    return { value: code, label: hex(i, 2), longName: longName('row ' + hex(i, 2)), reference: { kind: 'row', index: i } };
+    return op('row', i, 'rows', hex(i, 2), 'row ' + hex(i, 2), { reference: { kind: 'row', index: i } });
   }
   // 96-254: constants 9-167, drawn inverted; 255 (never written by the device) reads as 168
   const n = code - 96 + 9;
-  return { value: code, label: hex(n, 2), longName: longName('constant ' + n), inverted: true };
+  return op('constant', n, 'invertedConstants', hex(n, 2), 'constant ' + n, { inverted: true });
+}
+
+function operand(code: number, which: 'A' | 'B'): PartMeaning {
+  const o = operandOf(code);
+  return { value: code, label: o.label, longName: 'Operand ' + which + ': ' + o.longName,
+    ...(o.reference ? { reference: o.reference } : {}), ...(o.inverted ? { inverted: o.inverted } : {}) };
 }
 
 /**
@@ -262,8 +300,11 @@ const PACKED_PARTS: Record<Packing, Choices[]> = {
     BYTE_RANGE, BYTE_RANGE],
 };
 
-/** Which values a field may take, given the base (and for an extra, the function) before it. */
-export function choicesFor(side: Side, field: FieldName, context: { base?: number; function?: number }): Choices {
+/**
+ * Which values a field may take, given the base (and for an extra, the function) before it. With the
+ * mapping's version, a version below 3.03 leaves I2C address 00 out (Decision 30: the device would read 31).
+ */
+export function choicesFor(side: Side, field: FieldName, context: { base?: number; function?: number; version?: Version }): Choices {
   if (field === 'base') {
     return { kind: 'list', entries: tables[side].map((b) => ({ value: b.value, label: b.label, longName: b.longName })) };
   }
@@ -273,8 +314,14 @@ export function choicesFor(side: Side, field: FieldName, context: { base?: numbe
   const x = extrasOf(base, context.function ?? EMPTY);
   switch (x.kind) {
     case 'list': return { kind: 'list', entries: x.entries.map(copy) };
-    case 'range': return { kind: 'range', min: x.min, max: x.max, entries: x.entries.map(copy) };
-    case 'packed': return { kind: 'packed', packing: x.packing, parts: PACKED_PARTS[x.packing].map(copyChoices) };
+    case 'range': return { kind: 'range', min: x.min, max: x.max, entries: x.entries.map(copy), rule: x.rule };
+    case 'packed': {
+      const parts = PACKED_PARTS[x.packing].map(copyChoices);
+      if (x.packing === 'i2c' && context.version && !isV303OrLater(context.version.majorVersion, context.version.minorVersion)) {
+        parts[0] = { kind: 'range', min: 1, max: 127, entries: [] };
+      }
+      return { kind: 'packed', packing: x.packing, parts };
+    }
     default: return { kind: 'none' };
   }
 }

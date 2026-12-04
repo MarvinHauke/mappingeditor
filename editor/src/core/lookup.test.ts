@@ -174,8 +174,8 @@ describe('choices: counts per base match Appendix A', () => {
   });
   it('kinds of extra', () => {
     expect(choicesFor('source', 'extra', { base: 1, function: 0 })).toEqual({ kind: 'none' });
-    expect(choicesFor('source', 'extra', { base: 7, function: 0 })).toEqual({ kind: 'range', min: 0, max: 9999, entries: [] });
-    expect(choicesFor('destination', 'extra', { base: 5, function: 0 })).toEqual({ kind: 'range', min: 0, max: 10127, entries: [] });
+    expect(choicesFor('source', 'extra', { base: 7, function: 0 })).toEqual({ kind: 'range', min: 0, max: 9999, entries: [], rule: 'nrpn' });
+    expect(choicesFor('destination', 'extra', { base: 5, function: 0 })).toEqual({ kind: 'range', min: 0, max: 10127, entries: [], rule: 'mcon' });
     const v = choicesFor('source', 'extra', { base: 9, function: 0 });
     expect(v.kind === 'range' && [v.min, v.max, v.entries.map((e) => [e.value, e.label])]).toEqual([0, 4096, [[0, 'SRC']]]);
     const ops = choicesFor('source', 'extra', { base: 10, function: 0 });
