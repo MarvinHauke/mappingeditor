@@ -10,15 +10,13 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
-- **0001 architecture**: steps 1–2 done (browser checks passed 2026-12-04). Next: step 3 "JSON
-  and Annotations" — core part done (15c1756 part A, 7744519 part B, reviewed); next nerd-ui on
-  the slots and moving the global comment off `MappingDocument` (Decisions 15, 17), then the
-  browser check of the whole step. Import as a core
-  function moved to step 4 (Decision 16); **open for the user before step 4:** does a block import
-  take header + variables, and should an import clear undo (plan 0001 "Open questions")?
+- **0001 architecture**: steps 1–3 done (browser checks passed 2026-12-04). Step 4 "Text exports
+  and cleaning up" + import as a core function (Decision 16) — nerd-core, then nerd-ui; **waits for
+  the user:** does a block import take header + variables, and should an import clear undo (plan
+  0001 "Open questions")? Open check from step 3: the debug line for an old-form slot was seen only
+  in the code (`useMappingCache.ts:168`), not in the log download (the log panel was hidden).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
-  Then steps 2–4 in a line (save byte-identical, JSON + Annotations, text exports + cleanup).
 
 ## On hold
 
@@ -43,6 +41,17 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
   `0x20`–`0x7E`, throw an error naming the character; the user can check the device's name editor.
 - [needs-triage] `.MAP` → JSON → `.MAP` is byte-identical only when the filename is padded as the
   device pads it (all 8 examples are): JSON has no field for the 12 filename bytes (0001 Decision 17).
+- [ready-for-agent] The file-name field in `SelectionToolbar.vue` takes more than 11 characters; a
+  slot keeps what a `.MAP` keeps, so a longer name comes back cut after a reload. `maxlength="11"`
+  (architect, 2026-12-04). nerd-ui.
+- [needs-triage] Opening a `.MAP` through the import dialog keeps the previous global comment, even
+  with "Global comment" ticked (`EditorApp.vue:610` takes it only when the file has one). Settle
+  with step 4's import questions.
+- [needs-triage] `useFileHandling.readFile` is never called (files open only through the import
+  dialog), so its JSON branch, nerd-core's "a JSON load replaces comments" included, is dead code.
+  Delete in 0001 step 4.
+- [needs-triage] After a slot switch the comment panel stays open on the row number that was open
+  in the other slot (seen in the step 3 check). Low.
 - [needs-triage] The header text ("NerdSEQ Mapping") is written as text + `00`, not from the bytes as
   read; all 8 examples come out the same. Strictly kept bytes would need `headerTextBytes`. Low.
 - [needs-triage] A value the tables don't know (FIVE row 16, ENV function 9) shows an empty field in

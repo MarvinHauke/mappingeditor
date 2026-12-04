@@ -1,6 +1,6 @@
 # 0001 — Architecture: the pure-TS core, layers, tests
 
-_Stage: in work; steps 1–2 done, step 3 next._
+_Stage: in work; steps 1–3 done, step 4 next (waits for two questions)._
 _Owner: architect (core steps: nerd-core) · Depends on: none_
 
 ## Problem Statement
@@ -210,7 +210,8 @@ The first step moves only the mapping and the file formats; the rest moves later
     one reader, so nothing extra has to keep unknown values a second time. Old slots are not converted
     (the user backed up the files they need): a slot in the old form comes back empty, with one debug
     line in the log. Warnings from reading a slot back go to the debug log only; they were shown when
-    the file was opened. Undo history and lock state must still survive a reload.
+    the file was opened. The lock state survives a reload; undo works for edits made after a reload
+    (the undo stacks were never kept across a reload, `useActionHistory.ts`; corrected 2026-12-04).
 
 16. **Import becomes a core function, in step 4** (user, 2026-12-04, from nerd-ui in step 2): "import
     rows and header into a document" in the core, so a test covers import → `writeMap` for every
@@ -272,7 +273,13 @@ here.
    App part (nerd-ui, Decision 15): slots A/B store `.MAP` bytes + Annotations and restore through
    `readMap`; the restore half of `useDocumentSerialization.ts` goes. Browser: every example file
    byte-identical after a reload and a slot switch, comments and colours kept, undo works after a
-   reload, an old-form slot comes back empty without errors. Done: —
+   reload, an old-form slot comes back empty without errors. Done: 15c1756 + 7744519 (core),
+   9bca1f3 (app); browser check passed 2026-12-04: all 8 example files byte-identical after a reload
+   and after a slot switch; comments (480 characters, umlauts, line breaks), colours and global
+   comment kept across reload, slot switch and JSON export → import, `.MAP` unchanged by them;
+   ExportTest.json loads; TWO, THREE, TURING1 `.MAP` → JSON → `.MAP` identical; a broken JSON names
+   `/mappings/0/sourceType`; Markdown has "## Description"; undo/redo after a reload; lock kept;
+   an old-form slot comes back empty, no alert, no console errors.
 4. **Text exports and cleaning up** — nerd-core · blocked by: step 3 · Delivers: HTML and Markdown
    export in the core (the app does the download); `ai_working_folder/` and
    `editor/src/tests/dataModelValidation.ts` deleted after checking every check from ticket 03 is
