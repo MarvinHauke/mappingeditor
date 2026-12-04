@@ -5,7 +5,7 @@
  * the written word from the core's editPackedExtra; this component draws them and reports the word.
  */
 import { computed } from 'vue';
-import { EMPTY_KEY, editPackedExtra, type Side, type Triplet, type Version } from '@/core';
+import { EMPTY_KEY, editPackedExtra, fitExtra, type Side, type Triplet, type Version } from '@/core';
 import { packedState, type PartOption } from '../composables/packedExtras';
 import { useWarningLog } from '../composables/useWarningLog';
 
@@ -48,7 +48,10 @@ function onChange(event: Event, index: number): void {
   const value = parseInt((event.target as HTMLSelectElement).value);
   let word: number;
   try {
-    word = editPackedExtra(props.side, props.triplet, props.version, index, value);
+    // The device's field rule (Decision 19): an edit starts from the extra fitted to its function,
+    // so untouched parts get the device's clamp; nothing is fitted before a real edit
+    const fitted = { ...props.triplet, extra: fitExtra(props.side, props.triplet, props.version) };
+    word = editPackedExtra(props.side, fitted, props.version, index, value);
   } catch (error) {
     // Expected only for an "as read" value out of its range (I2C part above 127): keep the row as is,
     // and leave a trace in the debug log for anything else

@@ -8,7 +8,7 @@
 import { ref, type Ref } from 'vue';
 import {
   type MappingType, type Triplet, type Version,
-  EMPTY_KEY, VAR_SOURCE_TYPE_KEY,
+  EMPTY_KEY,
 } from '@/core';
 import {
   MappingDocument, Row as MappingRow, SourceExtra, DestinationExtra,
@@ -102,10 +102,8 @@ export function useRowEditing(options: UseRowEditingOptions) {
 
   function sourceFunctionSelectionChanged(event: Event, rowIndex: number): void {
     const fn = parseInt((event.target as HTMLSelectElement).value);
-    const { base } = sourceTriplet(rowIndex);
-    // For Variable source, default to fader value (key 1) so the variable is immediately trackable
-    const extra = base === VAR_SOURCE_TYPE_KEY ? 1 : EMPTY_KEY;
-    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot(rowIndex, { base, function: fn, extra }), doc(), currentlySelectedSourceTypes.value,
+    // The device's field rule (Decision 19): a function change keeps the extra as it is
+    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot(rowIndex, { ...sourceTriplet(rowIndex), function: fn }), doc(), currentlySelectedSourceTypes.value,
       `Set source function for row ${rowIndex + 1}`));
   }
 
@@ -202,9 +200,8 @@ export function useRowEditing(options: UseRowEditingOptions) {
 
   function destinationFunctionSelectionChanged(event: Event, rowIndex: number): void {
     const fn = parseInt((event.target as HTMLSelectElement).value);
-    const { base } = destinationTriplet(rowIndex);
-    const extra = EMPTY_KEY;
-    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot(rowIndex, { base, function: fn, extra }), doc(), currentlySelectedDestinationTypes.value,
+    // The device's field rule (Decision 19): a function change keeps the extra as it is
+    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot(rowIndex, { ...destinationTriplet(rowIndex), function: fn }), doc(), currentlySelectedDestinationTypes.value,
       `Set destination function for row ${rowIndex + 1}`));
   }
 
