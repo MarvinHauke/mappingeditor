@@ -2,7 +2,7 @@ import type { MappingDocument, Header } from './documentModel.js'
 import { decodeText, encodeText, trimName } from './text.js'
 import {
   FILE_LENGTH, HEADER_TEXT_LENGTH, MAJOR_VERSION_OFFSET, MINOR_VERSION_OFFSET, FILE_NAME_OFFSET,
-  FILE_NAME_LENGTH, RESERVED_OFFSET, RESERVED_LENGTH, ROWS_OFFSET, ROW_COUNT, ROW_LENGTH,
+  FILE_NAME_LENGTH, FILE_NAME_TEXT_LENGTH, RESERVED_OFFSET, isV303OrLater, RESERVED_LENGTH, ROWS_OFFSET, ROW_COUNT, ROW_LENGTH,
   VARIABLES_OFFSET, VARIABLE_COUNT,
 } from './mapLayout.js'
 
@@ -63,7 +63,13 @@ export function writeMap(document: MappingDocument): Uint8Array {
 
 /**
  * The filename bytes as read while they still read as the current name; otherwise the name as
- * the device writes it: the name (at most 11 characters), one 0x00, then spaces (0x20).
+ * the firmware of the mapping's version writes it (plan 0002, Decision 23):
+ * - version 3.03 and later (Decisions 15 and 22): the name (at most 10 characters), 0x00 up to
+ *   byte 27, then two spaces (0x20) at bytes 28-29;
+ * - older (0001 Decision 13): the name (at most 11 characters), one 0x00, then spaces.
+ * JSON carries the name but not its padding (0001 Decision 17), so this keeps device files of
+ * every version byte-identical through JSON. The UI limit is 10 (Header.MAX_FILENAME_LENGTH); the
+ * old form still takes 11 so that a name read from an old file round-trips.
  */
 function fileNameBytes(header: Header): Uint8Array {
   const asRead = header.fileNameBytes;
@@ -71,9 +77,14 @@ function fileNameBytes(header: Header): Uint8Array {
     return asRead;
   }
   const out = new Uint8Array(FILE_NAME_LENGTH).fill(0x20);
-  const name = encodeText(header.fileName).slice(0, FILE_NAME_LENGTH - 1);
-  out.set(name, 0);
-  out[name.length] = 0x00;
+  if (isV303OrLater(header.majorVersion, header.minorVersion)) {
+    out.fill(0x00, 0, FILE_NAME_TEXT_LENGTH);
+    out.set(encodeText(header.fileName).slice(0, FILE_NAME_TEXT_LENGTH), 0);
+  } else {
+    const name = encodeText(header.fileName).slice(0, FILE_NAME_LENGTH - 1);
+    out.set(name, 0);
+    out[name.length] = 0x00;
+  }
   return out;
 }
 

@@ -10,7 +10,7 @@ const none = (): Annotations => ({ rowComments: {}, rowColors: {}, globalComment
 
 const EXAMPLE_FILES = [
   'FIVE.MAP', 'FOUR.MAP', 'ONE.MAP', 'SIX.MAP', 'THREE.MAP', 'TWO.MAP',
-  'bounce/BOUNCE1.map', 'turing/TURING1.map',
+  'bounce/BOUNCE1.map', 'turing/TURING1.map', 'EMPTY303.MAP', 'TEST303.MAP', 'device-tests/NEWV33.MAP',
 ];
 
 describe('JSON: .MAP → JSON → .MAP gives back the same file (Testing Decision 2)', () => {
@@ -97,6 +97,19 @@ describe('JSON: Annotations (Testing Decision 9)', () => {
     const { annotations: a, warnings } = readJson(JSON.stringify({ editorMetadata: { rowComments: { 70: 'x', 3: 'y' } } }));
     expect(a.rowComments).toEqual({ 3: 'y' });
     expect(warnings.join('\n')).toMatch(/70/);
+  });
+});
+
+describe('JSON: the name padding (0001 Decision 17, 0002 Decision 23)', () => {
+  // JSON carries the name, not its 12 bytes: the name comes back padded as the firmware of the
+  // mapping's version pads it. These two hand-made files are marked 2.02 / 3.00 but have v3.03
+  // padding, so only their bytes 18-29 change, to the old form.
+  it.each(['device-tests/OLDV22.MAP', 'device-tests/OLDV30.MAP'])('%s changes only in bytes 18-29', (name) => {
+    const original = bytesOf(name);
+    const out = writeMap(readJson(writeJson(readMap(original).document, none())).document);
+    expect(Array.from(out.slice(0, 18))).toEqual(Array.from(original.slice(0, 18)));
+    expect(Array.from(out.slice(30))).toEqual(Array.from(original.slice(30)));
+    expect(Array.from(out.slice(18, 30))).toEqual([...Array.from(original.slice(18, 24)), 0, ...new Array(5).fill(0x20)]);
   });
 });
 
