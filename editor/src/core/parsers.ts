@@ -1,6 +1,7 @@
 import * as docModel from './documentModel.js'
 import { describeTriplet, choicesFor, type Version, type Side, type FieldName, type TripletMeaning } from './lookup.js'
 import { decodeText, trimName } from './text.js'
+import { EMPTY_LABEL } from './bases.js'
 import {
   FILE_LENGTH, HEADER_LENGTH, HEADER_TEXT_LENGTH, MAJOR_VERSION_OFFSET, MINOR_VERSION_OFFSET, FILE_NAME_OFFSET,
   FILE_NAME_LENGTH, RESERVED_OFFSET, RESERVED_LENGTH, ROWS_OFFSET, ROW_COUNT, ROW_WORDS, ROW_LENGTH,
@@ -163,7 +164,7 @@ class RowParser {
 
 /** The model's description: the long name; an empty field keeps the editor's "----". */
 function describedText(field: { empty: boolean; longName: string }): string {
-  return field.empty ? '----' : field.longName;
+  return field.empty ? EMPTY_LABEL : field.longName;
 }
 
 /**

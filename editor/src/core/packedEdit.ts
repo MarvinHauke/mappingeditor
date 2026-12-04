@@ -16,7 +16,7 @@ import {
   choicesFor, defaultI2cAddress, packExtra, unpackExtra, convertOldI2cExtra,
   type Side, type Triplet, type Version,
 } from './lookup';
-import { EMPTY_KEY } from './mapLayout';
+import { EMPTY_KEY, isV303OrLater } from './mapLayout';
 
 const clamp127 = (n: number) => Math.min(127, n);
 
@@ -46,6 +46,10 @@ export function editPackedExtra(side: Side, triplet: Triplet, version: Version, 
       return packExtra('operands', parts);
     }
     case 'i2c': {
+      // Decision 30: below 3.03 an address 00 would be read as 31 (old form), so it can't be stored
+      if (part === 0 && value === 0 && !isV303OrLater(version.majorVersion, version.minorVersion)) {
+        throw new Error("I2C address: 00 can't be stored in a mapping below 3.03 (the NerdSEQ reads it as 31)");
+      }
       // Decisions 5, 16, 27: the parts as the device reads them, written packed
       const parts = empty ? [defaultI2cAddress(triplet.function), 0]
         : unpackExtra('i2c', convertOldI2cExtra(triplet.extra, version) ?? triplet.extra).map(clamp127);

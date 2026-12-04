@@ -10,11 +10,17 @@ export type { Annotations } from './annotations';
 export { writeMap } from './mapWriter';
 export { ROW_COUNT, EMPTY_KEY } from './mapLayout';
 export {
-  describeRow, describeTriplet, choicesFor, packExtra, unpackExtra, defaultI2cAddress,
+  describeRow, describeTriplet, choicesFor, packExtra, unpackExtra, defaultI2cAddress, operandOf,
+  type Operand, type OperandKind, type OperandGroup, type RangeRule,
   type Side, type FieldName, type Version, type Triplet, type Reference, type Entry, type PartMeaning,
   type FieldMeaning, type TripletMeaning, type RowMeaning, type Choices, type Packing,
 } from './lookup';
 export { editPackedExtra } from './packedEdit';
+export {
+  learnedExtra, rangeWord, rangeNumber, rangeLimits, fitExtra,
+  type LearnMessage, type MidiPort, type RangeNumber,
+} from './fieldRules';
+export { SOURCE_BASE, DESTINATION_BASE, MIDI_LEARN_FUNCTION, EMPTY_LABEL } from './bases';
 export { readJson, writeJson, type JsonReadResult } from './jsonFormat';
 export { toHtml, toMarkdown } from './textExport';
 export {
