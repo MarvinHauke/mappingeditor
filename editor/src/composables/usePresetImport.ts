@@ -1,6 +1,7 @@
 import { readMap, readJson } from '@/core';
 import type { MappingDocument } from '@/core';
-import { EMPTY_KEY } from '@/core';
+import { ROW_COUNT, isRowInUse } from '@/core';
+import type { RowWordsView } from '@/core';
 
 export interface LoadedFileResult {
   doc: MappingDocument;
@@ -49,11 +50,7 @@ export async function loadLocalFile(file: File): Promise<LoadedFileResult> {
   throw new Error(`Unsupported file type: ${file.name}`);
 }
 
-// Structural interfaces to handle both real class instances and Vue's UnwrapRef versions
-interface RowLike {
-  source: { type: { key: number } };
-}
-
+// Structural interface to handle both real class instances and Vue's UnwrapRef versions
 interface GhostRowLike {
   source: { type: { key: number; abbr: string }; function: { abbr: string } };
   destination: { type: { abbr: string }; function: { abbr: string } };
@@ -70,7 +67,7 @@ export function buildGhostRows(
   for (let i = 0; i <= endLine - startLine; i++) {
     const srcRow = sourceRows[startLine + i];
     if (!srcRow) { cutCount++; continue; }
-    if (targetIndex + i >= 70) { cutCount++; continue; }
+    if (targetIndex + i >= ROW_COUNT) { cutCount++; continue; }
     ghostRows.push({
       srcIndex: startLine + i,
       sourceType: srcRow.source.type.abbr,
@@ -82,28 +79,22 @@ export function buildGhostRows(
   return { ghostRows, cutCount };
 }
 
-interface MappingDocumentLike {
-  rows: RowLike[];
+/** A row as isRowInUse reads it: a MappingDocument row or its Vue-unwrapped form. */
+export type SlotRowLike = RowWordsView;
+
+/** The rows in use (isRowInUse: a source or a destination field set). */
+export function getUsedRowCount(doc: { rows: SlotRowLike[] }): number {
+  return doc.rows.filter(isRowInUse).length;
 }
 
-export function getUsedRowCount(doc: MappingDocumentLike): number {
-  let count = 0;
-  for (const row of doc.rows) {
-    if (row.source.type.key !== EMPTY_KEY) count++;
-  }
-  return count;
-}
-
-// Find the index after the last non-empty row (for append mode).
-// Returns 0 if all rows are empty.
-export function findAppendIndex(rows: RowLike[]): number {
-  let lastNonEmpty = -1;
-  for (let i = 0; i < rows.length; i++) {
-    if (rows[i].source.type.key !== EMPTY_KEY) {
-      lastNonEmpty = i;
-    }
-  }
-  return lastNonEmpty + 1;
+/**
+ * The first free row: the one after the last row in use (isRowInUse), 0 when no row is in use.
+ * It can be ROW_COUNT when the last row is in use; callers clamp it.
+ */
+export function findFirstFreeRow(rows: SlotRowLike[]): number {
+  let lastInUse = -1;
+  rows.forEach((row, i) => { if (isRowInUse(row)) lastInUse = i; });
+  return lastInUse + 1;
 }
 
 export function usePresetImport() {
@@ -130,6 +121,6 @@ export function usePresetImport() {
     fetchPresetManifest,
     loadPreset,
     getUsedRowCount,
-    findAppendIndex,
+    findFirstFreeRow,
   };
 }

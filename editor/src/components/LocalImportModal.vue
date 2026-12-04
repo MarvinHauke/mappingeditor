@@ -1,20 +1,16 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
-import { getUsedRowCount, type ImportPreview } from '../composables/usePresetImport';
+import { getUsedRowCount, type ImportPreview, type SlotRowLike } from '../composables/usePresetImport';
 import { useImportRange } from '../composables/useImportRange';
 import type {
   Annotations, MappingDocument, MappingWithAnnotations, ImportChoice, ImportResult,
 } from '@/core';
 
-interface MappingDocumentLike {
-  rows: Array<{ source: { type: { key: number } } }>;
-}
-
 const props = defineProps<{
   loadedDoc: MappingDocument;
   loadedAnnotations: Annotations;
   fileName: string;
-  mappingDocument: MappingDocumentLike;
+  mappingDocument: { rows: SlotRowLike[] };
   slotIsEmpty: boolean;
   isLocked: boolean;
   importIntoSlot: (from: MappingWithAnnotations, choice: ImportChoice, label: string) => ImportResult | null;
@@ -30,7 +26,7 @@ const rowCount = computed(() => props.loadedDoc.rows.length);
 
 const {
   LAST_ROW, startLine, endLine, targetRow, wholeFile, selectedRangeCount, lastTargetRow,
-  resetFor, appendIndex, clampStart, clampEnd, clampTargetRow, choice, preview,
+  resetFor, firstFreeRow, clampStart, clampEnd, clampTargetRow, choice, preview,
 } = useImportRange(() => props.loadedDoc.rows, () => props.mappingDocument.rows, () => props.slotIsEmpty);
 
 // Annotations to take along; on by default when the file has them (a .MAP has none)
@@ -146,10 +142,10 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
             </div>
           </div>
           <button
-            class="lim-append-btn"
-            @click="clampTargetRow(appendIndex())"
+            class="lim-first-free-btn"
+            @click="clampTargetRow(firstFreeRow())"
             title="Jump to first empty row"
-          >↓ Append</button>
+          >↓ First free row</button>
         </div>
       </div>
 
@@ -331,7 +327,7 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
   font-size: 9px;
 }
 
-.lim-append-btn {
+.lim-first-free-btn {
   font-size: 9px;
   padding: 2px 6px;
   background-color: rgba(52, 204, 153, 0.1);
@@ -342,7 +338,7 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
   flex-shrink: 0;
 }
 
-.lim-append-btn:hover {
+.lim-first-free-btn:hover {
   background-color: rgba(52, 204, 153, 0.3);
 }
 

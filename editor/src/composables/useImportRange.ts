@@ -1,11 +1,11 @@
 import { ref, computed, watch } from 'vue';
-import { MappingDocument, type ImportChoice } from '@/core';
-import { buildGhostRows, findAppendIndex, type ImportPreview } from './usePresetImport';
+import { ROW_COUNT, type ImportChoice } from '@/core';
+import { buildGhostRows, type ImportPreview, type SlotRowLike, findFirstFreeRow } from './usePresetImport';
 
-const LAST_ROW = MappingDocument.ROW_COUNT - 1;
+const LAST_ROW = ROW_COUNT - 1;
 
 type FileRow = Parameters<typeof buildGhostRows>[0][number];
-type SlotRow = Parameters<typeof findAppendIndex>[0][number];
+type SlotRow = SlotRowLike;
 
 export interface ImportFlags {
   rowComments: boolean;
@@ -32,15 +32,16 @@ export function useImportRange(
   /** The last slot row the block writes (it is cut at the last row). */
   const lastTargetRow = computed(() => Math.min(targetRow.value + selectedRangeCount.value - 1, LAST_ROW));
 
-  /** A new file: its used rows as the block, at the slot's first free row after the last used one. */
+  /** A new file: its rows up to the last one in use as the block, at the slot's first free row. */
   function resetFor(rows: SlotRow[]): void {
     startLine.value = 0;
-    endLine.value = Math.max(0, findAppendIndex(rows) - 1);
-    targetRow.value = appendIndex();
+    endLine.value = Math.max(0, findFirstFreeRow(rows) - 1);
+    targetRow.value = firstFreeRow();
   }
 
-  function appendIndex(): number {
-    return Math.min(findAppendIndex(slotRows()), LAST_ROW);
+  /** The row after the slot's last row in use (the last row when that one is in use). */
+  function firstFreeRow(): number {
+    return Math.min(findFirstFreeRow(slotRows()), LAST_ROW);
   }
 
   function clampStart(val: number): void {
@@ -84,6 +85,6 @@ export function useImportRange(
 
   return {
     LAST_ROW, startLine, endLine, targetRow, wholeFile, selectedRangeCount, lastTargetRow,
-    resetFor, appendIndex, clampStart, clampEnd, clampTargetRow, choice, preview,
+    resetFor, firstFreeRow, clampStart, clampEnd, clampTargetRow, choice, preview,
   };
 }

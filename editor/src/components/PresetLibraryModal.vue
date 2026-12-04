@@ -2,17 +2,13 @@
 import { ref, shallowRef, computed, onMounted, onUnmounted, watch } from 'vue';
 import {
   usePresetImport,
-  type PresetManifestEntry, type ImportPreview
+  type PresetManifestEntry, type ImportPreview, type SlotRowLike
 } from '../composables/usePresetImport';
 import { useImportRange } from '../composables/useImportRange';
 import type { MappingDocument, MappingWithAnnotations, ImportChoice, ImportResult } from '@/core';
 
-interface MappingDocumentLike {
-  rows: Array<{ source: { type: { key: number } } }>;
-}
-
 const props = defineProps<{
-  mappingDocument: MappingDocumentLike;
+  mappingDocument: { rows: SlotRowLike[] };
   slotIsEmpty: boolean;
   isLocked: boolean;
   importIntoSlot: (from: MappingWithAnnotations, choice: ImportChoice, label: string) => ImportResult | null;
@@ -39,7 +35,7 @@ const loadedPresetDoc = shallowRef<MappingDocument | null>(null);
 
 const {
   LAST_ROW, startLine, endLine, targetRow, wholeFile, selectedRangeCount, lastTargetRow,
-  resetFor, appendIndex, clampStart, clampEnd, clampTargetRow, choice, preview,
+  resetFor, firstFreeRow, clampStart, clampEnd, clampTargetRow, choice, preview,
 } = useImportRange(() => loadedPresetDoc.value?.rows ?? null, () => props.mappingDocument.rows, () => props.slotIsEmpty);
 
 onMounted(async () => {
@@ -253,7 +249,7 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
                   <button class="num-btn" @click="clampTargetRow(targetRow + 1)">▾</button>
                 </div>
               </div>
-              <button class="append-btn" @click="clampTargetRow(appendIndex())" title="Jump to first empty row">↓ Append</button>
+              <button class="plm-first-free-btn" @click="clampTargetRow(firstFreeRow())" title="Jump to first empty row">↓ First free row</button>
             </div>
           </div>
           <div v-if="selectedRangeCount > 0" class="overwrite-info">
@@ -517,7 +513,7 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
   background: rgba(52, 204, 153, 0.55);
 }
 
-.append-btn {
+.plm-first-free-btn {
   font-size: 10px;
   padding: 2px 8px;
   background-color: rgba(52, 204, 153, 0.1);
@@ -528,7 +524,7 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
   flex-shrink: 0;
 }
 
-.append-btn:hover {
+.plm-first-free-btn:hover {
   background-color: rgba(52, 204, 153, 0.3);
 }
 
