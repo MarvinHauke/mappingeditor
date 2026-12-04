@@ -105,6 +105,11 @@ function describeExtra(side: Side, base: TableBase | undefined, t: Triplet, vers
   }
   if (!base) return unknown('extra', value);
   const x = extrasOf(base, t.function);
+  const fnEntry = base.functions.find((f) => f.value === t.function);
+  if (x.kind === 'none' && fnEntry) {
+    // The device ignores it and clamps it on the next edit (Appendix A, "A note on the extras")
+    return { ...unknown('extra', value), note: 'Not used by ' + fnEntry.label + '; kept as read' };
+  }
   switch (x.kind) {
     case 'list': {
       const e = x.entries.find((e) => e.value === value);
@@ -116,7 +121,7 @@ function describeExtra(side: Side, base: TableBase | undefined, t: Triplet, vers
       return value >= x.min && value <= x.max ? known(rangeEntry(x.rule, value)) : unknown('extra', value);
     }
     case 'packed':
-      return describePacked(x.packing, value, t.function, version);
+      return describePacked(x.packing, value, version);
     default:
       return unknown('extra', value);
   }
@@ -129,7 +134,7 @@ function rangeEntry(rule: RangeRule, value: number): Entry {
     case 'nrpn':
       return { value, label: '#' + String(value).padStart(3, ' '), longName: 'Midi NRPN Controller ' + value };
     case 'var':
-      return { value, label: '#' + hex(value - 1, 3), longName: 'Set Variable/Row to ' + (value - 1) + ' / ' + hex(value - 1, 3) };
+      return { value, label: '#' + hex(value - 1, 3), longName: 'Set Variable/Row to ' + (value - 1) + '/' + hex(value - 1, 3) };
     case 'mcon': {
       if (value < 128) return { value, label: '#' + String(value).padStart(3, ' '), longName: 'Midi Controller ' + value };
       const n = value - 128;
@@ -158,7 +163,7 @@ function operand(code: number, which: 'A' | 'B'): PartMeaning {
 }
 
 // I2C: Appendix A lines 1787-1790 and Decision 16; MIDI CC event word: lines 1366-1373. Names written here.
-function describePacked(packing: Packing, value: number, fn: number, version: Version): FieldMeaning {
+function describePacked(packing: Packing, value: number, version: Version): FieldMeaning {
   if (packing === 'operands') {
     const [a, b] = unpackExtra('operands', value);
     const parts = [operand(a, 'A'), operand(b, 'B')];
@@ -172,7 +177,8 @@ function describePacked(packing: Packing, value: number, fn: number, version: Ve
     if (address > 127 || port > 127) return unknown('extra', value);
     let note: string | undefined;
     if (address === 0 && !isV303OrLater(version.majorVersion, version.minorVersion)) {
-      address = fn === 8 || fn === 9 ? 0x41 : 0x31;
+      // Decision 16 (corrected): old files are migrated to 31 for every function (Appendix A line 1790)
+      address = 0x31;
       note = 'Old form: converted by the NerdSEQ when loading (address ' + hex(address, 2) + ')';
     }
     const parts: PartMeaning[] = [

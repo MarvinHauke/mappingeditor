@@ -1,7 +1,7 @@
 import Ajv from 'ajv'
 import { MappingDocument } from './documentModel.js'
 import { EMPTY_KEY } from './dataModel.js'
-import { decodeRow } from './parsers.js'
+import { decodeRow, ReadReport } from './parsers.js'
 import { writeMap } from './mapWriter.js'
 import { mappingJsonSchema } from './jsonSchema.js'
 import { RESERVED_LENGTH, ROW_COUNT } from './mapLayout.js'
@@ -12,6 +12,8 @@ export interface JsonReadResult {
   annotations: Annotations;
   /** One line per value the reader did not know or left out; known values are kept as read. */
   warnings: string[];
+  /** Lines for the log only, as readMap's (operand FF = 168). */
+  notes: string[];
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -43,9 +45,9 @@ export function readJson(text: string): JsonReadResult {
     throw new Error(`The JSON file does not match the mapping format: ${details}${more}. Export the mapping again from the editor, or fix the named fields.`);
   }
 
-  const warnings: string[] = [];
-  const { document, annotations } = fromJsonObject(j, warnings);
-  return { document, annotations, warnings };
+  const report = new ReadReport();
+  const { document, annotations } = fromJsonObject(j, report);
+  return { document, annotations, warnings: report.warnings, notes: report.notes() };
 }
 
 /**
@@ -93,7 +95,8 @@ function toJsonObject(document: MappingDocument, annotations: Annotations): Reco
 }
 
 /** Today's shape (header string, mappings) and the old one (header object, rows with source/destination). */
-function fromJsonObject(j: Json, warnings: string[]): { document: MappingDocument; annotations: Annotations } {
+function fromJsonObject(j: Json, report: ReadReport): { document: MappingDocument; annotations: Annotations } {
+  const warnings = report.warnings;
   const document = new MappingDocument();
   const header = document.header;
 
@@ -126,7 +129,7 @@ function fromJsonObject(j: Json, warnings: string[]): { document: MappingDocumen
       row.destination?.extra ?? row.destinationFunctionExtra,
       row.unused1, row.unused2, row.unused3, row.unused4,
     ];
-    document.rows[i] = decodeRow(words.map((w, k) => (typeof w === 'number' ? w : NEW_ROW_WORDS[k])), i, warnings);
+    document.rows[i] = decodeRow(words.map((w, k) => (typeof w === 'number' ? w : NEW_ROW_WORDS[k])), i, report, header);
   });
 
   if (Array.isArray(j.variables)) {

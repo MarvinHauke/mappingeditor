@@ -78,7 +78,8 @@ describe('describe: I2C destination extra by version (Decision 16)', () => {
     const e = dst(6, 0, 0x0005, V202).extra;
     expect(e.label).toBe('31|05');
     expect(e.note).toMatch(/converted by the NerdSEQ when loading/);
-    expect(dst(6, 8, 0x0005, { majorVersion: 3, minorVersion: 0 }).extra.label).toBe('41|05');
+    // Decision 16 as corrected: address 31 for every function (Appendix A line 1790)
+    expect(dst(6, 8, 0x0005, { majorVersion: 3, minorVersion: 0 }).extra.label).toBe('31|05');
   });
   it('from 3.03 on it is address 00', () => {
     const e = dst(6, 0, 0x0005, V303).extra;
@@ -116,6 +117,9 @@ describe('describe: unknown and empty values are kept, never thrown (Decision 24
     expect(src(0, 0, 9).extra).toMatchObject({ value: 9, label: 'E?9', known: false });
     expect(src(9, 0, 4097).extra.label).toBe('E?4097');
     expect(dst(19, 3, 7).function.label).toBe('F?3');
+  });
+  it('notes an extra under a function that takes none: not used, kept', () => {
+    expect(dst(10, 0, 0x123).extra).toMatchObject({ label: 'E?291', known: false, note: 'Not used by TPS; kept as read' });
   });
   it('labels empty fields ----', () => {
     const t = src(EMPTY);
