@@ -100,14 +100,12 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 #### Source/Destination Extra Components
 
-- **CalcSkipSourceExtra.vue**: Calc/Skip source parameters.
+- **PackedExtra.vue**: packed extras: CALC/SKIP operands, I2C address + port, MIDI CC source level/event.
 - **NrpnSourceExtra.vue**: NRPN source parameters.
 - **VariableSourceExtra.vue**: Variable source parameters.
 - **MidiLearnExtra.vue**: MIDI learn mode UI.
 - **DualDestinationExtra.vue**: Dual destination parameters.
 - **MidiCcDestinationExtra.vue**: MIDI CC destination parameters.
-- **SkipDestinationExtra.vue**: Skip destination parameters.
-- **VariableDestinationExtra.vue**: Variable destination parameters.
 
 ### Composables (`editor/src/composables/`)
 
