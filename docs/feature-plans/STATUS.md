@@ -18,7 +18,7 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
 
-- **0002 v3.03 parity: in work.** Step 2 done (c6db7b3; browser check pending). Frontier: step 1
+- **0002 v3.03 parity: in work.** Step 2 done and browser-checked (c6db7b3). Frontier: step 1
   (generator, tables, core questions), nerd-core. For step 4: the name field to 10 characters.
 
 ## On hold
