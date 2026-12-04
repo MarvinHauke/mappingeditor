@@ -1,6 +1,6 @@
 # 0001 — Architecture: the pure-TS core, layers, tests
 
-_Stage: built; steps 1–4 done (2026-12-04); branch review before it closes._
+_Stage: built; steps 1–4 done (2026-12-04); fixes from the branch review, then it closes._
 _Owner: architect (core steps: nerd-core) · Depends on: none_
 
 ## Problem Statement
@@ -240,7 +240,12 @@ The first step moves only the mapping and the file formats; the rest moves later
 19. **Partial files** (user, 2026-12-04): a file flagged partial (Appendix A byte 30 = `01`) is kept
     as read (Decision 5), and `readMap` warns when it reads one: "This file is partial: on the
     NerdSEQ it only replaces rows X–Y, without variables or name." Opening a partial file as a block
-    import of its rows, and saving rows as a partial file, is plan 0011.
+    import of its rows, and saving rows as a partial file, is plan 0011. When byte 31 or 32 is not a
+    row (above 69), the warning says the range is not 00–45 instead (architect, 2026-12-04).
+
+20. **Empty slot** (user, 2026-12-04, branch review): a slot is empty when no row is in use (any of
+    words 0–5 not `FFFF`) **and** every variable is 0, as plan 0010 Decision 1 counts "in use". A
+    slot with hand-set variables gets a block import, so its variables stay.
 
 ## Open questions
 

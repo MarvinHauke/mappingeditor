@@ -10,10 +10,12 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
-- **0001 architecture**: all 4 steps built and browser-checked (2026-12-04). Next: branch review of
-  0001 by nerd-reviewer (since `162315a`), then the plan closes; then 0002 (ticket 07). Open check
-  from step 3: the debug line for an old-form slot was seen only in the code
-  (`useMappingCache.ts:168`).
+- **0001 architecture**: all 4 steps built and browser-checked (2026-12-04). Branch review done:
+  5 must-fix + Decision 20 (empty slot counts variables): nerd-core (`isRowInUse`, layout sizes
+  in one place, `isEmptyMapping` with variables, "Global" in the GLOB warning), then nerd-ui
+  (dialogs use `isRowInUse`/`ROW_COUNT`, no `70`, "First free row" not "Append"). Then a short
+  browser check and the plan closes; then 0002 (ticket 07). Open check from step 3: the debug
+  line for an old-form slot was seen only in the code (`useMappingCache.ts:168`).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
 
@@ -140,6 +142,23 @@ Items a reserved plan will settle name it.
   logic still inside.
 - [needs-triage] Style consolidation: ≈160 hard-coded colours and ≈75 spacings across 23 components
   into CSS variables and a few utility classes, appearance unchanged (old Phase 7). See 0008.
+
+### From the branch review of 0001 (2026-12-04)
+
+- [needs-triage] The 10 row words are listed by hand in 6 places (`parsers.ts`, `mapWriter.ts`,
+  `jsonFormat.ts` ×2, `importMapping.ts` ×2), the new-row defaults in 3; one `rowWords` /
+  `rowFromWords` and one NEW_ROW constant, then the `unused1..4` → SPECIALS rename. nerd-core.
+- [needs-triage] Annotations built from live state 4×, applied back 2×, picker type lists rebuilt
+  2× (`useMappingImport`, `useDocumentSerialization`, `useRowEditing`): one composable. nerd-ui.
+- [needs-triage] `usePresetImport.ts` does three jobs; ghost rows and used count are pure and
+  untested (core, with tests); the range controls are in both dialog templates (one
+  `ImportRangeControls.vue`); `LoadedFileResult` spreads the Annotations (return
+  `{ document, annotations, warnings }`). nerd-ui / nerd-core.
+- [needs-triage] Slot naming: messages say "Slot 1/2", `useActionHistory` "Slot A"; `=== 'A' ? '1'
+  : '2'` 9×. One `slotLabel(slot)` and a glossary word. The toast-type union written 6×.
+- [needs-triage] `toMarkdown(…, useAbbreviations)`: GLOSSARY avoids "abbreviation"; rename with
+  0002. Core file style mixed (`.js` extensions, semicolons).
+- Decision 10's "commands stop logging" (`commands/index.ts:57,62`) is deferred by the plan.
 
 ### From the branch review of 0001 steps 1–2 (2026-12-04)
 

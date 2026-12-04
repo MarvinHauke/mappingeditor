@@ -37,6 +37,11 @@ _Avoid_: link, pointer
 
 ### The editor
 
+**Empty slot**:
+A slot with no mapping row in use (any of words 0–5 not `FFFF`) and every variable at 0. Opening a
+file into it is a whole-file import; any other slot gets a block import.
+_Avoid_: blank slot, new slot
+
 **Whole-file import**:
 Opening a file into an empty slot: all 70 rows and the 16 variables come in unchanged.
 _Avoid_: load (for the dialog), open preset
