@@ -1,5 +1,5 @@
 
-import { ROW_COUNT, VARIABLE_COUNT, RESERVED_LENGTH } from './mapLayout.js';
+import { ROW_COUNT, VARIABLE_COUNT, RESERVED_LENGTH, FILE_NAME_TEXT_LENGTH } from './mapLayout.js';
 
 const EMPTY_KEY = 65535;
 const EMPTY_ABBR = "----";
@@ -49,9 +49,11 @@ export class Header {
     public static readonly RESERVED_BYTES = RESERVED_LENGTH;
     public static readonly DEFAULT_HEADER_TEXT = "NerdSEQ Mapping";
     public static readonly DEFAULT_MAJOR_VERSION = 3;
-    public static readonly DEFAULT_MINOR_VERSION = 0;
+    public static readonly DEFAULT_MINOR_VERSION = 3;
     public static readonly DEFAULT_VARIANT = "";
     public static readonly DEFAULT_FILENAME = "DEFAULT";
+    /** The device takes at most 10 characters for a name (plan 0002, Decision 22). */
+    public static readonly MAX_FILENAME_LENGTH = FILE_NAME_TEXT_LENGTH;
 
     public get headerText(): string { return this._headerText; }
     public set headerText(value: string) { this._headerText = value; }
@@ -90,8 +92,10 @@ export class Header {
         this._minorVersion = minorVersion ?? Header.DEFAULT_MINOR_VERSION;
         this._variant = variant ?? Header.DEFAULT_VARIANT;
         this._filename = FileName ?? Header.DEFAULT_FILENAME;
-        // Bytes 30-69 of a new mapping: 0xFF, as the device writes them (complete mapping)
+        // Bytes 30-69 of a new mapping as a NerdSEQ v3.03 writes them (EMPTY303.MAP, plan 0002
+        // Decision 15): byte 30 = 0x00 (complete mapping), 31-69 = 0xFF
         this._reserved = new Uint8Array(Header.RESERVED_BYTES).fill(0xFF);
+        this._reserved[0] = 0x00;
     }
 }
 

@@ -109,7 +109,7 @@ function fromJsonObject(j: Json, warnings: string[]): { document: MappingDocumen
     if (j.placeholderBytes.length === RESERVED_LENGTH) {
       header.reserved = new Uint8Array(j.placeholderBytes);
     } else {
-      warnings.push(`JSON: placeholderBytes has ${j.placeholderBytes.length} bytes, expected ${RESERVED_LENGTH}; written as 0xFF`);
+      warnings.push(`JSON: placeholderBytes has ${j.placeholderBytes.length} bytes, expected ${RESERVED_LENGTH}; header bytes 30-69 written as for a new mapping`);
     }
   }
 
