@@ -4,14 +4,15 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; import into the core in step 4)._
+_Last updated: 2026-12-04 (plan 0002 drafted)._
 
 ## In work
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
 - **0001 architecture: built and closed (2026-12-04).** Branch-review fixes 32f88df, 41e2538,
-  1bf33f2 browser-checked. Next: plan 0002 (v3.03 tables, wayfinder ticket 07): write and grill it.
+  1bf33f2 browser-checked. Next: plan 0002 (v3.03 tables, wayfinder ticket 07): draft written 2026-12-04
+  (`0002-v303-parity.md`, 13 open questions); waits for `/grill-with-docs`.
   Open check from 0001 step 3: the debug line for an old-form slot was seen only in the code
   (`useMappingCache.ts:168`).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
