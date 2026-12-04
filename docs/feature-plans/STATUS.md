@@ -11,12 +11,15 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
 - **0001 architecture: built and closed (2026-12-04).** Branch-review fixes 32f88df, 41e2538,
-  1bf33f2 browser-checked. Next: plan 0002 (v3.03 tables, wayfinder ticket 07): grilled 2026-12-04
-  (rounds 1–4, Decisions 1–22); next `/to-spec`, then `/to-tickets`.
+  1bf33f2 browser-checked. Next: plan 0002 (v3.03 tables, wayfinder ticket 07): decided 2026-12-04
+  (Decisions 1–22, spec, 9 steps).
   Open check from 0001 step 3: the debug line for an old-form slot was seen only in the code
   (`useMappingCache.ts:168`).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
+
+- **0002 v3.03 parity: in work.** Frontier: step 1 (generator, tables, core questions) and step 2
+  (new mappings as v3.03 writes them), both nerd-core, one after the other.
 
 ## On hold
 
