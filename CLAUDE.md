@@ -24,8 +24,7 @@ npm test           # Vitest on the core (core/**/*.test.ts)
 
 Tests cover the core only and go in through its front door (`@/core`): file in, file out, compare.
 Fixtures are the device's files in `examples/`, read in place with their real names
-(`bounce/BOUNCE1.map`); edge cases are built in memory. The old scripts in `ai_working_folder/` are
-being retired (plan 0001 step 4).
+(`bounce/BOUNCE1.map`); edge cases are built in memory.
 
 ## Architecture
 
@@ -36,7 +35,7 @@ editor/src/
 ├── core/                # The core: NerdSEQ knowledge, plain TypeScript (see "The core")
 ├── components/          # Vue components
 ├── composables/         # Vue 3 Composition API composables
-├── modules/             # Not yet moved to the core: HTML/Markdown formatters, app entry
+├── modules/             # Not yet moved to the core: app entry (formatters.ts is a shim until 0001 step 4 ends)
 ├── services/            # Business logic services
 ├── constants/           # Shared constants (colors, MIDI)
 └── assets/              # Static assets (styles, images, fonts)
@@ -75,7 +74,7 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 - **core/jsonFormat.ts**: `readJson` → `{ document, annotations, warnings }` and `writeJson(document, annotations)`; the JSON shape lives in one place (`toJsonObject` / `fromJsonObject`); the schema check (Ajv) is in `core/jsonSchema.ts`. `Annotations` = row comments, row colours, global comment (plain records), never in a `.MAP`.
 
-- **modules/formatters.ts**: Export to HTML and Markdown (moves to the core in plan 0001 step 4).
+- **core/textExport.ts**: `toHtml(document, useBsStyles)` and `toMarkdown(document, annotations, useAbbreviations)`, plain strings; the app does the download.
 
 ### UI Components (`editor/src/components/`)
 

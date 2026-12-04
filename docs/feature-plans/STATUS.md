@@ -53,6 +53,15 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
   Delete in 0001 step 4.
 - [needs-triage] After a slot switch the comment panel stays open on the row number that was open
   in the other slot (seen in the step 3 check). Low.
+- [needs-triage] `toHtml` keeps the old odd markup (`<table>` inside `<tr>`, an unopened `</tbody>`,
+  Bootstrap class names); a `|` in a row comment, header text or filename breaks the Markdown table
+  (nerd-core, 0001 step 4).
+- [needs-info] Row colours should be the NerdSEQ's 16 pattern colours (user, 2026-12-04): red, light
+  red, orange, yellow, light green, strong green, cyan green, light blue, deep blue, dark blue,
+  magenta, brown, light grey, dark grey, white, black (JSON reference, VALUE_REFERENCE "Sequencer
+  cell colour"). The editor has 8 and saves `rgba(…)` strings in the JSON. Needed: the device's
+  actual RGB values (a screenshot of the device or XOR); proposal: save the colour number 0–15
+  instead of a CSS string, with plan 0009 (JSON shape).
 - [needs-triage] The header text ("NerdSEQ Mapping") is written as text + `00`, not from the bytes as
   read; all 8 examples come out the same. Strictly kept bytes would need `headerTextBytes`. Low.
 - [needs-triage] A value the tables don't know (FIVE row 16, ENV function 9) shows an empty field in
