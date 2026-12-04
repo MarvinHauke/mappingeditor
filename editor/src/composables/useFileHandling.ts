@@ -14,13 +14,13 @@ interface MappingDocumentLike {
     destination: { type: { key: number }; function: { key: number }; extra: { keyOrValue: number } };
   }>;
   variables: Array<{ value: number }>;
-  globalComment?: string;
 }
 
 export interface UseFileHandlingOptions {
   mappingDocument: Ref<MappingDocumentLike>;
   rowColors: Ref<Map<number, string>>;
   rowComments: Ref<Record<number, string>>;
+  globalComment: Ref<string>;
   fileInput: Ref<HTMLInputElement | null>;
   init: () => void;
   clearCurrentHistory: () => void;
@@ -32,6 +32,7 @@ export function useFileHandling(options: UseFileHandlingOptions) {
     mappingDocument,
     rowColors,
     rowComments,
+    globalComment,
     fileInput,
     init,
     clearCurrentHistory,
@@ -62,6 +63,8 @@ export function useFileHandling(options: UseFileHandlingOptions) {
             const { document, warnings } = readMap(fileData);
             warnings.forEach((w) => addDebug('system', w));
             mappingDocument.value = document;
+            // A .MAP has no global comment; the old one belonged to the mapping it replaces
+            globalComment.value = '';
             init();
             clearCurrentHistory(); // Clear undo history after loading new file
             addDebug('system', '.map file loaded successfully');
@@ -93,8 +96,7 @@ export function useFileHandling(options: UseFileHandlingOptions) {
               rowColors.value.set(Number(index), color);
             }
             rowComments.value = annotations.rowComments;
-            // The global comment still lives on the document until it moves to the app's state
-            if (annotations.globalComment) document.globalComment = annotations.globalComment;
+            globalComment.value = annotations.globalComment;
 
             mappingDocument.value = document;
             init();

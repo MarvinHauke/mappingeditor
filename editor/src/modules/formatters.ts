@@ -29,7 +29,7 @@ export function toHtml(document: MappingDocument, useBsStyles: boolean = false):
     return output;
 }
 
-export function toMarkdown(document: MappingDocument, useAbbrivations: boolean = false, rowComments: Record<number, string> = {}): string {
+export function toMarkdown(document: MappingDocument, useAbbrivations: boolean = false, rowComments: Record<number, string> = {}, globalComment: string = ''): string {
     let output = `# NerdSeq Mapping File\n\n`;
     output += `## Header\n\n`;
     output += `| Property | Value |\n`;
@@ -38,8 +38,8 @@ export function toMarkdown(document: MappingDocument, useAbbrivations: boolean =
     output += `| Major Version | ${document.header.majorVersion} |\n`;
     output += `| Minor Version | ${document.header.minorVersion} |\n`;
     output += `| FileName | ${document.header.fileName} |\n\n`;
-    if (document.globalComment?.trim()) {
-        output += `## Description\n\n${document.globalComment.trim()}\n\n`;
+    if (globalComment.trim()) {
+        output += `## Description\n\n${globalComment.trim()}\n\n`;
     }
     output += `## Rows\n\n`;
     output += `| Index | Source Type | Source Function | Source Extra | Destination Type | Destination Function | Destination Extra | Row Comment |\n`;

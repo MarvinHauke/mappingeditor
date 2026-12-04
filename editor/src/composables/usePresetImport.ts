@@ -7,6 +7,7 @@ export interface LoadedFileResult {
   doc: MappingDocument;
   rowComments: Record<number, string>;
   rowColors: Record<number, string>;
+  globalComment: string;
 }
 
 export interface PresetManifestEntry {
@@ -46,15 +47,13 @@ export async function loadLocalFile(file: File): Promise<LoadedFileResult> {
   const name = file.name.toLowerCase();
   if (name.endsWith('.map')) {
     const doc = readMapLogged(new Uint8Array(await file.arrayBuffer()));
-    return { doc, rowComments: {}, rowColors: {} };
+    return { doc, rowComments: {}, rowColors: {}, globalComment: '' };
   }
   if (name.endsWith('.json')) {
     const { document, annotations, warnings } = readJson(await file.text());
     const { addDebug } = useWarningLog();
     warnings.forEach((w) => addDebug('system', w));
-    // The global comment still lives on the document until it moves to the app's state
-    if (annotations.globalComment) document.globalComment = annotations.globalComment;
-    return { doc: document, rowComments: annotations.rowComments, rowColors: annotations.rowColors };
+    return { doc: document, ...annotations };
   }
   throw new Error(`Unsupported file type: ${file.name}`);
 }

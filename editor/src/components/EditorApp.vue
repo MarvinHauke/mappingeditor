@@ -64,6 +64,7 @@ const localImportDoc = shallowRef<MappingDocument | null>(null);
 const localImportFileName = ref('');
 const localImportRowComments = ref<Record<number, string>>({});
 const localImportRowColors = ref<Record<number, string>>({});
+const localImportGlobalComment = ref('');
 
 // Skip analysis composable
 const { isRowSkipped } = useSkipAnalysis(mappingDocument);
@@ -73,6 +74,9 @@ const currentlySelectedDestinationTypes = ref(new Array<MappingType>());
 
 // Row comments storage (keyed by row index)
 const rowComments = ref<Record<number, string>>({});
+
+// The mapping's global comment (Annotations, plan 0001 Decision 17); not part of the .MAP
+const globalComment = ref('');
 
 // Row selection composable
 const {
@@ -243,20 +247,22 @@ const {
 
 // Document serialization & cache management
 const {
-  serializeDocument,
   deserializeToDocument,
   scheduleCacheSave,
   handleSlotSwitch
 } = useDocumentSerialization({
   mappingDocument,
+  doc,
   currentlySelectedSourceTypes,
   currentlySelectedDestinationTypes,
   rowColors,
   rowComments,
+  globalComment,
   clearRowSelection,
   analyzeDocument,
   reset,
   logInfo,
+  showToast,
   activeSlot,
   isCurrentLocked,
   saveToActiveSlot,
@@ -272,6 +278,7 @@ const { readFile } = useFileHandling({
   mappingDocument,
   rowColors,
   rowComments,
+  globalComment,
   fileInput,
   init,
   clearCurrentHistory,
@@ -556,6 +563,7 @@ async function onLocalFileSelected(file: File): Promise<void> {
     localImportDoc.value = result.doc;
     localImportRowComments.value = result.rowComments;
     localImportRowColors.value = result.rowColors;
+    localImportGlobalComment.value = result.globalComment;
     localImportFileName.value = file.name;
     showPresetLibraryModal.value = false;
     showLocalImportModal.value = true;
@@ -599,8 +607,8 @@ function applyImportMetadata(
   }
 
   // Set global comment from imported file
-  if (options.globalComment && loadedDoc.globalComment) {
-    (mappingDocument.value as any).globalComment = loadedDoc.globalComment;
+  if (options.globalComment && localImportGlobalComment.value) {
+    globalComment.value = localImportGlobalComment.value;
   }
 
   // Set fileName from imported file
@@ -677,8 +685,7 @@ onMounted(async () => {
   // Auto-restore the active slot from IndexedDB cache
   await waitForCacheReady();
   const cached = loadFromSlot(activeSlot.value);
-  if (cached) {
-    deserializeToDocument(cached);
+  if (cached && deserializeToDocument(cached)) {
     logInfo('system', `Auto-restored Slot ${activeSlot.value === 'A' ? '1' : '2'} from cache`);
   }
 });
@@ -698,6 +705,7 @@ watch(
 // Also save when colors or comments change
 watch(rowColors, () => scheduleCacheSave(), { deep: true });
 watch(rowComments, () => scheduleCacheSave(), { deep: true });
+watch(globalComment, () => scheduleCacheSave());
 
 // Watch for slot switching (history automatically switches with activeSlot)
 watch(activeSlot, (newSlot, oldSlot) => {
@@ -721,6 +729,7 @@ function reset() {
   clearRowSelection();
   rowComments.value = {};
   rowColors.value.clear(); // Clear Map but preserve reference for undo commands
+  globalComment.value = '';
   clearCurrentHistory(); // Clear undo history when resetting
   // Clear analysis warnings for empty document
   analyzeDocument();
@@ -806,6 +815,7 @@ const {
   pushCommand,
   rowComments,
   rowColors,
+  globalComment,
   showToast,
 });
 
@@ -854,9 +864,9 @@ const {
     :has-data-a="hasDataA"
     :has-data-b="hasDataB"
     :file-name="mappingDocument.header.fileName"
-    :global-comment="mappingDocument.globalComment"
+    :global-comment="globalComment"
     @update:file-name="mappingDocument.header.fileName = $event"
-    @update:global-comment="mappingDocument.globalComment = $event"
+    @update:global-comment="globalComment = $event ?? ''"
     @expanded-change="selectionToolbarExpanded = $event"
     @cut="handleMultiCut"
     @copy="handleMultiCopy"

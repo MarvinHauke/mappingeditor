@@ -1,87 +1,24 @@
 import { nextTick, type Ref, type ComputedRef } from 'vue';
-import {
-  DataModel, EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION, type MappingTuple, type MappingType
-} from '@/core';
-import {
-  MappingDocument, Header, SourceType, SourceFunction, SourceExtra,
-  DestinationType, DestinationFunction, DestinationExtra
-} from '@/core';
+import { DataModel, EMPTY_KEY, readMap, writeMap, type MappingDocument, type MappingType } from '@/core';
 import type { CachedMapping, CacheSlot } from './useMappingCache';
-
-/** A value under an unknown type, labelled as the .MAP reader labels it (F?k, E?k; empty stays empty). */
-function unknownLabelled<T>(Ctor: new (key: number, abbr: string, desc: string) => T, key: number, prefix: string, kind: string): T {
-  return key === EMPTY_KEY
-    ? new Ctor(key, EMPTY_ABBR, EMPTY_DESCRIPTION)
-    : new Ctor(key, `${prefix}?${key}`, `Unknown ${kind} ${key}`);
-}
-
-/** Length of the .MAP filename field (bytes 18–29). */
-const FILE_NAME_BYTES = 12;
-
-// Pre-indexed lookup tables for O(1) type/function resolution during deserialization.
-// Built lazily on first use, then cached for the lifetime of the page.
-
-interface TypeIndex {
-  type: MappingType;
-  functions: Map<number, MappingTuple>;
-}
-
-function buildTypeIndex(types: MappingType[]): Map<number, TypeIndex> {
-  const map = new Map<number, TypeIndex>();
-  for (const t of types) {
-    const funcMap = new Map<number, MappingTuple>();
-    for (const f of t.functions) {
-      funcMap.set(f.key, f);
-    }
-    map.set(t.key, { type: t, functions: funcMap });
-  }
-  return map;
-}
-
-let _srcIndex: Map<number, TypeIndex> | null = null;
-let _destIndex: Map<number, TypeIndex> | null = null;
-
-function getSourceTypeIndex(): Map<number, TypeIndex> {
-  if (!_srcIndex) _srcIndex = buildTypeIndex(DataModel.sourceTypes as MappingType[]);
-  return _srcIndex;
-}
-
-function getDestTypeIndex(): Map<number, TypeIndex> {
-  if (!_destIndex) _destIndex = buildTypeIndex(DataModel.destinationTypes as MappingType[]);
-  return _destIndex;
-}
-
-interface MappingDocumentLike {
-  header: {
-    headerText: string;
-    majorVersion: number;
-    minorVersion: number;
-    fileName: string;
-    reserved: Uint8Array;
-    fileNameBytes: Uint8Array | null;
-  };
-  rows: Array<{
-    source: { type: { key: number }; function: { key: number }; extra: { keyOrValue: number } };
-    destination: { type: { key: number }; function: { key: number }; extra: { keyOrValue: number } };
-    unused1: number;
-    unused2: number;
-    unused3: number;
-    unused4: number;
-  }>;
-  variables: Array<{ value: number }>;
-  globalComment?: string;
-}
+import { useWarningLog } from './useWarningLog';
 
 export interface UseDocumentSerializationOptions {
-  mappingDocument: Ref<MappingDocumentLike>;
+  /** The active mapping; typed loosely for the same reason as in useRowEditing (UnwrapRef). */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  mappingDocument: Ref<any>;
+  /** Returns the correctly-typed MappingDocument (bypasses Vue UnwrapRef). */
+  doc: () => MappingDocument;
   currentlySelectedSourceTypes: Ref<MappingType[]>;
   currentlySelectedDestinationTypes: Ref<MappingType[]>;
   rowColors: Ref<Map<number, string>>;
   rowComments: Ref<Record<number, string>>;
+  globalComment: Ref<string>;
   clearRowSelection: () => void;
   analyzeDocument: () => void;
   reset: () => void;
   logInfo: (...args: any[]) => void;
+  showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error', duration?: number) => void;
   // From useMappingCache
   activeSlot: Ref<CacheSlot>;
   isCurrentLocked: ComputedRef<boolean>;
@@ -93,17 +30,25 @@ export interface UseDocumentSerializationOptions {
   loadFromSlot: (slot: CacheSlot) => CachedMapping | null;
 }
 
+/**
+ * Slots A/B (plan 0001, Decision 15): a slot holds the .MAP bytes of the mapping plus its
+ * Annotations, and is restored through the core's `readMap`, so a slot switch or a reload gives
+ * back the same bytes the device would get.
+ */
 export function useDocumentSerialization(options: UseDocumentSerializationOptions) {
   const {
     mappingDocument,
+    doc,
     currentlySelectedSourceTypes,
     currentlySelectedDestinationTypes,
     rowColors,
     rowComments,
+    globalComment,
     clearRowSelection,
     analyzeDocument,
     reset,
     logInfo,
+    showToast,
     activeSlot,
     isCurrentLocked,
     saveToActiveSlot,
@@ -114,9 +59,14 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     loadFromSlot
   } = options;
 
+  const { addDebug, addError } = useWarningLog();
+
+  // The last save failure reported, so the 1 s autosave reports each distinct one only once
+  let lastSaveError: string | null = null;
+
   // Suppresses spurious scheduleCacheSave calls triggered by reactive watches
-  // during deserialization (slot switch or initial load)
-  let isDeserializing = false;
+  // during a restore (slot switch or initial load)
+  let isRestoring = false;
 
   // Set to true once a real document has been loaded. Guards against overwriting
   // cached slot data with the empty initial document during the startup race window
@@ -126,165 +76,105 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
   // Save current document to cache (debounced)
   let saveTimeout: ReturnType<typeof setTimeout> | null = null;
 
+  /** The current mapping in the slot form. Throws when writeMap refuses a value (naming it). */
   function serializeDocument(): CachedMapping {
-    const doc = mappingDocument.value;
     return {
-      document: {
-        header: {
-          headerText: doc.header.headerText,
-          majorVersion: doc.header.majorVersion,
-          minorVersion: doc.header.minorVersion,
-          fileName: doc.header.fileName,
-          // Header bytes 30–69 and the filename bytes as read (plan 0001, Decision 12)
-          reserved: Array.from(doc.header.reserved),
-          fileNameBytes: doc.header.fileNameBytes ? Array.from(doc.header.fileNameBytes) : null
-        },
-        rows: doc.rows.map(row => ({
-          sourceType: row.source.type.key,
-          sourceFunction: row.source.function.key,
-          sourceExtra: row.source.extra.keyOrValue,
-          destinationType: row.destination.type.key,
-          destinationFunction: row.destination.function.key,
-          destinationExtra: row.destination.extra.keyOrValue,
-          unused1: row.unused1,
-          unused2: row.unused2,
-          unused3: row.unused3,
-          unused4: row.unused4
-        })),
-        variables: doc.variables.map(v => v.value)
+      mapBytes: writeMap(doc()),
+      annotations: {
+        rowComments: { ...rowComments.value },
+        rowColors: Object.fromEntries(rowColors.value),
+        globalComment: globalComment.value
       },
-      rowColors: Object.fromEntries(rowColors.value),
-      rowComments: { ...rowComments.value },
-      globalComment: doc.globalComment,
       timestamp: Date.now()
     };
   }
 
-  function deserializeToDocument(cached: CachedMapping): void {
+  /**
+   * Saves the mapping to the active slot. On failure the error goes to the log and a toast, once
+   * per distinct message, and false comes back. `force` (a slot switch the user clicked) always
+   * shows the toast, so the click never looks dead; the log line still comes once.
+   */
+  function saveCurrent(force = false): boolean {
+    let data: CachedMapping;
+    try {
+      data = serializeDocument();
+    } catch (error) {
+      const message = `Slot ${activeSlot.value === 'A' ? '1' : '2'} not saved: ${error instanceof Error ? error.message : String(error)}`;
+      const isNew = message !== lastSaveError;
+      if (isNew) {
+        lastSaveError = message;
+        addError('system', message);
+      }
+      if (isNew || force) showToast(message, 'error', 6000);
+      return false;
+    }
+    lastSaveError = null;
+    saveToActiveSlot(data);
+    return true;
+  }
+
+  /**
+   * Restores a slot. Returns false when its bytes cannot be read; the mapping is then left as it
+   * was. What readMap reports goes to the debug log only.
+   */
+  function deserializeToDocument(cached: CachedMapping): boolean {
+    let document: MappingDocument;
+    try {
+      const result = readMap(cached.mapBytes);
+      document = result.document;
+      result.warnings.forEach((w) => addDebug('system', `Slot restore: ${w}`));
+    } catch (error) {
+      addDebug('system', `Slot not restored: ${error instanceof Error ? error.message : String(error)}`);
+      return false;
+    }
+
     documentHasData = true;
-    isDeserializing = true;
-    const doc = new MappingDocument();
+    isRestoring = true;
 
-    // Restore header
-    doc.header.headerText = cached.document.header.headerText;
-    doc.header.majorVersion = cached.document.header.majorVersion;
-    doc.header.minorVersion = cached.document.header.minorVersion;
-    doc.header.fileName = cached.document.header.fileName;
-    // Slots saved before these were stored keep the new mapping's defaults (0xFF × 40, null)
-    const { reserved, fileNameBytes } = cached.document.header;
-    if (reserved?.length === Header.RESERVED_BYTES) {
-      doc.header.reserved = Uint8Array.from(reserved);
-    }
-    doc.header.fileNameBytes = fileNameBytes?.length === FILE_NAME_BYTES ? Uint8Array.from(fileNameBytes) : null;
+    mappingDocument.value = document;
 
-    // Restore rows using pre-indexed lookups for O(1) type/function resolution
-    const srcIndex = getSourceTypeIndex();
-    const destIndex = getDestTypeIndex();
-
-    cached.document.rows.forEach((serialized, i) => {
-      if (i < doc.rows.length) {
-        const row = doc.rows[i];
-
-        // Source
-        const sourceEntry = srcIndex.get(serialized.sourceType);
-        if (sourceEntry) {
-          const st = sourceEntry.type;
-          row.source.type = new SourceType(st.key, st.abbr, st.description);
-          currentlySelectedSourceTypes.value[i] = st;
-
-          const sourceFuncData = sourceEntry.functions.get(serialized.sourceFunction);
-          if (sourceFuncData) {
-            row.source.function = new SourceFunction(sourceFuncData.key, sourceFuncData.abbr, sourceFuncData.description);
-          } else if (serialized.sourceFunction !== EMPTY_KEY) {
-            // Unknown values are kept as read (plan 0001, Decision 5), labelled as the reader labels them
-            const k = serialized.sourceFunction;
-            row.source.function = new SourceFunction(k, `F?${k}`, `Unknown Function ${k}`);
-          }
-
-          row.source.extra = new SourceExtra(serialized.sourceExtra, '', '');
-        } else if (serialized.sourceType !== EMPTY_KEY) {
-          const k = serialized.sourceType;
-          row.source.type = new SourceType(k, `S?${k}`, `Unknown Source ${k}`);
-          row.source.function = unknownLabelled(SourceFunction, serialized.sourceFunction, 'F', 'Function');
-          row.source.extra = unknownLabelled(SourceExtra, serialized.sourceExtra, 'E', 'Extra');
-        }
-
-        // Destination
-        const destEntry = destIndex.get(serialized.destinationType);
-        if (destEntry) {
-          const dt = destEntry.type;
-          row.destination.type = new DestinationType(dt.key, dt.abbr, dt.description);
-          currentlySelectedDestinationTypes.value[i] = dt;
-
-          const destFuncData = destEntry.functions.get(serialized.destinationFunction);
-          if (destFuncData) {
-            row.destination.function = new DestinationFunction(destFuncData.key, destFuncData.abbr, destFuncData.description);
-          } else if (serialized.destinationFunction !== EMPTY_KEY) {
-            const k = serialized.destinationFunction;
-            row.destination.function = new DestinationFunction(k, `F?${k}`, `Unknown Function ${k}`);
-          }
-
-          row.destination.extra = new DestinationExtra(serialized.destinationExtra, '', '');
-        } else if (serialized.destinationType !== EMPTY_KEY) {
-          const k = serialized.destinationType;
-          row.destination.type = new DestinationType(k, `D?${k}`, `Unknown Destination ${k}`);
-          row.destination.function = unknownLabelled(DestinationFunction, serialized.destinationFunction, 'F', 'Function');
-          row.destination.extra = unknownLabelled(DestinationExtra, serialized.destinationExtra, 'E', 'Extra');
-        }
-
-        // Unused fields
-        row.unused1 = serialized.unused1;
-        row.unused2 = serialized.unused2;
-        row.unused3 = serialized.unused3;
-        row.unused4 = serialized.unused4;
+    // The type lists the table's pickers show, as init() sets them after a file load;
+    // emptied first so a row that is empty here keeps nothing from the previous mapping
+    // (in place: undo commands of either slot hold these arrays)
+    currentlySelectedSourceTypes.value.length = 0;
+    currentlySelectedDestinationTypes.value.length = 0;
+    document.rows.forEach((row) => {
+      if (row.source.type.key !== EMPTY_KEY) {
+        const st = DataModel.sourceTypes.find((t) => t.key === row.source.type.key);
+        if (st) currentlySelectedSourceTypes.value[row.index] = st as MappingType;
+      }
+      if (row.destination.type.key !== EMPTY_KEY) {
+        const dt = DataModel.destinationTypes.find((t) => t.key === row.destination.type.key);
+        if (dt) currentlySelectedDestinationTypes.value[row.index] = dt as MappingType;
       }
     });
 
-    // Restore variables
-    cached.document.variables.forEach((val, i) => {
-      if (i < doc.variables.length) {
-        doc.variables[i].value = val;
-      }
-    });
-
-    // Apply to reactive state
-    mappingDocument.value = doc;
-
-    // Restore colors (preserve Map reference for undo commands)
+    // Annotations (colour Map reference kept for undo commands)
+    const { annotations } = cached;
     rowColors.value.clear();
-    for (const [k, v] of Object.entries(cached.rowColors)) {
-      rowColors.value.set(parseInt(k), v);
+    for (const [k, v] of Object.entries(annotations.rowColors)) {
+      rowColors.value.set(Number(k), v);
     }
+    rowComments.value = { ...annotations.rowComments };
+    globalComment.value = annotations.globalComment;
 
-    // Restore comments
-    rowComments.value = { ...cached.rowComments };
-
-    // Restore global comment
-    if (cached.globalComment) {
-      doc.globalComment = cached.globalComment;
-    }
-
-    // Clear selection
     clearRowSelection();
-
-    // Run analysis
     analyzeDocument();
 
     // Reset flag after Vue processes the reactive updates
-    nextTick(() => { isDeserializing = false; });
+    nextTick(() => { isRestoring = false; });
+    return true;
   }
 
   function scheduleCacheSave(): void {
-    if (isDeserializing) return;
+    if (isRestoring) return;
     if (isCurrentLocked.value) return;
 
     if (saveTimeout) {
       clearTimeout(saveTimeout);
     }
 
-    saveTimeout = setTimeout(() => {
-      saveToActiveSlot(serializeDocument());
-    }, 1000);
+    saveTimeout = setTimeout(saveCurrent, 1000);
   }
 
   function handleSlotSwitch(slot: 'A' | 'B'): void {
@@ -308,8 +198,9 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     // Skip if no real document has been loaded yet and the slot already has data —
     // this prevents overwriting good cached data with the empty initial document
     // during the startup race window before auto-restore completes.
+    // A failed save stops the switch, so the mapping is not lost; the toast names the field.
     if (!isCurrentLocked.value && (documentHasData || !loadFromSlot(activeSlot.value))) {
-      saveToActiveSlot(serializeDocument());
+      if (!saveCurrent(true)) return;
     }
 
     // Switch slot
@@ -321,8 +212,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
 
     // Load from new slot
     const cached = loadFromSlot(slot);
-    if (cached) {
-      deserializeToDocument(cached);
+    if (cached && deserializeToDocument(cached)) {
       logInfo('system', `Loaded mapping from slot ${slot === 'A' ? '1' : '2'}`);
     } else {
       // No data in slot, reset to empty
@@ -332,7 +222,6 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
   }
 
   return {
-    serializeDocument,
     deserializeToDocument,
     scheduleCacheSave,
     handleSlotSwitch
