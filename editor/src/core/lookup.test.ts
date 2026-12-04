@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { readMap, describeTriplet, describeRow, choicesFor, packExtra, unpackExtra, type Choices, type Version } from './index';
+import { readMap, describeTriplet, describeRow, choicesFor, packExtra, unpackExtra, defaultI2cAddress, type Choices, type Version } from './index';
 
 // A Header fits as it is (Decision 24)
 const EXAMPLES = fileURLToPath(new URL('../../../examples/', import.meta.url));
@@ -89,6 +89,14 @@ describe('describe: I2C destination extra by version (Decision 16)', () => {
   it('a packed value is the same in every version', () => {
     expect(dst(6, 0, 0x3105, V202).extra.label).toBe('31|05');
     expect(dst(6, 0, 0x3105, V303).extra.parts?.map((p) => p.value)).toEqual([0x31, 5]);
+  });
+});
+
+describe('defaultI2cAddress: a new I2C extra is written in packed form (Decisions 5, 16)', () => {
+  it('0x41 for AESC/BESC (functions 8-9), 0x31 for every other function', () => {
+    expect(defaultI2cAddress(8)).toBe(0x41);
+    expect(defaultI2cAddress(9)).toBe(0x41);
+    for (const fn of [0, 1, 7, 10, EMPTY]) expect(defaultI2cAddress(fn)).toBe(0x31);
   });
 });
 
