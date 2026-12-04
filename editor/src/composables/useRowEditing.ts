@@ -126,10 +126,11 @@ export function useRowEditing(options: UseRowEditingOptions) {
   } | null>(null);
 
   /**
-   * Handle source extra update from extra components (e.g. CalcSkipSourceExtra, NrpnSourceExtra).
+   * Handle source extra update from extra components (PackedExtra, NrpnSourceExtra …): the new
+   * extra word, labelled here by the lookup.
    * Uses debounce to coalesce rapid fader drags into a single undo entry.
    */
-  function handleSourceExtraUpdate(rowIndex: number, newExtra: SourceExtra): void {
+  function handleSourceExtraUpdate(rowIndex: number, value: number): void {
     const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
     if (!row) return;
 
@@ -148,7 +149,9 @@ export function useRowEditing(options: UseRowEditingOptions) {
     }
 
     // Apply immediately for responsive UI
-    row.source.extra = newExtra;
+    // Labelled by the lookup, as a loaded row is (plan 0002, step 5)
+    const labels = tripletLabels('source', { ...sourceTriplet(rowIndex), extra: value }, version());
+    row.source.extra = new SourceExtra(value, labels.extraAbbr, labels.extraDesc);
 
     // Commit to undo history after 400 ms of inactivity
     const timer = setTimeout(() => {
@@ -222,10 +225,11 @@ export function useRowEditing(options: UseRowEditingOptions) {
   } | null>(null);
 
   /**
-   * Handle destination extra update from extra components (e.g. MidiCcDestinationExtra, DualDestinationExtra).
+   * Handle destination extra update from extra components (PackedExtra, MidiCcDestinationExtra …): the
+   * new extra word, labelled here by the lookup.
    * Uses debounce to coalesce rapid fader drags into a single undo entry.
    */
-  function handleDestExtraUpdate(rowIndex: number, newExtra: DestinationExtra): void {
+  function handleDestExtraUpdate(rowIndex: number, value: number): void {
     const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
     if (!row) return;
 
@@ -244,7 +248,8 @@ export function useRowEditing(options: UseRowEditingOptions) {
     }
 
     // Apply immediately for responsive UI
-    row.destination.extra = newExtra;
+    const labels = tripletLabels('destination', { ...destinationTriplet(rowIndex), extra: value }, version());
+    row.destination.extra = new DestinationExtra(value, labels.extraAbbr, labels.extraDesc);
 
     // Commit to undo history after 400 ms of inactivity
     const timer = setTimeout(() => {

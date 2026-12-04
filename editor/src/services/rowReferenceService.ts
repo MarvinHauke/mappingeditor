@@ -22,9 +22,9 @@ import {
   SKIP_SOURCE_TYPE_KEY,
   SKIP_DESTINATION_TYPE_KEY,
   SETVAR_DESTINATION_TYPE_KEY,
-  genCalcSkipSourceExtraDnA,
   EMPTY_KEY,
 } from "@/core";
+import { operandWordLabels } from "../composables/packedExtras";
 import {
   Row,
   Source,
@@ -286,7 +286,7 @@ export function createUpdatedSourceExtra(
     return currentExtra; // No change
   }
 
-  const { abbr, description } = genCalcSkipSourceExtraDnA(newKeyOrValue);
+  const { abbr, description } = operandWordLabels(newKeyOrValue);
   return new SourceExtra(newKeyOrValue, abbr, description);
 }
 
@@ -307,7 +307,7 @@ export function createUpdatedDestinationExtra(
     return currentExtra; // No change
   }
 
-  const { abbr, description } = genCalcSkipSourceExtraDnA(newKeyOrValue);
+  const { abbr, description } = operandWordLabels(newKeyOrValue);
   return new DestinationExtra(newKeyOrValue, abbr, description);
 }
 

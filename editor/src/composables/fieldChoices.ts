@@ -8,7 +8,7 @@
  */
 
 import {
-  choicesFor, describeTriplet, defaultI2cAddress, EMPTY_KEY,
+  choicesFor, describeTriplet, EMPTY_KEY,
   type Choices, type Entry, type FieldName, type Side, type Triplet, type Version,
 } from '@/core';
 
@@ -39,14 +39,14 @@ const EMPTY_DESCRIPTION = '----';
 
 /** Ranges above this size get no drop-down (NRPN 0-9999, VAR 0-4096, MCON 0-10127 have their own editors). */
 const MAX_RANGE_OPTIONS = 256;
-/** The plain byte values a packed extra offers until its own editor comes (plan 0002, step 5). */
+/** MIDI controllers 0-127. */
 const BYTE_VALUES = Array.from({ length: 128 }, (_, i) => i);
 
 /** Between label and long name; non-breaking, since an option's text collapses plain spaces. */
 const SEPARATOR = '\u00a0\u00a0';
 
 /** An option labelled "LABEL  long name" (Decision 26); the empty field reads just `----`. */
-function option(key: number, label: string, longName: string, help?: string): FieldOption {
+export function option(key: number, label: string, longName: string, help?: string): FieldOption {
   const empty = key === EMPTY_KEY;
   return {
     key, abbr: label, description: longName,
@@ -74,14 +74,6 @@ function described(side: Side, triplet: Triplet, version: Version, values: numbe
   });
 }
 
-/**
- * The address byte the I2C port list is built at: the row's own; an empty extra gets the default
- * address (31, 41 for ES.CO functions 8-9; plan 0002 Decision 5), whatever the mapping's version.
- */
-function i2cAddress(triplet: Triplet): number {
-  return triplet.extra === EMPTY_KEY ? defaultI2cAddress(triplet.function) : (triplet.extra >> 8) & 0x7f;
-}
-
 function extraList(side: Side, triplet: Triplet, version: Version, choices: Choices): FieldOption[] {
   switch (choices.kind) {
     case 'list':
@@ -90,12 +82,7 @@ function extraList(side: Side, triplet: Triplet, version: Version, choices: Choi
       if (choices.max - choices.min + 1 > MAX_RANGE_OPTIONS) return [];
       return described(side, triplet, version, Array.from({ length: choices.max - choices.min + 1 }, (_, i) => choices.min + i));
     case 'packed':
-      // Kept as before step 5: MIDI CC level controllers 0-127; I2C ports 0-127 at the row's address
-      if (choices.packing === 'mccEvent') return described(side, triplet, version, BYTE_VALUES);
-      if (choices.packing === 'i2c') {
-        const address = i2cAddress(triplet);
-        return described(side, triplet, version, BYTE_VALUES.map((port) => (address << 8) | port));
-      }
+      // Edited part by part (packedExtras.ts, PackedExtra.vue)
       return [];
     default:
       return [];
@@ -142,14 +129,10 @@ export function functionOptions(side: Side, triplet: Triplet, version: Version):
   return withCurrent(list, side, 'function', triplet, version);
 }
 
-/**
- * The extra choices of the row's base and function: empty, then the values. Packed words whose
- * editor is still to come offer plain values (see extraList); an I2C list depends on the address.
- */
+/** The extra choices of the row's base and function: empty, then the values (none for a packed word). */
 export function extraOptions(side: Side, triplet: Triplet, version: Version): FieldOption[] {
   const choices = extraChoices(side, triplet);
-  const address = choices.kind === 'packed' && choices.packing === 'i2c' ? i2cAddress(triplet) : 0;
-  const key = [side, 'extra', triplet.base, triplet.function, versionKey(version), address].join('|');
+  const key = [side, 'extra', triplet.base, triplet.function, versionKey(version)].join('|');
   const list = cached(key, () => [EMPTY_OPTION, ...extraList(side, triplet, version, choices)]);
   return withCurrent(list, side, 'extra', triplet, version);
 }

@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { defineModel, nextTick, onMounted, ref, watch } from 'vue';
-import { EMPTY_ABBR, EMPTY_DESCRIPTION, EMPTY_KEY, genNrpnSourceExtraDnA, genVarSourceExtraDnA } from '@/core';
-import { SourceExtra } from '@/core';
+import { nextTick, onMounted, ref, watch } from 'vue';
+import { EMPTY_KEY, SourceExtra } from '@/core';
 
 const props = defineProps<{
+  modelValue: SourceExtra;
   isLocked?: boolean;
   incomingValue?: number;
 }>();
 
 const MAX_VALUE = 4095;
-const model = defineModel<SourceExtra>({ required: true });
+/** Reports the new extra word (0 = SRC, 1-4096 = value 0-4095); the row's labels come from the lookup. */
+const emit = defineEmits<{ 'update:value': [value: number] }>();
+/** The row's extra, read-only here (the template and the code below read model.value). */
+const model = { get value() { return props.modelValue; } };
 const varInput = ref<HTMLInputElement>();
 const varCheck = ref<HTMLInputElement>();
 const disableNum = ref<boolean>(false);
@@ -23,8 +26,7 @@ function toPercent(value: number): number {
 function checkChanged() {
     if (varCheck.value?.checked) {
         disableNum.value = true;
-        const { abbr, description } = genVarSourceExtraDnA(0);
-        model.value = new SourceExtra(0, abbr, description);
+        emit('update:value', 0);
         varValue.value = EMPTY_KEY;
         return
     }
@@ -32,8 +34,7 @@ function checkChanged() {
     // Switch to fader/write mode with default value 0 (internal key = 1)
     varValue.value = 0;
     disableNum.value = false;
-    const { abbr, description } = genVarSourceExtraDnA(1);
-    model.value = new SourceExtra(1, abbr, description);
+    emit('update:value', 1);
 }
 
 function numChanged() {
@@ -54,8 +55,7 @@ function numChanged() {
 
     // Convert UI value (0-4095) to internal format (1-4096)
     const actualKey = clampedValue + 1;
-    const { abbr, description } = genVarSourceExtraDnA(actualKey);
-    model.value = new SourceExtra(actualKey, abbr, description);
+    emit('update:value', actualKey);
 }
 
 function selectAllOnFocus(event: FocusEvent) {
@@ -85,11 +85,10 @@ onMounted(() => {
 
     disableNum.value = false;
 
-    // Handle EMPTY_KEY: treat as fader mode starting at 0
+    // EMPTY_KEY: the fader shows 0 but nothing is written until the user moves it (a loaded row
+    // stays as read, plan 0002 story 30)
     if (model.value.keyOrValue === EMPTY_KEY) {
         varValue.value = 0;
-        const { abbr, description } = genVarSourceExtraDnA(1);
-        model.value = new SourceExtra(1, abbr, description);
     } else {
         varValue.value = model.value.keyOrValue - 1;
     }
@@ -113,13 +112,12 @@ watch(() => model.value?.keyOrValue, (newKey) => {
   }
 });
 
-defineEmits(['update:modelValue']);
 
 </script>
 
 <template>
     <div class="extras-container" :class="{ 'container-locked': isLocked }">
-        <div class="first" :class="{ 'input-disabled': !disableNum, 'section-locked': isLocked }" :title="model.abbr">
+        <div class="first" :class="{ 'input-disabled': !disableNum, 'section-locked': isLocked }" :title="modelValue.abbr">
             <label for="varCheck">From Row/Var:</label>
             <div>
                 <input type="checkbox" class="form-check-input" id="varCheck" ref="varCheck" @change="checkChanged" :disabled="isLocked" />
