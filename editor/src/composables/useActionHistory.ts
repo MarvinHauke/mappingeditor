@@ -2,7 +2,7 @@
  * Action History Composable - Per-Slot Undo/Redo with IndexedDB Persistence
  */
 
-import { ref, computed, type Ref, type ComputedRef } from 'vue';
+import { ref, computed, toRaw, type Ref, type ComputedRef } from 'vue';
 import type { CacheSlot } from './useMappingCache';
 import { useWarningLog } from './useWarningLog';
 import type { Command, CommandResult, CommandMetadata, SerializedCommand } from '../commands/Command';
@@ -104,16 +104,19 @@ async function saveHistoryToIndexedDB(
   history: SlotHistory
 ): Promise<void> {
   try {
+    // Plain data only: the stacks live in a ref, so the commands and every object their toJSON()
+    // hands back are Vue proxies, which IndexedDB cannot clone (DataCloneError)
+    const serialized: SerializedSlotHistory = JSON.parse(JSON.stringify({
+      slotId: slot,
+      undoStack: history.undoStack.map(cmd => toRaw(cmd).toJSON()),
+      redoStack: history.redoStack.map(cmd => toRaw(cmd).toJSON()),
+      lastModified: Date.now()
+    }));
+
     const db = await openDatabase();
 
-    const serialized: SerializedSlotHistory = {
-      slotId: slot,
-      undoStack: history.undoStack.map(cmd => cmd.toJSON()),
-      redoStack: history.redoStack.map(cmd => cmd.toJSON()),
-      lastModified: Date.now()
-    };
-
-    return new Promise((resolve, reject) => {
+    // Awaited, so a failing put lands in the catch below instead of an unhandled rejection
+    await new Promise<void>((resolve, reject) => {
       const transaction = db.transaction(STORE_NAME, 'readwrite');
       const store = transaction.objectStore(STORE_NAME);
       const request = store.put(serialized, `undo-history-${slot}`);
@@ -132,7 +135,7 @@ async function saveHistoryToIndexedDB(
     });
   } catch (error) {
     const { addDebug } = useWarningLog();
-    addDebug('command', `Failed to save undo history for Slot ${slot}`);
+    addDebug('command', `Failed to save undo history for Slot ${slot}: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
