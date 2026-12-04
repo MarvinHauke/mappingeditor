@@ -30,6 +30,29 @@ The short name the NerdSEQ shows for a base, function or extra (`CALC`, `SETV`, 
 Appendix A.
 _Avoid_: abbreviation, short name, code
 
+**Base**:
+The first field of a row's source or destination half: what kind of source or destination it is
+(`CV`, `CALC`, `GLOB` …). XOR's word (Appendix A `SOURCE_BASE`, project JSON `sourceBase`).
+_Avoid_: type, source type, destination type
+
+**Function**:
+The second field: which one within the base (`CV` input 3, `CALC` operation `ADD`).
+_Avoid_: subtype
+
+**Extra**:
+The third field; what it means depends on base and function (a value, a row count, two operands).
+_Avoid_: parameter, option
+
+**Lookup table**:
+The list of every base, function and extra the NerdSEQ knows, with its label, long name and
+effect text, as Appendix A gives them.
+_Avoid_: data model, dictionary
+
+**Unknown value**:
+A base, function or extra the lookup tables do not contain. It is kept and saved as read and shown
+as `F?9` / `E?9`, never cleared.
+_Avoid_: invalid value, error value
+
 **Reference**:
 A place in a mapping row that names a variable or another mapping row (a Variable source, SetVar, a
 CALC or SKIP operand, "selected by variable", "From Row/Var"), as Appendix A lists them.
