@@ -10,14 +10,10 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
-- **0001 architecture**: steps 1–3 done (browser checks passed 2026-12-04). Step 4 "Text exports
-  and cleaning up" + import as a core function (Decisions 16, 18): rows only, never name/version,
-  one undo step; until 0010 a block import leaves the variables alone and warns (0010 Decision 6).
-  Core part done (27d53f2, ea9bdce; partial-file warning bb5d188, browser check with the step);
-  app part 22e77cd + 6ff61f1; browser check passed except console errors (`DataCloneError` saving
-  the undo history to IndexedDB): back with nerd-ui (2026-12-04), then the browser
-  check; then a branch review of 0001 before it closes. Open check from step 3: the debug line for an old-form slot
-  was seen only in the code (`useMappingCache.ts:168`), not in the log download (log panel hidden).
+- **0001 architecture**: all 4 steps built and browser-checked (2026-12-04). Next: branch review of
+  0001 by nerd-reviewer (since `162315a`), then the plan closes; then 0002 (ticket 07). Open check
+  from step 3: the debug line for an old-form slot was seen only in the code
+  (`useMappingCache.ts:168`).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
 
@@ -56,6 +52,10 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
   Delete in 0001 step 4.
 - [needs-triage] After a slot switch the comment panel stays open on the row number that was open
   in the other slot (seen in the step 3 check). Low.
+- [needs-triage] Undo history (nerd-reviewer, 0001 step 4): commands sit in a deep `ref`, so every
+  command runs proxied (`ImportMappingCommand` holds two whole mappings): `markRaw` or a
+  `shallowRef` for `slotHistories`. The history is written to IndexedDB after every command but
+  never read back (`initialize()` starts empty on purpose): restore it or stop writing it.
 - [needs-triage] `toHtml` keeps the old odd markup (`<table>` inside `<tr>`, an unopened `</tbody>`,
   Bootstrap class names); a `|` in a row comment, header text or filename breaks the Markdown table
   (nerd-core, 0001 step 4).

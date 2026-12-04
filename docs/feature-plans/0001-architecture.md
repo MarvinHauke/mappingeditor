@@ -1,6 +1,6 @@
 # 0001 — Architecture: the pure-TS core, layers, tests
 
-_Stage: in work; steps 1–3 done, step 4 next (waits for two questions)._
+_Stage: built; steps 1–4 done (2026-12-04); branch review before it closes._
 _Owner: architect (core steps: nerd-core) · Depends on: none_
 
 ## Problem Statement
@@ -311,8 +311,13 @@ here.
    a whole-file import always takes the name (the "Slot name" checkbox goes); row comments and row
    colours each have their own checkbox; a block import also warns about row references (not
    shifted until 0010). Core part: ea9bdce (`importMapping`, `isEmptyMapping`, internal
-   `core/references.ts`: every place Appendix A stores a variable or row, for 0010). App part:
-   nerd-ui. Done: —
+   `core/references.ts`: every place Appendix A stores a variable or row, for 0010). Done: 27d53f2,
+   ea9bdce, bb5d188 (core), 22e77cd, 6ff61f1, 32e3504 (app); browser check passed 2026-12-04: all 8
+   files whole-file → `.MAP` identical; one undo step per import, redo; DEFAULT name bytes; partial
+   warning visible (toast + log); block import keeps name, version, variables and warns about
+   variables and row references; comment/colour/global checkboxes on and off; preset library whole
+   and block; locked slot; copy/paste/move/colour with undo; exports; no console errors after
+   32e3504. "Insert at" clamps so a block always fits (no cut from the dialog).
 
 ## Out of Scope
 
