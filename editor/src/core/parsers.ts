@@ -365,7 +365,10 @@ class DestinationExtraParser {
               }
             default:
               {
-                warnings.push(`Unknown External Destination Function ${destinationFunctionKey}, using fallback`);
+                // A known function's extra "depends on the function" (Appendix A): a valid value, no warning.
+                if (!destinationMappingType.functions.some((f) => f.key === destinationFunctionKey)) {
+                  warnings.push(`Unknown Global destination function ${destinationFunctionKey}, extra ${key} kept`);
+                }
                 destinationExtra = new docModel.DestinationExtra(key, `E?${key}`, `Unknown Extra ${key}`);
                 break;
               }

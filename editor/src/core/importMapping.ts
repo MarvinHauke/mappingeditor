@@ -99,12 +99,16 @@ export function importMapping(into: MappingWithAnnotations, from: MappingWithAnn
   }
 }
 
-/** "Empty slot": no row in use, a row being in use when any of words 0-5 is not 0xFFFF. */
+/** A row is in use when any of words 0-5 (source and destination triplets) is not 0xFFFF. */
+export function isRowInUse(row: Row): boolean {
+  return [row.source.type.key, row.source.function.key, row.source.extra.keyOrValue,
+    row.destination.type.key, row.destination.function.key, row.destination.extra.keyOrValue]
+    .some((word) => word !== EMPTY_KEY)
+}
+
+/** "Empty slot" (Decision 20): no row in use and all 16 variables 0. */
 export function isEmptyMapping(document: MappingDocument): boolean {
-  return document.rows.every((row) =>
-    [row.source.type.key, row.source.function.key, row.source.extra.keyOrValue,
-      row.destination.type.key, row.destination.function.key, row.destination.extra.keyOrValue]
-      .every((word) => word === EMPTY_KEY))
+  return !document.rows.some(isRowInUse) && document.variables.every((v) => v.value === 0)
 }
 
 /** Until plan 0010, a block import changes no variable and no row number; it says where that matters. */
