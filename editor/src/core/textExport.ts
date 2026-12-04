@@ -19,7 +19,7 @@ export function toHtml(document: MappingDocument, useBsStyles = false): string {
   output += `<tr><td>Minor Version: </td><td>${header.minorVersion}</td></tr>`
   output += `<tr><td>FileName: </td><td>${escapeHtml(header.fileName)}</td></tr>`
   output += `<tr>${table}`
-  output += `<thead ${useBsStyles ? "class='thead-dark'" : ''}><tr><th>Index </th><th>Source Type </th><th>Source Function </th><th>Source Extra </th><th>Destination Type </th><th>Destination Function </th><th>Destination Extra </th></tr></thead>`
+  output += `<thead ${useBsStyles ? "class='thead-dark'" : ''}><tr><th>Index </th><th>Source Base </th><th>Source Function </th><th>Source Extra </th><th>Destination Base </th><th>Destination Function </th><th>Destination Extra </th></tr></thead>`
   output += '<tbody>'
   for (const row of document.rows) {
     output += `<tr><td>${row.index}</td>`
@@ -56,7 +56,7 @@ export function toMarkdown(document: MappingDocument, annotations: Annotations, 
     output += `## Description\n\n${globalComment}\n\n`
   }
   output += '## Rows\n\n'
-  output += '| Index | Source Type | Source Function | Source Extra | Destination Type | Destination Function | Destination Extra | Row Comment |\n'
+  output += '| Index | Source Base | Source Function | Source Extra | Destination Base | Destination Function | Destination Extra | Row Comment |\n'
   output += '| --- | --- | --- | --- | --- | --- | --- | --- |\n'
   for (const row of document.rows) {
     const comment = annotations.rowComments[row.index]?.trim() || '----'

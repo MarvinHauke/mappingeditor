@@ -162,6 +162,17 @@ function operand(code: number, which: 'A' | 'B'): PartMeaning {
   return { value: code, label: hex(n, 2), longName: longName('constant ' + n), inverted: true };
 }
 
+/**
+ * Decision 16 (corrected): an I2C extra in old form (high byte 00) in a mapping below 3.03 is read by
+ * the NerdSEQ as address 31, for every function (Appendix A line 1790). Returns the packed word the
+ * device uses (0x31pp), or null when the value is not in old form for that version.
+ */
+export function convertOldI2cExtra(value: number, version: Version): number | null {
+  if (value === EMPTY || value >> 8 !== 0 || isV303OrLater(version.majorVersion, version.minorVersion)) return null;
+  return (OLD_FORM_I2C_ADDRESS << 8) | value;
+}
+const OLD_FORM_I2C_ADDRESS = 0x31;
+
 // I2C: Appendix A lines 1787-1790 and Decision 16; MIDI CC event word: lines 1366-1373. Names written here.
 function describePacked(packing: Packing, value: number, version: Version): FieldMeaning {
   if (packing === 'operands') {
@@ -173,14 +184,11 @@ function describePacked(packing: Packing, value: number, version: Version): Fiel
       parts, known: true, empty: false, ...(note ? { note } : {}) };
   }
   if (packing === 'i2c') {
-    let [address, port] = unpackExtra('i2c', value);
+    const converted = convertOldI2cExtra(value, version);
+    const [address, port] = unpackExtra('i2c', converted ?? value);
     if (address > 127 || port > 127) return unknown('extra', value);
-    let note: string | undefined;
-    if (address === 0 && !isV303OrLater(version.majorVersion, version.minorVersion)) {
-      // Decision 16 (corrected): old files are migrated to 31 for every function (Appendix A line 1790)
-      address = 0x31;
-      note = 'Old form: converted by the NerdSEQ when loading (address ' + hex(address, 2) + ')';
-    }
+    const note = converted === null ? undefined
+      : 'Old form: converted by the NerdSEQ when loading (address ' + hex(address, 2) + ')';
     const parts: PartMeaning[] = [
       { value: address, label: hex(address, 2), longName: 'I2C address ' + hex(address, 2) },
       { value: port, label: hex(port, 2), longName: 'Port ' + port },

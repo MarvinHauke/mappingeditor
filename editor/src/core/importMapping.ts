@@ -1,9 +1,10 @@
 // Import into a mapping (plan 0001, Decisions 12, 14, 16, 18; plan 0010, Decisions 6-7).
 
-import { MappingDocument, Header, Row, Source, Destination, Variable } from './documentModel.js'
+import { MappingDocument, Header, Row, Source, Destination, DestinationExtra, Variable } from './documentModel.js'
 import type { Annotations } from './annotations.js'
 import { referencesOf } from './references.js'
-import { ROW_COUNT } from './mapLayout.js'
+import { ROW_COUNT, isV303OrLater } from './mapLayout.js'
+import { describeTriplet, convertOldI2cExtra } from './lookup.js'
 import { EMPTY_KEY } from './dataModel.js'
 
 /** A mapping (what a .MAP holds) together with its Annotations. */
@@ -62,8 +63,14 @@ export function importMapping(into: MappingWithAnnotations, from: MappingWithAnn
 
   const count = Math.min(last - first + 1, ROW_COUNT - at)
   const shift = at - first
-  const rows = into.document.rows.map((row, i) =>
-    i >= at && i < at + count ? copyRow(from.document.rows[i - shift], i) : copyRow(row, i))
+  const i2cWarnings: string[] = []
+  const rows = into.document.rows.map((row, i) => {
+    if (i < at || i >= at + count) return copyRow(row, i)
+    const copy = copyRow(from.document.rows[i - shift], i)
+    const converted = convertOldI2c(copy, from.document.header, into.document.header)
+    if (converted) i2cWarnings.push(converted)
+    return copy
+  })
   const document = new MappingDocument(
     copyHeader(into.document.header),
     rows,
@@ -95,7 +102,7 @@ export function importMapping(into: MappingWithAnnotations, from: MappingWithAnn
     annotations,
     rows: count > 0 ? { first: at, last: at + count - 1 } : null,
     cut: last - first + 1 - count,
-    warnings: blockWarnings(rows.slice(at, at + count), at, first, last),
+    warnings: [...i2cWarnings, ...blockWarnings(rows.slice(at, at + count), at, first, last)],
   }
 }
 
@@ -148,6 +155,26 @@ function blockWarnings(imported: Row[], at: number, first: number, last: number)
     }
   })
   return warnings
+}
+
+const I2C_DESTINATION = 6
+const hex4 = (n: number) => n.toString(16).toUpperCase().padStart(4, '0')
+
+/**
+ * Decision 17 (corrected): a row from a file below 3.03 going into a 3.03 mapping gets its old-form
+ * I2C extra (00pp) converted as the NerdSEQ converts it on load: address 31, for every function.
+ * Relabels the row's I2C extra for the mapping it lands in. Returns the warning, or null.
+ */
+function convertOldI2c(row: Row, fromHeader: Header, intoHeader: Header): string | null {
+  const d = row.destination
+  if (d.type.key !== I2C_DESTINATION || d.extra.keyOrValue === EMPTY_KEY) return null
+  const intoNew = isV303OrLater(intoHeader.majorVersion, intoHeader.minorVersion)
+  const old = d.extra.keyOrValue
+  const value = (intoNew ? convertOldI2cExtra(old, fromHeader) : null) ?? old
+  const extra = describeTriplet('destination', { base: d.type.key, function: d.function.key, extra: value }, intoHeader).extra
+  row.destination = new Destination(d.type, d.function, new DestinationExtra(value, extra.label, extra.longName))
+  return value === old ? null
+    : `Row ${hex(row.index)}: I2C extra ${hex4(old)} → ${hex4(value)}, as the NerdSEQ converts files below 3.03`
 }
 
 /** The header, every field and byte, as one copy (name, version, bytes 30-69, filename bytes as read). */
