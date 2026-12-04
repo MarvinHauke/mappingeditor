@@ -18,8 +18,8 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
 
-- **0002 v3.03 parity: in work.** Steps 1 (9b20ef6) and 2 (c6db7b3) done. Frontier: step 3
-  (reading files with the new tables), nerd-core. For step 4: the name field to 10 characters.
+- **0002 v3.03 parity: in work.** Steps 1 (9b20ef6), 2 (c6db7b3), 3 (e3142fd) done. Frontier: step 4
+  (nerd-ui, drop-downs) and step 9 (nerd-core, block import I2C). For step 4: the name field to 10 characters.
 
 ## On hold
 
