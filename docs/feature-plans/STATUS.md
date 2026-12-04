@@ -13,7 +13,8 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 - **0001 architecture**: steps 1–3 done (browser checks passed 2026-12-04). Step 4 "Text exports
   and cleaning up" + import as a core function (Decisions 16, 18): rows only, never name/version,
   one undo step; until 0010 a block import leaves the variables alone and warns (0010 Decision 6).
-  Core part done (27d53f2, ea9bdce); **nerd-ui on the app part (2026-12-04)**, then the browser
+  Core part done (27d53f2, ea9bdce; partial-file warning bb5d188, browser check with the step);
+  **nerd-ui on the app part (2026-12-04)**, then the browser
   check; then a branch review of 0001 before it closes. Open check from step 3: the debug line for an old-form slot
   was seen only in the code (`useMappingCache.ts:168`), not in the log download (log panel hidden).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
@@ -63,7 +64,6 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
   cell colour"). The editor has 8 and saves `rgba(…)` strings in the JSON. Needed: the device's
   actual RGB values (a screenshot of the device or XOR); proposal: save the colour number 0–15
   instead of a CSS string, with plan 0009 (JSON shape).
-- [ready-for-agent] `readMap` warns on a partial file (0001 Decision 19). nerd-core, 2026-12-04.
 - [needs-triage] Row numbers are formatted as hex in 4 files; one helper. Named base constants in
   `core/references.ts` with 0002/0010 (nerd-reviewer, 0001 step 4).
 - [needs-triage] The header text ("NerdSEQ Mapping") is written as text + `00`, not from the bytes as
