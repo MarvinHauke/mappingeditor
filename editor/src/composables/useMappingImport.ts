@@ -36,13 +36,16 @@ export function useMappingImport(options: UseMappingImportOptions) {
     currentlySelectedSourceTypes, currentlySelectedDestinationTypes,
     executeCommand, analyze, showToast, notify,
   } = options;
-  const { addEntry } = useWarningLog();
+  const { addEntry, addInfo } = useWarningLog();
 
   /**
    * What the core reported about a file, visible: one log entry with the warnings as children
    * and one toast (`title` e.g. "Opened FIVE.MAP"). Unknown values and a partial file (Decision 19).
+   * The reader's `notes` (an operand FF, plan 0002 Decision 13) go to the log only, as info
+   * entries: no toast, not counted in it.
    */
-  function reportWarnings(title: string, warnings: string[]): void {
+  function reportWarnings(title: string, warnings: string[], notes: string[] = []): void {
+    notes.forEach((note) => addInfo('system', `${title}: ${note}`));
     if (warnings.length === 0) return;
     addEntry({
       type: 'warning',

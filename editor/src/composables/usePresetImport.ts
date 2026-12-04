@@ -10,6 +10,8 @@ export interface LoadedFileResult {
   globalComment: string;
   /** What the core reported while reading (unknown values, a partial file); the app shows them. */
   warnings: string[];
+  /** The reader's notes (an operand FF): for the log only, no toast. */
+  notes: string[];
 }
 
 export interface PresetManifestEntry {
@@ -40,12 +42,12 @@ export interface ImportPreview {
 export async function loadLocalFile(file: File): Promise<LoadedFileResult> {
   const name = file.name.toLowerCase();
   if (name.endsWith('.map')) {
-    const { document, warnings } = readMap(new Uint8Array(await file.arrayBuffer()));
-    return { doc: document, rowComments: {}, rowColors: {}, globalComment: '', warnings };
+    const { document, warnings, notes } = readMap(new Uint8Array(await file.arrayBuffer()));
+    return { doc: document, rowComments: {}, rowColors: {}, globalComment: '', warnings, notes };
   }
   if (name.endsWith('.json')) {
-    const { document, annotations, warnings } = readJson(await file.text());
-    return { doc: document, ...annotations, warnings };
+    const { document, annotations, warnings, notes } = readJson(await file.text());
+    return { doc: document, ...annotations, warnings, notes };
   }
   throw new Error(`Unsupported file type: ${file.name}`);
 }
@@ -107,14 +109,14 @@ export function usePresetImport() {
     return data.presets;
   }
 
-  async function loadPreset(filename: string): Promise<{ doc: MappingDocument; warnings: string[] }> {
+  async function loadPreset(filename: string): Promise<{ doc: MappingDocument; warnings: string[]; notes: string[] }> {
     const response = await fetch(`/examples/${filename}`);
     if (!response.ok) {
       throw new Error(`Failed to load preset "${filename}": ${response.statusText}`);
     }
     const buffer = await response.arrayBuffer();
-    const { document, warnings } = readMap(new Uint8Array(buffer));
-    return { doc: document, warnings };
+    const { document, warnings, notes } = readMap(new Uint8Array(buffer));
+    return { doc: document, warnings, notes };
   }
 
   return {

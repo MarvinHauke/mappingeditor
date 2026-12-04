@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { defineModel, onMounted, ref, defineEmits } from 'vue';
-import { EMPTY_ABBR, EMPTY_DESCRIPTION, EMPTY_KEY, genMidiCcDestinationDnA, type MappingTuple } from '@/core';
+import { EMPTY_KEY, genMidiCcDestinationDnA } from '@/core';
+import type { FieldOption } from '../composables/fieldChoices';
 import { DestinationExtra } from '@/core';
 
 const MAX_VALUE = 4095;
 const model = defineModel<DestinationExtra>({ required: true });
 const props = defineProps<{
-  midiCcExtras: MappingTuple[]
+  midiCcExtras: FieldOption[]
   isLocked?: boolean
 }>();
 const nrpnInput = ref<HTMLInputElement>();
@@ -52,8 +53,8 @@ defineEmits(['update:modelValue']);
             <select v-if="!showNrpn" :value="model.keyOrValue" :title="model.abbr" class="form-select border-dark pt-1" id="nrpnSelect" ref="nrpnSelect" @change="selectChanged"
                 :class="{ 'select-empty': model.keyOrValue === EMPTY_KEY, 'select-locked': isLocked }"
                 :disabled="isLocked">
-                <option v-for="extra in props.midiCcExtras" :key="extra.key" :value="extra.key" :title="extra.abbr">
-                    {{ extra.description }}</option>
+                <option v-for="extra in props.midiCcExtras" :key="extra.key" :value="extra.key" :title="extra.title">
+                    {{ extra.text }}</option>
             </select>
             <input v-else type="number" class="form-control" id="nrpnInput" ref="nrpnInput" v-model="nrpnValue"
                 @change="numChanged()" :max="MAX_VALUE" :min="0" :title="model.description" :disabled="isLocked" :class="{ 'input-locked': isLocked }" />

@@ -115,14 +115,14 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
 
   /**
    * Restores a slot. Returns false when its bytes cannot be read; the mapping is then left as it
-   * was. What readMap reports goes to the debug log only.
+   * was. What readMap reports (warnings and notes) goes to the debug log only.
    */
   function deserializeToDocument(cached: CachedMapping): boolean {
     let document: MappingDocument;
     try {
       const result = readMap(cached.mapBytes);
       document = result.document;
-      result.warnings.forEach((w) => addDebug('system', `Slot restore: ${w}`));
+      [...result.warnings, ...result.notes].forEach((w) => addDebug('system', `Slot restore: ${w}`));
     } catch (error) {
       addDebug('system', `Slot not restored: ${error instanceof Error ? error.message : String(error)}`);
       return false;

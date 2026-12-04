@@ -12,7 +12,7 @@ const props = defineProps<{
   slotIsEmpty: boolean;
   isLocked: boolean;
   importIntoSlot: (from: MappingWithAnnotations, choice: ImportChoice, label: string) => ImportResult | null;
-  reportWarnings: (title: string, warnings: string[]) => void;
+  reportWarnings: (title: string, warnings: string[], notes?: string[]) => void;
   showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error', duration?: number) => void;
 }>();
 
@@ -106,8 +106,8 @@ async function onPresetChange(id: string | null): Promise<void> {
 
   isLoading.value = true;
   try {
-    const { doc, warnings } = await loadPreset(preset.filename);
-    props.reportWarnings(`Opened ${preset.label}`, warnings);
+    const { doc, warnings, notes } = await loadPreset(preset.filename);
+    props.reportWarnings(`Opened ${preset.label}`, warnings, notes);
     loadedPresetDoc.value = doc;
     resetFor(doc.rows);
   } catch (e) {
