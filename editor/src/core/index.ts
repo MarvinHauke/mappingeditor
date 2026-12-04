@@ -10,6 +10,10 @@ export type { Annotations } from './annotations';
 export { writeMap } from './mapWriter';
 export { readJson, writeJson, type JsonReadResult } from './jsonFormat';
 export { toHtml, toMarkdown } from './textExport';
+export {
+  importMapping, isEmptyMapping,
+  type MappingWithAnnotations, type ImportChoice, type ImportResult,
+} from './importMapping';
 
 /**
  * Reads the bytes of a .MAP file into a mapping. Values the editor does not know are kept as read
