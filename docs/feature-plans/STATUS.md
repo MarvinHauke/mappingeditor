@@ -11,10 +11,10 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
 - **0001 architecture**: steps 1–3 done (browser checks passed 2026-12-04). Step 4 "Text exports
-  and cleaning up" + import as a core function (Decision 16) — nerd-core, then nerd-ui; **waits for
-  the user:** does a block import take header + variables, and should an import clear undo (plan
-  0001 "Open questions")? Open check from step 3: the debug line for an old-form slot was seen only
-  in the code (`useMappingCache.ts:168`), not in the log download (the log panel was hidden).
+  and cleaning up" + import as a core function (Decisions 16, 18): rows only, never name/version,
+  one undo step. **Open for the user:** the 0010 questions (variable merge; what a block import
+  does with variables until 0010 lands). Open check from step 3: the debug line for an old-form slot
+  was seen only in the code (`useMappingCache.ts:168`), not in the log download (log panel hidden).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
 
@@ -65,8 +65,8 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 - [needs-triage] Log source `'reference'` is declared and has an "R" filter in LogMonitor, but nothing
   logs with it: wire `rowReferenceService` warnings through `useWarningLog`, or drop source and button.
 
-- [needs-triage] Move our JSON to XOR's project-JSON names (user, 2026-12-04, Decision 17 of 0001);
-  JSON from older editor versions need not stay readable. XOR's rows have no words 6–8, no filename
+- [needs-triage] Move our JSON to XOR's project-JSON names: plan 0009, after 0001 (user,
+  2026-12-04, Decision 17 of 0001); JSON from older editor versions need not stay readable. XOR's rows have no words 6–8, no filename
   or header bytes 30–69 and no Annotations: where those go needs a grill. Own plan or 0002.
 
 ## Backlog
@@ -104,12 +104,6 @@ Items a reserved plan will settle name it.
   hand (user, 2026-12-04: there is no row after 69). Improvement: when the selected rows don't fit,
   start at row 0, or offer "replace the whole mapping"; say why "Import Block" can't run. nerd-ui.
 
-- [needs-triage] Every import, block imports too, clears the undo history (`applyImportMetadata`
-  ends with `clearCurrentHistory()`), so an import can't be undone. Seen in the 0001 step 2 browser
-  check; older than step 2.
-- [needs-triage] A block import with the default options also takes the file's header (name,
-  version) and the 16 variables, not only the rows (ONE.MAP rows 0–8 into row 40 replaced FIVE's
-  variables). Intended? Older than step 2.
 - [needs-triage] Reloading within about a second of an import loses the import: the slot is saved
   to the browser a moment later. Closing the tab right after an import would lose it too.
 

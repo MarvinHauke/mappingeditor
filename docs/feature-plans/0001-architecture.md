@@ -230,14 +230,17 @@ The first step moves only the mapping and the file formats; the rest moves later
     `mappingVariable`) over fields of our own; keeping JSON from older editor versions readable is
     not needed. That move is its own plan; the core keeps the JSON shape in one place for it.
 
+18. **What a block import takes** (user, 2026-12-04, the two questions of Decision 16): a block
+    import takes the rows, never the file's name or version. An import is one step you can undo
+    (no longer clears the undo history). The file's variables are *merged*: a variable the imported
+    rows use that is already in use in the mapping moves to a free letter, and the imported rows
+    are changed to match. The merge needs every place a row refers to a variable or a row
+    (Appendix A); it is its own plan, 0010.
+
 ## Open questions
 
 The test seam was confirmed in `/to-spec` (user, 2026-12-03): one seam, the core's front door.
-Open before step 4 (Decision 16):
-
-- Does a block import also take the file's header (name, version) and its 16 variables, or only
-  the rows? Today it takes all three with the default options.
-- Should an import clear the undo history (as today), or become one step you can undo?
+Open: the variable merge (Decision 18) is planned in 0010; its questions are there.
 
 ## Steps
 

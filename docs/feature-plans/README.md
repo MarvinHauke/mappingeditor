@@ -18,6 +18,8 @@ Stages: **draft** → **grilled** → **decided** (spec + steps) → **in work**
 | 0005 | Layout: side columns and floating panels | not written (ticket 10) | nerd-ui |
 | 0006 | Connections and the MIDI monitor | not written (ticket 11) | nerd-core, nerd-ui |
 | 0007 | [Simulation and debugger](0007-simulation-debugger.md) `[idea: not device-related]` | draft stub | nerd-core, nerd-ui |
+| 0009 | Our JSON on XOR's project-JSON names (user, 2026-12-04, 0001 Decision 17) | not written; after 0001 | nerd-core |
+| 0010 | Block import merges variables (0001 Decision 18) | not written; grill open | nerd-core, nerd-ui |
 | 0008 | [Style consolidation and the xor.eu look](0008-style-consolidation.md) | draft stub | nerd-ui |
 
 The numbers are reserved by the wayfinder map `.scratch/nerdseq-v303/map.md` (charted 2026-12-02);
