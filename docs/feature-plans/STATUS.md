@@ -29,6 +29,10 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
 
 ## Small items
 
+- [needs-info] For the user / release notes: mappings saved by older editor versions with a MIDI CC
+  destination NRPN number are read by the NerdSEQ one lower than the old editor showed (it wrote
+  127 + n, the device reads 128 + n; 0002 Decision 29). The editor now shows what the device reads.
+
 - [needs-triage] The generated tables add about 265 kB to the bundle (+40 kB gzip). If it matters,
   the generator can emit ranges as rules instead of entries (nerd-core, 0002 step 9). Low.
 
