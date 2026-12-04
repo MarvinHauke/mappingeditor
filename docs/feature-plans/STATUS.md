@@ -14,7 +14,8 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
   and cleaning up" + import as a core function (Decisions 16, 18): rows only, never name/version,
   one undo step; until 0010 a block import leaves the variables alone and warns (0010 Decision 6).
   Core part done (27d53f2, ea9bdce; partial-file warning bb5d188, browser check with the step);
-  **nerd-ui on the app part (2026-12-04)**, then the browser
+  app part 22e77cd + 6ff61f1; browser check passed except console errors (`DataCloneError` saving
+  the undo history to IndexedDB): back with nerd-ui (2026-12-04), then the browser
   check; then a branch review of 0001 before it closes. Open check from step 3: the debug line for an old-form slot
   was seen only in the code (`useMappingCache.ts:168`), not in the log download (log panel hidden).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
@@ -73,8 +74,9 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
   read; all 8 examples come out the same. Strictly kept bytes would need `headerTextBytes`. Low.
 - [needs-triage] A value the tables don't know (FIVE row 16, ENV function 9) shows an empty field in
   the table, not a label like `F?9`; the value is kept and saved. For 0002 / 0004.
-- [needs-triage] FIVE.MAP reads with "Unknown destination function 9 for destination type 4" (ENV):
-  a gap in the old tables, kept and written back. For plan 0002.
+- [needs-triage] FIVE.MAP reads with "Unknown destination function 9 for destination base 4" (ENV):
+  v3.03 "envelope selected by variable" (fn 8–23), unknown to the old tables; kept and written
+  back. Since 0001 step 4 the warning is visible (toast + log) on every open of FIVE. Plan 0002.
 - [needs-info] Switching a Variable source between a fader value and "From Row/Var" may leave a stale
   extra that the NerdSEQ didn't read after export (old FEATURE_PLAN 0.13; the user's own note says the
   description is unclear). Needs a repro with a device file.
@@ -164,9 +166,9 @@ Findings planned into steps 3 and 4 are in the plan; these are left, all judgeme
 - **`EMPTY_KEY = 65535` defined four times**: core `dataModel`, core `documentModel`,
   `useVariableUsage.ts`, `VariableMonitor.vue` (nerd-core, 0001 step 1).
 - **The empty source/destination triplet** is built by hand in `RowParser` and the commands.
-- **Dead components** (not imported anywhere): `OpenFileModal.vue` (EditorApp uses
-  `PresetLibraryModal` + `LocalImportModal` since 16d5591), `MultiSelectionToolbar.vue` (only named in
-  a comment in `constants/colors.ts`), `GlobalDocumentationPanel.vue`.
+- **Dead code** removed in 0001 step 4 (6ff61f1): `OpenFileModal.vue`, `MultiSelectionToolbar.vue`,
+  `GlobalDocumentationPanel.vue`, `useFileHandling.ts`, `modules/formatters.ts`, `pastePresetBlock`,
+  `importRowSnapshot`.
 
 ## Ideas
 
