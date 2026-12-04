@@ -29,6 +29,9 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
 
 ## Small items
 
+- [needs-triage] The generated tables add about 265 kB to the bundle (+40 kB gzip). If it matters,
+  the generator can emit ranges as rules instead of entries (nerd-core, 0002 step 9). Low.
+
 - [needs-info] NRPN source extras 1000–9999: what does the NerdSEQ show? Appendix A gives only
   `[#  (0-9999)]`; the core shows `#9999` (5 characters), test marked unconfirmed (0002 step 1).
 
