@@ -12,7 +12,9 @@ export type MappingTuple = {
   description: string;
 };
 
-export const EMPTY_KEY = 65535;
+// Defined in the core proper (mapLayout); re-exported here for the app until plan 0002 step 7
+import { EMPTY_KEY } from './mapLayout.js';
+export { EMPTY_KEY };
 export const EMPTY_KEY_SHORT = 255;
 export const EMPTY_ABBR = "----";
 export const EMPTY_ABBR_SHORT = "--";

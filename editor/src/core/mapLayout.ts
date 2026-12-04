@@ -1,6 +1,9 @@
 // The .MAP layout (Appendix A), defined once: a 70-byte header, 70 rows of 10 little-endian
 // words, 16 variables. Used by the reader (parsers.ts) and the writer (mapWriter.ts).
 
+/** 0xFFFF: an empty field (Appendix A, "Payload definition"). */
+export const EMPTY_KEY = 0xffff;
+
 export const HEADER_LENGTH = 70;
 export const HEADER_TEXT_LENGTH = 16;
 export const MAJOR_VERSION_OFFSET = 16;

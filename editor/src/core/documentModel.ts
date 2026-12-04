@@ -1,7 +1,5 @@
 
-import { ROW_COUNT, VARIABLE_COUNT, RESERVED_LENGTH, FILE_NAME_TEXT_LENGTH } from './mapLayout.js';
-
-const EMPTY_KEY = 65535;
+import { ROW_COUNT, VARIABLE_COUNT, RESERVED_LENGTH, FILE_NAME_TEXT_LENGTH, EMPTY_KEY } from './mapLayout.js';
 const EMPTY_ABBR = "----";
 const EMPTY_DESCRIPTION = "----";
 
@@ -148,9 +146,9 @@ export class Row {
         this._minValue = minValue ?? -2048;
         this._maxValue = maxValue ?? 2047;
         this._offset = offset ?? 0;
-        this._unused1 = 65535;
-        this._unused2 = 65535;
-        this._unused3 = 65535;
+        this._unused1 = EMPTY_KEY;
+        this._unused2 = EMPTY_KEY;
+        this._unused3 = EMPTY_KEY;
         // Word 9 (SPECIALS): runtime skip flags the device clears on load; it writes 0
         this._unused4 = 0;
     }

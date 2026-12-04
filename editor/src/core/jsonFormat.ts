@@ -1,10 +1,9 @@
 import Ajv from 'ajv'
 import { MappingDocument } from './documentModel.js'
-import { EMPTY_KEY } from './dataModel.js'
 import { decodeRow, ReadReport } from './parsers.js'
 import { writeMap } from './mapWriter.js'
 import { mappingJsonSchema } from './jsonSchema.js'
-import { RESERVED_LENGTH, ROW_COUNT } from './mapLayout.js'
+import { EMPTY_KEY, RESERVED_LENGTH, ROW_COUNT } from './mapLayout.js'
 import type { Annotations } from './annotations.js'
 
 export interface JsonReadResult {
@@ -148,7 +147,7 @@ function fromJsonObject(j: Json, report: ReadReport): { document: MappingDocumen
 }
 
 /** A missing word is what a new row holds (plan 0001, Decision 5). */
-const NEW_ROW_WORDS = [EMPTY_KEY, EMPTY_KEY, EMPTY_KEY, EMPTY_KEY, EMPTY_KEY, EMPTY_KEY, 0xffff, 0xffff, 0xffff, 0];
+const NEW_ROW_WORDS = [EMPTY_KEY, EMPTY_KEY, EMPTY_KEY, EMPTY_KEY, EMPTY_KEY, EMPTY_KEY, EMPTY_KEY, EMPTY_KEY, EMPTY_KEY, 0];
 
 function byRow(texts: Record<string, string> | undefined, what: string, warnings: string[]): Record<number, string> {
   const out: Record<number, string> = {};
