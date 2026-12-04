@@ -305,7 +305,9 @@ here.
    document (the app makes one undo step), `isEmptyMapping` (no row with any of words 0–5 in use);
    a whole-file import always takes the name (the "Slot name" checkbox goes); row comments and row
    colours each have their own checkbox; a block import also warns about row references (not
-   shifted until 0010). Done: —
+   shifted until 0010). Core part: ea9bdce (`importMapping`, `isEmptyMapping`, internal
+   `core/references.ts`: every place Appendix A stores a variable or row, for 0010). App part:
+   nerd-ui. Done: —
 
 ## Out of Scope
 

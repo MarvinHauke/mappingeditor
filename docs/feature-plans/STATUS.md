@@ -13,7 +13,8 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
 - **0001 architecture**: steps 1–3 done (browser checks passed 2026-12-04). Step 4 "Text exports
   and cleaning up" + import as a core function (Decisions 16, 18): rows only, never name/version,
   one undo step; until 0010 a block import leaves the variables alone and warns (0010 Decision 6).
-  **nerd-core working on it (2026-12-04).** Open check from step 3: the debug line for an old-form slot
+  Core part done (27d53f2, ea9bdce); **nerd-ui on the app part (2026-12-04)**, then the browser
+  check; then a branch review of 0001 before it closes. Open check from step 3: the debug line for an old-form slot
   was seen only in the code (`useMappingCache.ts:168`), not in the log download (log panel hidden).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
@@ -62,6 +63,14 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
   cell colour"). The editor has 8 and saves `rgba(…)` strings in the JSON. Needed: the device's
   actual RGB values (a screenshot of the device or XOR); proposal: save the colour number 0–15
   instead of a CSS string, with plan 0009 (JSON shape).
+- [needs-info] Partial files (Appendix A bytes 30–32): a file flagged partial (`01`) replaces only
+  rows [31]..[32] on the device, without variables or name. The editor keeps the flag as read
+  (Decision 5), so opening one whole and saving gives a partial file again. None of the 8 examples
+  is partial (SIX, TURING1, BOUNCE1 have `28 28 28`, older filler). Proposal: warn when a partial
+  file is opened; the partial-file feature (open as a block import of its rows, save rows as a
+  partial file) as a later plan. Ask the user.
+- [needs-triage] Row numbers are formatted as hex in 4 files; one helper. Named base constants in
+  `core/references.ts` with 0002/0010 (nerd-reviewer, 0001 step 4).
 - [needs-triage] The header text ("NerdSEQ Mapping") is written as text + `00`, not from the bytes as
   read; all 8 examples come out the same. Strictly kept bytes would need `headerTextBytes`. Low.
 - [needs-triage] A value the tables don't know (FIVE row 16, ENV function 9) shows an empty field in
