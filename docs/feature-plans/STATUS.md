@@ -18,8 +18,8 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
 
-- **0002 v3.03 parity: in work.** Step 2 done and browser-checked (c6db7b3). Frontier: step 1
-  (generator, tables, core questions), nerd-core. For step 4: the name field to 10 characters.
+- **0002 v3.03 parity: in work.** Steps 1 (9b20ef6) and 2 (c6db7b3) done. Frontier: step 3
+  (reading files with the new tables), nerd-core. For step 4: the name field to 10 characters.
 
 ## On hold
 
@@ -28,6 +28,9 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
   and on XOR. Local `main` has unpushed `1c87238`, not in `dev` or `marvin`.
 
 ## Small items
+
+- [needs-info] NRPN source extras 1000–9999: what does the NerdSEQ show? Appendix A gives only
+  `[#  (0-9999)]`; the core shows `#9999` (5 characters), test marked unconfirmed (0002 step 1).
 
 - [ready-for-agent] A changed function must keep the extra; only a changed base clears function +
   extra (wayfinder Q19, NerdSEQ Mapping Selector §3.1). Today `sourceFunctionSelectionChanged` and
