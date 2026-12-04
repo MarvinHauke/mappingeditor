@@ -1,63 +1,66 @@
 <script setup lang="ts">
-import { defineModel, onMounted, ref, defineEmits } from 'vue';
-import { EMPTY_KEY, genMidiCcDestinationDnA } from '@/core';
+/**
+ * The MIDI CC destination extra (MCON, plan 0002 step 5): a controller 0-127 from the list, or with
+ * NRPN ticked an NRPN number 0-9999, stored as 128 + number (Appendix A: 128-10127). Reports the new
+ * word; the row's labels come from the lookup.
+ */
+import { ref, watch } from 'vue';
+import { EMPTY_KEY, DestinationExtra } from '@/core';
 import type { FieldOption } from '../composables/fieldChoices';
-import { DestinationExtra } from '@/core';
 
-const MAX_VALUE = 4095;
-const model = defineModel<DestinationExtra>({ required: true });
+/** NRPN numbers start at word 128 (Appendix A, MCON extra). */
+const NRPN_OFFSET = 128;
+const MAX_NRPN = 9999;
+
 const props = defineProps<{
+  modelValue: DestinationExtra
   midiCcExtras: FieldOption[]
   isLocked?: boolean
 }>();
-const nrpnInput = ref<HTMLInputElement>();
-const nrpnSelect = ref<HTMLSelectElement>();
-const nrpnCheck = ref<HTMLInputElement>();
-const showNrpn = ref<boolean>(false);
-const nrpnValue = ref<number>(EMPTY_KEY);
+const emit = defineEmits<{ 'update:value': [value: number] }>();
 
-function checkChanged() {
-    if (nrpnCheck.value?.checked) {
-        showNrpn.value = true;
-        return;
-    }
+const isNrpnWord = (v: number) => v !== EMPTY_KEY && v >= NRPN_OFFSET;
+const showNrpn = ref<boolean>(isNrpnWord(props.modelValue.keyOrValue));
+const nrpnValue = ref<number>(isNrpnWord(props.modelValue.keyOrValue) ? props.modelValue.keyOrValue - NRPN_OFFSET : 0);
 
-    showNrpn.value = false;
+// Follow the row when it changes from outside (undo, paste)
+watch(() => props.modelValue.keyOrValue, (v) => {
+    if (isNrpnWord(v)) { showNrpn.value = true; nrpnValue.value = v - NRPN_OFFSET; }
+    else if (v !== EMPTY_KEY) showNrpn.value = false;
+});
+
+function checkChanged(event: Event) {
+    showNrpn.value = (event.target as HTMLInputElement).checked;
 }
 
 function numChanged() {
-    const actualKey = nrpnValue.value + 127;
-    const { abbr, description } = genMidiCcDestinationDnA(actualKey);
-    model.value = new DestinationExtra(actualKey, abbr, description);
+    const n = Math.max(0, Math.min(MAX_NRPN, Math.round(Number(nrpnValue.value) || 0)));
+    nrpnValue.value = n;
+    emit('update:value', n + NRPN_OFFSET);
 }
 
-function selectChanged() {
-    const actualKey = parseInt(nrpnSelect.value?.value || "0");
-    const { abbr, description } = genMidiCcDestinationDnA(actualKey);
-    model.value = new DestinationExtra(actualKey, abbr, description);
-}   
-
-defineEmits(['update:modelValue']);
-
+function selectChanged(event: Event) {
+    emit('update:value', parseInt((event.target as HTMLSelectElement).value));
+}
 </script>
 
 <template>
     <div class="extras-container" :class="{ 'container-locked': isLocked }">
-        <div class="first" :class="{ 'input-disabled': !showNrpn, 'section-locked': isLocked }" :title="model.abbr">
-            <label for="nrpnCheck">NRPN:</label>
+        <div class="first" :class="{ 'input-disabled': !showNrpn, 'section-locked': isLocked }" :title="modelValue.abbr">
+            <label>NRPN:</label>
             <div>
-                <input type="checkbox" class="form-check-input" id="nrpnCheck" ref="nrpnCheck" @change="checkChanged" :disabled="isLocked" />
+                <input type="checkbox" class="form-check-input" :checked="showNrpn" @change="checkChanged" :disabled="isLocked" aria-label="NRPN" />
             </div>
         </div>
         <div class="second" :class="{ 'section-locked': isLocked }">
-            <select v-if="!showNrpn" :value="model.keyOrValue" :title="model.abbr" class="form-select border-dark pt-1" id="nrpnSelect" ref="nrpnSelect" @change="selectChanged"
-                :class="{ 'select-empty': model.keyOrValue === EMPTY_KEY, 'select-locked': isLocked }"
+            <select v-if="!showNrpn" :value="modelValue.keyOrValue" :title="modelValue.description" class="form-select border-dark pt-1" @change="selectChanged"
+                :class="{ 'select-empty': modelValue.keyOrValue === EMPTY_KEY, 'select-locked': isLocked }"
                 :disabled="isLocked">
                 <option v-for="extra in props.midiCcExtras" :key="extra.key" :value="extra.key" :title="extra.title">
                     {{ extra.text }}</option>
             </select>
-            <input v-else type="number" class="form-control" id="nrpnInput" ref="nrpnInput" v-model="nrpnValue"
-                @change="numChanged()" :max="MAX_VALUE" :min="0" :title="model.description" :disabled="isLocked" :class="{ 'input-locked': isLocked }" />
+            <input v-else type="number" class="form-control" v-model.number="nrpnValue"
+                @change="numChanged()" :max="MAX_NRPN" :min="0" :title="modelValue.description" :disabled="isLocked" :class="{ 'input-locked': isLocked }" />
         </div>
     </div>
 </template>

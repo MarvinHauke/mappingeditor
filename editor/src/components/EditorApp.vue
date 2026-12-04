@@ -9,13 +9,11 @@ import {
 import type { Annotations } from '@/core';
 import { MappingDocument, Row as MappingRow, Source, SourceType, SourceFunction, SourceExtra, DestinationType, DestinationFunction, DestinationExtra, Destination } from '@/core';
 
-import CalcSkipSourceExtra from './CalcSkipSourceExtra.vue';
+import PackedExtra from './PackedExtra.vue';
 import NrpnSourceExtra from './NrpnSourceExtra.vue';
 import VariableSourceExtra from './VariableSourceExtra.vue';
 import MidiCcDestinationExtra from './MidiCcDestinationExtra.vue';
-import SkipDestinationExtra from './SkipDestinationExtra.vue';
 import DualDestinationExtra from './DualDestinationExtra.vue';
-import VariableDestinationExtra from './VariableDestinationExtra.vue';
 import MidiMonitor from './MidiMonitor.vue';
 import VariableMonitor from './VariableMonitor.vue';
 import MidiLearnExtra from './MidiLearnExtra.vue';
@@ -50,6 +48,7 @@ import { MIDI_LEARN_FUNCTION_KEY } from '../constants/midi';
 import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
 import { baseOptions, functionOptions, extraOptions, controllerOptions, tripletLabels } from '../composables/fieldChoices';
+import { packingOf } from '../composables/packedExtras';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
 // Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type for commands
@@ -288,8 +287,6 @@ const toTriplet = (side: TripletView): Triplet =>
   ({ base: side.type.key, function: side.function.key, extra: side.extra.keyOrValue });
 const sourceTriplet = (row: { source: TripletView }): Triplet => toTriplet(row.source);
 const destinationTriplet = (row: { destination: TripletView }): Triplet => toTriplet(row.destination);
-/** Destination base 18 CALC (v3.03): its extra is an operand pair, edited like SKIP's. */
-const CALC_DESTINATION_BASE_KEY = 18;
 /** The mapping's version: I2C extras read differently below 3.03 (Decision 16). */
 const mappingVersion = (): Version => mappingDocument.value.header;
 
@@ -932,7 +929,7 @@ const {
           <MidiLearnExtra
             v-else-if="[5, 6, 7].includes(row.source.type.key) && row.source.function.key === 48"
             :model-value="row.source.extra as SourceExtra"
-            @update:model-value="(v) => handleSourceExtraUpdate(row.index, v as SourceExtra)"
+            @update:model-value="(v) => handleSourceExtraUpdate(row.index, (v as SourceExtra).keyOrValue)"
             mode="source"
             :source-type="row.source.type.key"
             :is-locked="isCurrentLocked"
@@ -942,25 +939,27 @@ const {
             @function-update="(functionKey: number) => handleSourceMidiLearnFunctionUpdate(row.index, functionKey)"
           />
 
-          <!-- Calc or Skip Source Type -->
-          <CalcSkipSourceExtra
-            :model-value="row.source.extra as SourceExtra"
-            @update:model-value="(v) => handleSourceExtraUpdate(row.index, v as SourceExtra)"
-            v-else-if="row.source.type.key === CALC_SOURCE_TYPE_KEY || row.source.type.key === SKIP_SOURCE_TYPE_KEY"
+          <!-- Packed words: CALC/SKIP operands, MIDI CC source mode + controller + value -->
+          <PackedExtra
+            v-else-if="packingOf('source', sourceTriplet(row))"
+            side="source"
+            :triplet="sourceTriplet(row)"
+            :version="mappingVersion()"
             :display-row-index-as-hex="displayRowIndexAsHex"
-            :is-locked="isCurrentLocked" />
+            :is-locked="isCurrentLocked"
+            @update:value="(v: number) => handleSourceExtraUpdate(row.index, v)" />
 
           <!-- NRPN Source Type -->
           <NrpnSourceExtra
             :model-value="row.source.extra as SourceExtra"
-            @update:model-value="(v) => handleSourceExtraUpdate(row.index, v as SourceExtra)"
+            @update:value="(v: number) => handleSourceExtraUpdate(row.index, v)"
             v-else-if="row.source.type.key === MIDI_NRPN_SOURCE_TYPE_KEY"
             :is-locked="isCurrentLocked" />
 
           <!-- Variable Source Type -->
           <VariableSourceExtra
             :model-value="row.source.extra as SourceExtra"
-            @update:model-value="(v) => handleSourceExtraUpdate(row.index, v as SourceExtra)"
+            @update:value="(v: number) => handleSourceExtraUpdate(row.index, v)"
             v-else-if="row.source.type.key === VAR_SOURCE_TYPE_KEY"
             :is-locked="isCurrentLocked"
             :incoming-value="getVariableSourceIncomingValue(row)" />
@@ -1024,7 +1023,7 @@ const {
           <MidiLearnExtra
             v-else-if="row.destination.type.key === MIDI_CC_DESTINATION_TYPE_KEY && row.destination.function.key === MIDI_LEARN_FUNCTION_KEY"
             :model-value="row.destination.extra as DestinationExtra"
-            @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
+            @update:model-value="(v) => handleDestExtraUpdate(row.index, (v as DestinationExtra).keyOrValue)"
             mode="destination"
             :is-locked="isCurrentLocked"
             :auto-start="midiLearnAutoStartRow === row.index"
@@ -1036,30 +1035,25 @@ const {
           <!-- Midi CC Destination Type -->
           <MidiCcDestinationExtra
             :model-value="row.destination.extra as DestinationExtra"
-            @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
+            @update:value="(v: number) => handleDestExtraUpdate(row.index, v)"
             v-else-if="row.destination.type.key === MIDI_CC_DESTINATION_TYPE_KEY && row.destination.function.key !== MIDI_LEARN_FUNCTION_KEY"
             :midi-cc-extras="controllerOptions(destinationTriplet(row), mappingVersion())"
             :is-locked="isCurrentLocked" />
 
-          <!-- Skip and Calc Destination Bases: two operands -->
-          <SkipDestinationExtra
-            :model-value="row.destination.extra as DestinationExtra"
-            @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
-            v-else-if="row.destination.type.key === SKIP_DESTINATION_TYPE_KEY || row.destination.type.key === CALC_DESTINATION_BASE_KEY"
+          <!-- Packed words: SKIP/CALC operands, I2C address + port -->
+          <PackedExtra
+            v-else-if="packingOf('destination', destinationTriplet(row))"
+            side="destination"
+            :triplet="destinationTriplet(row)"
+            :version="mappingVersion()"
             :display-row-index-as-hex="displayRowIndexAsHex"
-            :is-locked="isCurrentLocked" />
-
-          <!-- Variable Destination Type -->
-          <VariableDestinationExtra
-            :model-value="row.destination.extra as DestinationExtra"
-            @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
-            v-else-if="row.destination.type.key === SETVAR_DESTINATION_TYPE_KEY"
-            :is-locked="isCurrentLocked" />
+            :is-locked="isCurrentLocked"
+            @update:value="(v: number) => handleDestExtraUpdate(row.index, v)" />
 
           <!-- DUAL Destination Type -->
           <DualDestinationExtra
             :model-value="row.destination.extra as DestinationExtra"
-            @update:model-value="(v) => handleDestExtraUpdate(row.index, v as DestinationExtra)"
+            @update:model-value="(v) => handleDestExtraUpdate(row.index, (v as DestinationExtra).keyOrValue)"
             v-else-if="row.destination.type.key === DUAL_DESTINATION_TYPE_KEY"
             :dual-extras="extraOptions('destination', destinationTriplet(row), mappingVersion())"
             :is-locked="isCurrentLocked" />

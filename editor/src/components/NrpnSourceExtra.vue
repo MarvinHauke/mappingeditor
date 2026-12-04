@@ -1,36 +1,31 @@
 <script setup lang="ts">
-import { defineModel, onMounted, ref } from 'vue';
-import { EMPTY_KEY, genNrpnSourceExtraDnA } from '@/core';
-import { SourceExtra } from '@/core';
+/** The NRPN source extra: the NRPN controller number 0-9999 (Appendix A). Reports the new word; the row's labels come from the lookup. */
+import { EMPTY_KEY, SourceExtra } from '@/core';
 
-const props = defineProps<{
+defineProps<{
+  modelValue: SourceExtra
   isLocked?: boolean
 }>();
+const emit = defineEmits<{ 'update:value': [value: number] }>();
 
 const LABEL_TEXT = "NRPN Controller #";
 const MAX_VALUE = 9999;
-const model = defineModel<SourceExtra>({ required: true });
-const nrpnInput = ref<HTMLInputElement>();
 
-function numChanged(key: number) {
-    const {abbr, description} = genNrpnSourceExtraDnA(key);
-    model.value = new SourceExtra(key, abbr, description);
+function numChanged(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (input.value === '') return;
+    const n = Math.max(0, Math.min(MAX_VALUE, Math.round(Number(input.value) || 0)));
+    input.value = String(n);
+    emit('update:value', n);
 }
-
-onMounted(() => {
-    if (model.value.keyOrValue === EMPTY_KEY) {
-        if (nrpnInput?.value) { nrpnInput.value.value = ""; }
-    }
-});
-
-defineEmits(['update:modelValue']);
-
 </script>
 
 <template>
     <div class="extras-container" :class="{ 'container-locked': isLocked }">
-        <label class="form-label" for="nrpn" :class="{ 'label-locked': isLocked }">{{ LABEL_TEXT }}</label>
-        <input type="number" class="form-control" id="nrpn" ref="nrpnInput" v-model="model.keyOrValue" @change="numChanged(model.keyOrValue)"
+        <label class="form-label" :class="{ 'label-locked': isLocked }">{{ LABEL_TEXT }}</label>
+        <input type="number" class="form-control" aria-label="NRPN controller number"
+            :value="modelValue.keyOrValue === EMPTY_KEY ? '' : modelValue.keyOrValue" @change="numChanged"
+            :title="modelValue.description"
             :max="MAX_VALUE" :min="0" :disabled="isLocked" :class="{ 'input-locked': isLocked }" />
     </div>
 </template>
