@@ -14,6 +14,7 @@ export { toHtml, toMarkdown } from './textExport';
 export {
   importMapping, isEmptyMapping, isRowInUse,
   type MappingWithAnnotations, type ImportChoice, type ImportResult,
+  type RowWordsView, type TripletWordsView,
 } from './importMapping';
 
 /**

@@ -99,8 +99,21 @@ export function importMapping(into: MappingWithAnnotations, from: MappingWithAnn
   }
 }
 
+/** One side of a row as isRowInUse reads it: the triplet's three words. */
+export interface TripletWordsView {
+  type: { key: number }
+  function: { key: number }
+  extra: { keyOrValue: number }
+}
+
+/** What isRowInUse reads of a row (words 0-5): a Row, or any object of that shape (e.g. a Vue-unwrapped row). */
+export interface RowWordsView {
+  source: TripletWordsView
+  destination: TripletWordsView
+}
+
 /** A row is in use when any of words 0-5 (source and destination triplets) is not 0xFFFF. */
-export function isRowInUse(row: Row): boolean {
+export function isRowInUse(row: RowWordsView): boolean {
   return [row.source.type.key, row.source.function.key, row.source.extra.keyOrValue,
     row.destination.type.key, row.destination.function.key, row.destination.extra.keyOrValue]
     .some((word) => word !== EMPTY_KEY)
