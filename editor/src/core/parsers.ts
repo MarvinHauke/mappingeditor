@@ -4,7 +4,8 @@ import { decodeText, trimName } from './text.js'
 import {
   FILE_LENGTH, HEADER_LENGTH, HEADER_TEXT_LENGTH, MAJOR_VERSION_OFFSET, MINOR_VERSION_OFFSET, FILE_NAME_OFFSET,
   FILE_NAME_LENGTH, RESERVED_OFFSET, RESERVED_LENGTH, ROWS_OFFSET, ROW_COUNT, ROW_WORDS, ROW_LENGTH,
-  VARIABLES_OFFSET, VARIABLE_COUNT,
+  VARIABLES_OFFSET, VARIABLE_COUNT, PARTIAL_FLAG_OFFSET, PARTIAL_FLAG, PARTIAL_FIRST_ROW_OFFSET,
+  PARTIAL_LAST_ROW_OFFSET,
 } from './mapLayout.js'
 
 
@@ -36,6 +37,8 @@ export class MappingDocumentParser {
       // Parse header
       const headerData = buffer.slice(0, HEADER_LENGTH);
       document.header = HeaderParser.parse(headerData);
+      const partial = partialFileWarning(buffer);
+      if (partial) warnings.push(partial);
 
       // Parse rows
       const rowsData = buffer.slice(ROWS_OFFSET, VARIABLES_OFFSET);
@@ -51,6 +54,21 @@ export class MappingDocumentParser {
       throw new Error(`Binary file parsing failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
+}
+
+const hexRow = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
+
+/** Decision 19: the warning for a file flagged partial (Appendix A bytes 30-32), or null. */
+function partialFileWarning(buffer: Uint8Array): string | null {
+  if (buffer[PARTIAL_FLAG_OFFSET] !== PARTIAL_FLAG) return null;
+  const first = buffer[PARTIAL_FIRST_ROW_OFFSET];
+  const last = buffer[PARTIAL_LAST_ROW_OFFSET];
+  const range = `${hexRow(first)}–${hexRow(last)}`;
+  const maxRow = ROW_COUNT - 1;
+  if (first > maxRow || last > maxRow) {
+    return `This file is partial, but its row range ${range} is not 00–${hexRow(maxRow)}: on the NerdSEQ it only replaces rows, without variables or name.`;
+  }
+  return `This file is partial: on the NerdSEQ it only replaces rows ${range}, without variables or name.`;
 }
 
 /** One mapping row from its 10 words, as the .MAP reader decodes it; the JSON reader uses it too. */

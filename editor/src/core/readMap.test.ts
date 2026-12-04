@@ -101,6 +101,46 @@ describe('readMap: the bases (ticket 03 check 6)', () => {
   });
 });
 
+describe('readMap: partial files (Decision 19)', () => {
+  // Appendix A bytes 30-32: partial flag, first row, last row
+  const withHeader = (b30: number, b31: number, b32: number) => {
+    const bytes = bytesOf('FIVE.MAP');
+    bytes.set([b30, b31, b32], 30);
+    return bytes;
+  };
+  const partialWarnings = (warnings: string[]) => warnings.filter((w) => /partial/.test(w));
+
+  it('warns that a partial file only replaces its rows, named in hex', () => {
+    expect(partialWarnings(readMap(withHeader(0x01, 0x05, 0x0a)).warnings)).toEqual([
+      'This file is partial: on the NerdSEQ it only replaces rows 05–0A, without variables or name.',
+    ]);
+  });
+
+  it('names the last row 45 (69) in hex', () => {
+    expect(partialWarnings(readMap(withHeader(0x01, 0x00, 0x45)).warnings)[0]).toMatch(/rows 00–45,/);
+  });
+
+  it.each([[0x01, 0x46], [0xff, 0x0a], [0xff, 0xff]])('says so when the row range %i–%i is not 0–69', (first, last) => {
+    const warnings = partialWarnings(readMap(withHeader(0x01, first, last)).warnings);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/partial/);
+    expect(warnings[0]).toMatch(/not 00–45/);
+  });
+
+  it.each([0x00, 0xff, 0x02, 0x80])('flag %i counts as a complete file: no warning', (flag) => {
+    expect(partialWarnings(readMap(withHeader(flag, 0x05, 0x0a)).warnings)).toEqual([]);
+  });
+
+  it('keeps the header bytes as read', () => {
+    const { document } = readMap(withHeader(0x01, 0x05, 0x0a));
+    expect(Array.from(document.header.reserved.slice(0, 3))).toEqual([0x01, 0x05, 0x0a]);
+  });
+
+  it.each(ROW_COUNTS)('%s is not partial', (name) => {
+    expect(partialWarnings(readMap(bytesOf(name)).warnings)).toEqual([]);
+  });
+});
+
 describe('readMap: bad input', () => {
   it('throws an error naming the size for a short file', () => {
     expect(() => readMap(new Uint8Array(10))).toThrow(/10 bytes/);
