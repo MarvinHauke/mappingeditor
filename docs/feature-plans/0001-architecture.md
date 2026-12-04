@@ -237,6 +237,11 @@ The first step moves only the mapping and the file formats; the rest moves later
     are changed to match. The merge needs every place a row refers to a variable or a row
     (Appendix A); it is its own plan, 0010.
 
+19. **Partial files** (user, 2026-12-04): a file flagged partial (Appendix A byte 30 = `01`) is kept
+    as read (Decision 5), and `readMap` warns when it reads one: "This file is partial: on the
+    NerdSEQ it only replaces rows X–Y, without variables or name." Opening a partial file as a block
+    import of its rows, and saving rows as a partial file, is plan 0011.
+
 ## Open questions
 
 The test seam was confirmed in `/to-spec` (user, 2026-12-03): one seam, the core's front door.

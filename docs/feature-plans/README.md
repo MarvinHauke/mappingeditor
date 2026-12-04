@@ -20,6 +20,7 @@ Stages: **draft** → **grilled** → **decided** (spec + steps) → **in work**
 | 0007 | [Simulation and debugger](0007-simulation-debugger.md) `[idea: not device-related]` | draft stub | nerd-core, nerd-ui |
 | 0009 | Our JSON on XOR's project-JSON names (user, 2026-12-04, 0001 Decision 17) | not written; after 0001 | nerd-core |
 | 0010 | [Block import merges variables](0010-variable-merge.md) | grilled; after 0002 | nerd-core, nerd-ui |
+| 0011 | Partial mapping files (v3.03; 0001 Decision 19) | not written | nerd-core, nerd-ui |
 | 0008 | [Style consolidation and the xor.eu look](0008-style-consolidation.md) | draft stub | nerd-ui |
 
 The numbers are reserved by the wayfinder map `.scratch/nerdseq-v303/map.md` (charted 2026-12-02);

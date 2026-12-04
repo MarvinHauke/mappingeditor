@@ -63,12 +63,7 @@ _Last updated: 2026-12-04 (0001 Decisions 15–16: slots keep `.MAP` bytes; impo
   cell colour"). The editor has 8 and saves `rgba(…)` strings in the JSON. Needed: the device's
   actual RGB values (a screenshot of the device or XOR); proposal: save the colour number 0–15
   instead of a CSS string, with plan 0009 (JSON shape).
-- [needs-info] Partial files (Appendix A bytes 30–32): a file flagged partial (`01`) replaces only
-  rows [31]..[32] on the device, without variables or name. The editor keeps the flag as read
-  (Decision 5), so opening one whole and saving gives a partial file again. None of the 8 examples
-  is partial (SIX, TURING1, BOUNCE1 have `28 28 28`, older filler). Proposal: warn when a partial
-  file is opened; the partial-file feature (open as a block import of its rows, save rows as a
-  partial file) as a later plan. Ask the user.
+- [ready-for-agent] `readMap` warns on a partial file (0001 Decision 19). nerd-core, 2026-12-04.
 - [needs-triage] Row numbers are formatted as hex in 4 files; one helper. Named base constants in
   `core/references.ts` with 0002/0010 (nerd-reviewer, 0001 step 4).
 - [needs-triage] The header text ("NerdSEQ Mapping") is written as text + `00`, not from the bytes as
