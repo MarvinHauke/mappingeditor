@@ -4,25 +4,18 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-04 (plan 0002 drafted)._
+_Last updated: 2026-12-05 (plan 0002 built; final branch review done)._
 
 ## In work
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
-- **0001 architecture: built and closed (2026-12-04).** Branch-review fixes 32f88df, 41e2538,
-  1bf33f2 browser-checked. Next: plan 0002 (v3.03 tables, wayfinder ticket 07): decided 2026-12-04
-  (Decisions 1–22, spec, 9 steps).
-  Open check from 0001 step 3: the debug line for an old-form slot was seen only in the code
-  (`useMappingCache.ts:168`).
+- **0002 v3.03 parity: built.** All steps done and browser-checked (plan 0002, Steps). Final branch
+  review 2026-12-05: two Decision 32 leftovers in the app to fix before a PR (nerd-ui, step 5c:
+  VAR/SETV meaning in EditorApp, the VAR range in two analyzers). Then the user's "try it yourself"
+  list and the device checks below.
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
-
-- **0002 v3.03 parity: in work.** Steps 1, 2, 3, 4 (c42d782) and 9 (4ae6264) done and checked. Step 5 done
-  (abb9751, b0236e8). Branch review after 5 done: steps 5a/5b added (Decisions
-  30–32). Step 6 done (e2fca61). 5a done (fc9f3a9). 8 done (fbd0c5f). 5b done (e341d58, 3df9832,
-  bcbe2dc). 7a, 7b done (0c3454a, 24b4b1c). Frontier: two core
-  leftovers (nerd-core), then the final branch review. For step 4: the name field to 10 characters.
 
 ## On hold
 
@@ -86,18 +79,11 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
 - [needs-triage] Row numbers: the import dialogs, toasts and undo descriptions show decimal rows, the
   core's warnings hex (GLOSSARY: `00`–`45`). One helper, hex everywhere. A core `cloneMapping`
   instead of copying through `importMapping` (nerd-reviewer, 0001 step 4).
-- [needs-triage] Row numbers are formatted as hex in 5 files; one helper. Named base constants in
-  `core/references.ts` with 0002/0010 (nerd-reviewer, 0001 step 4).
+- [needs-triage] Row numbers are formatted as hex in 5 files next to `services/rowWords.hexRow`
+  (EditorApp, useStaticAnalyzer, LogMonitor, RowRefBadge, VariableMonitor); history labels say
+  "row 26" (1-based decimal). One helper (nerd-reviewer, 0001 step 4, 0002 final review).
 - [needs-triage] The header text ("NerdSEQ Mapping") is written as text + `00`, not from the bytes as
   read; all 8 examples come out the same. Strictly kept bytes would need `headerTextBytes`. Low.
-- [needs-triage] GLOB destination functions 14–19 (scope inputs, fill pattern; Appendix A ~l.557)
-  are missing from the tables; a known GLOB function's extra shows "E?K / Unknown Extra K" instead
-  of a value label. Plan 0002 (nerd-core, 0001 branch-review fix 32f88df).
-- [needs-triage] A value the tables don't know (FIVE row 16, ENV function 9) shows an empty field in
-  the table, not a label like `F?9`; the value is kept and saved. For 0002 / 0004.
-- [needs-triage] FIVE.MAP reads with "Unknown destination function 9 for destination base 4" (ENV):
-  v3.03 "envelope selected by variable" (fn 8–23), unknown to the old tables; kept and written
-  back. Since 0001 step 4 the warning is visible (toast + log) on every open of FIVE. Plan 0002.
 - [needs-info] Switching a Variable source between a fader value and "From Row/Var" may leave a stale
   extra that the NerdSEQ didn't read after export (old FEATURE_PLAN 0.13; the user's own note says the
   description is unclear). Needs a repro with a device file.
@@ -116,7 +102,19 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
 
 - The static analyzer's rules (read before write, definition order after a row move, destination
   conflicts) into the core, on referencesOf / operandOf, with front-door tests (from plan 0002
-  step 5b, 2026-12-04: they stay app-side there).
+  step 5b, 2026-12-04: they stay app-side there). Includes (0002 final review): the analyzers' own
+  CALC||SKIP base lists (useStaticAnalyzer, useVariableUsage); the SKIP function rule ((N−1)·6 +
+  condition, `/6` `%6`) decoded in useSkipAnalysis, useStaticAnalyzer and EditorApp, where the
+  skip-active flag `Math.floor(fn / 6) + 1 > 0` is always true; rowWords' constantOperands /
+  operandVariables wrappers to the front door.
+- [needs-triage] A refused packed edit (editPackedExtra throws, e.g. an as-read I2C part above
+  127) only goes to the debug log and the select snaps back: show the core's message as a toast
+  (PackedExtra.vue; 0002 final review).
+- [needs-triage] `'----'` literals left in the app (packedExtras.ts EMPTY_PART, VariableMonitor's
+  `=== '----' || === 'EMPTY'`, 'EMPTY' dead): EMPTY_LABEL or test the key; fieldChoices' MCON
+  controller list 0–127 from rangeLimits('mcon','controller') (0002 final review).
+- [needs-triage] importMapping.test leaves out EMPTY303, TEST303 and the device-tests files (the 3.03
+  header path); add them (0002 final review).
 
 Open items from the old `docs/FEATURE_PLAN.md`, `docs/REFACTORING_PLAN.md` and
 `docs/EditorApp_modules.md` (deleted 2026-12-02; read them in git history before `dev`'s fold commit).
@@ -199,17 +197,12 @@ Findings planned into steps 3 and 4 are in the plan; these are left, all judgeme
   on purpose; word 9 is `SPECIALS`. Rename with the glossary.
 - [needs-triage] The app logs the reader's warnings in two places: `useFileHandling.ts` and
   `usePresetImport.ts` (`readMapLogged`). One helper.
-- [needs-triage] Leftovers of the import rename: several `@/core` import lines per file, nine inline
-  `import('@/core').MappingDocument` casts in `useClipboard.ts`.
+- [needs-triage] Leftovers of the import rename: several `@/core` import lines per file.
 - [needs-triage] Core tests import `./index`, not `@/core` (the layer guard forbids `@/` in
   `core/`); CLAUDE.md's "through `@/core`" should say "through the front door".
 
 ### Feature audit: doubled and dead code (wayfinder Q17, collected as found)
 
-- **Operand decoding, three copies that disagree.** `VariableMonitor.vue` `resolveCalcOperand`: 0–9
-  constants, 10–25 variables. `useSkipAnalysis.ts` `getConstantValue`: 0–25 a constant table
-  (0…10, 15…50, 100…4095). The parser hotfix (162315a): 96–254 constants 9–167. Appendix A is the
-  truth; one decoder in the core (0001/0002).
 - **Two evaluators.** Calc in `VariableMonitor.vue`, Skip conditions in `useSkipAnalysis.ts`; the
   simulator (0007) would be a third. One pure module in the core.
 - **Two row-value displays.** RowCommentSection's value monitor and VariableMonitor's Rows section.
