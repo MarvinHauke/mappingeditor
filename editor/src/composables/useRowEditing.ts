@@ -7,7 +7,7 @@
 
 import { ref, type Ref } from 'vue';
 import {
-  type MappingType, type Triplet, type Version,
+  type Triplet, type Version,
   EMPTY_KEY,
 } from '@/core';
 import {
@@ -18,9 +18,10 @@ import {
   SetSourceCommand, SetDestinationCommand,
   type SourceSnapshot, type DestinationSnapshot,
   type Command,
+  captureSourceSnapshot, captureDestinationSnapshot,
 } from '../commands';
 import { tripletLabels, editorOnlyFields } from './fieldChoices';
-import { tripletOf, rowTriplets, hexRow } from './rowWords';
+import { tripletOf, rowTriplets, hexRow } from '../services/rowWords';
 
 // ---------------------------------------------------------------------------
 // Options interface
@@ -38,10 +39,6 @@ export interface UseRowEditingOptions {
   mappingDocument: Ref<any>;
   /** Returns the correctly-typed MappingDocument for use in commands (bypasses Vue UnwrapRef). */
   doc: () => MappingDocument;
-  /** Tracks the currently-selected source MappingType per row index. */
-  currentlySelectedSourceTypes: Ref<MappingType[]>;
-  /** Tracks the currently-selected destination MappingType per row index. */
-  currentlySelectedDestinationTypes: Ref<MappingType[]>;
   /** Execute a command through the undo/redo history. */
   executeCommand: (cmd: Command) => unknown;
   /** Push an already-applied command into undo history without executing it. */
@@ -64,8 +61,6 @@ export function useRowEditing(options: UseRowEditingOptions) {
   const {
     mappingDocument,
     doc,
-    currentlySelectedSourceTypes,
-    currentlySelectedDestinationTypes,
     executeCommand,
     pushCommand,
     rowComments,
@@ -82,11 +77,8 @@ export function useRowEditing(options: UseRowEditingOptions) {
   // -------------------------------------------------------------------------
 
   /** The row's source with one field changed, labelled by the lookup (plan 0002, step 4). */
-  function sourceSnapshot(rowIndex: number, triplet: Triplet): SourceSnapshot {
-    return {
-      ...tripletLabels('source', triplet, version()),
-      selectedTypeKey: currentlySelectedSourceTypes.value[rowIndex]?.key ?? EMPTY_KEY,
-    };
+  function sourceSnapshot(triplet: Triplet): SourceSnapshot {
+    return tripletLabels('source', triplet, version());
   }
 
   function sourceTriplet(rowIndex: number): Triplet {
@@ -95,28 +87,28 @@ export function useRowEditing(options: UseRowEditingOptions) {
 
   function sourceTypeSelectionChanged(event: Event, rowIndex: number): void {
     const base = parseInt((event.target as HTMLSelectElement).value);
-    const snapshot = { ...sourceSnapshot(rowIndex, { base, function: EMPTY_KEY, extra: EMPTY_KEY }), selectedTypeKey: base };
-    executeCommand(new SetSourceCommand(rowIndex, snapshot, doc(), currentlySelectedSourceTypes.value,
+    const snapshot = sourceSnapshot({ base, function: EMPTY_KEY, extra: EMPTY_KEY });
+    executeCommand(new SetSourceCommand(rowIndex, snapshot, doc(),
       `Set source base for row ${rowIndex + 1}`));
   }
 
   function sourceFunctionSelectionChanged(event: Event, rowIndex: number): void {
     const fn = parseInt((event.target as HTMLSelectElement).value);
     // The device's field rule (Decision 19): a function change keeps the extra as it is
-    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot(rowIndex, { ...sourceTriplet(rowIndex), function: fn }), doc(), currentlySelectedSourceTypes.value,
+    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot({ ...sourceTriplet(rowIndex), function: fn }), doc(),
       `Set source function for row ${rowIndex + 1}`));
   }
 
   function sourceExtraSelectionChanged(event: Event, rowIndex: number): void {
     const extra = parseInt((event.target as HTMLSelectElement).value);
-    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot(rowIndex, { ...sourceTriplet(rowIndex), extra }), doc(), currentlySelectedSourceTypes.value,
+    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot({ ...sourceTriplet(rowIndex), extra }), doc(),
       `Set source extra for row ${rowIndex + 1}`));
   }
 
   /** A MIDI learn's result (core learnedExtra): function and extra in one undo step. */
   function applySourceLearn(rowIndex: number, learned: { function: number; extra: number }): void {
     const { base } = sourceTriplet(rowIndex);
-    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot(rowIndex, { base, ...learned }), doc(), currentlySelectedSourceTypes.value,
+    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot({ base, ...learned }), doc(),
       `Learn MIDI for source of row ${hexRow(rowIndex)}`));
   }
 
@@ -145,12 +137,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
       oldSnap = pendingSourceExtra.value.oldSnapshot;
       clearTimeout(pendingSourceExtra.value.timer);
     } else {
-      oldSnap = {
-        typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-        funcKey: row.source.function.key, funcAbbr: row.source.function.abbr, funcDesc: row.source.function.description,
-        extraKey: row.source.extra.keyOrValue, extraAbbr: row.source.extra.abbr, extraDesc: row.source.extra.description,
-        selectedTypeKey: currentlySelectedSourceTypes.value[rowIndex]?.key ?? EMPTY_KEY,
-      };
+      oldSnap = captureSourceSnapshot(row);
     }
 
     // Apply immediately for responsive UI
@@ -160,19 +147,14 @@ export function useRowEditing(options: UseRowEditingOptions) {
 
     // Commit to undo history after 400 ms of inactivity
     const timer = setTimeout(() => {
-      const finalSnapshot: SourceSnapshot = {
-        typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-        funcKey: row.source.function.key, funcAbbr: row.source.function.abbr, funcDesc: row.source.function.description,
-        extraKey: row.source.extra.keyOrValue, extraAbbr: row.source.extra.abbr, extraDesc: row.source.extra.description,
-        selectedTypeKey: currentlySelectedSourceTypes.value[rowIndex]?.key ?? EMPTY_KEY,
-      };
+      const finalSnapshot: SourceSnapshot = captureSourceSnapshot(row);
       // Skip if the value did not actually change
       if (oldSnap.extraKey === finalSnapshot.extraKey) {
         pendingSourceExtra.value = null;
         return;
       }
       // Build command with correct old→new snapshots (already applied, so use pushCommand)
-      const cmd = new SetSourceCommand(rowIndex, finalSnapshot, doc(), currentlySelectedSourceTypes.value);
+      const cmd = new SetSourceCommand(rowIndex, finalSnapshot, doc());
       (cmd as any).oldSnapshot = oldSnap;
       pushCommand(cmd);
       pendingSourceExtra.value = null;
@@ -186,11 +168,8 @@ export function useRowEditing(options: UseRowEditingOptions) {
   // -------------------------------------------------------------------------
 
   /** The row's destination with one field changed, labelled by the lookup (plan 0002, step 4). */
-  function destinationSnapshot(rowIndex: number, triplet: Triplet): DestinationSnapshot {
-    return {
-      ...tripletLabels('destination', triplet, version()),
-      selectedTypeKey: currentlySelectedDestinationTypes.value[rowIndex]?.key ?? EMPTY_KEY,
-    };
+  function destinationSnapshot(triplet: Triplet): DestinationSnapshot {
+    return tripletLabels('destination', triplet, version());
   }
 
   function destinationTriplet(rowIndex: number): Triplet {
@@ -199,28 +178,28 @@ export function useRowEditing(options: UseRowEditingOptions) {
 
   function destinationTypeSelectionChanged(event: Event, rowIndex: number): void {
     const base = parseInt((event.target as HTMLSelectElement).value);
-    const snapshot = { ...destinationSnapshot(rowIndex, { base, function: EMPTY_KEY, extra: EMPTY_KEY }), selectedTypeKey: base };
-    executeCommand(new SetDestinationCommand(rowIndex, snapshot, doc(), currentlySelectedDestinationTypes.value,
+    const snapshot = destinationSnapshot({ base, function: EMPTY_KEY, extra: EMPTY_KEY });
+    executeCommand(new SetDestinationCommand(rowIndex, snapshot, doc(),
       `Set destination base for row ${rowIndex + 1}`));
   }
 
   function destinationFunctionSelectionChanged(event: Event, rowIndex: number): void {
     const fn = parseInt((event.target as HTMLSelectElement).value);
     // The device's field rule (Decision 19): a function change keeps the extra as it is
-    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot(rowIndex, { ...destinationTriplet(rowIndex), function: fn }), doc(), currentlySelectedDestinationTypes.value,
+    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot({ ...destinationTriplet(rowIndex), function: fn }), doc(),
       `Set destination function for row ${rowIndex + 1}`));
   }
 
   function destinationExtraSelectionChanged(event: Event, rowIndex: number): void {
     const extra = parseInt((event.target as HTMLSelectElement).value);
-    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot(rowIndex, { ...destinationTriplet(rowIndex), extra }), doc(), currentlySelectedDestinationTypes.value,
+    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot({ ...destinationTriplet(rowIndex), extra }), doc(),
       `Set destination extra for row ${rowIndex + 1}`));
   }
 
   /** A MIDI learn's result (core learnedExtra): function and extra in one undo step. */
   function applyDestinationLearn(rowIndex: number, learned: { function: number; extra: number }): void {
     const { base } = destinationTriplet(rowIndex);
-    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot(rowIndex, { base, ...learned }), doc(), currentlySelectedDestinationTypes.value,
+    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot({ base, ...learned }), doc(),
       `Learn MIDI for destination of row ${hexRow(rowIndex)}`));
   }
 
@@ -249,12 +228,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
       oldSnap = pendingDestExtra.value.oldSnapshot;
       clearTimeout(pendingDestExtra.value.timer);
     } else {
-      oldSnap = {
-        typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-        funcKey: row.destination.function.key, funcAbbr: row.destination.function.abbr, funcDesc: row.destination.function.description,
-        extraKey: row.destination.extra.keyOrValue, extraAbbr: row.destination.extra.abbr, extraDesc: row.destination.extra.description,
-        selectedTypeKey: currentlySelectedDestinationTypes.value[rowIndex]?.key ?? EMPTY_KEY,
-      };
+      oldSnap = captureDestinationSnapshot(row);
     }
 
     // Apply immediately for responsive UI
@@ -263,19 +237,14 @@ export function useRowEditing(options: UseRowEditingOptions) {
 
     // Commit to undo history after 400 ms of inactivity
     const timer = setTimeout(() => {
-      const finalSnapshot: DestinationSnapshot = {
-        typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-        funcKey: row.destination.function.key, funcAbbr: row.destination.function.abbr, funcDesc: row.destination.function.description,
-        extraKey: row.destination.extra.keyOrValue, extraAbbr: row.destination.extra.abbr, extraDesc: row.destination.extra.description,
-        selectedTypeKey: currentlySelectedDestinationTypes.value[rowIndex]?.key ?? EMPTY_KEY,
-      };
+      const finalSnapshot: DestinationSnapshot = captureDestinationSnapshot(row);
       // Skip if the value did not actually change
       if (oldSnap.extraKey === finalSnapshot.extraKey) {
         pendingDestExtra.value = null;
         return;
       }
       // Build command with correct old→new snapshots (already applied, so use pushCommand)
-      const cmd = new SetDestinationCommand(rowIndex, finalSnapshot, doc(), currentlySelectedDestinationTypes.value);
+      const cmd = new SetDestinationCommand(rowIndex, finalSnapshot, doc());
       (cmd as any).oldSnapshot = oldSnap;
       pushCommand(cmd);
       pendingDestExtra.value = null;

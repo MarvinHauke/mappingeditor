@@ -5,8 +5,7 @@
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import type { MappingDocument, Row as MappingRow } from '@/core';
-import type { MappingType } from '@/core';
-import { EMPTY_KEY, referencesOf } from '@/core';
+import { referencesOf } from '@/core';
 import {
   Source, SourceType, SourceFunction, SourceExtra,
   Destination, DestinationType, DestinationFunction, DestinationExtra
@@ -16,33 +15,13 @@ import {
   updateRowReferencesAfterMove,
   type ReferenceUpdateResult
 } from '../services/rowReferenceService';
-import { type RowSnapshot, applyRowSnapshot } from './snapshotHelpers';
+import { type RowSnapshot, applyRowSnapshot, captureRowSnapshot } from './snapshotHelpers';
 
 export type MoveDirection = 'up' | 'down';
 
 export interface MoveRowsResult {
   newIndices: number[];
   referenceUpdateResult: ReferenceUpdateResult;
-}
-
-function buildRowSnapshot(doc: MappingDocument, rowIndex: number, selectedSourceTypes: MappingType[], selectedDestTypes: MappingType[], rowComments: Record<number, string>): RowSnapshot {
-  const row = doc.rows[rowIndex];
-  return {
-    rowIndex,
-    source: {
-      typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-      funcKey: row.source.function.key, funcAbbr: row.source.function.abbr, funcDesc: row.source.function.description,
-      extraKey: row.source.extra.keyOrValue, extraAbbr: row.source.extra.abbr, extraDesc: row.source.extra.description,
-      selectedTypeKey: selectedSourceTypes[rowIndex]?.key ?? EMPTY_KEY
-    },
-    destination: {
-      typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-      funcKey: row.destination.function.key, funcAbbr: row.destination.function.abbr, funcDesc: row.destination.function.description,
-      extraKey: row.destination.extra.keyOrValue, extraAbbr: row.destination.extra.abbr, extraDesc: row.destination.extra.description,
-      selectedTypeKey: selectedDestTypes[rowIndex]?.key ?? EMPTY_KEY
-    },
-    comment: rowComments[rowIndex] ?? null
-  };
 }
 
 export class MoveRowsCommand implements Command {
@@ -54,9 +33,7 @@ export class MoveRowsCommand implements Command {
     private rowIndices: number[],
     private direction: MoveDirection,
     private mappingDocument: MappingDocument,
-    private rowComments: Record<number, string>,
-    private selectedSourceTypes: MappingType[],
-    private selectedDestTypes: MappingType[]
+    private rowComments: Record<number, string>
   ) {
     this.timestamp = Date.now();
 
@@ -78,7 +55,7 @@ export class MoveRowsCommand implements Command {
     });
 
     this.snapshots = [...allIndices].map(idx =>
-      buildRowSnapshot(mappingDocument, idx, selectedSourceTypes, selectedDestTypes, rowComments)
+      captureRowSnapshot(mappingDocument.rows[idx], rowComments)
     );
   }
 
@@ -107,7 +84,6 @@ export class MoveRowsCommand implements Command {
 
       swapRowData(currentRow, adjacentRow);
       swapComments(idx, idx + offset, this.rowComments);
-      swapSelectedTypes(idx, idx + offset, this.selectedSourceTypes, this.selectedDestTypes);
       newIndices.push(idx + offset);
     }
 
@@ -125,8 +101,6 @@ export class MoveRowsCommand implements Command {
       applyRowSnapshot(
         this.mappingDocument.rows,
         snap,
-        this.selectedSourceTypes,
-        this.selectedDestTypes,
         this.rowComments
       );
     }
@@ -169,9 +143,7 @@ export class MoveRowsCommand implements Command {
       p.rowIndices,
       p.direction,
       context.mappingDocument!,
-      context.rowComments as Record<number, string>,
-      context.currentlySelectedSourceTypes!,
-      context.currentlySelectedDestTypes!
+      context.rowComments as Record<number, string>
     );
     cmd.snapshots = p.snapshots;
     return cmd;
@@ -213,16 +185,3 @@ function swapComments(idxA: number, idxB: number, rowComments: Record<number, st
   if (!rowComments[idxB]) delete rowComments[idxB];
 }
 
-function swapSelectedTypes(
-  idxA: number,
-  idxB: number,
-  selectedSourceTypes: MappingType[],
-  selectedDestTypes: MappingType[]
-): void {
-  const tempSrc = selectedSourceTypes[idxA];
-  const tempDst = selectedDestTypes[idxA];
-  selectedSourceTypes[idxA] = selectedSourceTypes[idxB];
-  selectedDestTypes[idxA] = selectedDestTypes[idxB];
-  selectedSourceTypes[idxB] = tempSrc;
-  selectedDestTypes[idxB] = tempDst;
-}

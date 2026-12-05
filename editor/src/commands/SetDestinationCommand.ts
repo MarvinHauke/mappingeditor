@@ -5,19 +5,7 @@
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import type { MappingDocument } from '@/core';
-import type { MappingType } from '@/core';
-import { EMPTY_KEY } from '@/core';
-import { type DestinationSnapshot, applyDestinationSnapshot } from './snapshotHelpers';
-
-function buildDestinationSnapshot(doc: MappingDocument, rowIndex: number, selectedDestTypes: MappingType[]): DestinationSnapshot {
-  const row = doc.rows[rowIndex];
-  return {
-    typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-    funcKey: row.destination.function.key, funcAbbr: row.destination.function.abbr, funcDesc: row.destination.function.description,
-    extraKey: row.destination.extra.keyOrValue, extraAbbr: row.destination.extra.abbr, extraDesc: row.destination.extra.description,
-    selectedTypeKey: selectedDestTypes[rowIndex]?.key ?? EMPTY_KEY
-  };
-}
+import { type DestinationSnapshot, applyDestinationSnapshot, captureDestinationSnapshot } from './snapshotHelpers';
 
 export class SetDestinationCommand implements Command {
   private oldSnapshot: DestinationSnapshot;
@@ -27,21 +15,20 @@ export class SetDestinationCommand implements Command {
     private rowIndex: number,
     private newSnapshot: DestinationSnapshot,
     private mappingDocument: MappingDocument,
-    private selectedDestTypes: MappingType[],
     private descriptionLabel?: string
   ) {
     this.timestamp = Date.now();
-    this.oldSnapshot = buildDestinationSnapshot(mappingDocument, rowIndex, selectedDestTypes);
+    this.oldSnapshot = captureDestinationSnapshot(mappingDocument.rows[rowIndex]);
   }
 
   execute(): void {
     const row = this.mappingDocument.rows[this.rowIndex];
-    applyDestinationSnapshot(row, this.newSnapshot, this.selectedDestTypes);
+    applyDestinationSnapshot(row, this.newSnapshot);
   }
 
   undo(): void {
     const row = this.mappingDocument.rows[this.rowIndex];
-    applyDestinationSnapshot(row, this.oldSnapshot, this.selectedDestTypes);
+    applyDestinationSnapshot(row, this.oldSnapshot);
   }
 
   getDescription(): string {
@@ -81,7 +68,6 @@ export class SetDestinationCommand implements Command {
       p.rowIndex,
       p.newSnapshot,
       context.mappingDocument!,
-      context.currentlySelectedDestTypes!,
       p.descriptionLabel ?? undefined
     );
     cmd.oldSnapshot = p.oldSnapshot;

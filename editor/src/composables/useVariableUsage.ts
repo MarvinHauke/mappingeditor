@@ -1,6 +1,6 @@
 import { computed, type Ref, type ComputedRef } from 'vue';
 import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE, rangeNumber } from '@/core';
-import { operandVariables } from './rowWords';
+import { operandVariables } from '../services/rowWords';
 
 /**
  * Interfaces for reactive document structure (Vue unwraps class instances)

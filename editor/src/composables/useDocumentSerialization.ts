@@ -1,5 +1,5 @@
 import { nextTick, type Ref, type ComputedRef } from 'vue';
-import { DataModel, EMPTY_KEY, readMap, writeMap, type MappingDocument, type MappingType } from '@/core';
+import { readMap, writeMap, type MappingDocument } from '@/core';
 import type { CachedMapping, CacheSlot } from './useMappingCache';
 import { useWarningLog } from './useWarningLog';
 
@@ -9,8 +9,6 @@ export interface UseDocumentSerializationOptions {
   mappingDocument: Ref<any>;
   /** Returns the correctly-typed MappingDocument (bypasses Vue UnwrapRef). */
   doc: () => MappingDocument;
-  currentlySelectedSourceTypes: Ref<MappingType[]>;
-  currentlySelectedDestinationTypes: Ref<MappingType[]>;
   rowColors: Ref<Map<number, string>>;
   rowComments: Ref<Record<number, string>>;
   globalComment: Ref<string>;
@@ -39,8 +37,6 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
   const {
     mappingDocument,
     doc,
-    currentlySelectedSourceTypes,
-    currentlySelectedDestinationTypes,
     rowColors,
     rowComments,
     globalComment,
@@ -133,21 +129,6 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
 
     mappingDocument.value = document;
 
-    // The type lists the table's pickers show, as init() sets them after a file load;
-    // emptied first so a row that is empty here keeps nothing from the previous mapping
-    // (in place: undo commands of either slot hold these arrays)
-    currentlySelectedSourceTypes.value.length = 0;
-    currentlySelectedDestinationTypes.value.length = 0;
-    document.rows.forEach((row) => {
-      if (row.source.type.key !== EMPTY_KEY) {
-        const st = DataModel.sourceTypes.find((t) => t.key === row.source.type.key);
-        if (st) currentlySelectedSourceTypes.value[row.index] = st as MappingType;
-      }
-      if (row.destination.type.key !== EMPTY_KEY) {
-        const dt = DataModel.destinationTypes.find((t) => t.key === row.destination.type.key);
-        if (dt) currentlySelectedDestinationTypes.value[row.index] = dt as MappingType;
-      }
-    });
 
     // Annotations (colour Map reference kept for undo commands)
     const { annotations } = cached;

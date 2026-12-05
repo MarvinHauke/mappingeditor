@@ -1,7 +1,7 @@
 import { computed, type Ref } from 'vue';
 import {
-  DataModel, EMPTY_KEY, importMapping, isEmptyMapping,
-  type MappingDocument, type MappingType, type MappingWithAnnotations, type ImportChoice, type ImportResult,
+  importMapping, isEmptyMapping,
+  type MappingDocument, type MappingWithAnnotations, type ImportChoice, type ImportResult,
 } from '@/core';
 import { ImportMappingCommand, type ImportTarget } from '../commands';
 import type { CommandResult, Command } from '../commands/Command';
@@ -15,8 +15,6 @@ export interface UseMappingImportOptions {
   rowComments: Ref<Record<number, string>>;
   rowColors: Ref<Map<number, string>>;
   globalComment: Ref<string>;
-  currentlySelectedSourceTypes: Ref<MappingType[]>;
-  currentlySelectedDestinationTypes: Ref<MappingType[]>;
   executeCommand: (cmd: Command) => CommandResult;
   /** Runs the static analysis after the mapping changed. */
   analyze: () => void;
@@ -33,7 +31,6 @@ export interface UseMappingImportOptions {
 export function useMappingImport(options: UseMappingImportOptions) {
   const {
     doc, rowComments, rowColors, globalComment,
-    currentlySelectedSourceTypes, currentlySelectedDestinationTypes,
     executeCommand, analyze, showToast, notify,
   } = options;
   const { addEntry, addInfo } = useWarningLog();
@@ -85,19 +82,6 @@ export function useMappingImport(options: UseMappingImportOptions) {
       for (const [key, color] of Object.entries(annotations.rowColors)) rowColors.value.set(Number(key), color);
       globalComment.value = annotations.globalComment;
 
-      // The type lists the table's pickers show, as after a file load (in place, see above)
-      currentlySelectedSourceTypes.value.length = 0;
-      currentlySelectedDestinationTypes.value.length = 0;
-      for (const row of live.rows) {
-        if (row.source.type.key !== EMPTY_KEY) {
-          const st = DataModel.sourceTypes.find((t) => t.key === row.source.type.key);
-          if (st) currentlySelectedSourceTypes.value[row.index] = st as MappingType;
-        }
-        if (row.destination.type.key !== EMPTY_KEY) {
-          const dt = DataModel.destinationTypes.find((t) => t.key === row.destination.type.key);
-          if (dt) currentlySelectedDestinationTypes.value[row.index] = dt as MappingType;
-        }
-      }
       analyze();
     },
   };

@@ -2,7 +2,7 @@
 import _ from "lodash";
 import { ref, shallowRef, computed, onMounted, watch } from 'vue';
 import {
-  type MappingType, EMPTY_KEY, EMPTY_DESCRIPTION, MIDI_NRPN_SOURCE_TYPE_KEY, CALC_SOURCE_TYPE_KEY, SKIP_SOURCE_TYPE_KEY,
+  EMPTY_KEY, EMPTY_LABEL, MIDI_NRPN_SOURCE_TYPE_KEY, CALC_SOURCE_TYPE_KEY, SKIP_SOURCE_TYPE_KEY,
   VAR_SOURCE_TYPE_KEY, MIDI_CC_DESTINATION_TYPE_KEY, DUAL_DESTINATION_TYPE_KEY, SKIP_DESTINATION_TYPE_KEY, SETVAR_DESTINATION_TYPE_KEY,
   type Triplet, type Version,
 } from '@/core';
@@ -49,7 +49,7 @@ import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
 import { baseOptions, functionOptions, extraOptions, controllerOptions, tripletLabels, fieldTitle } from '../composables/fieldChoices';
 import { packingOf } from '../composables/packedExtras';
-import { tripletOf, type TripletView } from '../composables/rowWords';
+import { tripletOf, type TripletView } from '../services/rowWords';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
 // Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type for commands
@@ -65,8 +65,6 @@ const localImportAnnotations = shallowRef<Annotations>({ rowComments: {}, rowCol
 // Skip analysis composable
 const { isRowSkipped } = useSkipAnalysis(mappingDocument);
 
-const currentlySelectedSourceTypes = ref(new Array<MappingType>());
-const currentlySelectedDestinationTypes = ref(new Array<MappingType>());
 
 // Row comments storage (keyed by row index)
 const rowComments = ref<Record<number, string>>({});
@@ -178,9 +176,7 @@ const {
 const actionHistoryContext: DeserializationContext = {
   rowColors: rowColors.value,
   rowComments: rowComments.value,
-  mappingDocument: doc(),
-  currentlySelectedSourceTypes: currentlySelectedSourceTypes.value,
-  currentlySelectedDestTypes: currentlySelectedDestinationTypes.value
+  mappingDocument: doc()
 };
 
 const {
@@ -234,8 +230,6 @@ const {
   clearDestination
 } = useClipboard({
   mappingDocument,
-  currentlySelectedSourceTypes,
-  currentlySelectedDestinationTypes,
   rowComments,  // Pass rowComments so they swap with rows
   executeCommand  // Enable undo/redo for clipboard operations
 });
@@ -248,8 +242,6 @@ const {
 } = useDocumentSerialization({
   mappingDocument,
   doc,
-  currentlySelectedSourceTypes,
-  currentlySelectedDestinationTypes,
   rowColors,
   rowComments,
   globalComment,
@@ -274,8 +266,6 @@ const { slotIsEmpty, importIntoSlot, reportWarnings } = useMappingImport({
   rowComments,
   rowColors,
   globalComment,
-  currentlySelectedSourceTypes,
-  currentlySelectedDestinationTypes,
   executeCommand,
   analyze: () => runAnalysis(),
   showToast,
@@ -643,8 +633,6 @@ function reset() {
     fileInput.value.value = '';
   }
   mappingDocument.value = new MappingDocument();
-  currentlySelectedSourceTypes.value = new Array<MappingType>();
-  currentlySelectedDestinationTypes.value = new Array<MappingType>();
   clearRowSelection();
   rowComments.value = {};
   rowColors.value.clear(); // Clear Map but preserve reference for undo commands
@@ -704,8 +692,6 @@ const {
 } = useRowEditing({
   mappingDocument,
   doc,
-  currentlySelectedSourceTypes,
-  currentlySelectedDestinationTypes,
   executeCommand,
   pushCommand,
   rowComments,
@@ -893,7 +879,7 @@ const {
         </div>
 
         <div class="gridItem">
-          <label class="label-empty border-dark pt-1" v-if="row.source.type.key === EMPTY_KEY">{{ EMPTY_DESCRIPTION
+          <label class="label-empty border-dark pt-1" v-if="row.source.type.key === EMPTY_KEY">{{ EMPTY_LABEL
           }}</label>
 
           <select v-else :value="row.source.function.key" @change="sourceFunctionSelectionChanged($event, row.index)"
@@ -909,7 +895,7 @@ const {
 
         <div class="gridItem">
           <!-- If no source type is selected then just show a label -->
-          <label class="label-empty border-dark pt-1" v-if="row.source.type.key === EMPTY_KEY">{{ EMPTY_DESCRIPTION
+          <label class="label-empty border-dark pt-1" v-if="row.source.type.key === EMPTY_KEY">{{ EMPTY_LABEL
           }}</label>
 
           <!-- Else handel all the edge cases -->
@@ -984,7 +970,7 @@ const {
         </div>
 
         <div class="gridItem">
-          <label class="label-empty border-dark pt-1" v-if="row.destination.type.key === EMPTY_KEY">{{ EMPTY_DESCRIPTION
+          <label class="label-empty border-dark pt-1" v-if="row.destination.type.key === EMPTY_KEY">{{ EMPTY_LABEL
           }}</label>
 
           <select v-else :value="row.destination.function.key"
@@ -1001,7 +987,7 @@ const {
 
         <div class="gridItem">
           <!-- If no destination type is selected then just show a label -->
-          <label class="label-empty border-dark pt-1" v-if="row.destination.type.key === EMPTY_KEY">{{ EMPTY_DESCRIPTION
+          <label class="label-empty border-dark pt-1" v-if="row.destination.type.key === EMPTY_KEY">{{ EMPTY_LABEL
           }}</label>
 
           <!-- Else handel all the edge cases -->

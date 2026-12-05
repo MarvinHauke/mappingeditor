@@ -6,10 +6,11 @@
  */
 
 import {
-  describeTriplet, moveRowReferences, referencesOf,
+  describeTriplet, moveRowReferences, referencesOf, EMPTY_LABEL,
   Row, Source, Destination, SourceFunction, SourceExtra, DestinationFunction, DestinationExtra,
   type Side, type Triplet, type Version,
 } from "@/core";
+import { tripletOf, hexRow } from "./rowWords";
 
 /**
  * A warning generated during reference updates
@@ -37,16 +38,11 @@ export interface ReferenceUpdateResult {
   warnings: ReferenceWarning[];
 }
 
-/** One side of a row as the model holds it, as the core's stored words. */
-const tripletOf = (side: Source | Destination): Triplet =>
-  ({ base: side.type.key, function: side.function.key, extra: side.extra.keyOrValue });
-
-const hexRow = (n: number) => n.toString(16).toUpperCase().padStart(2, "0");
 
 /** The label and long name of a field, as the reader stores them (an empty field reads "----"). */
 function labelsOf(side: Side, triplet: Triplet, version: Version, field: "function" | "extra"): [string, string] {
   const m = describeTriplet(side, triplet, version)[field];
-  return [m.label, m.empty ? "----" : m.longName];
+  return [m.label, m.empty ? EMPTY_LABEL : m.longName];
 }
 
 /** The side with its function and extra re-pointed by the core; the same object when nothing moved. */

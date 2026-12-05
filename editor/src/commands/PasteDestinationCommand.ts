@@ -4,19 +4,7 @@
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import type { MappingDocument } from '@/core';
-import type { MappingType } from '@/core';
-import { type DestinationSnapshot, applyDestinationSnapshot } from './snapshotHelpers';
-import { EMPTY_KEY } from '@/core';
-
-function buildDestinationSnapshot(doc: MappingDocument, rowIndex: number, selectedDestTypes: MappingType[]): DestinationSnapshot {
-  const row = doc.rows[rowIndex];
-  return {
-    typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-    funcKey: row.destination.function.key, funcAbbr: row.destination.function.abbr, funcDesc: row.destination.function.description,
-    extraKey: row.destination.extra.keyOrValue, extraAbbr: row.destination.extra.abbr, extraDesc: row.destination.extra.description,
-    selectedTypeKey: selectedDestTypes[rowIndex]?.key ?? EMPTY_KEY
-  };
-}
+import { type DestinationSnapshot, applyDestinationSnapshot, captureDestinationSnapshot } from './snapshotHelpers';
 
 export class PasteDestinationCommand implements Command {
   private oldSnapshot: DestinationSnapshot;
@@ -25,21 +13,20 @@ export class PasteDestinationCommand implements Command {
   constructor(
     private targetRowIndex: number,
     private pasteData: DestinationSnapshot,
-    private mappingDocument: MappingDocument,
-    private selectedDestTypes: MappingType[]
+    private mappingDocument: MappingDocument
   ) {
     this.timestamp = Date.now();
-    this.oldSnapshot = buildDestinationSnapshot(mappingDocument, targetRowIndex, selectedDestTypes);
+    this.oldSnapshot = captureDestinationSnapshot(mappingDocument.rows[targetRowIndex]);
   }
 
   execute(): void {
     const row = this.mappingDocument.rows[this.targetRowIndex];
-    applyDestinationSnapshot(row, this.pasteData, this.selectedDestTypes);
+    applyDestinationSnapshot(row, this.pasteData);
   }
 
   undo(): void {
     const row = this.mappingDocument.rows[this.targetRowIndex];
-    applyDestinationSnapshot(row, this.oldSnapshot, this.selectedDestTypes);
+    applyDestinationSnapshot(row, this.oldSnapshot);
   }
 
   getDescription(): string {
@@ -72,8 +59,7 @@ export class PasteDestinationCommand implements Command {
     const cmd = new PasteDestinationCommand(
       p.targetRowIndex,
       p.pasteData,
-      context.mappingDocument!,
-      context.currentlySelectedDestTypes!
+      context.mappingDocument!
     );
     cmd.oldSnapshot = p.oldSnapshot;
     return cmd;
