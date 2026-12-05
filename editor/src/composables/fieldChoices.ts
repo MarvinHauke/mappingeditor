@@ -145,6 +145,15 @@ export function controllerOptions(triplet: Triplet, version: Version): FieldOpti
   return withCurrent(list, 'destination', 'extra', triplet, version);
 }
 
+/**
+ * The tooltip of a closed select: the field's long name, or the core's note for a value kept as read
+ * (out of range, not used by its function: "Not used by SYNC; kept as read").
+ */
+export function fieldTitle(side: Side, triplet: Triplet, version: Version, field: FieldName): string {
+  const m = describeTriplet(side, triplet, version)[field];
+  return m.empty ? EMPTY_DESCRIPTION : m.note ?? m.longName;
+}
+
 /** A row field holding a value the device doesn't have (Decision 12: the MIDI CC destination's LRN). */
 export interface EditorOnlyField { rowIndex: number; side: Side; label: string }
 
