@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AnalyzerWarning } from '../composables/useStaticAnalyzer';
+import type { ShownValue } from '../services/rowValues';
 
 defineProps<{
   rowIndex: number;
@@ -9,8 +10,9 @@ defineProps<{
   hasCopiedDestination: boolean;
   modelValue: string;
   warnings: AnalyzerWarning[];
-  sourceValue: number;
-  destinationValue: number;
+  /** A number, or unknown (a row's value, a SETV mode) with its label and tooltip. */
+  sourceValue: ShownValue;
+  destinationValue: ShownValue;
   isSourceSkip: boolean;
   isDestinationSkip: boolean;
   sourceSkipActive: boolean;
@@ -88,15 +90,18 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
           >X</button>
         </div>
         <div class="value-display">
-          <span class="value-item value-dec">{{ sourceValue }}</span>
-          <span class="value-item value-hex">{{ toHex(sourceValue) }}</span>
-          <span class="value-item value-bin">{{ toBinary(sourceValue) }}</span>
-          <span class="value-item value-bool" :class="{ 'bool-true': getBoolValue(sourceValue, isSourceSkip, sourceSkipActive) === 'TRUE' }">
-            {{ getBoolValue(sourceValue, isSourceSkip, sourceSkipActive) }}
-          </span>
-          <div class="progress-bar">
-            <div class="progress-fill" :style="{ width: toPercent(sourceValue) + '%' }"></div>
-          </div>
+          <template v-if="sourceValue.kind === 'value'">
+            <span class="value-item value-dec">{{ sourceValue.value }}</span>
+            <span class="value-item value-hex">{{ toHex(sourceValue.value) }}</span>
+            <span class="value-item value-bin">{{ toBinary(sourceValue.value) }}</span>
+            <span class="value-item value-bool" :class="{ 'bool-true': getBoolValue(sourceValue.value, isSourceSkip, sourceSkipActive) === 'TRUE' }">
+              {{ getBoolValue(sourceValue.value, isSourceSkip, sourceSkipActive) }}
+            </span>
+            <div class="progress-bar">
+              <div class="progress-fill" :style="{ width: toPercent(sourceValue.value) + '%' }"></div>
+            </div>
+          </template>
+          <span v-else class="value-item value-dec" :title="sourceValue.title">{{ sourceValue.label }}</span>
         </div>
       </div>
 
@@ -125,15 +130,18 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
           >X</button>
         </div>
         <div class="value-display">
-          <span class="value-item value-dec">{{ destinationValue }}</span>
-          <span class="value-item value-hex">{{ toHex(destinationValue) }}</span>
-          <span class="value-item value-bin">{{ toBinary(destinationValue) }}</span>
-          <span class="value-item value-bool" :class="{ 'bool-true': getBoolValue(destinationValue, isDestinationSkip, destinationSkipActive) === 'TRUE' }">
-            {{ getBoolValue(destinationValue, isDestinationSkip, destinationSkipActive) }}
-          </span>
-          <div class="progress-bar">
-            <div class="progress-fill" :style="{ width: toPercent(destinationValue) + '%' }"></div>
-          </div>
+          <template v-if="destinationValue.kind === 'value'">
+            <span class="value-item value-dec">{{ destinationValue.value }}</span>
+            <span class="value-item value-hex">{{ toHex(destinationValue.value) }}</span>
+            <span class="value-item value-bin">{{ toBinary(destinationValue.value) }}</span>
+            <span class="value-item value-bool" :class="{ 'bool-true': getBoolValue(destinationValue.value, isDestinationSkip, destinationSkipActive) === 'TRUE' }">
+              {{ getBoolValue(destinationValue.value, isDestinationSkip, destinationSkipActive) }}
+            </span>
+            <div class="progress-bar">
+              <div class="progress-fill" :style="{ width: toPercent(destinationValue.value) + '%' }"></div>
+            </div>
+          </template>
+          <span v-else class="value-item value-dec" :title="destinationValue.title">{{ destinationValue.label }}</span>
         </div>
       </div>
     </div>

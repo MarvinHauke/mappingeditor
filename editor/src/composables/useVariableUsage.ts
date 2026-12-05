@@ -1,6 +1,7 @@
 import { computed, type Ref, type ComputedRef } from 'vue';
-import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE, rangeNumber } from '@/core';
+import { SOURCE_BASE, DESTINATION_BASE, rangeNumber } from '@/core';
 import { operandVariables } from '../services/rowWords';
+import { targetOf } from '../services/rowValues';
 
 /**
  * Interfaces for reactive document structure (Vue unwraps class instances)
@@ -105,18 +106,19 @@ export function useVariableUsage(
       // extra 1-4096: write (set variable/row to value 0-4095)
       // extra === EMPTY_KEY: unset/default (neither read nor write)
       if (row.source.type.key === SOURCE_BASE.VAR) {
-        const varIdx = row.source.function.key;
-        if (varIdx >= 0 && varIdx <= 15) {
-          const extra = row.source.extra.keyOrValue;
-          if (extra === 0) {
-            // Read mode
+        // The variable from the core (a row reference isn't one); the mode from the VAR range rule:
+        // SRC reads, a fader value writes, empty only refers to it
+        const target = targetOf('source', row.source);
+        if (target?.kind === 'variable') {
+          const varIdx = target.index;
+          const n = rangeNumber('var', row.source.extra.keyOrValue);
+          if (n?.kind === 'pass') {
             usage[varIdx].isRead = true;
             usage[varIdx].isUsed = true;
             if (!usage[varIdx].readByRows.includes(rowIndex)) {
               usage[varIdx].readByRows.push(rowIndex);
             }
-          } else if (extra !== EMPTY_KEY) {
-            // Write/fader mode (extra 1-4096: set variable to value 0-4095)
+          } else if (n?.kind === 'value') {
             usage[varIdx].isWritten = true;
             usage[varIdx].isUsed = true;
             if (!usage[varIdx].writtenByRows.includes(rowIndex)) {
@@ -125,12 +127,10 @@ export function useVariableUsage(
             const currentLast = usage[varIdx].lastWriteRow;
             if (currentLast === null || rowIndex > currentLast) {
               usage[varIdx].lastWriteRow = rowIndex;
-              // The fader value as the core reads the word (VAR range rule)
-              const n = rangeNumber('var', extra);
-              usage[varIdx].lastWriteValue = n && n.kind === 'value' ? n.number : null;
+              usage[varIdx].lastWriteValue = n.number;
             }
           } else {
-            // EMPTY_KEY: unconfigured but variable is still referenced
+            // Empty (or unreadable): unconfigured but the variable is still referenced
             usage[varIdx].isUsed = true;
           }
         }
@@ -154,8 +154,9 @@ export function useVariableUsage(
 
       // Check for SetVar destination (writes)
       if (row.destination.type.key === DESTINATION_BASE.SETV) {
-        const varIdx = row.destination.function.key;
-        if (varIdx >= 0 && varIdx <= 15) {
+        const target = targetOf('destination', row.destination);
+        const varIdx = target?.kind === 'variable' ? target.index : -1;
+        if (varIdx >= 0) {
           usage[varIdx].isWritten = true;
           usage[varIdx].isUsed = true;
           if (!usage[varIdx].writtenByRows.includes(rowIndex)) {

@@ -48,6 +48,7 @@ import { useRowEditing } from '../composables/useRowEditing';
 import { baseOptions, functionOptions, extraOptions, controllerOptions, tripletLabels, fieldTitle } from '../composables/fieldChoices';
 import { packingOf } from '../composables/packedExtras';
 import { tripletOf, type TripletView } from '../services/rowWords';
+import { varIncomingValue, sourceShownValue, destinationShownValue } from '../services/rowValues';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
 // Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type for commands
@@ -339,41 +340,6 @@ function updateVariableValue(variableIndex: number, value: number): void {
   }
 }
 
-/**
- * Get incoming value for Variable source when "From Row/Var" is checked
- * Returns the resolved value from variables A-P or row destination values
- */
-function getVariableSourceIncomingValue(row: {
-  source: {
-    extra: { keyOrValue: number };
-    function: { key: number };
-  };
-}): number | undefined {
-  // Only applies when checkbox is checked (keyOrValue === 0)
-  if (row.source.extra.keyOrValue !== 0) {
-    return undefined;
-  }
-
-  // row.source.function.key contains the reference:
-  // 0-15: Variables A-P
-  // 16-85: Row references (row 0-69)
-  const refKey = row.source.function.key;
-
-  if (refKey >= 0 && refKey <= 15) {
-    // Variable reference (A-P)
-    return mappingDocument.value.variables[refKey].value;
-  } else if (refKey >= 16 && refKey <= 85) {
-    // Row reference
-    const referencedRowIndex = refKey - 16;
-    const referencedRow = mappingDocument.value.rows[referencedRowIndex];
-    if (referencedRow && referencedRow.destination.extra.keyOrValue !== EMPTY_KEY) {
-      // Return the destination's keyOrValue (adjusted for 1-based indexing in binary format)
-      return referencedRow.destination.extra.keyOrValue - 1;
-    }
-  }
-
-  return 0; // Default to 0 if no valid reference
-}
 
 function formatRowIndex(index: number): string {
   if (displayRowIndexAsHex.value) {
@@ -939,7 +905,7 @@ const {
             @update:value="(v: number) => handleSourceExtraUpdate(row.index, v)"
             v-else-if="row.source.type.key === SOURCE_BASE.VAR"
             :is-locked="isCurrentLocked"
-            :incoming-value="getVariableSourceIncomingValue(row)" />
+            :incoming-value="varIncomingValue(row.source, mappingDocument.variables)" />
 
           <!-- Else show a select with all the extras for this source type -->
           <select v-else :value="row.source.extra.keyOrValue" @change="sourceExtraSelectionChanged($event, row.index)"
@@ -1071,8 +1037,8 @@ const {
           :has-copied-source="hasCopiedSource"
           :has-copied-destination="hasCopiedDestination"
           :warnings="getRowWarnings(row.index)"
-          :source-value="row.source.type.key === SOURCE_BASE.VAR && row.source.extra.keyOrValue === 0 && row.source.function.key >= 0 && row.source.function.key < 16 ? mappingDocument.variables[row.source.function.key].value : row.source.extra.keyOrValue"
-          :destination-value="row.destination.type.key === DESTINATION_BASE.SETV && row.destination.extra.keyOrValue === 0 && row.destination.function.key >= 0 && row.destination.function.key < 16 ? mappingDocument.variables[row.destination.function.key].value : row.destination.extra.keyOrValue"
+          :source-value="sourceShownValue(row.source, mappingDocument.variables)"
+          :destination-value="destinationShownValue(row.destination, mappingDocument.variables, mappingVersion())"
           :is-source-skip="row.source.type.key === SOURCE_BASE.SKIP"
           :is-destination-skip="row.destination.type.key === DESTINATION_BASE.SKIP"
           :source-skip-active="row.source.type.key === SOURCE_BASE.SKIP && row.source.function.key !== EMPTY_KEY && Math.floor(row.source.function.key / 6) + 1 > 0"
