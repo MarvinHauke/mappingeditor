@@ -1,5 +1,6 @@
 import { ref, computed, type Ref } from 'vue';
-import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE } from '@/core';
+import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE, rangeNumber } from '@/core';
+import { targetOf } from '../services/rowValues';
 import { constantOperands, operandVariables } from '../services/rowWords';
 
 /**
@@ -111,30 +112,20 @@ function isEmptyRow(row: RowLike): boolean {
  * Get variable index from Variable source function (returns 0-15 for A-P)
  */
 function getVariableIndexFromVariableSource(row: RowLike): number {
-  if (row.source.type.key !== SOURCE_BASE.VAR) {
-    return -1;
-  }
-  // Variable source function key is the variable index (0-15 for A-P)
-  const varIndex = row.source.function.key;
-  if (varIndex >= 0 && varIndex <= 15) {
-    return varIndex;
-  }
-  return -1;
+  if (row.source.type.key !== SOURCE_BASE.VAR) return -1;
+  // The variable the source refers to, from the core (a row reference isn't a variable)
+  const target = targetOf('source', row.source);
+  return target?.kind === 'variable' ? target.index : -1;
 }
 
 /**
  * Get variable index from SetVar destination (returns 0-15 for A-P)
  */
 function getVariableIndexFromSetVarDest(row: RowLike): number {
-  if (row.destination.type.key !== DESTINATION_BASE.SETV) {
-    return -1;
-  }
-  // SetVar destination function key is the variable index (0-15)
-  const varIndex = row.destination.function.key;
-  if (varIndex >= 0 && varIndex <= 15) {
-    return varIndex;
-  }
-  return -1;
+  if (row.destination.type.key !== DESTINATION_BASE.SETV) return -1;
+  // The variable SETV writes, from the core (every SETV mode writes its target)
+  const target = targetOf('destination', row.destination);
+  return target?.kind === 'variable' ? target.index : -1;
 }
 
 // Note: RandomRange destination does NOT write to variables directly.
@@ -149,7 +140,7 @@ function getVariablesReadByRow(row: RowLike): number[] {
   // Check Variable source type - only count as read when extra is 0 (pass value mode)
   // extra >= 1 means write/fader mode, EMPTY_KEY means unset
   const varSourceIdx = getVariableIndexFromVariableSource(row);
-  if (varSourceIdx !== -1 && row.source.extra.keyOrValue === 0) {
+  if (varSourceIdx !== -1 && rangeNumber('var', row.source.extra.keyOrValue)?.kind === 'pass') {
     variables.push(varSourceIdx);
   }
 
@@ -182,8 +173,8 @@ function getVariablesWrittenByRow(row: RowLike): number[] {
   // Variable source in write/fader mode (extra 1-4096 means "set variable to value")
   const varSourceIdx = getVariableIndexFromVariableSource(row);
   if (varSourceIdx !== -1) {
-    const extra = row.source.extra.keyOrValue;
-    if (extra >= 1 && extra <= 4096) {
+    // A fader value (the VAR range rule) sets the variable
+    if (rangeNumber('var', row.source.extra.keyOrValue)?.kind === 'value') {
       variables.push(varSourceIdx);
     }
   }

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { EMPTY_KEY, SourceExtra, rangeWord, rangeNumber, rangeLimits } from '@/core';
+import type { ShownValue } from '../services/rowValues';
 
 const props = defineProps<{
   modelValue: SourceExtra;
   isLocked?: boolean;
-  incomingValue?: number;
+  /** On SRC: the referenced variable's value, or unknown for a row (services/rowValues). */
+  incomingValue?: ShownValue;
 }>();
 
 const MAX_VALUE = rangeLimits('var', 'value').max;
@@ -17,6 +19,9 @@ const varInput = ref<HTMLInputElement>();
 const varCheck = ref<HTMLInputElement>();
 const disableNum = ref<boolean>(false);
 const varValue = ref<number>(EMPTY_KEY);
+
+/** The incoming number for the bar: 0 while unknown or unset. */
+const incomingNumber = computed(() => props.incomingValue?.kind === 'value' ? props.incomingValue.value : 0);
 
 function toPercent(value: number): number {
   if (value === EMPTY_KEY) return 0;
@@ -133,10 +138,11 @@ watch(() => model.value?.keyOrValue, (newKey) => {
 
             <!-- Read-only fader mode -->
             <div v-else class="fader-container">
-                <div class="fader-fill" :style="{ width: toPercent(incomingValue ?? 0) + '%' }">
+                <div class="fader-fill" :style="{ width: toPercent(incomingNumber) + '%' }">
                     <div class="fader-handle"></div>
                 </div>
-                <div class="fader-display">{{ incomingValue ?? 0 }}</div>
+                <div class="fader-display" :title="incomingValue?.kind === 'unknown' ? incomingValue.title : undefined">
+                    {{ incomingValue?.kind === 'unknown' ? incomingValue.label : incomingNumber }}</div>
             </div>
         </div>
     </div>

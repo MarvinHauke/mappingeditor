@@ -7,6 +7,7 @@ import { buildRowReadersMap } from '@/services/rowReferenceService'
 import { usePanelLayout } from '../composables/usePanelLayout'
 import { EMPTY_KEY, SOURCE_BASE, rangeNumber, type Operand } from '@/core'
 import { operandsOf } from '../services/rowWords'
+import { targetOf } from '../services/rowValues'
 
 interface VariableLike {
   readonly name: string
@@ -404,8 +405,9 @@ function getRowSourceValue(row: RowLike): string {
     }
     if (n && n.kind === 'pass') {
       // Read mode: value depends on the referenced variable
-      const varIdx = row.source.function.key;
-      if (varIdx >= 0 && varIdx <= 15) {
+      const target = targetOf('source', row.source);
+      if (target?.kind === 'variable') {
+        const varIdx = target.index;
         const usage = props.variableUsage[varIdx];
         if (usage?.lastWriteValue !== null && usage?.lastWriteValue !== undefined) {
           return usage.lastWriteValue.toString();
