@@ -8,7 +8,7 @@
  */
 
 import {
-  choicesFor, describeTriplet, EMPTY_KEY,
+  choicesFor, describeTriplet, EMPTY_KEY, EMPTY_LABEL,
   type Choices, type Entry, type FieldName, type Side, type Triplet, type Version,
 } from '@/core';
 
@@ -33,9 +33,6 @@ export interface TripletLabels {
   extraKey: number; extraAbbr: string; extraDesc: string;
 }
 
-/** An empty field's label and text, as the reader stores them (kept here: dataModel.ts goes in step 7). */
-const EMPTY_LABEL = '----';
-const EMPTY_DESCRIPTION = '----';
 
 /** Ranges above this size get no drop-down (NRPN 0-9999, VAR 0-4096, MCON 0-10127 have their own editors). */
 const MAX_RANGE_OPTIONS = 256;
@@ -51,11 +48,11 @@ export function option(key: number, label: string, longName: string, help?: stri
   return {
     key, abbr: label, description: longName,
     text: empty ? EMPTY_LABEL : label + SEPARATOR + longName,
-    title: empty ? EMPTY_DESCRIPTION : help ? longName + ': ' + help : longName,
+    title: empty ? EMPTY_LABEL : help ? longName + ': ' + help : longName,
   };
 }
 
-const EMPTY_OPTION: FieldOption = option(EMPTY_KEY, EMPTY_LABEL, EMPTY_DESCRIPTION);
+const EMPTY_OPTION: FieldOption = option(EMPTY_KEY, EMPTY_LABEL, EMPTY_LABEL);
 const toOption = (e: Entry): FieldOption => option(e.value, e.label, e.longName, e.help);
 
 // The lists only change with base and function (and the version, for I2C labels): computed once each
@@ -151,7 +148,7 @@ export function controllerOptions(triplet: Triplet, version: Version): FieldOpti
  */
 export function fieldTitle(side: Side, triplet: Triplet, version: Version, field: FieldName): string {
   const m = describeTriplet(side, triplet, version)[field];
-  return m.empty ? EMPTY_DESCRIPTION : m.note ?? m.longName;
+  return m.empty ? EMPTY_LABEL : m.note ?? m.longName;
 }
 
 /** A row field holding a value the device doesn't have (Decision 12: the MIDI CC destination's LRN). */
@@ -177,7 +174,7 @@ export function editorOnlyFields(rows: { index: number; source: Triplet; destina
  */
 export function tripletLabels(side: Side, triplet: Triplet, version: Version): TripletLabels {
   const m = describeTriplet(side, triplet, version);
-  const desc = (f: { empty: boolean; longName: string }) => (f.empty ? EMPTY_DESCRIPTION : f.longName);
+  const desc = (f: { empty: boolean; longName: string }) => (f.empty ? EMPTY_LABEL : f.longName);
   return {
     typeKey: triplet.base, typeAbbr: m.base.label, typeDesc: desc(m.base),
     funcKey: triplet.function, funcAbbr: m.function.label, funcDesc: desc(m.function),

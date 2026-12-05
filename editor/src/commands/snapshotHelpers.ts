@@ -7,20 +7,22 @@ import {
   Destination, DestinationType, DestinationFunction, DestinationExtra,
   Row as MappingRow
 } from '@/core';
-import { DataModel, EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION, type MappingType } from '@/core';
+import { EMPTY_KEY, EMPTY_LABEL } from '@/core';
 
 export interface SourceSnapshot {
   typeKey: number; typeAbbr: string; typeDesc: string;
   funcKey: number; funcAbbr: string; funcDesc: string;
   extraKey: number; extraAbbr: string; extraDesc: string;
-  selectedTypeKey: number;
+  /** Written by older app versions (the removed per-row type selection); ignored. */
+  selectedTypeKey?: number;
 }
 
 export interface DestinationSnapshot {
   typeKey: number; typeAbbr: string; typeDesc: string;
   funcKey: number; funcAbbr: string; funcDesc: string;
   extraKey: number; extraAbbr: string; extraDesc: string;
-  selectedTypeKey: number;
+  /** Written by older app versions (the removed per-row type selection); ignored. */
+  selectedTypeKey?: number;
 }
 
 /** Row words 6–9 (unused1–4), kept as read (plan 0001, Decision 5). */
@@ -41,78 +43,76 @@ export function captureRowWords(row: MappingRow): RowWords {
   return { unused1: row.unused1, unused2: row.unused2, unused3: row.unused3, unused4: row.unused4 };
 }
 
-export function captureSourceSnapshot(row: MappingRow, selectedSourceTypes: MappingType[]): SourceSnapshot {
+/** A source's fields as a snapshot (a row's, or a copied one). */
+export function sourceSnapshotOf(source: Source): SourceSnapshot {
   return {
-    typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-    funcKey: row.source.function.key, funcAbbr: row.source.function.abbr, funcDesc: row.source.function.description,
-    extraKey: row.source.extra.keyOrValue, extraAbbr: row.source.extra.abbr, extraDesc: row.source.extra.description,
-    selectedTypeKey: selectedSourceTypes[row.index]?.key ?? EMPTY_KEY
+    typeKey: source.type.key, typeAbbr: source.type.abbr, typeDesc: source.type.description,
+    funcKey: source.function.key, funcAbbr: source.function.abbr, funcDesc: source.function.description,
+    extraKey: source.extra.keyOrValue, extraAbbr: source.extra.abbr, extraDesc: source.extra.description
   };
 }
 
-export function captureDestinationSnapshot(row: MappingRow, selectedDestTypes: MappingType[]): DestinationSnapshot {
+export function captureSourceSnapshot(row: MappingRow): SourceSnapshot {
+  return sourceSnapshotOf(row.source);
+}
+
+/** A destination's fields as a snapshot (a row's, or a copied one). */
+export function destinationSnapshotOf(destination: Destination): DestinationSnapshot {
   return {
-    typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-    funcKey: row.destination.function.key, funcAbbr: row.destination.function.abbr, funcDesc: row.destination.function.description,
-    extraKey: row.destination.extra.keyOrValue, extraAbbr: row.destination.extra.abbr, extraDesc: row.destination.extra.description,
-    selectedTypeKey: selectedDestTypes[row.index]?.key ?? EMPTY_KEY
+    typeKey: destination.type.key, typeAbbr: destination.type.abbr, typeDesc: destination.type.description,
+    funcKey: destination.function.key, funcAbbr: destination.function.abbr, funcDesc: destination.function.description,
+    extraKey: destination.extra.keyOrValue, extraAbbr: destination.extra.abbr, extraDesc: destination.extra.description
   };
+}
+
+export function captureDestinationSnapshot(row: MappingRow): DestinationSnapshot {
+  return destinationSnapshotOf(row.destination);
 }
 
 export function captureRowSnapshot(
   row: MappingRow,
-  selectedSourceTypes: MappingType[],
-  selectedDestTypes: MappingType[],
   rowComments: Record<number, string>
 ): RowSnapshot {
   return {
     rowIndex: row.index,
-    source: captureSourceSnapshot(row, selectedSourceTypes),
-    destination: captureDestinationSnapshot(row, selectedDestTypes),
+    source: captureSourceSnapshot(row),
+    destination: captureDestinationSnapshot(row),
     comment: rowComments[row.index] ?? null
   };
 }
 
 export function applySourceSnapshot(
   row: MappingRow,
-  snap: SourceSnapshot,
-  selectedSourceTypes: MappingType[]
+  snap: SourceSnapshot
 ): void {
   row.source = new Source(
     new SourceType(snap.typeKey, snap.typeAbbr, snap.typeDesc),
     new SourceFunction(snap.funcKey, snap.funcAbbr, snap.funcDesc),
     new SourceExtra(snap.extraKey, snap.extraAbbr, snap.extraDesc)
   );
-  const type = DataModel.sourceTypes.find(t => t.key === snap.selectedTypeKey);
-  if (type) selectedSourceTypes[row.index] = type;
 }
 
 export function applyDestinationSnapshot(
   row: MappingRow,
-  snap: DestinationSnapshot,
-  selectedDestTypes: MappingType[]
+  snap: DestinationSnapshot
 ): void {
   row.destination = new Destination(
     new DestinationType(snap.typeKey, snap.typeAbbr, snap.typeDesc),
     new DestinationFunction(snap.funcKey, snap.funcAbbr, snap.funcDesc),
     new DestinationExtra(snap.extraKey, snap.extraAbbr, snap.extraDesc)
   );
-  const type = DataModel.destinationTypes.find(t => t.key === snap.selectedTypeKey);
-  if (type) selectedDestTypes[row.index] = type;
 }
 
 export function applyRowSnapshot(
   rows: MappingRow[],
   snap: RowSnapshot,
-  selectedSourceTypes: MappingType[],
-  selectedDestTypes: MappingType[],
   rowComments: Record<number, string>
 ): void {
   const row = rows.find(r => r.index === snap.rowIndex);
   if (!row) return;
 
-  applySourceSnapshot(row, snap.source, selectedSourceTypes);
-  applyDestinationSnapshot(row, snap.destination, selectedDestTypes);
+  applySourceSnapshot(row, snap.source);
+  applyDestinationSnapshot(row, snap.destination);
   if (snap.words) {
     row.unused1 = snap.words.unused1;
     row.unused2 = snap.words.unused2;
@@ -129,18 +129,16 @@ export function applyRowSnapshot(
 
 export function createEmptySourceSnapshot(): SourceSnapshot {
   return {
-    typeKey: EMPTY_KEY, typeAbbr: EMPTY_ABBR, typeDesc: EMPTY_DESCRIPTION,
-    funcKey: EMPTY_KEY, funcAbbr: EMPTY_ABBR, funcDesc: EMPTY_DESCRIPTION,
-    extraKey: EMPTY_KEY, extraAbbr: EMPTY_ABBR, extraDesc: EMPTY_DESCRIPTION,
-    selectedTypeKey: DataModel.sourceTypes[0]?.key ?? EMPTY_KEY
+    typeKey: EMPTY_KEY, typeAbbr: EMPTY_LABEL, typeDesc: EMPTY_LABEL,
+    funcKey: EMPTY_KEY, funcAbbr: EMPTY_LABEL, funcDesc: EMPTY_LABEL,
+    extraKey: EMPTY_KEY, extraAbbr: EMPTY_LABEL, extraDesc: EMPTY_LABEL
   };
 }
 
 export function createEmptyDestinationSnapshot(): DestinationSnapshot {
   return {
-    typeKey: EMPTY_KEY, typeAbbr: EMPTY_ABBR, typeDesc: EMPTY_DESCRIPTION,
-    funcKey: EMPTY_KEY, funcAbbr: EMPTY_ABBR, funcDesc: EMPTY_DESCRIPTION,
-    extraKey: EMPTY_KEY, extraAbbr: EMPTY_ABBR, extraDesc: EMPTY_DESCRIPTION,
-    selectedTypeKey: DataModel.destinationTypes[0]?.key ?? EMPTY_KEY
+    typeKey: EMPTY_KEY, typeAbbr: EMPTY_LABEL, typeDesc: EMPTY_LABEL,
+    funcKey: EMPTY_KEY, funcAbbr: EMPTY_LABEL, funcDesc: EMPTY_LABEL,
+    extraKey: EMPTY_KEY, extraAbbr: EMPTY_LABEL, extraDesc: EMPTY_LABEL
   };
 }

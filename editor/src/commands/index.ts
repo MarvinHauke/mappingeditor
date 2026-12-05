@@ -83,5 +83,9 @@ export type { SourceSnapshot, DestinationSnapshot, RowSnapshot } from './snapsho
 export {
   captureSourceSnapshot,
   captureDestinationSnapshot,
-  captureRowSnapshot
+  captureRowSnapshot,
+  sourceSnapshotOf,
+  destinationSnapshotOf,
+  createEmptySourceSnapshot,
+  createEmptyDestinationSnapshot
 } from './snapshotHelpers';

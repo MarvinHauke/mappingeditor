@@ -4,19 +4,7 @@
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import type { MappingDocument } from '@/core';
-import type { MappingType } from '@/core';
-import { type SourceSnapshot, applySourceSnapshot } from './snapshotHelpers';
-import { EMPTY_KEY } from '@/core';
-
-function buildSourceSnapshot(doc: MappingDocument, rowIndex: number, selectedSourceTypes: MappingType[]): SourceSnapshot {
-  const row = doc.rows[rowIndex];
-  return {
-    typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-    funcKey: row.source.function.key, funcAbbr: row.source.function.abbr, funcDesc: row.source.function.description,
-    extraKey: row.source.extra.keyOrValue, extraAbbr: row.source.extra.abbr, extraDesc: row.source.extra.description,
-    selectedTypeKey: selectedSourceTypes[rowIndex]?.key ?? EMPTY_KEY
-  };
-}
+import { type SourceSnapshot, applySourceSnapshot, captureSourceSnapshot } from './snapshotHelpers';
 
 export class PasteSourceCommand implements Command {
   private oldSnapshot: SourceSnapshot;
@@ -25,21 +13,20 @@ export class PasteSourceCommand implements Command {
   constructor(
     private targetRowIndex: number,
     private pasteData: SourceSnapshot,
-    private mappingDocument: MappingDocument,
-    private selectedSourceTypes: MappingType[]
+    private mappingDocument: MappingDocument
   ) {
     this.timestamp = Date.now();
-    this.oldSnapshot = buildSourceSnapshot(mappingDocument, targetRowIndex, selectedSourceTypes);
+    this.oldSnapshot = captureSourceSnapshot(mappingDocument.rows[targetRowIndex]);
   }
 
   execute(): void {
     const row = this.mappingDocument.rows[this.targetRowIndex];
-    applySourceSnapshot(row, this.pasteData, this.selectedSourceTypes);
+    applySourceSnapshot(row, this.pasteData);
   }
 
   undo(): void {
     const row = this.mappingDocument.rows[this.targetRowIndex];
-    applySourceSnapshot(row, this.oldSnapshot, this.selectedSourceTypes);
+    applySourceSnapshot(row, this.oldSnapshot);
   }
 
   getDescription(): string {
@@ -72,8 +59,7 @@ export class PasteSourceCommand implements Command {
     const cmd = new PasteSourceCommand(
       p.targetRowIndex,
       p.pasteData,
-      context.mappingDocument!,
-      context.currentlySelectedSourceTypes!
+      context.mappingDocument!
     );
     cmd.oldSnapshot = p.oldSnapshot;
     return cmd;

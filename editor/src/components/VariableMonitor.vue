@@ -6,7 +6,7 @@ import type { VariableUsageInfo } from '@/composables/useVariableUsage'
 import { buildRowReadersMap } from '@/services/rowReferenceService'
 import { usePanelLayout } from '../composables/usePanelLayout'
 import { EMPTY_KEY, SOURCE_BASE, rangeNumber, type Operand } from '@/core'
-import { operandsOf } from '../composables/rowWords'
+import { operandsOf } from '../services/rowWords'
 
 interface VariableLike {
   readonly name: string

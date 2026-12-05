@@ -5,19 +5,7 @@
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import type { MappingDocument } from '@/core';
-import type { MappingType } from '@/core';
-import { EMPTY_KEY } from '@/core';
-import { type SourceSnapshot, applySourceSnapshot } from './snapshotHelpers';
-
-function buildSourceSnapshot(doc: MappingDocument, rowIndex: number, selectedSourceTypes: MappingType[]): SourceSnapshot {
-  const row = doc.rows[rowIndex];
-  return {
-    typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-    funcKey: row.source.function.key, funcAbbr: row.source.function.abbr, funcDesc: row.source.function.description,
-    extraKey: row.source.extra.keyOrValue, extraAbbr: row.source.extra.abbr, extraDesc: row.source.extra.description,
-    selectedTypeKey: selectedSourceTypes[rowIndex]?.key ?? EMPTY_KEY
-  };
-}
+import { type SourceSnapshot, applySourceSnapshot, captureSourceSnapshot } from './snapshotHelpers';
 
 export class SetSourceCommand implements Command {
   private oldSnapshot: SourceSnapshot;
@@ -27,21 +15,20 @@ export class SetSourceCommand implements Command {
     private rowIndex: number,
     private newSnapshot: SourceSnapshot,
     private mappingDocument: MappingDocument,
-    private selectedSourceTypes: MappingType[],
     private descriptionLabel?: string
   ) {
     this.timestamp = Date.now();
-    this.oldSnapshot = buildSourceSnapshot(mappingDocument, rowIndex, selectedSourceTypes);
+    this.oldSnapshot = captureSourceSnapshot(mappingDocument.rows[rowIndex]);
   }
 
   execute(): void {
     const row = this.mappingDocument.rows[this.rowIndex];
-    applySourceSnapshot(row, this.newSnapshot, this.selectedSourceTypes);
+    applySourceSnapshot(row, this.newSnapshot);
   }
 
   undo(): void {
     const row = this.mappingDocument.rows[this.rowIndex];
-    applySourceSnapshot(row, this.oldSnapshot, this.selectedSourceTypes);
+    applySourceSnapshot(row, this.oldSnapshot);
   }
 
   getDescription(): string {
@@ -81,7 +68,6 @@ export class SetSourceCommand implements Command {
       p.rowIndex,
       p.newSnapshot,
       context.mappingDocument!,
-      context.currentlySelectedSourceTypes!,
       p.descriptionLabel ?? undefined
     );
     cmd.oldSnapshot = p.oldSnapshot;

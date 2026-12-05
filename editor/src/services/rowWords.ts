@@ -1,6 +1,7 @@
 /**
  * A row's stored words in the shapes the core's lookup takes, and the plain operand questions the
- * analyzers ask (plan 0002, step 5b). One triplet builder for the whole app; operand codes are
+ * analyzers ask (plan 0002, steps 5b and 7a). Plain TypeScript in services/, so composables and
+ * services share it. One triplet builder for the whole app; operand codes are
  * decoded by the core (operandOf), never here.
  */
 

@@ -4,31 +4,7 @@
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import type { MappingDocument } from '@/core';
-import type { MappingType } from '@/core';
-import { type RowSnapshot, applyRowSnapshot, captureRowWords } from './snapshotHelpers';
-import { EMPTY_KEY } from '@/core';
-
-function buildRowSnapshot(doc: MappingDocument, rowIndex: number, selectedSourceTypes: MappingType[], selectedDestTypes: MappingType[], rowComments: Record<number, string>): RowSnapshot {
-  const row = doc.rows[rowIndex];
-  return {
-    rowIndex,
-    source: {
-      typeKey: row.source.type.key, typeAbbr: row.source.type.abbr, typeDesc: row.source.type.description,
-      funcKey: row.source.function.key, funcAbbr: row.source.function.abbr, funcDesc: row.source.function.description,
-      extraKey: row.source.extra.keyOrValue, extraAbbr: row.source.extra.abbr, extraDesc: row.source.extra.description,
-      selectedTypeKey: selectedSourceTypes[rowIndex]?.key ?? EMPTY_KEY
-    },
-    destination: {
-      typeKey: row.destination.type.key, typeAbbr: row.destination.type.abbr, typeDesc: row.destination.type.description,
-      funcKey: row.destination.function.key, funcAbbr: row.destination.function.abbr, funcDesc: row.destination.function.description,
-      extraKey: row.destination.extra.keyOrValue, extraAbbr: row.destination.extra.abbr, extraDesc: row.destination.extra.description,
-      selectedTypeKey: selectedDestTypes[rowIndex]?.key ?? EMPTY_KEY
-    },
-    comment: rowComments[rowIndex] ?? null,
-    // Words 6–9 too, so undoing an import gives the target row its old words back
-    words: captureRowWords(row)
-  };
-}
+import { type RowSnapshot, applyRowSnapshot, captureRowWords, captureRowSnapshot } from './snapshotHelpers';
 
 export class PasteRowCommand implements Command {
   private oldSnapshot: RowSnapshot;
@@ -38,12 +14,12 @@ export class PasteRowCommand implements Command {
     private targetRowIndex: number,
     private pasteData: RowSnapshot,
     private mappingDocument: MappingDocument,
-    private rowComments: Record<number, string>,
-    private selectedSourceTypes: MappingType[],
-    private selectedDestTypes: MappingType[]
+    private rowComments: Record<number, string>
   ) {
     this.timestamp = Date.now();
-    this.oldSnapshot = buildRowSnapshot(mappingDocument, targetRowIndex, selectedSourceTypes, selectedDestTypes, rowComments);
+    const row = mappingDocument.rows[targetRowIndex];
+    // Words 6–9 too, so undoing an import gives the target row its old words back
+    this.oldSnapshot = { ...captureRowSnapshot(row, rowComments), words: captureRowWords(row) };
   }
 
   execute(): void {
@@ -51,8 +27,6 @@ export class PasteRowCommand implements Command {
     applyRowSnapshot(
       this.mappingDocument.rows,
       snapWithTargetIndex,
-      this.selectedSourceTypes,
-      this.selectedDestTypes,
       this.rowComments
     );
   }
@@ -61,8 +35,6 @@ export class PasteRowCommand implements Command {
     applyRowSnapshot(
       this.mappingDocument.rows,
       this.oldSnapshot,
-      this.selectedSourceTypes,
-      this.selectedDestTypes,
       this.rowComments
     );
   }
@@ -98,9 +70,7 @@ export class PasteRowCommand implements Command {
       p.targetRowIndex,
       p.pasteData,
       context.mappingDocument!,
-      context.rowComments as Record<number, string>,
-      context.currentlySelectedSourceTypes!,
-      context.currentlySelectedDestTypes!
+      context.rowComments as Record<number, string>
     );
     cmd.oldSnapshot = p.oldSnapshot;
     return cmd;

@@ -1,6 +1,6 @@
 import { type Ref } from 'vue';
 import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE } from '@/core';
-import { constantOperands } from './rowWords';
+import { constantOperands } from '../services/rowWords';
 
 // Type alias for row-like objects (works with both Row instances and plain objects)
 export type RowLike = {
