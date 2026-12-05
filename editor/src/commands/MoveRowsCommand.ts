@@ -6,7 +6,7 @@
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import type { MappingDocument, Row as MappingRow } from '@/core';
 import type { MappingType } from '@/core';
-import { EMPTY_KEY } from '@/core';
+import { EMPTY_KEY, referencesOf } from '@/core';
 import {
   Source, SourceType, SourceFunction, SourceExtra,
   Destination, DestinationType, DestinationFunction, DestinationExtra
@@ -70,6 +70,12 @@ export class MoveRowsCommand implements Command {
         allIndices.add(adj);
       }
     }
+
+    // Also every row whose references a move re-points (moveRowReferences), so undo restores them
+    const moved = buildPositionMapping(rowIndices, direction);
+    mappingDocument.rows.forEach((row, idx) => {
+      if (referencesOf(row).rows.some((r) => moved.has(r))) allIndices.add(idx);
+    });
 
     this.snapshots = [...allIndices].map(idx =>
       buildRowSnapshot(mappingDocument, idx, selectedSourceTypes, selectedDestTypes, rowComments)

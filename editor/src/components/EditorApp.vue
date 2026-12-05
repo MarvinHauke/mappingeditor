@@ -47,7 +47,7 @@ import {
 import { MIDI_LEARN_FUNCTION_KEY } from '../constants/midi';
 import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
-import { baseOptions, functionOptions, extraOptions, controllerOptions, tripletLabels } from '../composables/fieldChoices';
+import { baseOptions, functionOptions, extraOptions, controllerOptions, tripletLabels, fieldTitle } from '../composables/fieldChoices';
 import { packingOf } from '../composables/packedExtras';
 import { tripletOf, type TripletView } from '../composables/rowWords';
 
@@ -953,7 +953,7 @@ const {
 
           <!-- Else show a select with all the extras for this source type -->
           <select v-else :value="row.source.extra.keyOrValue" @change="sourceExtraSelectionChanged($event, row.index)"
-            :title="row.source.extra.description" class="form-select border-dark pt-1"
+            :title="fieldTitle('source', sourceTriplet(row), mappingVersion(), 'extra')" class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.source.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
 
@@ -1046,7 +1046,7 @@ const {
 
           <!-- Else show a select with all the extras for this destination type -->
           <select v-else :value="row.destination.extra.keyOrValue"
-            @change="destinationExtraSelectionChanged($event, row.index)" :title="row.destination.extra.description"
+            @change="destinationExtraSelectionChanged($event, row.index)" :title="fieldTitle('destination', destinationTriplet(row), mappingVersion(), 'extra')"
             class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.destination.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
