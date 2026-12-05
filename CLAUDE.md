@@ -66,7 +66,7 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 - **core/documentModel.ts**: `MappingDocument` class containing 70 `Row` objects + 16 `Variable` objects (A-P). Each row has source/function/extra triplet and destination/function/extra triplet.
 
-- **core/dataModel.ts**: Lookup tables for all source types (0-14: CV, Trigger, Track, Automator, Envelope, MIDI, MIDI CC, NRPN, I2C, Variable, Calc, Skip, Global, External, Control) and destination types (0-16: CV, Trigger, Track, Automator, Envelope, MIDI CC, I2C, Audio, SetVar, RandomRange, Global, CV16, Table, MIDI, Dual, Skip, Visu).
+- **core/tables/generated/tables.ts**: the lookup tables (every base, function and extra with label, long name and effect), generated from Appendix A by `tools/gen-tables/` (`npm run gen:tables`). Read them through the front door: `describeRow`, `describeTriplet`, `choicesFor`, `operandOf`. **core/bases.ts** holds `SOURCE_BASE`, `DESTINATION_BASE`, `EMPTY_LABEL`; **core/fieldRules.ts** what an edit or a learn writes (`fitExtra`, `learnedExtra`, `rangeWord`).
 
 - **core/parsers.ts**: the `.MAP` reader behind `readMap` (internal `MappingDocumentParser`) for the 1502-byte binary .MAP format (70-byte header, 1400 bytes for 70 rows × 10 uint16 values each, 32 bytes for 16 variables). All values are Little Endian. `0xFFFF` (65535) represents empty/unused fields.
 
