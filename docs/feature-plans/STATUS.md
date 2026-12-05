@@ -208,8 +208,6 @@ Findings planned into steps 3 and 4 are in the plan; these are left, all judgeme
 - **Two evaluators.** Calc in `VariableMonitor.vue`, Skip conditions in `useSkipAnalysis.ts`; the
   simulator (0007) would be a third. One pure module in the core.
 - **Two row-value displays.** RowCommentSection's value monitor and VariableMonitor's Rows section.
-- **`EMPTY_KEY = 65535` defined four times**: core `dataModel`, core `documentModel`,
-  `useVariableUsage.ts`, `VariableMonitor.vue` (nerd-core, 0001 step 1).
 - **The empty source/destination triplet** is built by hand in `RowParser` and the commands.
 - **Dead code** removed in 0001 step 4 (6ff61f1): `OpenFileModal.vue`, `MultiSelectionToolbar.vue`,
   `GlobalDocumentationPanel.vue`, `useFileHandling.ts`, `modules/formatters.ts`, `pastePresetBlock`,
