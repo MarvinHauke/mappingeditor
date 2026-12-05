@@ -1,10 +1,4 @@
-export const MIDI_SOURCE_TYPE_KEY = 5
-export const MIDI_CC_SOURCE_TYPE_KEY = 6
-export const MIDI_NRPN_SOURCE_TYPE_KEY = 7
-export const MIDI_CC_DESTINATION_TYPE_KEY = 5
-export const MIDI_DESTINATION_TYPE_KEY = 13
-
-export const MIDI_LEARN_FUNCTION_KEY = 48
+// Base and function keys come from the core (SOURCE_BASE, DESTINATION_BASE, MIDI_LEARN_FUNCTION)
 export const LEARN_TIMEOUT_MS = 10000
 
 export const MIDI_INTERFACES = [
