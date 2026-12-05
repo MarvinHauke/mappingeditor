@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from 'vue';
-import { EMPTY_KEY, SourceExtra } from '@/core';
+import { EMPTY_KEY, SourceExtra, rangeWord, rangeNumber, rangeLimits } from '@/core';
 
 const props = defineProps<{
   modelValue: SourceExtra;
@@ -8,7 +8,7 @@ const props = defineProps<{
   incomingValue?: number;
 }>();
 
-const MAX_VALUE = 4095;
+const MAX_VALUE = rangeLimits('var', 'value').max;
 /** Reports the new extra word (0 = SRC, 1-4096 = value 0-4095); the row's labels come from the lookup. */
 const emit = defineEmits<{ 'update:value': [value: number] }>();
 /** The row's extra, read-only here (the template and the code below read model.value). */
@@ -26,15 +26,15 @@ function toPercent(value: number): number {
 function checkChanged() {
     if (varCheck.value?.checked) {
         disableNum.value = true;
-        emit('update:value', 0);
+        emit('update:value', rangeWord('var', { kind: 'pass' }));
         varValue.value = EMPTY_KEY;
         return
     }
 
-    // Switch to fader/write mode with default value 0 (internal key = 1)
+    // Switch to fader/write mode with default value 0
     varValue.value = 0;
     disableNum.value = false;
-    emit('update:value', 1);
+    emit('update:value', rangeWord('var', { kind: 'value', number: 0 }));
 }
 
 function numChanged() {
@@ -42,8 +42,10 @@ function numChanged() {
     const numValue = Number(varValue.value);
     if (isNaN(numValue)) return;
 
-    // Clamp to valid range
-    const clampedValue = Math.max(0, Math.min(MAX_VALUE, numValue));
+    // The stored word by the core's VAR range rule, clamped into 0-4095
+    const word = rangeWord('var', { kind: 'value', number: numValue }, { clamp: true });
+    const n = rangeNumber('var', word);
+    const clampedValue = n && n.kind === 'value' ? n.number : 0;
     varValue.value = clampedValue;
 
     // Strip leading zeros from display (e.g. "05" → "5")
@@ -53,9 +55,7 @@ function numChanged() {
         }
     });
 
-    // Convert UI value (0-4095) to internal format (1-4096)
-    const actualKey = clampedValue + 1;
-    emit('update:value', actualKey);
+    emit('update:value', word);
 }
 
 function selectAllOnFocus(event: FocusEvent) {
@@ -68,50 +68,25 @@ function onKeydown(event: KeyboardEvent) {
     }
 }
 
-onMounted(() => {
-    if (model.value.keyOrValue === 0) {
-        disableNum.value = true;
-        varValue.value = EMPTY_KEY;
+/**
+ * Shows a stored word (core VAR range rule): SRC (pass) ticks "From Row/Var"; a value sets the
+ * fader; an empty or unreadable word shows the fader at 0 without writing (a loaded row stays as
+ * read, plan 0002 story 30).
+ */
+function showWord(word: number) {
+    const n = rangeNumber('var', word);
+    const pass = n?.kind === 'pass';
+    disableNum.value = pass;
+    varValue.value = pass ? EMPTY_KEY : n?.kind === 'value' ? n.number : 0;
+    if (varCheck.value) varCheck.value.checked = pass;
+}
 
-        if (varCheck.value) {
-            varCheck.value.checked = true;
-        }
-        return;
-    }
-
-    if (varCheck.value) {
-        varCheck.value.checked = false;
-    }
-
-    disableNum.value = false;
-
-    // EMPTY_KEY: the fader shows 0 but nothing is written until the user moves it (a loaded row
-    // stays as read, plan 0002 story 30)
-    if (model.value.keyOrValue === EMPTY_KEY) {
-        varValue.value = 0;
-    } else {
-        varValue.value = model.value.keyOrValue - 1;
-    }
-});
+onMounted(() => showWord(model.value.keyOrValue));
 
 // Sync local state when model changes externally (e.g. undo/redo)
 watch(() => model.value?.keyOrValue, (newKey) => {
-  if (newKey === undefined) return;
-  if (newKey === 0) {
-    disableNum.value = true;
-    varValue.value = EMPTY_KEY;
-    if (varCheck.value) varCheck.value.checked = true;
-  } else if (newKey === EMPTY_KEY) {
-    varValue.value = 0;
-    disableNum.value = false;
-    if (varCheck.value) varCheck.value.checked = false;
-  } else {
-    varValue.value = newKey - 1;
-    disableNum.value = false;
-    if (varCheck.value) varCheck.value.checked = false;
-  }
+  if (newKey !== undefined) showWord(newKey);
 });
-
 
 </script>
 

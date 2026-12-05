@@ -94,7 +94,8 @@ function withCurrent(options: FieldOption[], side: Side, field: FieldName, tripl
   const value = triplet[field];
   if (value === EMPTY_KEY || options.some((o) => o.key === value)) return options;
   const m = describeTriplet(side, triplet, version)[field];
-  return [...options, { ...option(value, m.label, m.longName, m.help), ...(m.known ? {} : { unknown: true as const }) }];
+  // A kept value out of range or not used by its function reads as the core's note (Decision 19)
+  return [...options, { ...option(value, m.label, m.note ?? m.longName, m.help), ...(m.known ? {} : { unknown: true as const }) }];
 }
 
 // choicesFor copies its lists on every call; the table asks per row and render

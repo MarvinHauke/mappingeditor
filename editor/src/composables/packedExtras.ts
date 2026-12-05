@@ -9,7 +9,7 @@
  */
 
 import {
-  choicesFor, describeTriplet, unpackExtra, EMPTY_KEY,
+  choicesFor, describeTriplet, unpackExtra, operandOf, EMPTY_KEY,
   type Choices, type Packing, type Side, type Triplet, type Version,
 } from '@/core';
 import { option, type FieldOption } from './fieldChoices';
@@ -17,6 +17,8 @@ import { option, type FieldOption } from './fieldChoices';
 export interface PartOption extends FieldOption {
   /** The option group in the open list (operands: constants, variables, rows …). */
   group?: string;
+  /** Shown but not pickable: the "----" of an empty operand word (Decision 31). */
+  disabled?: true;
 }
 
 export interface PackedPart {
@@ -37,8 +39,8 @@ export interface PackedState {
 }
 
 const EMPTY_PART: PartOption = option(EMPTY_KEY, '----', '----');
-/** '----' on an operand half clears the whole extra (both operands): say so (a half can't be empty on its own). */
-const EMPTY_OPERAND: PartOption = { ...EMPTY_PART, title: 'Clears the whole extra (both operands)' };
+/** An empty operand word shows "----" but a half can't be set empty (Decision 31): clear by function, base or row. */
+const EMPTY_OPERAND: PartOption = { ...EMPTY_PART, disabled: true, title: 'Empty: pick an operand; clear the word by changing the function or base' };
 const hex2 = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
 
 /** The packing of the row's extra, or null when the extra isn't a packed word. */
@@ -49,26 +51,18 @@ export function packingOf(side: Side, triplet: Triplet): Packing | null {
 
 // ---------------------------------------------------------------- part options
 
-function operandGroup(code: number): string {
-  if (code <= 8) return 'Constants 0-8';
-  if (code === 9) return 'Threshold';
-  if (code <= 25) return 'Variables A-P';
-  if (code <= 95) return 'Rows 00-45';
-  return 'Constants 9-167 (inverted on the device)';
-}
-
 /** One operand half's options (codes 0-254), the long name without its "Operand A:" prefix. */
 function operandOptions(part: Choices, decimalRows: boolean): PartOption[] {
   if (part.kind !== 'list') return [];
   return part.entries.map((e) => {
     // The row number in the long name follows the user's row-index setting; the label stays the device's hex
     const longName = decimalRows && e.reference?.kind === 'row' ? 'row ' + e.reference.index : e.longName;
-    return { ...option(e.value, e.label, longName, e.help), group: operandGroup(e.value) };
+    return { ...option(e.value, e.label, longName, e.help), group: operandOf(e.value).groupName };
   });
 }
 
-const byteOptions = (name: (n: number) => string, label: (n: number) => string): PartOption[] =>
-  Array.from({ length: 128 }, (_, n) => option(n, label(n), name(n)));
+const byteOptions = (name: (n: number) => string, label: (n: number) => string, min = 0, max = 127): PartOption[] =>
+  Array.from({ length: max - min + 1 }, (_, i) => option(min + i, label(min + i), name(min + i)));
 
 const CACHE = new Map<string, PartOption[]>();
 function cached(key: string, build: () => PartOption[]): PartOption[] {
@@ -78,10 +72,10 @@ function cached(key: string, build: () => PartOption[]): PartOption[] {
 }
 
 /** The row's value added when the list lacks it (operand FF), labelled as the device reads it. */
-function withValue(options: PartOption[], value: number, label: string, longName: string, note?: string): PartOption[] {
+function withValue(options: PartOption[], value: number, label: string, longName: string, note?: string, group = 'As read'): PartOption[] {
   if (value === EMPTY_KEY || options.some((o) => o.key === value)) return options;
   const extra = option(value, label, longName);
-  return [...options, { ...extra, title: note ? extra.title + ' (' + note + ')' : extra.title, group: 'As read' }];
+  return [...options, { ...extra, title: note ? extra.title + ' (' + note + ')' : extra.title, group }];
 }
 
 // ---------------------------------------------------------------- state
@@ -101,14 +95,17 @@ export function packedState(side: Side, triplet: Triplet, version: Version, deci
   if (packing === 'operands') {
     const c = choicesFor(side, 'extra', { base: triplet.base, function: triplet.function });
     const list = c.kind === 'packed' ? c.parts : [];
-    const base = cached('operands|' + decimalRows, () => [EMPTY_OPERAND, ...operandOptions(list[0], decimalRows)]);
+    // No "----" to pick in a half (Decision 31); an empty word shows it, disabled
+    const codes = cached('operands|' + decimalRows, () => operandOptions(list[0], decimalRows));
+    const base = empty ? [EMPTY_OPERAND, ...codes] : codes;
     const raw = empty ? [EMPTY_KEY, EMPTY_KEY] : unpackExtra('operands', triplet.extra);
     return {
       packing, note,
       parts: ['Operand A', 'Operand B'].map((name, i) => {
         const p = meaning.parts?.[i];
         const longName = p ? p.longName.replace(/^Operand [AB]: /, '') : 'code ' + raw[i];
-        return { name, value: raw[i], shown: true, options: withValue(base, raw[i], p?.label ?? hex2(raw[i]), longName, note) };
+        const group = raw[i] <= 255 ? operandOf(raw[i]).groupName : undefined;
+        return { name, value: raw[i], shown: true, options: withValue(base, raw[i], p?.label ?? hex2(raw[i]), longName, note, group) };
       }),
     };
   }
@@ -117,8 +114,16 @@ export function packedState(side: Side, triplet: Triplet, version: Version, deci
     // The parts as the device reads them: an old-form value below 3.03 has address 31 (Decision 16)
     const values = empty ? [EMPTY_KEY, EMPTY_KEY]
       : known ? meaning.parts!.map((p) => p.value) : unpackExtra('i2c', triplet.extra);
-    const address = cached('i2c-address', () => [EMPTY_PART, ...byteOptions((n) => 'I2C address ' + hex2(n), hex2)]);
-    const port = cached('i2c-port', () => [EMPTY_PART, ...byteOptions((n) => 'Port ' + n, hex2)]);
+    // The part ranges from the core, by version: no address 00 below 3.03 (Decision 30)
+    const c = choicesFor(side, 'extra', { base: triplet.base, function: triplet.function, version });
+    const range = (i: number) => {
+      const p = c.kind === 'packed' ? c.parts[i] : undefined;
+      return p && p.kind === 'range' ? { min: p.min, max: p.max } : { min: 0, max: 127 };
+    };
+    const a = range(0), pr = range(1);
+    const address = cached('i2c-address|' + a.min + '-' + a.max,
+      () => [EMPTY_PART, ...byteOptions((n) => 'I2C address ' + hex2(n), hex2, a.min, a.max)]);
+    const port = cached('i2c-port|' + pr.min + '-' + pr.max, () => [EMPTY_PART, ...byteOptions((n) => 'Port ' + n, hex2, pr.min, pr.max)]);
     return {
       packing, note,
       parts: [
@@ -146,14 +151,3 @@ export function packedState(side: Side, triplet: Triplet, version: Version, deci
     ],
   };
 }
-
-/**
- * The labels of an operand-pair word, for code that rewrites operands without a row at hand (row
- * moves, rowReferenceService). Operand labels don't depend on base, function or version, so any
- * operand base answers: CALC source, function 0.
- */
-export function operandWordLabels(extra: number): { abbr: string; description: string } {
-  const m = describeTriplet('source', { base: CALC_SOURCE_BASE, function: 0, extra }, { majorVersion: 3, minorVersion: 3 }).extra;
-  return { abbr: m.label, description: m.empty ? '----' : m.longName };
-}
-const CALC_SOURCE_BASE = 10;

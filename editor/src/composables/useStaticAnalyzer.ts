@@ -1,12 +1,6 @@
 import { ref, computed, type Ref } from 'vue';
-import {
-  EMPTY_KEY,
-  VAR_SOURCE_TYPE_KEY,
-  CALC_SOURCE_TYPE_KEY,
-  SKIP_SOURCE_TYPE_KEY,
-  SETVAR_DESTINATION_TYPE_KEY,
-  SKIP_DESTINATION_TYPE_KEY
-} from '@/core';
+import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE } from '@/core';
+import { constantOperands, operandVariables } from './rowWords';
 
 /**
  * Interfaces for reactive document structure (Vue unwraps class instances)
@@ -100,39 +94,10 @@ function formatRowIndex(index: number, asHex: boolean): string {
 }
 
 /**
- * Extract variable index (0-15) from Calc/Skip extra byte
- * Returns -1 if not a variable reference
- */
-function getVariableIndexFromCalcSkipByte(byte: number): number {
-  // Variables are encoded as 10-25 (10=A, 11=B, ..., 25=P)
-  if (byte >= 10 && byte <= 25) {
-    return byte - 10;
-  }
-  return -1;
-}
-
-/**
- * Check if a Calc/Skip extra byte is a constant (0-9)
- */
-function isConstant(byte: number): boolean {
-  return byte >= 0 && byte <= 9;
-}
-
-/**
- * Get the constant value from a Calc/Skip extra byte
- */
-function getConstantValue(byte: number): number {
-  if (isConstant(byte)) {
-    return byte;
-  }
-  return -1;
-}
-
-/**
  * Check if row has Skip source type
  */
 function isSkipSource(row: RowLike): boolean {
-  return row.source.type.key === SKIP_SOURCE_TYPE_KEY;
+  return row.source.type.key === SOURCE_BASE.SKIP;
 }
 
 /**
@@ -146,7 +111,7 @@ function isEmptyRow(row: RowLike): boolean {
  * Get variable index from Variable source function (returns 0-15 for A-P)
  */
 function getVariableIndexFromVariableSource(row: RowLike): number {
-  if (row.source.type.key !== VAR_SOURCE_TYPE_KEY) {
+  if (row.source.type.key !== SOURCE_BASE.VAR) {
     return -1;
   }
   // Variable source function key is the variable index (0-15 for A-P)
@@ -161,7 +126,7 @@ function getVariableIndexFromVariableSource(row: RowLike): number {
  * Get variable index from SetVar destination (returns 0-15 for A-P)
  */
 function getVariableIndexFromSetVarDest(row: RowLike): number {
-  if (row.destination.type.key !== SETVAR_DESTINATION_TYPE_KEY) {
+  if (row.destination.type.key !== DESTINATION_BASE.SETV) {
     return -1;
   }
   // SetVar destination function key is the variable index (0-15)
@@ -188,17 +153,12 @@ function getVariablesReadByRow(row: RowLike): number[] {
     variables.push(varSourceIdx);
   }
 
-  // Check Calc/Skip source extra for variable references
-  if (row.source.type.key === CALC_SOURCE_TYPE_KEY || row.source.type.key === SKIP_SOURCE_TYPE_KEY) {
-    const extraValue = row.source.extra.keyOrValue;
-    const byte1 = (extraValue >> 8) & 0xFF;
-    const byte2 = extraValue & 0xFF;
-
-    const var1 = getVariableIndexFromCalcSkipByte(byte1);
-    const var2 = getVariableIndexFromCalcSkipByte(byte2);
-
-    if (var1 !== -1) variables.push(var1);
-    if (var2 !== -1) variables.push(var2);
+  // Operand variables (decoded by the core): CALC/SKIP sources, SKIP and CALC destinations
+  if (row.source.type.key === SOURCE_BASE.CALC || row.source.type.key === SOURCE_BASE.SKIP) {
+    variables.push(...operandVariables(row.source.extra.keyOrValue));
+  }
+  if (row.destination.type.key === DESTINATION_BASE.SKIP || row.destination.type.key === DESTINATION_BASE.CALC) {
+    variables.push(...operandVariables(row.destination.extra.keyOrValue));
   }
 
   return [...new Set(variables)]; // Remove duplicates
@@ -241,7 +201,7 @@ function getDestinationKey(row: RowLike): string | null {
   }
 
   // Skip type destinations don't write to outputs
-  if (row.destination.type.key === SKIP_DESTINATION_TYPE_KEY) {
+  if (row.destination.type.key === DESTINATION_BASE.SKIP) {
     return null;
   }
 
@@ -258,21 +218,16 @@ function getDestinationKey(row: RowLike): string | null {
  * Analyze Skip condition to check if it's always true or always false
  */
 function analyzeSkipCondition(row: RowLike): { alwaysTrue: boolean; alwaysFalse: boolean } {
-  if (row.source.type.key !== SKIP_SOURCE_TYPE_KEY) {
+  if (row.source.type.key !== SOURCE_BASE.SKIP) {
     return { alwaysTrue: false, alwaysFalse: false };
   }
 
-  const extraValue = row.source.extra.keyOrValue;
-  const byte1 = (extraValue >> 8) & 0xFF;
-  const byte2 = extraValue & 0xFF;
-
-  // Only analyze if both are constants
-  if (!isConstant(byte1) || !isConstant(byte2)) {
+  // Only analyze two constants (0-168, decoded by the core)
+  const constants = constantOperands(row.source.extra.keyOrValue);
+  if (!constants) {
     return { alwaysTrue: false, alwaysFalse: false };
   }
-
-  const val1 = getConstantValue(byte1);
-  const val2 = getConstantValue(byte2);
+  const [val1, val2] = constants;
 
   // Get condition from function key
   // function_key = (skip_count - 1) * 6 + condition
@@ -302,7 +257,7 @@ function analyzeSkipCondition(row: RowLike): { alwaysTrue: boolean; alwaysFalse:
  * Get the number of rows to skip from a Skip source function
  */
 function getSkipCount(row: RowLike): number {
-  if (row.source.type.key !== SKIP_SOURCE_TYPE_KEY) {
+  if (row.source.type.key !== SOURCE_BASE.SKIP) {
     return 0;
   }
 

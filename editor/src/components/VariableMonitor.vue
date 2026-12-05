@@ -5,6 +5,8 @@ import RowRefBadge from './RowRefBadge.vue'
 import type { VariableUsageInfo } from '@/composables/useVariableUsage'
 import { buildRowReadersMap } from '@/services/rowReferenceService'
 import { usePanelLayout } from '../composables/usePanelLayout'
+import { EMPTY_KEY, SOURCE_BASE, rangeNumber, type Operand } from '@/core'
+import { operandsOf } from '../composables/rowWords'
 
 interface VariableLike {
   readonly name: string
@@ -279,8 +281,7 @@ function toggleRowsSubsection(): void {
 // Build row readers map when rows change
 const rowReadersMap = computed(() => {
   if (!props.rows) return new Map<number, number[]>();
-  // Cast to any to work around type compatibility issues with buildRowReadersMap
-  return buildRowReadersMap(props.rows as any);
+  return buildRowReadersMap(props.rows);
 });
 
 // Format row destination info
@@ -299,29 +300,19 @@ function formatRowDestination(row: RowLike): string {
   return `${destType} ${destFunc}`;
 }
 
-// Constants for source type detection
-const EMPTY_KEY = 65535;
-const VAR_SOURCE_TYPE_KEY = 9;
-const CALC_SOURCE_TYPE_KEY = 10;
-
 /**
- * Resolve a Calc/Skip operand byte to a numeric value.
- * Constants 0-9 = literal, Variables 10-25 = variable's known value.
- * Returns null if the operand's value is unknown.
+ * The value of an operand (decoded by the core): a constant (0-168) as it is, a variable its known
+ * last written value; null when unknown (threshold, rows, unwritten variables).
  */
-function resolveCalcOperand(byte: number): number | null {
-  if (byte >= 0 && byte <= 9) {
-    return byte; // Constant literal
-  }
-  if (byte >= 10 && byte <= 25) {
-    const varIdx = byte - 10;
-    const usage = props.variableUsage[varIdx];
+function resolveCalcOperand(operand: Operand): number | null {
+  if (operand.kind === 'constant') return operand.value;
+  if (operand.kind === 'variable' && operand.value !== null) {
+    const usage = props.variableUsage[operand.value];
     if (usage?.lastWriteValue !== null && usage?.lastWriteValue !== undefined) {
       return usage.lastWriteValue;
     }
-    return null; // Variable value unknown
   }
-  return null; // Row reference or other — unknown for static analysis
+  return null;
 }
 
 /**
@@ -404,13 +395,14 @@ function getRowSourceValue(row: RowLike): string {
   if (srcType === EMPTY_KEY) return '—';
 
   // Variable source
-  if (srcType === VAR_SOURCE_TYPE_KEY) {
+  if (srcType === SOURCE_BASE.VAR) {
     if (srcExtra === EMPTY_KEY) return '—';
-    if (srcExtra >= 1 && srcExtra <= 4096) {
-      // Fader mode: value is extra - 1
-      return (srcExtra - 1).toString();
+    const n = rangeNumber('var', srcExtra);
+    if (n && n.kind === 'value') {
+      // Fader mode: the value as the core reads the word
+      return n.number.toString();
     }
-    if (srcExtra === 0) {
+    if (n && n.kind === 'pass') {
       // Read mode: value depends on the referenced variable
       const varIdx = row.source.function.key;
       if (varIdx >= 0 && varIdx <= 15) {
@@ -425,15 +417,13 @@ function getRowSourceValue(row: RowLike): string {
   }
 
   // Calc source
-  if (srcType === CALC_SOURCE_TYPE_KEY) {
+  if (srcType === SOURCE_BASE.CALC) {
     const funcKey = row.source.function.key;
     if (funcKey === EMPTY_KEY || srcExtra === EMPTY_KEY) return '—';
 
-    const byte1 = (srcExtra >> 8) & 0xFF;
-    const byte2 = srcExtra & 0xFF;
-    const a = resolveCalcOperand(byte1);
-    const b = resolveCalcOperand(byte2);
-    return evaluateCalc(funcKey, a, b);
+    const operands = operandsOf(srcExtra);
+    if (!operands) return '—';
+    return evaluateCalc(funcKey, resolveCalcOperand(operands[0]), resolveCalcOperand(operands[1]));
   }
 
   // All other source types are live/external inputs

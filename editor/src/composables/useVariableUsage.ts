@@ -1,10 +1,6 @@
 import { computed, type Ref, type ComputedRef } from 'vue';
-
-const VAR_SOURCE_TYPE_KEY = 9;
-const SETVAR_DESTINATION_TYPE_KEY = 8;
-const CALC_SOURCE_TYPE_KEY = 10;
-const SKIP_SOURCE_TYPE_KEY = 11;
-const EMPTY_KEY = 65535;
+import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE, rangeNumber } from '@/core';
+import { operandVariables } from './rowWords';
 
 /**
  * Interfaces for reactive document structure (Vue unwraps class instances)
@@ -74,7 +70,7 @@ export interface UseVariableUsageReturn {
  *
  * Detects:
  * - Variable source reads (source type 9)
- * - Calc/Skip parameter reads (source type 10/11 with extra bytes 10-25)
+ * - Operand reads (CALC/SKIP sources, SKIP and CALC destinations; decoded by the core)
  * - SetVar destination writes (destination type 8)
  *
  * @param mappingDocument - Reactive reference to the mapping document
@@ -108,7 +104,7 @@ export function useVariableUsage(
       // extra === 0: read (pass value from variable/row)
       // extra 1-4096: write (set variable/row to value 0-4095)
       // extra === EMPTY_KEY: unset/default (neither read nor write)
-      if (row.source.type.key === VAR_SOURCE_TYPE_KEY) {
+      if (row.source.type.key === SOURCE_BASE.VAR) {
         const varIdx = row.source.function.key;
         if (varIdx >= 0 && varIdx <= 15) {
           const extra = row.source.extra.keyOrValue;
@@ -129,8 +125,9 @@ export function useVariableUsage(
             const currentLast = usage[varIdx].lastWriteRow;
             if (currentLast === null || rowIndex > currentLast) {
               usage[varIdx].lastWriteRow = rowIndex;
-              // Fader value is extra - 1 (extra 1 = value 0, extra 4096 = value 4095)
-              usage[varIdx].lastWriteValue = extra - 1;
+              // The fader value as the core reads the word (VAR range rule)
+              const n = rangeNumber('var', extra);
+              usage[varIdx].lastWriteValue = n && n.kind === 'value' ? n.number : null;
             }
           } else {
             // EMPTY_KEY: unconfigured but variable is still referenced
@@ -139,28 +136,24 @@ export function useVariableUsage(
         }
       }
 
-      // Check for Calc/Skip source params (reads)
-      if (row.source.type.key === CALC_SOURCE_TYPE_KEY ||
-          row.source.type.key === SKIP_SOURCE_TYPE_KEY) {
-        const extraValue = row.source.extra.keyOrValue;
-        const byte1 = (extraValue >> 8) & 0xFF;
-        const byte2 = extraValue & 0xFF;
-
-        // Variables encoded as 10-25 in Calc/Skip bytes (10=A, 11=B, ..., 25=P)
-        [byte1, byte2].forEach(byte => {
-          if (byte >= 10 && byte <= 25) {
-            const varIdx = byte - 10; // Map to 0-15
-            usage[varIdx].isRead = true;
-            usage[varIdx].isUsed = true;
-            if (!usage[varIdx].readByRows.includes(rowIndex)) {
-              usage[varIdx].readByRows.push(rowIndex);
-            }
-          }
-        });
+      // Operand reads, decoded by the core: CALC/SKIP sources, SKIP and CALC destinations
+      const operandWords: number[] = [];
+      if (row.source.type.key === SOURCE_BASE.CALC || row.source.type.key === SOURCE_BASE.SKIP) {
+        operandWords.push(row.source.extra.keyOrValue);
       }
+      if (row.destination.type.key === DESTINATION_BASE.SKIP || row.destination.type.key === DESTINATION_BASE.CALC) {
+        operandWords.push(row.destination.extra.keyOrValue);
+      }
+      operandWords.flatMap(operandVariables).forEach((varIdx) => {
+        usage[varIdx].isRead = true;
+        usage[varIdx].isUsed = true;
+        if (!usage[varIdx].readByRows.includes(rowIndex)) {
+          usage[varIdx].readByRows.push(rowIndex);
+        }
+      });
 
       // Check for SetVar destination (writes)
-      if (row.destination.type.key === SETVAR_DESTINATION_TYPE_KEY) {
+      if (row.destination.type.key === DESTINATION_BASE.SETV) {
         const varIdx = row.destination.function.key;
         if (varIdx >= 0 && varIdx <= 15) {
           usage[varIdx].isWritten = true;

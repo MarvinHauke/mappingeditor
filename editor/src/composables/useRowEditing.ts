@@ -20,6 +20,7 @@ import {
   type Command,
 } from '../commands';
 import { tripletLabels, editorOnlyFields } from './fieldChoices';
+import { tripletOf, rowTriplets, hexRow } from './rowWords';
 
 // ---------------------------------------------------------------------------
 // Options interface
@@ -89,8 +90,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   function sourceTriplet(rowIndex: number): Triplet {
-    const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
-    return { base: row.source.type.key, function: row.source.function.key, extra: row.source.extra.keyOrValue };
+    return tripletOf((mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow).source);
   }
 
   function sourceTypeSelectionChanged(event: Event, rowIndex: number): void {
@@ -111,6 +111,13 @@ export function useRowEditing(options: UseRowEditingOptions) {
     const extra = parseInt((event.target as HTMLSelectElement).value);
     executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot(rowIndex, { ...sourceTriplet(rowIndex), extra }), doc(), currentlySelectedSourceTypes.value,
       `Set source extra for row ${rowIndex + 1}`));
+  }
+
+  /** A MIDI learn's result (core learnedExtra): function and extra in one undo step. */
+  function applySourceLearn(rowIndex: number, learned: { function: number; extra: number }): void {
+    const { base } = sourceTriplet(rowIndex);
+    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot(rowIndex, { base, ...learned }), doc(), currentlySelectedSourceTypes.value,
+      `Learn MIDI for source of row ${hexRow(rowIndex)}`));
   }
 
   // -------------------------------------------------------------------------
@@ -187,8 +194,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   function destinationTriplet(rowIndex: number): Triplet {
-    const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
-    return { base: row.destination.type.key, function: row.destination.function.key, extra: row.destination.extra.keyOrValue };
+    return tripletOf((mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow).destination);
   }
 
   function destinationTypeSelectionChanged(event: Event, rowIndex: number): void {
@@ -209,6 +215,13 @@ export function useRowEditing(options: UseRowEditingOptions) {
     const extra = parseInt((event.target as HTMLSelectElement).value);
     executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot(rowIndex, { ...destinationTriplet(rowIndex), extra }), doc(), currentlySelectedDestinationTypes.value,
       `Set destination extra for row ${rowIndex + 1}`));
+  }
+
+  /** A MIDI learn's result (core learnedExtra): function and extra in one undo step. */
+  function applyDestinationLearn(rowIndex: number, learned: { function: number; extra: number }): void {
+    const { base } = destinationTriplet(rowIndex);
+    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot(rowIndex, { base, ...learned }), doc(), currentlySelectedDestinationTypes.value,
+      `Learn MIDI for destination of row ${hexRow(rowIndex)}`));
   }
 
   // -------------------------------------------------------------------------
@@ -334,12 +347,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
    * destination's LRN (plan 0002, Decision 12). The file is saved as it is, bytes kept.
    */
   function warnEditorOnly(): void {
-    const rows = doc().rows.map((row) => ({
-      index: row.index,
-      source: { base: row.source.type.key, function: row.source.function.key, extra: row.source.extra.keyOrValue },
-      destination: { base: row.destination.type.key, function: row.destination.function.key, extra: row.destination.extra.keyOrValue },
-    }));
-    const hexRow = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
+    const rows = doc().rows.map(rowTriplets);
     // Only the MIDI CC destination's LRN is editor-only today (Decision 12), hence the wording
     const fields = editorOnlyFields(rows, version());
     if (fields.length === 0) return;
@@ -357,12 +365,14 @@ export function useRowEditing(options: UseRowEditingOptions) {
     sourceFunctionSelectionChanged,
     sourceExtraSelectionChanged,
     handleSourceExtraUpdate,
+    applySourceLearn,
 
     // Destination handlers
     destinationTypeSelectionChanged,
     destinationFunctionSelectionChanged,
     destinationExtraSelectionChanged,
     handleDestExtraUpdate,
+    applyDestinationLearn,
 
     // Download helpers
     downloadHtml,
