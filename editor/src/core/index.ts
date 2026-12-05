@@ -4,7 +4,6 @@
 import { MappingDocumentParser, type MapReadResult } from './parsers';
 
 export * from './documentModel';
-export * from './dataModel';
 export type { MapReadResult } from './parsers';
 export type { Annotations } from './annotations';
 export { writeMap } from './mapWriter';

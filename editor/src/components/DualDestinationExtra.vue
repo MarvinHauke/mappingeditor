@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { DestinationExtra } from '@/core';
-import { EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION } from '@/core';
+import { DestinationExtra, EMPTY_KEY, EMPTY_LABEL } from '@/core';
 import type { FieldOption } from '../composables/fieldChoices';
 
 const props = defineProps<{
@@ -23,7 +22,7 @@ const keyOrValue = computed({
     if (selectedExtra) {
       emit('update:modelValue', new DestinationExtra(newValue, selectedExtra.abbr, selectedExtra.description));
     } else {
-      emit('update:modelValue', new DestinationExtra(EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION));
+      emit('update:modelValue', new DestinationExtra(EMPTY_KEY, EMPTY_LABEL, EMPTY_LABEL));
     }
   }
 });

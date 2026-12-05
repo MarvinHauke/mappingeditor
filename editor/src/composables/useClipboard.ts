@@ -7,6 +7,7 @@
 import { ref, computed, type Ref } from 'vue';
 import type { MappingDocument, Row as MappingRow, Source, Destination, Version } from '@/core';
 import type { ReferenceUpdateResult, ReferenceWarning } from '../services/rowReferenceService';
+import { hexRow } from '../services/rowWords';
 import type { Command, CommandResult } from '../commands/Command';
 import {
   BatchCommand,
@@ -136,7 +137,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
 
   function clearSource(rowIndex: number): void {
     if (!findRow(rowIndex)) return;
-    executeCommand(new SetSourceCommand(rowIndex, createEmptySourceSnapshot(), doc(), `Clear source of row ${rowIndex}`));
+    executeCommand(new SetSourceCommand(rowIndex, createEmptySourceSnapshot(), doc(), `Clear source of row ${hexRow(rowIndex)}`));
   }
 
   // Destination operations
@@ -152,7 +153,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
 
   function clearDestination(rowIndex: number): void {
     if (!findRow(rowIndex)) return;
-    executeCommand(new SetDestinationCommand(rowIndex, createEmptyDestinationSnapshot(), doc(), `Clear destination of row ${rowIndex}`));
+    executeCommand(new SetDestinationCommand(rowIndex, createEmptyDestinationSnapshot(), doc(), `Clear destination of row ${hexRow(rowIndex)}`));
   }
 
   // Multi-row operations

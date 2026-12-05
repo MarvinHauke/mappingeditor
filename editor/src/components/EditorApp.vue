@@ -2,8 +2,7 @@
 import _ from "lodash";
 import { ref, shallowRef, computed, onMounted, watch } from 'vue';
 import {
-  EMPTY_KEY, EMPTY_LABEL, MIDI_NRPN_SOURCE_TYPE_KEY, CALC_SOURCE_TYPE_KEY, SKIP_SOURCE_TYPE_KEY,
-  VAR_SOURCE_TYPE_KEY, MIDI_CC_DESTINATION_TYPE_KEY, DUAL_DESTINATION_TYPE_KEY, SKIP_DESTINATION_TYPE_KEY, SETVAR_DESTINATION_TYPE_KEY,
+  EMPTY_KEY, EMPTY_LABEL, SOURCE_BASE, DESTINATION_BASE, MIDI_LEARN_FUNCTION,
   type Triplet, type Version,
 } from '@/core';
 import type { Annotations } from '@/core';
@@ -44,7 +43,6 @@ import {
   SetRowColorCommand, SetRowCommentCommand,
   SetVariableValueCommand,
 } from '../commands';
-import { MIDI_LEARN_FUNCTION_KEY } from '../constants/midi';
 import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
 import { baseOptions, functionOptions, extraOptions, controllerOptions, tripletLabels, fieldTitle } from '../composables/fieldChoices';
@@ -274,6 +272,12 @@ const { slotIsEmpty, importIntoSlot, reportWarnings } = useMappingImport({
 
 // A row's stored words for the lookup (plan 0002, step 4): the drop-downs and labels come from the core
 const sourceTriplet = (row: { source: TripletView }): Triplet => tripletOf(row.source);
+/** A MIDI, MCC or NRPN source on its Learn function (Appendix A). */
+const isMidiLearnSource = (row: { source: TripletView }): boolean =>
+  ([SOURCE_BASE.MIDI, SOURCE_BASE.MCC, SOURCE_BASE.NRPN] as number[]).includes(row.source.type.key) && row.source.function.key === MIDI_LEARN_FUNCTION;
+/** The MCON destination on the editor's LRN (Decision 12). */
+const isMidiLearnDestination = (row: { destination: TripletView }): boolean =>
+  row.destination.type.key === DESTINATION_BASE.MCON && row.destination.function.key === MIDI_LEARN_FUNCTION;
 const destinationTriplet = (row: { destination: TripletView }): Triplet => tripletOf(row.destination);
 /** The mapping's version: I2C extras read differently below 3.03 (Decision 16). */
 const mappingVersion = (): Version => mappingDocument.value.header;
@@ -297,10 +301,10 @@ function handleMidiLearnComplete(currentRowIndex: number): void {
     const row = mappingDocument.value.rows[i];
     
     // Check for source MIDI Learn (MIDI/CC/NRPN with Learn function)
-    const isSourceMidiLearn = [5, 6, 7].includes(row.source.type.key) && row.source.function.key === 48;
+    const isSourceMidiLearn = isMidiLearnSource(row);
     
     // Check for destination MIDI CC Learn
-    const isDestMidiLearn = row.destination.type.key === 5 && row.destination.function.key === 48;
+    const isDestMidiLearn = isMidiLearnDestination(row);
     
     if (isSourceMidiLearn || isDestMidiLearn) {
       nextLearnRowIndex = i;
@@ -902,7 +906,7 @@ const {
 
           <!-- MIDI Learn for MIDI source types when LRN function selected -->
           <MidiLearnExtra
-            v-else-if="[5, 6, 7].includes(row.source.type.key) && row.source.function.key === 48"
+            v-else-if="isMidiLearnSource(row)"
             side="source"
             :triplet="sourceTriplet(row)"
             :is-locked="isCurrentLocked"
@@ -926,14 +930,14 @@ const {
           <NrpnSourceExtra
             :model-value="row.source.extra as SourceExtra"
             @update:value="(v: number) => handleSourceExtraUpdate(row.index, v)"
-            v-else-if="row.source.type.key === MIDI_NRPN_SOURCE_TYPE_KEY"
+            v-else-if="row.source.type.key === SOURCE_BASE.NRPN"
             :is-locked="isCurrentLocked" />
 
           <!-- Variable Source Type -->
           <VariableSourceExtra
             :model-value="row.source.extra as SourceExtra"
             @update:value="(v: number) => handleSourceExtraUpdate(row.index, v)"
-            v-else-if="row.source.type.key === VAR_SOURCE_TYPE_KEY"
+            v-else-if="row.source.type.key === SOURCE_BASE.VAR"
             :is-locked="isCurrentLocked"
             :incoming-value="getVariableSourceIncomingValue(row)" />
 
@@ -994,7 +998,7 @@ const {
 
           <!-- MIDI Learn for MIDI CC destination when LRN function selected -->
           <MidiLearnExtra
-            v-else-if="row.destination.type.key === MIDI_CC_DESTINATION_TYPE_KEY && row.destination.function.key === MIDI_LEARN_FUNCTION_KEY"
+            v-else-if="isMidiLearnDestination(row)"
             side="destination"
             :triplet="destinationTriplet(row)"
             :is-locked="isCurrentLocked"
@@ -1008,7 +1012,7 @@ const {
           <MidiCcDestinationExtra
             :model-value="row.destination.extra as DestinationExtra"
             @update:value="(v: number) => handleDestExtraUpdate(row.index, v)"
-            v-else-if="row.destination.type.key === MIDI_CC_DESTINATION_TYPE_KEY && row.destination.function.key !== MIDI_LEARN_FUNCTION_KEY"
+            v-else-if="row.destination.type.key === DESTINATION_BASE.MCON && row.destination.function.key !== MIDI_LEARN_FUNCTION"
             :midi-cc-extras="controllerOptions(destinationTriplet(row), mappingVersion())"
             :is-locked="isCurrentLocked" />
 
@@ -1026,7 +1030,7 @@ const {
           <DualDestinationExtra
             :model-value="row.destination.extra as DestinationExtra"
             @update:model-value="(v) => handleDestExtraUpdate(row.index, (v as DestinationExtra).keyOrValue)"
-            v-else-if="row.destination.type.key === DUAL_DESTINATION_TYPE_KEY"
+            v-else-if="row.destination.type.key === DESTINATION_BASE.DUAL"
             :dual-extras="extraOptions('destination', destinationTriplet(row), mappingVersion())"
             :is-locked="isCurrentLocked" />
 
@@ -1067,12 +1071,12 @@ const {
           :has-copied-source="hasCopiedSource"
           :has-copied-destination="hasCopiedDestination"
           :warnings="getRowWarnings(row.index)"
-          :source-value="row.source.type.key === VAR_SOURCE_TYPE_KEY && row.source.extra.keyOrValue === 0 && row.source.function.key >= 0 && row.source.function.key < 16 ? mappingDocument.variables[row.source.function.key].value : row.source.extra.keyOrValue"
-          :destination-value="row.destination.type.key === SETVAR_DESTINATION_TYPE_KEY && row.destination.extra.keyOrValue === 0 && row.destination.function.key >= 0 && row.destination.function.key < 16 ? mappingDocument.variables[row.destination.function.key].value : row.destination.extra.keyOrValue"
-          :is-source-skip="row.source.type.key === SKIP_SOURCE_TYPE_KEY"
-          :is-destination-skip="row.destination.type.key === SKIP_DESTINATION_TYPE_KEY"
-          :source-skip-active="row.source.type.key === SKIP_SOURCE_TYPE_KEY && row.source.function.key !== EMPTY_KEY && Math.floor(row.source.function.key / 6) + 1 > 0"
-          :destination-skip-active="row.destination.type.key === SKIP_DESTINATION_TYPE_KEY && row.destination.function.key !== EMPTY_KEY && Math.floor(row.destination.function.key / 6) + 1 > 0"
+          :source-value="row.source.type.key === SOURCE_BASE.VAR && row.source.extra.keyOrValue === 0 && row.source.function.key >= 0 && row.source.function.key < 16 ? mappingDocument.variables[row.source.function.key].value : row.source.extra.keyOrValue"
+          :destination-value="row.destination.type.key === DESTINATION_BASE.SETV && row.destination.extra.keyOrValue === 0 && row.destination.function.key >= 0 && row.destination.function.key < 16 ? mappingDocument.variables[row.destination.function.key].value : row.destination.extra.keyOrValue"
+          :is-source-skip="row.source.type.key === SOURCE_BASE.SKIP"
+          :is-destination-skip="row.destination.type.key === DESTINATION_BASE.SKIP"
+          :source-skip-active="row.source.type.key === SOURCE_BASE.SKIP && row.source.function.key !== EMPTY_KEY && Math.floor(row.source.function.key / 6) + 1 > 0"
+          :destination-skip-active="row.destination.type.key === DESTINATION_BASE.SKIP && row.destination.function.key !== EMPTY_KEY && Math.floor(row.destination.function.key / 6) + 1 > 0"
           :is-locked="isCurrentLocked"
           :model-value="rowComments[row.index] || ''"
           @update:model-value="(val) => executeCommand(new SetRowCommentCommand(row.index, val, rowComments))"
