@@ -1,7 +1,6 @@
 
 import { ROW_COUNT, VARIABLE_COUNT, RESERVED_LENGTH, FILE_NAME_TEXT_LENGTH, EMPTY_KEY } from './mapLayout.js';
-const EMPTY_ABBR = "----";
-const EMPTY_DESCRIPTION = "----";
+import { EMPTY_LABEL } from './bases.js';
 
 export class MappingDocument {
     public static readonly ROW_COUNT = ROW_COUNT;
@@ -167,9 +166,9 @@ export class Source {
     private _extra: SourceExtra;
 
     constructor(type?: SourceType, func?: SourceFunction, extra?: SourceExtra) {
-        this._type = type ?? new SourceType(EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION);
-        this._function = func ?? new SourceFunction(EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION);
-        this._extra = extra ?? new SourceExtra(EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION);
+        this._type = type ?? new SourceType(EMPTY_KEY, EMPTY_LABEL, EMPTY_LABEL);
+        this._function = func ?? new SourceFunction(EMPTY_KEY, EMPTY_LABEL, EMPTY_LABEL);
+        this._extra = extra ?? new SourceExtra(EMPTY_KEY, EMPTY_LABEL, EMPTY_LABEL);
     }
 }
 
@@ -234,9 +233,9 @@ export class Destination {
     private _extra: DestinationExtra;
 
     constructor(type?: DestinationType, func?: DestinationFunction, extra?: DestinationExtra) {
-        this._type = type ?? new DestinationType(EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION);
-        this._function = func ?? new DestinationFunction(EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION);
-        this._extra = extra ?? new DestinationExtra(EMPTY_KEY, EMPTY_ABBR, EMPTY_DESCRIPTION);
+        this._type = type ?? new DestinationType(EMPTY_KEY, EMPTY_LABEL, EMPTY_LABEL);
+        this._function = func ?? new DestinationFunction(EMPTY_KEY, EMPTY_LABEL, EMPTY_LABEL);
+        this._extra = extra ?? new DestinationExtra(EMPTY_KEY, EMPTY_LABEL, EMPTY_LABEL);
     }
 }
 
