@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { defineModel, ref, computed, watch, onUnmounted } from 'vue'
+/**
+ * MIDI learn for a cell on its LRN function (plan 0002 step 5b, Decision 32): what a received
+ * message writes (the channel as the function, the extra) is the core's learnedExtra; this
+ * component listens, shows what it heard and reports the result in one 'learned' event.
+ */
+import { ref, computed, watch, onUnmounted } from 'vue'
 import { useMidi, type ParsedMidiMessage } from '../composables/useMidi'
-import { SourceExtra, DestinationExtra } from '@/core'
-import { EMPTY_ABBR, EMPTY_DESCRIPTION } from '@/core'
+import { learnedExtra, type Side, type Triplet } from '@/core'
 import {
   MIDI_INTERFACES,
   LEARN_TIMEOUT_MS,
@@ -10,19 +14,19 @@ import {
 } from '../constants/midi'
 import IconButton from './IconButton.vue'
 
-// Props to distinguish between source and destination modes
 const props = defineProps<{
-  mode: 'source' | 'destination'
-  sourceType?: number // Required when mode='source': 5=MIDI, 6=MIDI CC, 7=MIDI NRPN
+  side: Side
+  /** The cell's stored words (function LRN, the extra the learn may keep). */
+  triplet: Triplet
   isLocked?: boolean
   autoStart?: boolean // Auto-start learning when this prop becomes true
   lastLearnedMessage?: string | null // Last learned message key from parent (to prevent duplicates)
 }>()
 
-// Generic model that works with both SourceExtra and DestinationExtra
-const model = defineModel<SourceExtra | DestinationExtra>({ required: true })
-
-const emit = defineEmits(['update:modelValue', 'functionUpdate', 'updateLastMessage'])
+const emit = defineEmits<{
+  learned: [result: { function: number; extra: number }]
+  updateLastMessage: [key: string]
+}>()
 
 const { startLearning, stopLearning } = useMidi()
 
@@ -33,9 +37,10 @@ const interfaces = MIDI_INTERFACES
 // Local learning state (not shared with other instances)
 const isLocalLearning = ref<boolean>(false)
 
-// Learn state
+// What was heard, for the display
 const learnedChannel = ref<number | null>(null)
 const learnedValue = ref<number | null>(null)
+const learnedType = ref<string>('')
 const learningCountdown = ref<number>(10)
 const countdownInterval = ref<number | null>(null)
 const learnError = ref<string>('')
@@ -43,7 +48,6 @@ const learnError = ref<string>('')
 // Track if we've already auto-started (to prevent duplicate triggers)
 const hasAutoStarted = ref(false)
 
-// Computed values
 const channelWithOffset = computed(() => {
   if (learnedChannel.value === null) return null
   const iface = interfaces.find((i) => i.value === selectedInterface.value)
@@ -52,28 +56,13 @@ const channelWithOffset = computed(() => {
 
 const hasLearnedValue = computed(() => learnedChannel.value !== null && learnedValue.value !== null)
 
-// Display label for the learned value type
-const valueTypeLabel = computed(() => {
-  if (props.mode === 'source') {
-    switch (props.sourceType) {
-      case 5: return 'Note'
-      case 6: return 'CC'
-      case 7: return 'NRPN'
-      default: return 'Value'
-    }
-  } else {
-    // Destination mode: determine by value range
-    return learnedValue.value !== null && learnedValue.value <= 127 ? 'CC' : 'NRPN'
-  }
-})
+const valueTypeLabel = computed(() => ({ note: 'Note', cc: 'CC', nrpn: 'NRPN' } as Record<string, string>)[learnedType.value] ?? 'Value')
 
-// Start learning
 function handleStartLearning(): void {
   learnError.value = ''
   learningCountdown.value = LEARN_TIMEOUT_MS / 1000
   isLocalLearning.value = true
 
-  // Start countdown
   if (countdownInterval.value) clearInterval(countdownInterval.value)
   countdownInterval.value = window.setInterval(() => {
     learningCountdown.value--
@@ -84,11 +73,9 @@ function handleStartLearning(): void {
     }
   }, 1000)
 
-  // Start MIDI learning
   startLearning(handleMidiMessage)
 }
 
-// Stop learning
 function handleStopLearning(): void {
   isLocalLearning.value = false
   if (countdownInterval.value) {
@@ -98,140 +85,44 @@ function handleStopLearning(): void {
   stopLearning()
 }
 
-// Handle learned MIDI message - returns true if accepted, false if rejected
+/** Handles a received message; true when the cell took it, false to keep listening. */
 function handleMidiMessage(msg: ParsedMidiMessage): boolean {
-  // Create a unique key for this message
   const messageKey = `${msg.type}-${msg.channel}-${msg.note ?? msg.cc ?? msg.nrpn ?? 0}`
+  // Ignore the message the last learn already took (one MIDI message, several learning cells)
+  if (props.lastLearnedMessage === messageKey) return false
 
-  // Ignore if this is the same message as the last one learned globally
-  if (props.lastLearnedMessage === messageKey) {
-    return false
+  let result: { function: number; extra: number } | null
+  try {
+    result = learnedExtra(props.side, props.triplet, msg, selectedInterface.value)
+  } catch {
+    return false // a base that can't learn: nothing to take
   }
+  if (!result) return false // a message this cell doesn't learn (a note into MCC …)
 
   learnedChannel.value = msg.channel
-
-  if (props.mode === 'source') {
-    // Source mode: filter by sourceType
-    switch (props.sourceType) {
-      case 5: // MIDI (Note)
-        if (msg.type === 'note' && msg.note !== undefined) {
-          learnedValue.value = msg.note
-          emit('updateLastMessage', messageKey)
-          updateModel(msg.note)
-          return true
-        }
-        break
-      case 6: // MIDI CC
-        if (msg.type === 'cc' && msg.cc !== undefined) {
-          learnedValue.value = msg.cc
-          emit('updateLastMessage', messageKey)
-          updateModel(msg.cc)
-          return true
-        }
-        break
-      case 7: // MIDI NRPN
-        if (msg.type === 'nrpn' && msg.nrpn !== undefined) {
-          learnedValue.value = msg.nrpn
-          emit('updateLastMessage', messageKey)
-          updateModel(msg.nrpn)
-          return true
-        }
-        break
-    }
-  } else {
-    // Destination mode: handle CC and NRPN
-    if (msg.type === 'cc' && msg.cc !== undefined) {
-      learnedValue.value = msg.cc
-      emit('updateLastMessage', messageKey)
-      updateModel(msg.cc)
-      return true
-    } else if (msg.type === 'nrpn' && msg.nrpn !== undefined) {
-      learnedValue.value = msg.nrpn
-      emit('updateLastMessage', messageKey)
-      updateModel(msg.nrpn)
-      return true
-    }
-  }
-
-  // Message type doesn't match expected type for this mode
-  return false
-}
-
-// Update model with learned value
-function updateModel(value: number): void {
-  const abbr = generateAbbr(value)
-  const description = generateDescription(value)
-
-  if (props.mode === 'source') {
-    model.value = new SourceExtra(value, abbr, description)
-  } else {
-    model.value = new DestinationExtra(value, abbr, description)
-  }
-
-  // Stop learning immediately after successful capture
+  learnedValue.value = msg.note ?? msg.cc ?? msg.nrpn ?? null
+  learnedType.value = msg.type
+  emit('updateLastMessage', messageKey)
   handleStopLearning()
-
-  // Also emit function update with learned channel
-  if (channelWithOffset.value !== null) {
-    emit('functionUpdate', channelWithOffset.value)
-  }
-}
-
-function generateAbbr(value: number): string {
-  if (props.mode === 'source') {
-    switch (props.sourceType) {
-      case 5:
-        return `NOTE`
-      case 6:
-        return `#${value.toString().padStart(3, ' ')}`
-      case 7:
-        return value.toString().padStart(4, ' ')
-      default:
-        return EMPTY_ABBR
-    }
-  } else {
-    // Destination mode: CC (0-127) or NRPN (0-10127)
-    return value <= 127 ? `#${value.toString().padStart(3, ' ')}` : value.toString().padStart(5, ' ')
-  }
-}
-
-function generateDescription(value: number): string {
-  if (props.mode === 'source') {
-    switch (props.sourceType) {
-      case 5:
-        return `MIDI Note`
-      case 6:
-        return `MIDI Controller #${value}`
-      case 7:
-        return `MIDI NRPN Controller #${value}`
-      default:
-        return EMPTY_DESCRIPTION
-    }
-  } else {
-    // Destination mode
-    return value <= 127 ? `MIDI Controller #${value}` : `MIDI NRPN Controller #${value}`
-  }
+  emit('learned', result)
+  return true
 }
 
 // Auto-start learning when autoStart prop becomes true
 watch(
   () => props.autoStart,
   (shouldStart, oldValue) => {
-    // Only trigger when changing from false to true, and only once
     if (shouldStart && !oldValue && !hasAutoStarted.value && !isLocalLearning.value && !props.isLocked) {
       hasAutoStarted.value = true
-      // Small delay to ensure component is ready
       setTimeout(() => {
         handleStartLearning()
       }, 50)
     } else if (!shouldStart) {
-      // Reset flag when autoStart becomes false
       hasAutoStarted.value = false
     }
   }
 )
 
-// Cleanup on unmount
 onUnmounted(() => {
   if (countdownInterval.value) {
     clearInterval(countdownInterval.value)

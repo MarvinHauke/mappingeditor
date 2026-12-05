@@ -127,6 +127,8 @@ export interface MappingDocumentLike {
     source: MutableSource;
     destination: MutableDestination;
   }>;
+  /** The firmware version (labels of re-pointed references). */
+  header: import('@/core').Version;
 }
 
 // Options interface for the composable
@@ -638,7 +640,8 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
     // Update row references after the move
     const referenceUpdateResult = updateRowReferencesAfterMove(
       mappingDocument.value.rows as MappingRow[],
-      positionMapping
+      positionMapping,
+      mappingDocument.value.header
     );
 
     return { newIndices, referenceUpdateResult };

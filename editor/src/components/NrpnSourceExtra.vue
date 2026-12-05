@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** The NRPN source extra: the NRPN controller number 0-9999 (Appendix A). Reports the new word; the row's labels come from the lookup. */
-import { EMPTY_KEY, SourceExtra } from '@/core';
+import { SourceExtra, rangeWord, rangeNumber, rangeLimits } from '@/core';
 
 defineProps<{
   modelValue: SourceExtra
@@ -9,14 +9,16 @@ defineProps<{
 const emit = defineEmits<{ 'update:value': [value: number] }>();
 
 const LABEL_TEXT = "NRPN Controller #";
-const MAX_VALUE = 9999;
+const MAX_VALUE = rangeLimits('nrpn', 'nrpn').max;
+/** The number the stored word holds (core range rule), '' for an empty or unreadable word. */
+const shown = (word: number) => rangeNumber('nrpn', word)?.kind === 'nrpn' ? (rangeNumber('nrpn', word) as { number: number }).number : '';
 
 function numChanged(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.value === '') return;
-    const n = Math.max(0, Math.min(MAX_VALUE, Math.round(Number(input.value) || 0)));
-    input.value = String(n);
-    emit('update:value', n);
+    const word = rangeWord('nrpn', { kind: 'nrpn', number: Number(input.value) || 0 }, { clamp: true });
+    input.value = String(shown(word));
+    emit('update:value', word);
 }
 </script>
 
@@ -24,7 +26,7 @@ function numChanged(event: Event) {
     <div class="extras-container" :class="{ 'container-locked': isLocked }">
         <label class="form-label" :class="{ 'label-locked': isLocked }">{{ LABEL_TEXT }}</label>
         <input type="number" class="form-control" aria-label="NRPN controller number"
-            :value="modelValue.keyOrValue === EMPTY_KEY ? '' : modelValue.keyOrValue" @change="numChanged"
+            :value="shown(modelValue.keyOrValue)" @change="numChanged"
             :title="modelValue.description"
             :max="MAX_VALUE" :min="0" :disabled="isLocked" :class="{ 'input-locked': isLocked }" />
     </div>

@@ -1,16 +1,20 @@
 <script setup lang="ts">
 /**
  * The MIDI CC destination extra (MCON, plan 0002 step 5): a controller 0-127 from the list, or with
- * NRPN ticked an NRPN number 0-9999, stored as 128 + number (Appendix A: 128-10127). Reports the new
+ * NRPN ticked an NRPN number 0-9999, stored by the core's range rule (Appendix A: 128-10127). Reports the new
  * word; the row's labels come from the lookup.
  */
 import { ref, watch } from 'vue';
-import { EMPTY_KEY, DestinationExtra } from '@/core';
+import { EMPTY_KEY, DestinationExtra, rangeWord, rangeNumber, rangeLimits } from '@/core';
 import type { FieldOption } from '../composables/fieldChoices';
 
-/** NRPN numbers start at word 128 (Appendix A, MCON extra). */
-const NRPN_OFFSET = 128;
-const MAX_NRPN = 9999;
+/** NRPN numbers 0-9999 (stored from word 128 on; the core's MCON range rule, Decision 29). */
+const MAX_NRPN = rangeLimits('mcon', 'nrpn').max;
+/** The NRPN number a stored word holds, or null for a controller or an empty word. */
+function nrpnOf(word: number): number | null {
+    const n = rangeNumber('mcon', word);
+    return n && n.kind === 'nrpn' ? n.number : null;
+}
 
 const props = defineProps<{
   modelValue: DestinationExtra
@@ -19,13 +23,13 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ 'update:value': [value: number] }>();
 
-const isNrpnWord = (v: number) => v !== EMPTY_KEY && v >= NRPN_OFFSET;
-const showNrpn = ref<boolean>(isNrpnWord(props.modelValue.keyOrValue));
-const nrpnValue = ref<number>(isNrpnWord(props.modelValue.keyOrValue) ? props.modelValue.keyOrValue - NRPN_OFFSET : 0);
+const showNrpn = ref<boolean>(nrpnOf(props.modelValue.keyOrValue) !== null);
+const nrpnValue = ref<number>(nrpnOf(props.modelValue.keyOrValue) ?? 0);
 
 // Follow the row when it changes from outside (undo, paste)
 watch(() => props.modelValue.keyOrValue, (v) => {
-    if (isNrpnWord(v)) { showNrpn.value = true; nrpnValue.value = v - NRPN_OFFSET; }
+    const n = nrpnOf(v);
+    if (n !== null) { showNrpn.value = true; nrpnValue.value = n; }
     else showNrpn.value = false;
 });
 
@@ -34,9 +38,9 @@ function checkChanged(event: Event) {
 }
 
 function numChanged() {
-    const n = Math.max(0, Math.min(MAX_NRPN, Math.round(Number(nrpnValue.value) || 0)));
-    nrpnValue.value = n;
-    emit('update:value', n + NRPN_OFFSET);
+    const word = rangeWord('mcon', { kind: 'nrpn', number: Number(nrpnValue.value) || 0 }, { clamp: true });
+    nrpnValue.value = nrpnOf(word) ?? 0;
+    emit('update:value', word);
 }
 
 function selectChanged(event: Event) {

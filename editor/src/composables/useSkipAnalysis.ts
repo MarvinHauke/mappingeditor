@@ -1,5 +1,6 @@
 import { type Ref } from 'vue';
-import { EMPTY_KEY, SKIP_SOURCE_TYPE_KEY, SKIP_DESTINATION_TYPE_KEY } from '@/core';
+import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE } from '@/core';
+import { constantOperands } from './rowWords';
 
 // Type alias for row-like objects (works with both Row instances and plain objects)
 export type RowLike = {
@@ -18,26 +19,6 @@ export type RowLike = {
 
 interface MappingDocumentLike {
   rows: RowLike[];
-}
-
-/**
- * Helper: Check if a byte is a constant (0-25 = constants 0-4095)
- */
-function isConstant(byte: number): boolean {
-  return byte >= 0 && byte <= 25;
-}
-
-/**
- * Helper: Get constant value from byte (0-25 maps to values 0-4095)
- */
-function getConstantValue(byte: number): number {
-  // Constants 0-25 map to values: 0, 1, 2, ..., 4095
-  // Using step increments for higher values
-  const constantMap = [
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 35, 40, 45, 50,
-    100, 200, 500, 1000, 2000, 3000, 4095
-  ];
-  return constantMap[byte] ?? 0;
 }
 
 /**
@@ -61,21 +42,15 @@ function evaluateCondition(val1: number, val2: number, condition: number): boole
  * Returns: true if skip will execute, false if skip is always false, null if indeterminate.
  */
 function analyzeSkipSourceCondition(row: RowLike): boolean | null {
-  if (row.source.type.key !== SKIP_SOURCE_TYPE_KEY) {
+  if (row.source.type.key !== SOURCE_BASE.SKIP) {
     return null;
   }
 
   const extraValue = row.source.extra.keyOrValue;
-  const byte1 = (extraValue >> 8) & 0xFF;
-  const byte2 = extraValue & 0xFF;
-
-  // If not both constants, we can't determine at edit time - assume it might skip
-  if (!isConstant(byte1) || !isConstant(byte2)) {
-    return null; // Indeterminate
-  }
-
-  const val1 = getConstantValue(byte1);
-  const val2 = getConstantValue(byte2);
+  // Operands decoded by the core: only two constants (0-168) can be decided at edit time
+  const constants = constantOperands(extraValue);
+  if (!constants) return null; // Indeterminate (variables, rows, threshold, empty)
+  const [val1, val2] = constants;
 
   // Get condition from function key
   const funcKey = row.source.function.key;
@@ -92,21 +67,15 @@ function analyzeSkipSourceCondition(row: RowLike): boolean | null {
  * Now uses the same encoding as SOURCE (function = skip count + condition, extra = params).
  */
 function analyzeSkipDestCondition(row: RowLike): boolean | null {
-  if (row.destination.type.key !== SKIP_DESTINATION_TYPE_KEY) {
+  if (row.destination.type.key !== DESTINATION_BASE.SKIP) {
     return null;
   }
 
   const extraValue = row.destination.extra.keyOrValue;
-  const byte1 = (extraValue >> 8) & 0xFF;
-  const byte2 = extraValue & 0xFF;
-
-  // If not both constants, we can't determine at edit time - assume it might skip
-  if (!isConstant(byte1) || !isConstant(byte2)) {
-    return null; // Indeterminate
-  }
-
-  const val1 = getConstantValue(byte1);
-  const val2 = getConstantValue(byte2);
+  // Operands decoded by the core: only two constants (0-168) can be decided at edit time
+  const constants = constantOperands(extraValue);
+  if (!constants) return null; // Indeterminate (variables, rows, threshold, empty)
+  const [val1, val2] = constants;
 
   // Get condition from function key (same as SOURCE)
   const funcKey = row.destination.function.key;
@@ -129,7 +98,7 @@ export function useSkipAnalysis(mappingDocument: Ref<MappingDocumentLike>) {
       const prevRow = mappingDocument.value.rows[i];
 
       // Check Skip source
-      if (prevRow.source.type.key === SKIP_SOURCE_TYPE_KEY) {
+      if (prevRow.source.type.key === SOURCE_BASE.SKIP) {
         const functionKey = prevRow.source.function.key;
         if (functionKey !== EMPTY_KEY) {
           const skipCount = Math.floor(functionKey / 6) + 1;
@@ -151,7 +120,7 @@ export function useSkipAnalysis(mappingDocument: Ref<MappingDocumentLike>) {
       // Check Skip destination
       // Skip DESTINATION function encoding: skip_count (1-16) * 6 + condition (0-5)
       // Decode skip count: Math.floor(functionKey / 6) + 1 (SAME AS SOURCE)
-      if (prevRow.destination.type.key === SKIP_DESTINATION_TYPE_KEY) {
+      if (prevRow.destination.type.key === DESTINATION_BASE.SKIP) {
         const functionKey = prevRow.destination.function.key;
         if (functionKey !== EMPTY_KEY) {
           const skipCount = Math.floor(functionKey / 6) + 1;
@@ -178,7 +147,5 @@ export function useSkipAnalysis(mappingDocument: Ref<MappingDocumentLike>) {
     isRowSkipped,
     analyzeSkipSourceCondition,
     analyzeSkipDestCondition,
-    isConstant,
-    getConstantValue
   };
 }

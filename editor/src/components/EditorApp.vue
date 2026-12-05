@@ -49,6 +49,7 @@ import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
 import { baseOptions, functionOptions, extraOptions, controllerOptions, tripletLabels } from '../composables/fieldChoices';
 import { packingOf } from '../composables/packedExtras';
+import { tripletOf, type TripletView } from '../composables/rowWords';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
 // Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type for commands
@@ -282,29 +283,15 @@ const { slotIsEmpty, importIntoSlot, reportWarnings } = useMappingImport({
 });
 
 // A row's stored words for the lookup (plan 0002, step 4): the drop-downs and labels come from the core
-interface TripletView { type: { key: number }; function: { key: number }; extra: { keyOrValue: number } }
-const toTriplet = (side: TripletView): Triplet =>
-  ({ base: side.type.key, function: side.function.key, extra: side.extra.keyOrValue });
-const sourceTriplet = (row: { source: TripletView }): Triplet => toTriplet(row.source);
-const destinationTriplet = (row: { destination: TripletView }): Triplet => toTriplet(row.destination);
+const sourceTriplet = (row: { source: TripletView }): Triplet => tripletOf(row.source);
+const destinationTriplet = (row: { destination: TripletView }): Triplet => tripletOf(row.destination);
 /** The mapping's version: I2C extras read differently below 3.03 (Decision 16). */
 const mappingVersion = (): Version => mappingDocument.value.header;
 
 // Helper function for MIDI learn source function update
-function handleSourceMidiLearnFunctionUpdate(rowIndex: number, functionKey: number): void {
-  const row = mappingDocument.value.rows[rowIndex];
-  const labels = tripletLabels('source', { ...sourceTriplet(row), function: functionKey }, mappingVersion());
-  row.source.function = new SourceFunction(functionKey, labels.funcAbbr, labels.funcDesc);
-  // Reset auto-start flag and advance to next MIDI Learn row
-  midiLearnAutoStartRow.value = null;
-  handleMidiLearnComplete(rowIndex);
-}
-
-// Helper function for MIDI learn destination function update
-function handleDestMidiLearnFunctionUpdate(rowIndex: number, functionKey: number): void {
-  const row = mappingDocument.value.rows[rowIndex];
-  const labels = tripletLabels('destination', { ...destinationTriplet(row), function: functionKey }, mappingVersion());
-  row.destination.function = new DestinationFunction(functionKey, labels.funcAbbr, labels.funcDesc);
+function handleMidiLearned(side: 'source' | 'destination', rowIndex: number, result: { function: number; extra: number }): void {
+  if (side === 'source') applySourceLearn(rowIndex, result);
+  else applyDestinationLearn(rowIndex, result);
   // Reset auto-start flag and advance to next MIDI Learn row
   midiLearnAutoStartRow.value = null;
   handleMidiLearnComplete(rowIndex);
@@ -704,10 +691,12 @@ const {
   sourceFunctionSelectionChanged,
   sourceExtraSelectionChanged,
   handleSourceExtraUpdate,
+  applySourceLearn,
   destinationTypeSelectionChanged,
   destinationFunctionSelectionChanged,
   destinationExtraSelectionChanged,
   handleDestExtraUpdate,
+  applyDestinationLearn,
   downloadHtml,
   downloadMarkdown,
   downloadJson,
@@ -928,15 +917,13 @@ const {
           <!-- MIDI Learn for MIDI source types when LRN function selected -->
           <MidiLearnExtra
             v-else-if="[5, 6, 7].includes(row.source.type.key) && row.source.function.key === 48"
-            :model-value="row.source.extra as SourceExtra"
-            @update:model-value="(v) => handleSourceExtraUpdate(row.index, (v as SourceExtra).keyOrValue)"
-            mode="source"
-            :source-type="row.source.type.key"
+            side="source"
+            :triplet="sourceTriplet(row)"
             :is-locked="isCurrentLocked"
             :auto-start="midiLearnAutoStartRow === row.index"
             :last-learned-message="lastLearnedMidiMessage"
             @update-last-message="(msg: string) => lastLearnedMidiMessage = msg"
-            @function-update="(functionKey: number) => handleSourceMidiLearnFunctionUpdate(row.index, functionKey)"
+            @learned="(r) => handleMidiLearned('source', row.index, r)"
           />
 
           <!-- Packed words: CALC/SKIP operands, MIDI CC source mode + controller + value -->
@@ -1022,14 +1009,13 @@ const {
           <!-- MIDI Learn for MIDI CC destination when LRN function selected -->
           <MidiLearnExtra
             v-else-if="row.destination.type.key === MIDI_CC_DESTINATION_TYPE_KEY && row.destination.function.key === MIDI_LEARN_FUNCTION_KEY"
-            :model-value="row.destination.extra as DestinationExtra"
-            @update:model-value="(v) => handleDestExtraUpdate(row.index, (v as DestinationExtra).keyOrValue)"
-            mode="destination"
+            side="destination"
+            :triplet="destinationTriplet(row)"
             :is-locked="isCurrentLocked"
             :auto-start="midiLearnAutoStartRow === row.index"
             :last-learned-message="lastLearnedMidiMessage"
             @update-last-message="(msg: string) => lastLearnedMidiMessage = msg"
-            @function-update="(functionKey: number) => handleDestMidiLearnFunctionUpdate(row.index, functionKey)"
+            @learned="(r) => handleMidiLearned('destination', row.index, r)"
           />
 
           <!-- Midi CC Destination Type -->

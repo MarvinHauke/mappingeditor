@@ -107,7 +107,8 @@ export class MoveRowsCommand implements Command {
 
     const referenceUpdateResult = updateRowReferencesAfterMove(
       this.mappingDocument.rows,
-      positionMapping
+      positionMapping,
+      this.mappingDocument.header
     );
 
     this.lastResult = { newIndices, referenceUpdateResult };

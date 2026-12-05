@@ -78,10 +78,10 @@ function onChange(event: Event, index: number): void {
     >
       <template v-for="g in groups(part.options)" :key="g.label">
         <optgroup v-if="g.label" :label="g.label">
-          <option v-for="o in g.options" :key="o.key" :value="o.key" :title="o.title">{{ o.text }}</option>
+          <option v-for="o in g.options" :key="o.key" :value="o.key" :title="o.title" :disabled="o.disabled">{{ o.text }}</option>
         </optgroup>
         <template v-else>
-          <option v-for="o in g.options" :key="o.key" :value="o.key" :title="o.title">{{ o.text }}</option>
+          <option v-for="o in g.options" :key="o.key" :value="o.key" :title="o.title" :disabled="o.disabled">{{ o.text }}</option>
         </template>
       </template>
     </select>
