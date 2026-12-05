@@ -21,7 +21,8 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
 - **0002 v3.03 parity: in work.** Steps 1, 2, 3, 4 (c42d782) and 9 (4ae6264) done and checked. Step 5 done
   (abb9751, b0236e8). Branch review after 5 done: steps 5a/5b added (Decisions
   30–32). Step 6 done (e2fca61). 5a done (fc9f3a9). 8 done (fbd0c5f). 5b done (e341d58, 3df9832,
-  bcbe2dc). Frontier: 7a, then 7b (nerd-ui); then the final branch review. For step 4: the name field to 10 characters.
+  bcbe2dc). 7a, 7b done (0c3454a, 24b4b1c). Frontier: two core
+  leftovers (nerd-core), then the final branch review. For step 4: the name field to 10 characters.
 
 ## On hold
 
@@ -108,6 +109,10 @@ _Last updated: 2026-12-04 (plan 0002 drafted)._
   or header bytes 30–69 and no Annotations: where those go needs a grill. Own plan or 0002.
 
 ## Backlog
+
+- **Undo history across a reload.** It is saved to IndexedDB but never read back (5bd0eb4 left it
+  out: commands restored at startup would point at the empty start document). Needs a design:
+  restore after the slot's document, with commands bound to the live document.
 
 - The static analyzer's rules (read before write, definition order after a row move, destination
   conflicts) into the core, on referencesOf / operandOf, with front-door tests (from plan 0002
