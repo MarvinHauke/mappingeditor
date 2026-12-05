@@ -10,10 +10,9 @@ _Last updated: 2026-12-05 (plan 0002 built; final branch review done)._
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
-- **0002 v3.03 parity: built.** All steps done and browser-checked (plan 0002, Steps). Final branch
-  review 2026-12-05: two Decision 32 leftovers in the app to fix before a PR (nerd-ui, step 5c:
-  VAR/SETV meaning in EditorApp, the VAR range in two analyzers). Then the user's "try it yourself"
-  list and the device checks below.
+- **0002 v3.03 parity: built and closed (2026-12-05).** All steps, including 5c (80a062f) from the
+  final branch review, done and browser-checked. Waiting on the user: the device checks below and
+  a word on a PR.
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
 
@@ -95,6 +94,10 @@ _Last updated: 2026-12-05 (plan 0002 built; final branch review done)._
   or header bytes 30–69 and no Annotations: where those go needs a grill. Own plan or 0002.
 
 ## Backlog
+
+- [needs-triage] The row detail's Source value shows the source extra as a value for sources whose
+  value is only known while running (a CV input row: `65535 0xFFFF TRUE`). Like a row reference
+  (0002 step 5c), it should read "?" until the simulator (0007).
 
 - **Undo history across a reload.** It is saved to IndexedDB but never read back (5bd0eb4 left it
   out: commands restored at startup would point at the empty start document). Needs a design:
