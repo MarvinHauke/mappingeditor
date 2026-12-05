@@ -4,23 +4,23 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-05 (plan 0002 built; final branch review done)._
+_Last updated: 2026-12-05 (plan 0002 built; `dev` and `marvin` pushed to the fork)._
 
 ## In work
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
 - **0002 v3.03 parity: built and closed (2026-12-05).** All steps, including 5c (80a062f) from the
-  final branch review, done and browser-checked. Waiting on the user: the device checks below and
-  a word on a PR.
+  final branch review, done and browser-checked. Waiting on the user: the device checks below, then
+  the PR from the fork's `marvin` (pushed 2026-12-05 with `dev`; the `Marvin` branches on the fork
+  and on XOR are deleted, PRs come from `marvin` from now on).
   Browser checks: dev server pane `dev-server` runs on port 5174; load files as in
   `docs/agents/browser-checks.md` ("Load a file"); compare saves in the page, nothing downloaded.
 
 ## On hold
 
-- **Git housekeeping** (user, 2026-12-02), until the user says push: run `scripts/pr-branch.sh`,
-  push `dev` and `marvin` to the fork, then delete `Marvin` on the fork (closes XOR PR #6, accepted)
-  and on XOR. Local `main` has unpushed `1c87238`, not in `dev` or `marvin`.
+- **Local `main`** has the unpushed `1c87238` (title commit of the old XOR PR #6, closed
+  2026-12-05), not in `dev` or `marvin`. Keep or drop: the user's call.
 
 ## Small items
 
@@ -38,10 +38,6 @@ _Last updated: 2026-12-05 (plan 0002 built; final branch review done)._
 - [needs-info] NRPN source extras 1000–9999: what does the NerdSEQ show? Appendix A gives only
   `[#  (0-9999)]`; the core shows `#9999` (5 characters), test marked unconfirmed (0002 step 1).
 
-- [ready-for-agent] A changed function must keep the extra; only a changed base clears function +
-  extra (wayfinder Q19, NerdSEQ Mapping Selector §3.1). Today `sourceFunctionSelectionChanged` and
-  `destinationFunctionSelectionChanged` in `useRowEditing.ts` reset it. Was the old plan's deferred
-  "extra field reset" bug.
 - [needs-triage] Word 9 of a row is `SPECIALS` (runtime skip flags, Appendix A); the editor's
   `unused4` should say so. Settled by 0001 Decision 5 (kept as read, 0 for new rows).
 - Decided (architect, 2026-12-04): ordinary copy/paste, clear and move keep carrying words 0–5 only;
