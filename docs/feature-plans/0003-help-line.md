@@ -121,7 +121,8 @@ None: grilled through round 3, the user confirmed.
    MidiMonitor, SettingsPanel, the import dialogs, the extra components; no `title` left. Browser
    list includes a panel dragged or sized down to the window bottom: its last lines stay usable
    above the help line (open from step 2). Browser-checked 2026-12-06: no title and no silent
-   control, also in both dialogs and the History tab; the line stays on top of a dialog. A panel
+   control, also in both dialogs and the History tab; the line stays on top of a dialog. Done:
+   `75d404e` (reviewed). A panel
    at the window bottom can't happen in today's layout (the panels don't grow past their
    content): that check moves to 0005.
 6. **Who uses a variable or row** — nerd-core then nerd-ui · blocked by: 2 · `usesOf` with tests;
