@@ -72,8 +72,8 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
   <div class="lim-backdrop">
   <div class="lim-dialog" role="dialog" aria-modal="true" :aria-label="`Import ${fileName}`">
     <div class="lim-header">
-      <span class="lim-title" :title="fileName">{{ fileName }}</span>
-      <button class="lim-close" @click="$emit('close')" title="Close (ESC)">✕</button>
+      <span class="lim-title" :data-help="fileName">{{ fileName }}</span>
+      <button class="lim-close" @click="$emit('close')" data-help="Close: leaves without importing · Esc" aria-label="Close">✕</button>
     </div>
 
     <div class="lim-body">
@@ -97,11 +97,11 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
               :value="startLine"
               :min="0"
               :max="rowCount - 1"
-              @change="clampStart(+($event.target as HTMLInputElement).value)"
+              data-help="Start: the first row of the block to import · type a row number" @change="clampStart(+($event.target as HTMLInputElement).value)"
             />
             <div class="lim-num-btns">
-              <button class="lim-num-btn" @click="clampStart(startLine - 1)">▴</button>
-              <button class="lim-num-btn" @click="clampStart(startLine + 1)">▾</button>
+              <button class="lim-num-btn" data-help="First row of the block: one lower" aria-label="Start row down" @click="clampStart(startLine - 1)">▴</button>
+              <button class="lim-num-btn" data-help="First row of the block: one higher" aria-label="Start row up" @click="clampStart(startLine + 1)">▾</button>
             </div>
           </div>
           <label class="lim-range-label">to</label>
@@ -112,11 +112,11 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
               :value="endLine"
               :min="startLine"
               :max="rowCount - 1"
-              @change="clampEnd(+($event.target as HTMLInputElement).value)"
+              data-help="To: the last row of the block to import · type a row number" @change="clampEnd(+($event.target as HTMLInputElement).value)"
             />
             <div class="lim-num-btns">
-              <button class="lim-num-btn" @click="clampEnd(endLine - 1)">▴</button>
-              <button class="lim-num-btn" @click="clampEnd(endLine + 1)">▾</button>
+              <button class="lim-num-btn" data-help="Last row of the block: one lower" aria-label="End row down" @click="clampEnd(endLine - 1)">▴</button>
+              <button class="lim-num-btn" data-help="Last row of the block: one higher" aria-label="End row up" @click="clampEnd(endLine + 1)">▾</button>
             </div>
           </div>
           <span class="lim-row-count">{{ selectedRangeCount }} rows</span>
@@ -134,17 +134,17 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
               :value="targetRow"
               :min="0"
               :max="LAST_ROW"
-              @change="clampTargetRow(+($event.target as HTMLInputElement).value)"
+              data-help="Insert at: the row where the block goes in; it overwrites as many rows as it has · type a row number" @change="clampTargetRow(+($event.target as HTMLInputElement).value)"
             />
             <div class="lim-num-btns">
-              <button class="lim-num-btn" @click="clampTargetRow(targetRow - 1)">▴</button>
-              <button class="lim-num-btn" @click="clampTargetRow(targetRow + 1)">▾</button>
+              <button class="lim-num-btn" data-help="Insert row: one lower" aria-label="Insert row down" @click="clampTargetRow(targetRow - 1)">▴</button>
+              <button class="lim-num-btn" data-help="Insert row: one higher" aria-label="Insert row up" @click="clampTargetRow(targetRow + 1)">▾</button>
             </div>
           </div>
           <button
             class="lim-first-free-btn"
             @click="clampTargetRow(firstFreeRow())"
-            title="Jump to first empty row"
+            data-help="First free row: sets Insert at to the first empty row"
           >↓ First free row</button>
         </div>
       </div>
@@ -156,14 +156,14 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
 
       <!-- Annotations to take along -->
       <div class="lim-options">
-        <label class="lim-option"><input type="checkbox" v-model="importRowComments" /> Row comments</label>
-        <label class="lim-option"><input type="checkbox" v-model="importRowColors" /> Row colours</label>
-        <label v-if="wholeFile" class="lim-option"><input type="checkbox" v-model="importGlobalComment" /> Global comment</label>
+        <label class="lim-option" data-help="Row comments: brings the file's row comments along"><input type="checkbox" v-model="importRowComments" /> Row comments</label>
+        <label class="lim-option" data-help="Row colours: brings the file's row colours along"><input type="checkbox" v-model="importRowColors" /> Row colours</label>
+        <label v-if="wholeFile" class="lim-option" data-help="Global comment: brings the file's description along"><input type="checkbox" v-model="importGlobalComment" /> Global comment</label>
       </div>
 
       <div class="lim-action-row">
-        <button class="lim-import-btn" :disabled="!canImport" @click="handleImport">{{ wholeFile ? 'Import File' : 'Import Block' }}</button>
-        <button class="lim-load-btn" @click="$emit('close')">Cancel</button>
+        <button class="lim-import-btn" :data-help="wholeFile ? 'Import file: puts the whole file into the empty slot' : 'Import block: puts the chosen rows in at the insert row'" :disabled="!canImport" @click="handleImport">{{ wholeFile ? 'Import File' : 'Import Block' }}</button>
+        <button class="lim-load-btn" data-help="Cancel: leaves without importing · Esc" @click="$emit('close')">Cancel</button>
       </div>
     </div>
   </div>

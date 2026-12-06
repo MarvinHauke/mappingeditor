@@ -4,6 +4,8 @@ import { useResize } from '@/composables/useResize'
 
 const props = withDefaults(defineProps<{
   title: string
+  /** The help line text of the header (plan 0003) */
+  help?: string
   storageKey: string
   rightPosition?: string
   minimizedWidth?: string
@@ -132,7 +134,7 @@ defineExpose({ isExpanded })
     :class="{ expanded: isExpanded, minimized: !isExpanded }"
     :style="{ right: rightPosition, width: panelWidth, '--bp-right': rightPosition, '--bp-width': panelWidth }"
   >
-    <div class="panel-header" @click="toggleExpand">
+    <div class="panel-header" :data-help="help" @click="toggleExpand">
       <span class="title">{{ title }}</span>
       <slot name="header-extra" />
       <span class="toggle">{{ isExpanded ? '▼' : '▲' }}</span>
@@ -148,7 +150,7 @@ defineExpose({ isExpanded })
         v-if="resizable"
         class="resize-handle"
         @mousedown="resizeState.startResize"
-        title="Drag to resize panel"
+        data-help="Panel height: makes the panel taller or shorter · drag"
       >
         <div class="resize-indicator"></div>
       </div>

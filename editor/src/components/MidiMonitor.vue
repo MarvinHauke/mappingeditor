@@ -109,6 +109,7 @@ onMounted(async () => {
 <template>
   <BasePanel
     title="MIDI Monitor"
+    help="MIDI Monitor: the MIDI messages the editor receives · fold it with a click"
     storage-key="midi-monitor-expanded"
     :right-position="midiRight"
     minimized-width="150px"
@@ -131,7 +132,7 @@ onMounted(async () => {
             class="filter-btn"
             :class="{ active: filterByType.has('note') }"
             @click="toggleTypeFilter('note')"
-            title="Toggle Note messages"
+            data-help="Note messages: shows or hides them" aria-label="Note messages"
           >
             <span class="type-dot" style="background: #34cc99"></span>
           </button>
@@ -139,7 +140,7 @@ onMounted(async () => {
             class="filter-btn"
             :class="{ active: filterByType.has('cc') }"
             @click="toggleTypeFilter('cc')"
-            title="Toggle CC messages"
+            data-help="CC messages: shows or hides them" aria-label="CC messages"
           >
             <span class="type-dot" style="background: #F1F700"></span>
           </button>
@@ -147,7 +148,7 @@ onMounted(async () => {
             class="filter-btn"
             :class="{ active: filterByType.has('nrpn') }"
             @click="toggleTypeFilter('nrpn')"
-            title="Toggle NRPN messages"
+            data-help="NRPN messages: shows or hides them" aria-label="NRPN messages"
           >
             <span class="type-dot" style="background: #ff6b6b"></span>
           </button>
@@ -155,7 +156,7 @@ onMounted(async () => {
             class="filter-btn"
             :class="{ active: filterByType.has('pitchbend') }"
             @click="toggleTypeFilter('pitchbend')"
-            title="Toggle Pitchbend messages"
+            data-help="Pitchbend messages: shows or hides them" aria-label="Pitchbend messages"
           >
             <span class="type-dot" style="background: #4ecdc4"></span>
           </button>
@@ -163,12 +164,12 @@ onMounted(async () => {
             class="filter-btn"
             :class="{ active: filterByType.has('aftertouch') }"
             @click="toggleTypeFilter('aftertouch')"
-            title="Toggle Aftertouch messages"
+            data-help="Aftertouch messages: shows or hides them" aria-label="Aftertouch messages"
           >
             <span class="type-dot" style="background: #95e1d3"></span>
           </button>
         </div>
-        <ClearButton @click="clearHistory" title="Clear all messages" />
+        <ClearButton @click="clearHistory" data-help="Clear: empties the message list" />
       </div>
 
       <!-- Messages -->

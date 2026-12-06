@@ -569,6 +569,7 @@ function stopResize(): void {
 <template>
   <BasePanel
     title="Variables"
+    help="Variables: A to P, with their values, writers and readers · fold it with a click"
     storage-key="variable-monitor-expanded"
     :right-position="variablesRight"
     minimized-width="110px"
@@ -586,14 +587,14 @@ function stopResize(): void {
             class="toggle-btn"
             :class="{ active: valueSourceMode === 'current' }"
             @click="valueSourceMode = 'current'"
-            title="Show values from static analysis"
+            data-help="Static Analyzer: values worked out from the rows, without running the sequencer"
           >
             Static Analyzer
           </button>
           <button
             class="toggle-btn mode-disabled"
             disabled
-            title="Requires Virtual Execution Engine (Phase 2)"
+            data-help="Debugging: not available yet, needs the virtual execution engine"
           >
             Debugging
           </button>
@@ -609,7 +610,7 @@ function stopResize(): void {
             :class="{ active: valueFormat === 'decimal', disabled: displayMode !== 'values' }"
             :disabled="displayMode !== 'values'"
             @click="valueFormat = 'decimal'"
-            title="Decimal (0-4095)"
+            data-help="DEC: shows values as decimal, 0 to 4095"
           >
             DEC
           </button>
@@ -618,7 +619,7 @@ function stopResize(): void {
             :class="{ active: valueFormat === 'hex', disabled: displayMode !== 'values' }"
             :disabled="displayMode !== 'values'"
             @click="valueFormat = 'hex'"
-            title="Hexadecimal (000-FFF)"
+            data-help="HEX: shows values as hexadecimal, 000 to FFF"
           >
             HEX
           </button>
@@ -627,7 +628,7 @@ function stopResize(): void {
             :class="{ active: valueFormat === 'binary', disabled: displayMode !== 'values' }"
             :disabled="displayMode !== 'values'"
             @click="valueFormat = 'binary'"
-            title="Binary (12-bit)"
+            data-help="BIN: shows values as 12 bits"
           >
             BIN
           </button>
@@ -636,7 +637,7 @@ function stopResize(): void {
             :class="{ active: valueFormat === 'boolean', disabled: displayMode !== 'values' }"
             :disabled="displayMode !== 'values'"
             @click="valueFormat = 'boolean'"
-            title="Boolean (0 or 1)"
+            data-help="BOOL: shows values as 0 or 1"
           >
             BOOL
           </button>
@@ -651,7 +652,7 @@ function stopResize(): void {
             class="toggle-btn"
             :class="{ active: displayMode === 'values' }"
             @click="displayMode = 'values'"
-            title="Show variable values"
+            data-help="Values: shows what each variable holds"
           >
             Values
           </button>
@@ -659,7 +660,7 @@ function stopResize(): void {
             class="toggle-btn"
             :class="{ active: displayMode === 'writers' }"
             @click="displayMode = 'writers'"
-            title="Show rows that write to variables"
+            data-help="Writers: shows the rows that write each variable"
           >
             Writers
           </button>
@@ -667,7 +668,7 @@ function stopResize(): void {
             class="toggle-btn"
             :class="{ active: displayMode === 'readers' }"
             @click="displayMode = 'readers'"
-            title="Show rows that read from variables"
+            data-help="Readers: shows the rows that read each variable"
           >
             Readers
           </button>
@@ -680,7 +681,7 @@ function stopResize(): void {
           class="analyze-btn"
           :class="{ 'has-errors': (errorCount ?? 0) > 0, 'has-warnings': (warningCount ?? 0) > 0 && (errorCount ?? 0) === 0 }"
           @click="$emit('analyze')"
-          title="Run static analysis"
+          data-help="Analyze: checks the mapping for unused variables, reads before writes and conflicts"
         >
           Analyze
           <span
@@ -700,6 +701,7 @@ function stopResize(): void {
           v-for="(variable, idx) in leftColumn"
           :key="leftLabels[idx]"
           class="variable-item"
+          :data-help="`Variable ${leftLabels[idx]}: its value, writers or readers, by the buttons above`"
           :class="{
             'variable-unused': !variableUsage[useSingleColumn ? idx : idx]?.isUsed,
             'variable-read': variableUsage[useSingleColumn ? idx : idx]?.isRead,
@@ -707,7 +709,7 @@ function stopResize(): void {
           }"
         >
           <span class="variable-label">{{ leftLabels[idx] }}:</span>
-          <span class="variable-value" :title="getValueHint(getDisplayContent(idx))">
+          <span class="variable-value" :data-help="getValueHint(getDisplayContent(idx))">
             <template v-if="(displayMode === 'writers' || displayMode === 'readers') && getVarRowIndices(idx).length > 0">
               <RowRefBadge
                 v-for="rowIdx in getVarRowIndices(idx)"
@@ -727,6 +729,7 @@ function stopResize(): void {
           v-for="(variable, idx) in rightColumn"
           :key="rightLabels[idx]"
           class="variable-item"
+          :data-help="`Variable ${rightLabels[idx]}: its value, writers or readers, by the buttons above`"
           :class="{
             'variable-unused': !variableUsage[8 + idx]?.isUsed,
             'variable-read': variableUsage[8 + idx]?.isRead,
@@ -734,7 +737,7 @@ function stopResize(): void {
           }"
         >
           <span class="variable-label">{{ rightLabels[idx] }}:</span>
-          <span class="variable-value" :title="getValueHint(getDisplayContent(8 + idx))">
+          <span class="variable-value" :data-help="getValueHint(getDisplayContent(8 + idx))">
             <template v-if="(displayMode === 'writers' || displayMode === 'readers') && getVarRowIndices(8 + idx).length > 0">
               <RowRefBadge
                 v-for="rowIdx in getVarRowIndices(8 + idx)"
@@ -756,7 +759,7 @@ function stopResize(): void {
       v-if="rows && rows.length > 0"
       class="resize-handle variables-resize-handle"
       @mousedown="startVariablesResize"
-      title="Drag to resize variables section"
+      data-help="Variables height: makes the variables taller or shorter · drag"
     >
       <div class="resize-indicator"></div>
     </div>
@@ -774,7 +777,7 @@ function stopResize(): void {
             class="rows-toggle-btn"
             :class="{ active: rowsDisplayMode === 'values' }"
             @click.stop="rowsDisplayMode = 'values'"
-            title="Show row destination values"
+            data-help="Values: shows what each row sends to its destination"
           >
             Values
           </button>
@@ -782,7 +785,7 @@ function stopResize(): void {
             class="rows-toggle-btn"
             :class="{ active: rowsDisplayMode === 'readers' }"
             @click.stop="rowsDisplayMode = 'readers'"
-            title="Show rows that reference each row"
+            data-help="Readers: shows the rows that read each row"
           >
             Readers
           </button>
@@ -795,14 +798,15 @@ function stopResize(): void {
           v-for="(row, idx) in rows"
           :key="idx"
           class="row-item"
+          :data-help="`Row ${formatRowIndex(idx)}: its destination and the value it sends`"
         >
-          <span class="row-index row-index-clickable" @click.stop="handleRowNavigate(idx)" title="Click to scroll to row">{{ formatRowIndex(idx) }}:</span>
+          <span class="row-index row-index-clickable" @click.stop="handleRowNavigate(idx)" data-help="Row: scrolls the table to it">{{ formatRowIndex(idx) }}:</span>
           <span class="row-destination">{{ formatRowDestination(row) }}</span>
           <span class="row-value" :class="{
             'value-unknown': getRowDisplayContent(row, idx) === '?' || getRowDisplayContent(row, idx) === 'NaN',
             'value-error': getRowDisplayContent(row, idx) === 'Err',
             'value-overflow': getRowDisplayContent(row, idx) === 'OVF'
-          }" :title="getValueHint(getRowDisplayContent(row, idx))">
+          }" :data-help="getValueHint(getRowDisplayContent(row, idx))">
             <template v-if="rowsDisplayMode === 'readers' && getRowReaderIndices(idx).length > 0">
               <RowRefBadge
                 v-for="rowIdx in getRowReaderIndices(idx)"
@@ -823,7 +827,7 @@ function stopResize(): void {
       v-if="rows && rows.length > 0 && rowsSubsectionExpanded"
       class="resize-handle"
       @mousedown="startResize"
-      title="Drag to resize rows section"
+      data-help="Rows height: makes the rows list taller or shorter · drag"
     >
       <div class="resize-indicator"></div>
     </div>

@@ -40,7 +40,7 @@ export interface PackedState {
 
 const EMPTY_PART: PartOption = option(EMPTY_KEY, '----', '----');
 /** An empty operand word shows "----" but a half can't be set empty (Decision 31): clear by function, base or row. */
-const EMPTY_OPERAND: PartOption = { ...EMPTY_PART, disabled: true, title: 'Empty: pick an operand; clear the word by changing the function or base' };
+const EMPTY_OPERAND: PartOption = { ...EMPTY_PART, disabled: true };
 const hex2 = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
 
 /** The packing of the row's extra, or null when the extra isn't a packed word. */
@@ -57,7 +57,7 @@ function operandOptions(part: Choices, decimalRows: boolean): PartOption[] {
   return part.entries.map((e) => {
     // The row number in the long name follows the user's row-index setting; the label stays the device's hex
     const longName = decimalRows && e.reference?.kind === 'row' ? 'row ' + e.reference.index : e.longName;
-    return { ...option(e.value, e.label, longName, e.help), group: operandOf(e.value).groupName };
+    return { ...option(e.value, e.label, longName), group: operandOf(e.value).groupName };
   });
 }
 
@@ -72,10 +72,10 @@ function cached(key: string, build: () => PartOption[]): PartOption[] {
 }
 
 /** The row's value added when the list lacks it (operand FF), labelled as the device reads it. */
-function withValue(options: PartOption[], value: number, label: string, longName: string, note?: string, group = 'As read'): PartOption[] {
+function withValue(options: PartOption[], value: number, label: string, longName: string, group = 'As read'): PartOption[] {
   if (value === EMPTY_KEY || options.some((o) => o.key === value)) return options;
   const extra = option(value, label, longName);
-  return [...options, { ...extra, title: note ? extra.title + ' (' + note + ')' : extra.title, group }];
+  return [...options, { ...extra, group }];
 }
 
 // ---------------------------------------------------------------- state
@@ -105,7 +105,7 @@ export function packedState(side: Side, triplet: Triplet, version: Version, deci
         const p = meaning.parts?.[i];
         const longName = p ? p.longName.replace(/^Operand [AB]: /, '') : 'code ' + raw[i];
         const group = raw[i] <= 255 ? operandOf(raw[i]).groupName : undefined;
-        return { name, value: raw[i], shown: true, options: withValue(base, raw[i], p?.label ?? hex2(raw[i]), longName, note, group) };
+        return { name, value: raw[i], shown: true, options: withValue(base, raw[i], p?.label ?? hex2(raw[i]), longName, group) };
       }),
     };
   }
@@ -138,7 +138,7 @@ export function packedState(side: Side, triplet: Triplet, version: Version, deci
   const mode = cached('mcc-mode', () => {
     const c = choicesFor(side, 'extra', { base: triplet.base, function: triplet.function });
     const modes = c.kind === 'packed' && c.parts[0].kind === 'list' ? c.parts[0].entries : [];
-    return [EMPTY_PART, ...modes.map((e) => option(e.value, e.label, e.longName, e.help))];
+    return [EMPTY_PART, ...modes.map((e) => option(e.value, e.label, e.longName))];
   });
   const controller = cached('mcc-controller', () => [EMPTY_PART, ...byteOptions((n) => 'Controller ' + n, String)]);
   const value = cached('mcc-value', () => [EMPTY_PART, ...byteOptions((n) => 'Value ' + n, String)]);

@@ -141,7 +141,7 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
     <div class="plm-dialog" role="dialog" aria-modal="true" aria-label="Preset Library">
       <div class="plm-header">
         <span class="plm-title">Preset Library</span>
-        <button class="plm-close" @click="$emit('close')" title="Close">✕</button>
+        <button class="plm-close" @click="$emit('close')" data-help="Close: leaves the library without importing · Esc" aria-label="Close">✕</button>
       </div>
 
       <div class="plm-body">
@@ -151,11 +151,13 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
             type="text"
             class="filter-input"
             v-model="filterText"
+            data-help="Search: narrows the preset list · type part of a name"
             placeholder="Search…"
           />
           <select
             class="filter-cat"
             v-model="filterCategory"
+            data-help="Category: narrows the preset list to one kind of mapping"
           >
             <option value="">All categories</option>
             <option v-for="cat in availableCategories" :key="cat" :value="cat">{{ cat }}</option>
@@ -167,6 +169,7 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
           <label class="control-label">Preset</label>
           <select
             class="preset-select"
+            data-help="Preset: the NerdSEQ mapping to import from · pick one"
             :value="selectedPresetId"
             :disabled="isLoading"
             @change="onPresetChange(($event.target as HTMLSelectElement).value || null)"
@@ -205,11 +208,11 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
                   :value="startLine"
                   :min="0"
                   :max="presetRowCount - 1"
-                  @change="clampStart(+($event.target as HTMLInputElement).value)"
+                  data-help="Start: the first row of the block to import · type a row number" @change="clampStart(+($event.target as HTMLInputElement).value)"
                 />
                 <div class="num-btns">
-                  <button class="num-btn" @click="clampStart(startLine - 1)">▴</button>
-                  <button class="num-btn" @click="clampStart(startLine + 1)">▾</button>
+                  <button class="num-btn" data-help="First row of the block: one lower" aria-label="Start row down" @click="clampStart(startLine - 1)">▴</button>
+                  <button class="num-btn" data-help="First row of the block: one higher" aria-label="Start row up" @click="clampStart(startLine + 1)">▾</button>
                 </div>
               </div>
               <label class="range-label">to</label>
@@ -220,11 +223,11 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
                   :value="endLine"
                   :min="startLine"
                   :max="presetRowCount - 1"
-                  @change="clampEnd(+($event.target as HTMLInputElement).value)"
+                  data-help="To: the last row of the block to import · type a row number" @change="clampEnd(+($event.target as HTMLInputElement).value)"
                 />
                 <div class="num-btns">
-                  <button class="num-btn" @click="clampEnd(endLine - 1)">▴</button>
-                  <button class="num-btn" @click="clampEnd(endLine + 1)">▾</button>
+                  <button class="num-btn" data-help="Last row of the block: one lower" aria-label="End row down" @click="clampEnd(endLine - 1)">▴</button>
+                  <button class="num-btn" data-help="Last row of the block: one higher" aria-label="End row up" @click="clampEnd(endLine + 1)">▾</button>
                 </div>
               </div>
               <span class="row-meta">{{ selectedRangeCount }} rows</span>
@@ -242,14 +245,14 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
                   :value="targetRow"
                   :min="0"
                   :max="LAST_ROW"
-                  @change="clampTargetRow(+($event.target as HTMLInputElement).value)"
+                  data-help="Insert at: the row where the block goes in; it overwrites as many rows as it has · type a row number" @change="clampTargetRow(+($event.target as HTMLInputElement).value)"
                 />
                 <div class="num-btns">
-                  <button class="num-btn" @click="clampTargetRow(targetRow - 1)">▴</button>
-                  <button class="num-btn" @click="clampTargetRow(targetRow + 1)">▾</button>
+                  <button class="num-btn" data-help="Insert row: one lower" aria-label="Insert row down" @click="clampTargetRow(targetRow - 1)">▴</button>
+                  <button class="num-btn" data-help="Insert row: one higher" aria-label="Insert row up" @click="clampTargetRow(targetRow + 1)">▾</button>
                 </div>
               </div>
-              <button class="plm-first-free-btn" @click="clampTargetRow(firstFreeRow())" title="Jump to first empty row">↓ First free row</button>
+              <button class="plm-first-free-btn" @click="clampTargetRow(firstFreeRow())" data-help="First free row: sets Insert at to the first empty row">↓ First free row</button>
             </div>
           </div>
           <div v-if="selectedRangeCount > 0" class="overwrite-info">
@@ -263,7 +266,7 @@ watch(preview, (p) => emit('preview-change', p), { immediate: true });
             class="import-btn"
             :disabled="!canImport"
             @click="handleImport"
-            :title="wholeFile ? 'Import the whole preset into the empty slot' : 'Import the selected row range into the current mapping'"
+            :data-help="wholeFile ? 'Import file: puts the whole preset into the empty slot' : 'Import block: puts the chosen rows in at the insert row'"
           >
             {{ wholeFile ? 'Import File' : 'Import Block' }}
           </button>

@@ -301,6 +301,7 @@ const displayedUndoHistoryReversed = computed(() => {
 <template>
   <BasePanel
     :title="panelTitle"
+    help="Log: what the editor noticed and did, with the undo history · fold it with a click"
     storage-key="warning-log-expanded"
     :right-position="logRight"
     minimized-width="140px"
@@ -324,6 +325,7 @@ const displayedUndoHistoryReversed = computed(() => {
         <button
           class="view-tab"
           :class="{ active: activeView === 'log' }"
+          data-help="Log: shows what the editor noticed and did"
           @click="activeView = 'log'"
         >
           Log
@@ -331,6 +333,7 @@ const displayedUndoHistoryReversed = computed(() => {
         <button
           class="view-tab"
           :class="{ active: activeView === 'history' }"
+          data-help="History: the undo and redo steps of this slot"
           @click="activeView = 'history'"
         >
           History
@@ -347,7 +350,7 @@ const displayedUndoHistoryReversed = computed(() => {
               class="filter-btn"
               :class="{ active: filterByType.has('info') }"
               @click="toggleTypeFilter('info')"
-              title="Toggle info entries"
+              data-help="Info entries: shows or hides them" aria-label="Info entries"
             >
               <span class="type-dot" style="background: #34cc99"></span>
             </button>
@@ -355,7 +358,7 @@ const displayedUndoHistoryReversed = computed(() => {
               class="filter-btn"
               :class="{ active: filterByType.has('warning') }"
               @click="toggleTypeFilter('warning')"
-              title="Toggle warning entries"
+              data-help="Warning entries: shows or hides them" aria-label="Warning entries"
             >
               <span class="type-dot" style="background: #ffc107"></span>
             </button>
@@ -363,7 +366,7 @@ const displayedUndoHistoryReversed = computed(() => {
               class="filter-btn"
               :class="{ active: filterByType.has('error') }"
               @click="toggleTypeFilter('error')"
-              title="Toggle error entries"
+              data-help="Error entries: shows or hides them" aria-label="Error entries"
             >
               <span class="type-dot" style="background: #dc3545"></span>
             </button>
@@ -373,7 +376,7 @@ const displayedUndoHistoryReversed = computed(() => {
               class="filter-btn source-btn"
               :class="{ active: filterBySource.has('analyzer') }"
               @click="toggleSourceFilter('analyzer')"
-              title="Toggle analyzer entries"
+              data-help="A, analyzer: shows or hides what the static analysis found"
             >
               A
             </button>
@@ -381,7 +384,7 @@ const displayedUndoHistoryReversed = computed(() => {
               class="filter-btn source-btn"
               :class="{ active: filterBySource.has('reference') }"
               @click="toggleSourceFilter('reference')"
-              title="Toggle reference entries"
+              data-help="R, reference: shows or hides row reference changes"
             >
               R
             </button>
@@ -389,7 +392,7 @@ const displayedUndoHistoryReversed = computed(() => {
               class="filter-btn source-btn"
               :class="{ active: filterBySource.has('system') }"
               @click="toggleSourceFilter('system')"
-              title="Toggle system entries"
+              data-help="S, system: shows or hides file and system messages"
             >
               S
             </button>
@@ -397,7 +400,7 @@ const displayedUndoHistoryReversed = computed(() => {
               class="filter-btn source-btn command-filter-btn"
               :class="{ active: filterBySource.has('command') }"
               @click="toggleSourceFilter('command')"
-              title="Toggle command entries"
+              data-help="C, command: shows or hides your edits"
             >
               C
             </button>
@@ -405,7 +408,7 @@ const displayedUndoHistoryReversed = computed(() => {
               class="filter-btn source-btn noticed-filter-btn"
               :class="{ active: showNoticed }"
               @click="toggleNoticedFilter"
-              title="Toggle noticed entries"
+              data-help="N, noticed: shows or hides warnings you acknowledged"
             >
               N
             </button>
@@ -414,11 +417,11 @@ const displayedUndoHistoryReversed = computed(() => {
             class="download-btn"
             style="margin-left: auto"
             @click="downloadLog"
-            title="Download log + undo/redo history as text file"
+            data-help="Download: saves the log and the undo history as a text file" aria-label="Download the log"
           >
             &#8595;
           </button>
-          <ClearButton @click="clearLog" title="Clear all entries" :disabled="entryCount === 0" />
+          <ClearButton @click="clearLog" data-help="Clear: empties the log" :disabled="entryCount === 0" />
         </div>
 
         <!-- Entries list -->
@@ -432,12 +435,13 @@ const displayedUndoHistoryReversed = computed(() => {
             v-for="entry in filteredEntries"
             :key="entry.id"
             class="log-entry"
+            :data-help="entry.message"
             :class="{ expanded: isExpanded(entry), noticed: entry.noticed }"
             @click="toggleExpanded(entry)"
           >
             <div class="entry-header">
               <span class="type-indicator" :style="{ background: getTypeColor(entry.type) }"></span>
-              <span v-if="entry.noticed" class="noticed-icon" title="Noticed — click to un-notice">&#10003;</span>
+              <span v-if="entry.noticed" class="noticed-icon" data-help="Noticed: this warning is hidden in its row · click shows it again">&#10003;</span>
               <span
                 v-if="entry.children && entry.children.length"
                 class="expand-arrow"
@@ -487,7 +491,7 @@ const displayedUndoHistoryReversed = computed(() => {
           <button
             class="history-btn undo-btn"
             :disabled="!canUndo"
-            :title="undoDescription ? `Undo [Slot ${activeSlot === 'A' ? '1' : '2'}]: ${undoDescription} (Ctrl/⌘+Z)` : `Nothing to undo (Ctrl/⌘+Z)`"
+            :data-help="undoDescription ? `Undo: takes back ${undoDescription} in slot ${activeSlot === 'A' ? '1' : '2'} · Ctrl/⌘+Z` : 'Undo: nothing to take back · Ctrl/⌘+Z'"
             @click="emit('undo')"
           >
             ↶ Undo
@@ -495,7 +499,7 @@ const displayedUndoHistoryReversed = computed(() => {
           <button
             class="history-btn redo-btn"
             :disabled="!canRedo"
-            :title="redoDescription ? `Redo [Slot ${activeSlot === 'A' ? '1' : '2'}]: ${redoDescription} (Ctrl/⌘+Y)` : `Nothing to redo (Ctrl/⌘+Y)`"
+            :data-help="redoDescription ? `Redo: does ${redoDescription} again in slot ${activeSlot === 'A' ? '1' : '2'} · Ctrl/⌘+Y` : 'Redo: nothing to do again · Ctrl/⌘+Y'"
             @click="emit('redo')"
           >
             ↷ Redo
@@ -507,9 +511,9 @@ const displayedUndoHistoryReversed = computed(() => {
               class="filter-btn source-btn history-show-hidden-btn"
               :class="{ active: showHidden }"
               @click="showHidden = !showHidden"
-              title="Show hidden history entries"
+              data-help="H, hidden: shows the history entries you hid"
             >H</button>
-            <ClearButton @click="hiddenBeforeCount = undoHistory.length; showHidden = false" title="Hide history entries (undo/redo still works)" :disabled="hiddenBeforeCount >= undoHistory.length && redoHistory.length === 0" />
+            <ClearButton @click="hiddenBeforeCount = undoHistory.length; showHidden = false" data-help="Clear: hides the history entries here; undo and redo still work" :disabled="hiddenBeforeCount >= undoHistory.length && redoHistory.length === 0" />
           </div>
         </div>
 
@@ -528,6 +532,7 @@ const displayedUndoHistoryReversed = computed(() => {
             v-for="entry in displayedUndoHistoryReversed"
             :key="'u-' + entry.stackNum"
             class="history-entry"
+            :data-help="entry.item.description"
             :class="{ 'was-hidden': entry.wasHidden }"
           >
             <span class="history-index">{{ entry.stackNum }}</span>
@@ -554,6 +559,7 @@ const displayedUndoHistoryReversed = computed(() => {
             v-for="(item, idx) in redoHistory"
             :key="'r-' + idx"
             class="history-entry redo-entry"
+            :data-help="item.description"
           >
             <span class="history-index">{{ idx + 1 }}</span>
             <span class="history-time">{{ formatTimestamp(item.timestamp) }}</span>

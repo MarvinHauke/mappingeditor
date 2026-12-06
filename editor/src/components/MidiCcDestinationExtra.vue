@@ -50,21 +50,21 @@ function selectChanged(event: Event) {
 
 <template>
     <div class="extras-container" :class="{ 'container-locked': isLocked }">
-        <div class="first" :class="{ 'input-disabled': !showNrpn, 'section-locked': isLocked }" :title="modelValue.abbr">
+        <div class="first" :class="{ 'input-disabled': !showNrpn, 'section-locked': isLocked }" data-help="NRPN: sends an NRPN number instead of a controller · tick it">
             <label>NRPN:</label>
             <div>
                 <input type="checkbox" class="form-check-input" :checked="showNrpn" @change="checkChanged" :disabled="isLocked" aria-label="NRPN" />
             </div>
         </div>
         <div class="second" :class="{ 'section-locked': isLocked }">
-            <select v-if="!showNrpn" :value="modelValue.keyOrValue" :title="modelValue.description" class="form-select border-dark pt-1" @change="selectChanged"
+            <select v-if="!showNrpn" :value="modelValue.keyOrValue" class="form-select border-dark pt-1" @change="selectChanged"
                 :class="{ 'select-empty': modelValue.keyOrValue === EMPTY_KEY, 'select-locked': isLocked }"
                 :disabled="isLocked">
-                <option v-for="extra in props.midiCcExtras" :key="extra.key" :value="extra.key" :title="extra.title">
+                <option v-for="extra in props.midiCcExtras" :key="extra.key" :value="extra.key">
                     {{ extra.text }}</option>
             </select>
             <input v-else type="number" class="form-control" v-model.number="nrpnValue"
-                @change="numChanged()" :max="MAX_NRPN" :min="0" :title="modelValue.description" :disabled="isLocked" :class="{ 'input-locked': isLocked }" />
+                @change="numChanged()" :max="MAX_NRPN" :min="0" data-help="NRPN number: the controller sent, 0 to 9999 · type a number" :disabled="isLocked" :class="{ 'input-locked': isLocked }" />
         </div>
     </div>
 </template>

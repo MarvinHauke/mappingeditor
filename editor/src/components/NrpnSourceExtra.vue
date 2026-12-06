@@ -27,7 +27,7 @@ function numChanged(event: Event) {
         <label class="form-label" :class="{ 'label-locked': isLocked }">{{ LABEL_TEXT }}</label>
         <input type="number" class="form-control" aria-label="NRPN controller number"
             :value="shown(modelValue.keyOrValue)" @change="numChanged"
-            :title="modelValue.description"
+            data-help="NRPN number: the controller the source listens for, 0 to 9999 · type a number"
             :max="MAX_VALUE" :min="0" :disabled="isLocked" :class="{ 'input-locked': isLocked }" />
     </div>
 </template>

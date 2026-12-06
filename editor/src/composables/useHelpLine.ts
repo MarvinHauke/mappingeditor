@@ -24,7 +24,7 @@ export function useHelpLine() {
 
   function refresh(): void {
     const el = current();
-    text.value = el?.getAttribute('data-help') ?? null;
+    text.value = el?.getAttribute('data-help') || null; // an empty text shows the idle line
     if (el !== observed) {
       serial.value++;
       observer?.disconnect();

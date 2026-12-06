@@ -97,7 +97,7 @@ watch(() => model.value?.keyOrValue, (newKey) => {
 
 <template>
     <div class="extras-container" :class="{ 'container-locked': isLocked }">
-        <div class="first" :class="{ 'input-disabled': !disableNum, 'section-locked': isLocked }" :title="modelValue.abbr">
+        <div class="first" :class="{ 'input-disabled': !disableNum, 'section-locked': isLocked }" data-help="From Row/Var: takes the value from a variable or a row instead of a start value · tick it">
             <label for="varCheck">From Row/Var:</label>
             <div>
                 <input type="checkbox" class="form-check-input" id="varCheck" ref="varCheck" @change="checkChanged" :disabled="isLocked" />
@@ -105,7 +105,7 @@ watch(() => model.value?.keyOrValue, (newKey) => {
         </div>
         <div class="second" :class="{ 'input-disabled': disableNum, 'section-locked': isLocked }">
             <!-- Editable fader mode -->
-            <div v-if="!disableNum" class="fader-container">
+            <div v-if="!disableNum" class="fader-container" data-help="Start value: what the variable holds when the mapping starts, 0 to 4095 · drag, or type a number">
                 <div class="fader-fill" :style="{ width: toPercent(varValue) + '%' }">
                     <div class="fader-handle"></div>
                 </div>
@@ -141,7 +141,7 @@ watch(() => model.value?.keyOrValue, (newKey) => {
                 <div class="fader-fill" :style="{ width: toPercent(incomingNumber) + '%' }">
                     <div class="fader-handle"></div>
                 </div>
-                <div class="fader-display" :title="incomingValue?.kind === 'unknown' ? incomingValue.title : undefined">
+                <div class="fader-display" :data-help="incomingValue?.kind === 'unknown' ? incomingValue.title : 'Incoming value: what the chosen variable or row holds now'">
                     {{ incomingValue?.kind === 'unknown' ? incomingValue.label : incomingNumber }}</div>
             </div>
         </div>

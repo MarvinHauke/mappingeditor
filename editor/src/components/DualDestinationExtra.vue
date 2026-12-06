@@ -30,10 +30,10 @@ const keyOrValue = computed({
 </script>
 
 <template>
-  <select v-model.number="keyOrValue" :title="props.modelValue.description" class="form-select border-dark pt-1"
+  <select v-model.number="keyOrValue" class="form-select border-dark pt-1"
     :class="{ 'select-empty': props.modelValue.keyOrValue === EMPTY_KEY, 'select-locked': isLocked }"
     :disabled="isLocked">
-    <option v-for="extra in props.dualExtras" :key="extra.key" :value="extra.key" :title="extra.title">
+    <option v-for="extra in props.dualExtras" :key="extra.key" :value="extra.key">
       {{ extra.text }}
     </option>
   </select>

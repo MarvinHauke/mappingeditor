@@ -71,6 +71,7 @@ function getPasteAutoAdvanceLabel(): string {
 <template>
   <BasePanel
     title="Settings"
+    help="Settings: row numbers, auto-advance, which panels show, file info · fold it with a click"
     storage-key="settings-panel-expanded"
     right-position="10px"
     minimized-width="100px"
@@ -86,7 +87,7 @@ function getPasteAutoAdvanceLabel(): string {
             class="toggle-btn"
             :class="{ active: displayRowIndexAsHex }"
             @click="toggleHexDisplay"
-            :title="displayRowIndexAsHex ? 'Switch to decimal (0-69)' : 'Switch to hexadecimal (00-45)'"
+            :data-help="displayRowIndexAsHex ? 'Row numbers: shown as hexadecimal, 00 to 45 · click for decimal' : 'Row numbers: shown as decimal, 0 to 69 · click for hexadecimal'"
           >
             {{ displayRowIndexAsHex ? 'HEX' : 'DEC' }}
           </button>
@@ -95,7 +96,7 @@ function getPasteAutoAdvanceLabel(): string {
 
       <CollapsibleSection label="Auto-Advance" storage-key="settings-auto-advance-expanded">
         <div class="setting-item">
-          <label class="checkbox-label">
+          <label class="checkbox-label" data-help="MIDI Learn auto-advance: after a learn, starts the next MIDI Learn row">
             <input
               type="checkbox"
               :checked="midiLearnAutoAdvance"
@@ -110,7 +111,7 @@ function getPasteAutoAdvanceLabel(): string {
             class="toggle-btn"
             :class="{ active: pasteAutoAdvance !== 'disabled' }"
             @click="togglePasteAutoAdvance"
-            :title="pasteAutoAdvance === 'disabled' ? 'Disabled' : pasteAutoAdvance === 'rows-only' ? 'Only for whole rows' : 'For all pastes (rows, source, destination)'"
+            :data-help="pasteAutoAdvance === 'disabled' ? 'Paste auto-advance: off, the selection stays where it is' : pasteAutoAdvance === 'rows-only' ? 'Paste auto-advance: moves to the next row after pasting whole rows' : 'Paste auto-advance: moves to the next row after every paste, rows, sources and destinations'"
           >
             {{ getPasteAutoAdvanceLabel() }}
           </button>
@@ -119,25 +120,25 @@ function getPasteAutoAdvanceLabel(): string {
 
       <CollapsibleSection label="Panels" storage-key="settings-panels-expanded">
         <div class="setting-item">
-          <label class="checkbox-label">
+          <label class="checkbox-label" data-help="Selection Toolbar: shows or hides the panel for slots, files and row actions">
             <input type="checkbox" :checked="showSelectionToolbar" @change="toggleSelectionToolbar" />
             <span>Selection Toolbar</span>
           </label>
         </div>
         <div class="setting-item">
-          <label class="checkbox-label">
+          <label class="checkbox-label" data-help="MIDI Monitor: shows or hides the panel of incoming MIDI messages">
             <input type="checkbox" :checked="showMidiMonitor" @change="toggleMidiMonitor" />
             <span>MIDI Monitor</span>
           </label>
         </div>
         <div class="setting-item">
-          <label class="checkbox-label">
+          <label class="checkbox-label" data-help="Variable Monitor: shows or hides the panel of variables A to P">
             <input type="checkbox" :checked="showVariableMonitor" @change="toggleVariableMonitor" />
             <span>Variable Monitor</span>
           </label>
         </div>
         <div class="setting-item">
-          <label class="checkbox-label">
+          <label class="checkbox-label" data-help="Log Monitor: shows or hides the panel of log and undo history">
             <input type="checkbox" :checked="showLogMonitor" @change="toggleLogMonitor" />
             <span>Log Monitor</span>
           </label>
@@ -145,11 +146,11 @@ function getPasteAutoAdvanceLabel(): string {
       </CollapsibleSection>
 
       <CollapsibleSection label="Info" storage-key="settings-info-expanded">
-        <div class="info-item">
+        <div class="info-item" data-help="Header: the header text of the loaded mapping file">
           <span class="info-label">Header:</span>
           <span class="info-value">{{ headerText }}</span>
         </div>
-        <div class="info-item">
+        <div class="info-item" data-help="Firmware: the NerdSEQ version the mapping file is written for">
           <span class="info-label">Firmware:</span>
           <span class="info-value">{{ firmwareMajor }}.{{ firmwareMinor }}</span>
         </div>

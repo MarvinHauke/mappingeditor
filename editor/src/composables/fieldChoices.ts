@@ -3,7 +3,7 @@
  * (plan 0002, step 4; Decisions 18 and 24). Plain TypeScript, no Vue: the template asks it per row.
  *
  * An option keeps the shape the extra components took (key, abbr, description: the device's label
- * and its long name) and adds its text "LABEL  long name" and tooltip (Decision 26). A value a row holds that the tables don't offer (an
+ * and its long name) and adds its text "LABEL  long name" (Decision 26). A value a row holds that the tables don't offer (an
  * unknown value, `F?9`) is added to its list, so the field shows it instead of going blank.
  */
 
@@ -20,8 +20,6 @@ export interface FieldOption {
   description: string;
   /** The option's text: the device label first, so it survives a cut cell (plan 0002 Decision 26). */
   text: string;
-  /** The option's tooltip: the long name and, where the tables have one, the help text. */
-  title: string;
   /** A value the tables don't contain, kept as read. */
   unknown?: true;
 }
@@ -43,17 +41,16 @@ const BYTE_VALUES = Array.from({ length: 128 }, (_, i) => i);
 const SEPARATOR = '\u00a0\u00a0';
 
 /** An option labelled "LABEL  long name" (Decision 26); the empty field reads just `----`. */
-export function option(key: number, label: string, longName: string, help?: string): FieldOption {
+export function option(key: number, label: string, longName: string): FieldOption {
   const empty = key === EMPTY_KEY;
   return {
     key, abbr: label, description: longName,
     text: empty ? EMPTY_LABEL : label + SEPARATOR + longName,
-    title: empty ? EMPTY_LABEL : help ? longName + ': ' + help : longName,
   };
 }
 
 const EMPTY_OPTION: FieldOption = option(EMPTY_KEY, EMPTY_LABEL, EMPTY_LABEL);
-const toOption = (e: Entry): FieldOption => option(e.value, e.label, e.longName, e.help);
+const toOption = (e: Entry): FieldOption => option(e.value, e.label, e.longName);
 
 // The lists only change with base and function (and the version, for I2C labels): computed once each
 const cache = new Map<string, FieldOption[]>();
@@ -67,7 +64,7 @@ function cached(key: string, build: () => FieldOption[]): FieldOption[] {
 function described(side: Side, triplet: Triplet, version: Version, values: number[]): FieldOption[] {
   return values.map((extra) => {
     const m = describeTriplet(side, { ...triplet, extra }, version).extra;
-    return option(extra, m.label, m.longName, m.help);
+    return option(extra, m.label, m.longName);
   });
 }
 
@@ -92,7 +89,7 @@ function withCurrent(options: FieldOption[], side: Side, field: FieldName, tripl
   if (value === EMPTY_KEY || options.some((o) => o.key === value)) return options;
   const m = describeTriplet(side, triplet, version)[field];
   // A kept value out of range or not used by its function reads as the core's note (Decision 19)
-  return [...options, { ...option(value, m.label, m.note ?? m.longName, m.help), ...(m.known ? {} : { unknown: true as const }) }];
+  return [...options, { ...option(value, m.label, m.note ?? m.longName), ...(m.known ? {} : { unknown: true as const }) }];
 }
 
 // choicesFor copies its lists on every call; the table asks per row and render

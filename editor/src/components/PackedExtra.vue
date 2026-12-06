@@ -36,14 +36,6 @@ function groups(options: PartOption[]): { label: string; options: PartOption[] }
   return out;
 }
 
-function titleOf(index: number): string {
-  const part = state.value?.parts[index];
-  if (!part) return '';
-  const chosen = part.options.find((o) => o.key === part.value);
-  const text = part.name + ': ' + (chosen?.title ?? '');
-  return state.value?.note ? text + ' — ' + state.value.note : text;
-}
-
 function onChange(event: Event, index: number): void {
   const value = parseInt((event.target as HTMLSelectElement).value);
   let word: number;
@@ -70,7 +62,6 @@ function onChange(event: Event, index: number): void {
       :key="part.name"
       :value="part.value"
       :aria-label="part.name"
-      :title="titleOf(index)"
       class="pke-select form-select border-dark pt-1"
       :class="{ 'select-empty': part.value === EMPTY_KEY, 'select-locked': isLocked }"
       :disabled="isLocked"
@@ -78,10 +69,10 @@ function onChange(event: Event, index: number): void {
     >
       <template v-for="g in groups(part.options)" :key="g.label">
         <optgroup v-if="g.label" :label="g.label">
-          <option v-for="o in g.options" :key="o.key" :value="o.key" :title="o.title" :disabled="o.disabled">{{ o.text }}</option>
+          <option v-for="o in g.options" :key="o.key" :value="o.key" :disabled="o.disabled">{{ o.text }}</option>
         </optgroup>
         <template v-else>
-          <option v-for="o in g.options" :key="o.key" :value="o.key" :title="o.title" :disabled="o.disabled">{{ o.text }}</option>
+          <option v-for="o in g.options" :key="o.key" :value="o.key" :disabled="o.disabled">{{ o.text }}</option>
         </template>
       </template>
     </select>
