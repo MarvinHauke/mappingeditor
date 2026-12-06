@@ -5,7 +5,8 @@ import RowRefBadge from './RowRefBadge.vue'
 import type { VariableUsageInfo } from '@/composables/useVariableUsage'
 import { buildRowReadersMap } from '@/services/rowReferenceService'
 import { usePanelLayout } from '../composables/usePanelLayout'
-import { EMPTY_KEY, SOURCE_BASE, rangeNumber, type Operand } from '@/core'
+import { EMPTY_KEY, SOURCE_BASE, rangeNumber, type DocumentUses, type Operand } from '@/core'
+import { variableHelp, rowUsesHelp } from '../composables/helpLine'
 import { operandsOf } from '../services/rowWords'
 import { targetOf } from '../services/rowValues'
 
@@ -31,6 +32,8 @@ interface RowLike {
 const props = defineProps<{
   variables: VariableLike[]
   variableUsage: VariableUsageInfo[]
+  /** Who reads and writes each variable and row (the core's usesOf; plan 0003 Decision 10) */
+  uses: DocumentUses
   displayRowIndexAsHex: boolean
   rows?: RowLike[]
   warningCount?: number
@@ -701,7 +704,7 @@ function stopResize(): void {
           v-for="(variable, idx) in leftColumn"
           :key="leftLabels[idx]"
           class="variable-item"
-          :data-help="`Variable ${leftLabels[idx]}: its value, writers or readers, by the buttons above`"
+          :data-help="variableHelp(idx, variable.value, uses.variables[idx])"
           :class="{
             'variable-unused': !variableUsage[useSingleColumn ? idx : idx]?.isUsed,
             'variable-read': variableUsage[useSingleColumn ? idx : idx]?.isRead,
@@ -729,7 +732,7 @@ function stopResize(): void {
           v-for="(variable, idx) in rightColumn"
           :key="rightLabels[idx]"
           class="variable-item"
-          :data-help="`Variable ${rightLabels[idx]}: its value, writers or readers, by the buttons above`"
+          :data-help="variableHelp(8 + idx, variable.value, uses.variables[8 + idx])"
           :class="{
             'variable-unused': !variableUsage[8 + idx]?.isUsed,
             'variable-read': variableUsage[8 + idx]?.isRead,
@@ -798,7 +801,7 @@ function stopResize(): void {
           v-for="(row, idx) in rows"
           :key="idx"
           class="row-item"
-          :data-help="`Row ${formatRowIndex(idx)}: its destination and the value it sends`"
+          :data-help="rowUsesHelp(idx, uses.rows[idx])"
         >
           <span class="row-index row-index-clickable" @click.stop="handleRowNavigate(idx)" data-help="Row: scrolls the table to it">{{ formatRowIndex(idx) }}:</span>
           <span class="row-destination">{{ formatRowDestination(row) }}</span>

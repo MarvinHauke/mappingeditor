@@ -21,7 +21,7 @@ import {
   captureSourceSnapshot, captureDestinationSnapshot,
 } from '../commands';
 import { tripletLabels, editorOnlyFields } from './fieldChoices';
-import { tripletOf, rowTriplets, hexRow } from '../services/rowWords';
+import { tripletOf, rowTriplets, rowNumber } from '../services/rowWords';
 import { showHelpError } from './useHelpLine';
 
 // ---------------------------------------------------------------------------
@@ -90,27 +90,27 @@ export function useRowEditing(options: UseRowEditingOptions) {
     const base = parseInt((event.target as HTMLSelectElement).value);
     const snapshot = sourceSnapshot({ base, function: EMPTY_KEY, extra: EMPTY_KEY });
     executeCommand(new SetSourceCommand(rowIndex, snapshot, doc(),
-      `Set source base for row ${hexRow(rowIndex)}`));
+      `Set source base for row ${rowNumber(rowIndex)}`));
   }
 
   function sourceFunctionSelectionChanged(event: Event, rowIndex: number): void {
     const fn = parseInt((event.target as HTMLSelectElement).value);
     // The device's field rule (Decision 19): a function change keeps the extra as it is
     executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot({ ...sourceTriplet(rowIndex), function: fn }), doc(),
-      `Set source function for row ${hexRow(rowIndex)}`));
+      `Set source function for row ${rowNumber(rowIndex)}`));
   }
 
   function sourceExtraSelectionChanged(event: Event, rowIndex: number): void {
     const extra = parseInt((event.target as HTMLSelectElement).value);
     executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot({ ...sourceTriplet(rowIndex), extra }), doc(),
-      `Set source extra for row ${hexRow(rowIndex)}`));
+      `Set source extra for row ${rowNumber(rowIndex)}`));
   }
 
   /** A MIDI learn's result (core learnedExtra): function and extra in one undo step. */
   function applySourceLearn(rowIndex: number, learned: { function: number; extra: number }): void {
     const { base } = sourceTriplet(rowIndex);
     executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot({ base, ...learned }), doc(),
-      `Learn MIDI for source of row ${hexRow(rowIndex)}`));
+      `Learn MIDI for source of row ${rowNumber(rowIndex)}`));
   }
 
   // -------------------------------------------------------------------------
@@ -181,27 +181,27 @@ export function useRowEditing(options: UseRowEditingOptions) {
     const base = parseInt((event.target as HTMLSelectElement).value);
     const snapshot = destinationSnapshot({ base, function: EMPTY_KEY, extra: EMPTY_KEY });
     executeCommand(new SetDestinationCommand(rowIndex, snapshot, doc(),
-      `Set destination base for row ${hexRow(rowIndex)}`));
+      `Set destination base for row ${rowNumber(rowIndex)}`));
   }
 
   function destinationFunctionSelectionChanged(event: Event, rowIndex: number): void {
     const fn = parseInt((event.target as HTMLSelectElement).value);
     // The device's field rule (Decision 19): a function change keeps the extra as it is
     executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot({ ...destinationTriplet(rowIndex), function: fn }), doc(),
-      `Set destination function for row ${hexRow(rowIndex)}`));
+      `Set destination function for row ${rowNumber(rowIndex)}`));
   }
 
   function destinationExtraSelectionChanged(event: Event, rowIndex: number): void {
     const extra = parseInt((event.target as HTMLSelectElement).value);
     executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot({ ...destinationTriplet(rowIndex), extra }), doc(),
-      `Set destination extra for row ${hexRow(rowIndex)}`));
+      `Set destination extra for row ${rowNumber(rowIndex)}`));
   }
 
   /** A MIDI learn's result (core learnedExtra): function and extra in one undo step. */
   function applyDestinationLearn(rowIndex: number, learned: { function: number; extra: number }): void {
     const { base } = destinationTriplet(rowIndex);
     executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot({ base, ...learned }), doc(),
-      `Learn MIDI for destination of row ${hexRow(rowIndex)}`));
+      `Learn MIDI for destination of row ${rowNumber(rowIndex)}`));
   }
 
   // -------------------------------------------------------------------------
@@ -325,7 +325,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
     // Only the MIDI CC destination's LRN is editor-only today (Decision 12), hence the wording
     const fields = editorOnlyFields(rows, version());
     if (fields.length === 0) return;
-    const where = (fields.length === 1 ? 'Row ' : 'Rows ') + fields.map((f) => hexRow(f.rowIndex)).join(', ');
+    const where = (fields.length === 1 ? 'Row ' : 'Rows ') + fields.map((f) => rowNumber(f.rowIndex)).join(', ');
     showToast(`${where}: MIDI CC destination is still on LRN, which the NerdSEQ doesn't have; finish the learn or pick a channel`, 'warning', 8000);
   }
 

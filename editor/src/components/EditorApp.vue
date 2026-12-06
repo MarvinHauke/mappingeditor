@@ -2,7 +2,7 @@
 import _ from "lodash";
 import { ref, shallowRef, computed, onMounted, watch } from 'vue';
 import {
-  EMPTY_KEY, EMPTY_LABEL, fieldHelp, SOURCE_BASE, DESTINATION_BASE, MIDI_LEARN_FUNCTION,
+  EMPTY_KEY, EMPTY_LABEL, fieldHelp, usesOf, SOURCE_BASE, DESTINATION_BASE, MIDI_LEARN_FUNCTION,
   type Triplet, type Version,
 } from '@/core';
 import type { Annotations } from '@/core';
@@ -32,7 +32,7 @@ import { useMappingCache, waitForCacheReady } from '../composables/useMappingCac
 import { useActionHistory, type DeserializationContext } from '../composables/useActionHistory';
 import { useVariableUsage } from '../composables/useVariableUsage';
 import { useHelpLine, showHelpResult } from '../composables/useHelpLine';
-import { idleLine } from '../composables/helpLine';
+import { idleLine, usesText } from '../composables/helpLine';
 import HelpLine from './HelpLine.vue';
 import { useSkipAnalysis } from '../composables/useSkipAnalysis';
 import { useRowSelection } from '../composables/useRowSelection';
@@ -50,7 +50,7 @@ import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
 import { baseOptions, functionOptions, extraOptions, controllerOptions, tripletLabels } from '../composables/fieldChoices';
 import { packingOf } from '../composables/packedExtras';
-import { tripletOf, type TripletView } from '../services/rowWords';
+import { tripletOf, rowNumber, setRowNumberFormat, type TripletView } from '../services/rowWords';
 import { varIncomingValue, sourceShownValue, destinationShownValue } from '../services/rowValues';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
@@ -150,15 +150,20 @@ const {
 // Variable Usage tracking
 const { variableUsage } = useVariableUsage(mappingDocument);
 
+/** Who reads and writes each variable and row (the core's usesOf; plan 0003 Decision 10). */
+const uses = computed(() => usesOf(mappingDocument.value as MappingDocument));
+
+// Row numbers on the line and in undo descriptions follow Settings → Row Index Format (plan 0003, Decision 16)
+watch(displayRowIndexAsHex, (asHex) => setRowNumberFormat(asHex), { immediate: true });
+
 // Help line (plan 0003): the hovered or focused element's data-help, else the idle line
 const { text: helpText, serial: helpSerial, isError: helpIsError } = useHelpLine();
-const helpLineText = computed(() => helpText.value ?? idleLine(mappingDocument.value as MappingDocument)); // the cast: Vue's UnwrapRef
-/** The row number's help: its warnings, else how to select it. */
+const helpLineText = computed(() => helpText.value ?? idleLine(mappingDocument.value as MappingDocument, uses.value)); // the cast: Vue's UnwrapRef
+/** The row number's help: who uses its result, its warnings, how to select it ("Row 1F · read by row 24 · selects it …"). */
 const rowIndexHelp = (index: number): string => {
-  const label = formatRowIndex(index);
-  return rowHasWarnings(index)
-    ? `Row ${label}: ${getRowWarnings(index).map((w) => w.message).join('; ')}`
-    : `Row ${label}: selects it · Shift+click a range, Ctrl/Cmd+click adds one`;
+  const warnings = rowHasWarnings(index) ? [getRowWarnings(index).map((w) => w.message).join('; ')] : [];
+  return [`Row ${rowNumber(index)}`, ...warnings, usesText(uses.value.rows[index], index), 'selects it', 'Shift+click a range, Ctrl/Cmd+click adds one']
+    .filter(Boolean).join(' · ');
 };
 /** The help text of one cell of a row (the same text whichever cell of the field). */
 const cellHelp = (side: 'source' | 'destination', field: 'base' | 'function' | 'extra', row: { source: TripletView; destination: TripletView }): string =>
@@ -362,10 +367,7 @@ function updateVariableValue(variableIndex: number, value: number): void {
 
 
 function formatRowIndex(index: number): string {
-  if (displayRowIndexAsHex.value) {
-    return index.toString(16).toUpperCase().padStart(2, '0');
-  }
-  return index.toString();
+  return rowNumber(index); // follows the same setting (EditorApp sets it from displayRowIndexAsHex)
 }
 
 // Multi-selection toolbar handlers
@@ -771,6 +773,7 @@ const {
     v-if="showVariableMonitor"
     :variables="mappingDocument.variables"
     :variable-usage="variableUsage"
+    :uses="uses"
     :display-row-index-as-hex="displayRowIndexAsHex"
     :rows="mappingDocument.rows"
     :warning-count="warningCount"

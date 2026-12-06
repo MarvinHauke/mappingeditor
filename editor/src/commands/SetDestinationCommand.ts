@@ -6,7 +6,7 @@
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import type { MappingDocument } from '@/core';
 import { type DestinationSnapshot, applyDestinationSnapshot, captureDestinationSnapshot } from './snapshotHelpers';
-import { hexRow } from '../services/rowWords';
+import { rowNumber } from '../services/rowWords';
 
 export class SetDestinationCommand implements Command {
   private oldSnapshot: DestinationSnapshot;
@@ -33,7 +33,7 @@ export class SetDestinationCommand implements Command {
   }
 
   getDescription(): string {
-    return this.descriptionLabel ?? `Set destination for row ${hexRow(this.rowIndex)}`;
+    return this.descriptionLabel ?? `Set destination for row ${rowNumber(this.rowIndex)}`;
   }
 
   getMetadata(): CommandMetadata {

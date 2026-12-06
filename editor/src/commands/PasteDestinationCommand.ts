@@ -5,7 +5,7 @@
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import type { MappingDocument } from '@/core';
 import { type DestinationSnapshot, applyDestinationSnapshot, captureDestinationSnapshot } from './snapshotHelpers';
-import { hexRow } from '../services/rowWords';
+import { rowNumber } from '../services/rowWords';
 
 export class PasteDestinationCommand implements Command {
   private oldSnapshot: DestinationSnapshot;
@@ -31,7 +31,7 @@ export class PasteDestinationCommand implements Command {
   }
 
   getDescription(): string {
-    return `Paste destination to row ${hexRow(this.targetRowIndex)}`;
+    return `Paste destination to row ${rowNumber(this.targetRowIndex)}`;
   }
 
   getMetadata(): CommandMetadata {

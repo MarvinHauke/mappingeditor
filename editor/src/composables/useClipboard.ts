@@ -7,7 +7,7 @@
 import { ref, computed, type Ref } from 'vue';
 import type { MappingDocument, Row as MappingRow, Source, Destination, Version } from '@/core';
 import type { ReferenceUpdateResult, ReferenceWarning } from '../services/rowReferenceService';
-import { hexRow, rowsText } from '../services/rowWords';
+import { rowNumber, rowsText } from '../services/rowWords';
 import type { Command, CommandResult } from '../commands/Command';
 import {
   BatchCommand,
@@ -137,7 +137,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
 
   function clearSource(rowIndex: number): void {
     if (!findRow(rowIndex)) return;
-    executeCommand(new SetSourceCommand(rowIndex, createEmptySourceSnapshot(), doc(), `Clear source of row ${hexRow(rowIndex)}`));
+    executeCommand(new SetSourceCommand(rowIndex, createEmptySourceSnapshot(), doc(), `Clear source of row ${rowNumber(rowIndex)}`));
   }
 
   // Destination operations
@@ -153,7 +153,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
 
   function clearDestination(rowIndex: number): void {
     if (!findRow(rowIndex)) return;
-    executeCommand(new SetDestinationCommand(rowIndex, createEmptyDestinationSnapshot(), doc(), `Clear destination of row ${hexRow(rowIndex)}`));
+    executeCommand(new SetDestinationCommand(rowIndex, createEmptyDestinationSnapshot(), doc(), `Clear destination of row ${rowNumber(rowIndex)}`));
   }
 
   // Multi-row operations
@@ -171,7 +171,7 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
       .map((data, i) => ({ data, target: startIndex + i }))
       .filter(({ target }) => target < maxRows)
       .map(({ data, target }) => pasteRowCommand(target, data));
-    run(cmds, `Paste ${cmds.length} rows at row ${hexRow(startIndex)}`);
+    run(cmds, `Paste ${cmds.length} rows at row ${rowNumber(startIndex)}`);
   }
 
   function clearRows(rowIndices: number[]): void {
