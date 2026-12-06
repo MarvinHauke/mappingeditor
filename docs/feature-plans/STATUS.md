@@ -24,6 +24,10 @@ _Last updated: 2026-12-05 (plan 0002 built; `dev` and `marvin` pushed to the for
 
 ## Small items
 
+- [needs-info] For the user (0003 step 3): with macOS "Reduce motion" on (Accessibility → Display),
+  a long help-line text stands still and ends in "…"; switching it with the page open switches the
+  line. The architect could only simulate it.
+
 - [needs-info] On the device: a MIDI source row (base MIDI) with a per-note extra, e.g. note on/off C3,
   then LRN and play E3: does the extra become note on/off E3? And with extra `GATE`, does only the
   channel change? (0002 Decision 33.)
