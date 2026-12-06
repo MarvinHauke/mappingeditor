@@ -14,6 +14,7 @@ export {
   type Side, type FieldName, type Version, type Triplet, type Reference, type Entry, type PartMeaning,
   type FieldMeaning, type TripletMeaning, type RowMeaning, type Choices, type Packing,
 } from './lookup';
+export { fieldHelp } from './fieldHelp';
 export { editPackedExtra } from './packedEdit';
 export { referencesOf, moveRowReferences, type RowReferences } from './references';
 export {
