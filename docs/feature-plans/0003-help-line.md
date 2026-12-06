@@ -93,6 +93,13 @@ Architect, 2026-12-06 (step 8, a wording rule):
     History list and the line; the line prefixes the outcome: `Done: Clear row 0C · Ctrl+Z undoes`,
     `Undone: Clear row 0C`, `Redone: Clear row 0C`.
 
+Architect, 2026-12-06 (step 6 browser check):
+
+16. **Row numbers on the line follow the Row Index Format setting** (Settings), as the table and
+    the row badges do: hex by default (`Row 0C`), decimal when the user set DEC. Refines Decision
+    12's "hex row numbers", which assumed the table's default. Undo descriptions take the setting
+    in force when they are written.
+
 ## Open questions
 
 None: grilled through round 3, the user confirmed.

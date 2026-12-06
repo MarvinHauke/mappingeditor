@@ -80,6 +80,8 @@ _Last updated: 2026-12-05 (plan 0002 built; `dev` and `marvin` pushed to the for
   0003 step 4.)
 - [needs-triage] `isRowInUse` lives in importMapping.ts and uses.ts imports it from there; move
   it next to the document model (nerd-reviewer, 0003 step 6).
+- [needs-triage] The static analyzer's warnings name rows in decimal ("set in Row 4") whatever
+  the Row Index Format; follow the setting like the help line (0003 Decision 16).
 - [needs-triage] The A–P letter helper exists in about 8 places (nerd-reviewer, 0010 step 2): one core
   `variableLetter` used everywhere.
 - [needs-triage] Row numbers: the import dialogs, toasts and undo descriptions show decimal rows, the
