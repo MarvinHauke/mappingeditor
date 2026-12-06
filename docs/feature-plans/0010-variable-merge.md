@@ -116,7 +116,7 @@ None.
    decisions" in `importMapping.test.ts`; full suite and type-check.
    Done 2026-12-06: `c83d3e9` (reviewed; 433 tests). The rename stays inside the core (no new
    front-door export). A reference to a row outside the block warns "Row 05 refers to row 0C,
-   which was not imported; check it by hand".
+   which was not imported; check it by hand". Singular wording of the refusal: `27fa7c0`.
 2. **Show the moves** — nerd-ui · blocked by: step 1 · after a block import, a toast "Variables moved:
    A → E, B → F" and the same line in the log; the refusal shows as today's import-failed toast.
    Checks: browser list (block import with colliding variables, without, too few letters, undo).
