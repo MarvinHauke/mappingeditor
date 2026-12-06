@@ -263,7 +263,15 @@ describe('importMapping, block: the variables are merged (plan 0010)', () => {
     const rows: Record<number, number[]> = {};
     for (let v = 0; v < 15; v++) rows[v] = VARSRC(v);
     expect(() => importMapping(build(rows), build({ 0: SETV(0), 1: SETV(1) }), block(0, 1, 40)))
-      .toThrow('needs 2 free variables, 1 are free');
+      .toThrow('needs 2 free variables, 1 is free');
+  });
+
+  it('the refusal reads right in the singular', () => {
+    const rows: Record<number, number[]> = {};
+    for (let v = 0; v < 16; v++) rows[v] = VARSRC(v);
+    expect(() => importMapping(build(rows), build({ 0: SETV(0) }), block(0, 0, 40))).toThrow('needs 1 free variable, 0 are free');
+    delete rows[15];
+    expect(() => importMapping(build(rows), build({ 0: SETV(0), 1: SETV(1) }), block(0, 1, 40))).toThrow('needs 2 free variables, 1 is free');
   });
 
   it('variables the imported rows do not use are not brought', () => {

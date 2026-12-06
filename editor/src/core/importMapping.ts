@@ -160,7 +160,8 @@ function planRenames(imported: Row[], kept: Row[], into: MappingDocument): { fro
   const free: number[] = []
   for (let v = 0; v < VARIABLE_COUNT; v++) if (!taken.has(v) && !wanted.includes(v)) free.push(v)
   if (colliding.length > free.length) {
-    throw new Error(`Import: needs ${colliding.length} free variables, ${free.length} are free`)
+    const n = colliding.length
+    throw new Error(`Import: needs ${n} free variable${n === 1 ? '' : 's'}, ${free.length} ${free.length === 1 ? 'is' : 'are'} free`)
   }
   return colliding.map((from, n) => ({ from, to: free[n] }))
 }
