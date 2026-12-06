@@ -102,17 +102,26 @@ None: grilled through round 3, the user confirmed.
    line (Decision 5) fed by `data-help` on elements, mouse > focus > idle (Decision 2), no flicker,
    the idle line (Decision 7), mapping table cells speak through `fieldHelp`, a first few editor
    controls get help texts in the format of Decision 4. Browser: hover/focus/idle, each field kind.
+   Browser-checked 2026-12-06 (architect), all passed but one: every field kind, focus and Tab,
+   mouse wins, gap keeps the text, idle line on leaving the window, value change updates the line,
+   toasts end above the line, toolbar and row buttons speak, long text cut with "…". Not seen: a
+   panel reaching the window bottom (no panel did); goes on step 4/5's browser list.
 3. **Long text scrolls once** — nerd-ui · blocked by: 2 · Decision 9, "Reduce motion" cuts with "…".
 4. **Tooltips go: the table and the selection toolbar** — nerd-ui · blocked by: 2 · every `title`
    there becomes a help text (Decisions 1, 4); icon buttons keep `aria-label`.
 5. **Tooltips go: the panels and dialogs** — nerd-ui · blocked by: 2 · VariableMonitor, LogMonitor,
-   MidiMonitor, SettingsPanel, the import dialogs, the extra components; no `title` left.
+   MidiMonitor, SettingsPanel, the import dialogs, the extra components; no `title` left. Browser
+   list includes a panel dragged or sized down to the window bottom: its last lines stay usable
+   above the help line (open from step 2).
 6. **Who uses a variable or row** — nerd-core then nerd-ui · blocked by: 2 · `usesOf` with tests;
    variables and row numbers speak per Decision 10.
 7. **Errors on the line** — nerd-ui · blocked by: 2 · a refused edit or failed save shows first and
    stays until the pointer moves (Decision 6); the STATUS item on refused packed edits closes.
 8. **Results on the line** — nerd-ui · blocked by: 7 · every undoable action shows its undo
    description with hex rows (Decisions 11, 12).
+9. **fieldHelp says a label once** — nerd-core · blocked by: none · when label and long name are
+   equal without spaces ("IF<>" / "IF <>"), the text shows it once; with a test. (Architect's
+   browser check of step 2, reviewer's note.)
 
 ## Out of scope
 
