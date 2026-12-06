@@ -1,0 +1,80 @@
+# 0003 — The help line
+
+_Stage: draft (2026-12-06), grilling round 3 asked. Wayfinder ticket 08._
+_Owner: nerd-ui (the line, help texts), nerd-core (mapping field texts) · Depends on: 0002 (tables
+with long names and help texts)_
+
+## Problem
+
+The editor explains itself through about 110 browser tooltips that appear late, cover the table and
+say nothing about what a NerdSEQ field does. The NerdSEQ itself has one line at the bottom of the
+screen that names the field under the cursor; the editor has no such place, so the long names and
+effect texts from XOR's Appendix A (now in the core's tables) are never shown.
+
+## Design
+
+A **help line** (GLOSSARY): one quiet line at the bottom of the editor, fixed height, always in the
+same place, that describes whatever the pointer or the focus is on, in the manner of the NerdSEQ's
+own bottom line. Mapping fields say what the device would say (label, long name, effect text from
+Appendix A); the editor's own controls carry a short help text next to the element. Browser
+tooltips go. Concept donor: the UC4 Editor's help line (its plan 0006, decisions 39–42; plan 0008,
+decision 43).
+
+Facts gathered (architect, 2026-12-06):
+- 109 `title` attributes in 15 components; the most in VariableMonitor (19), SelectionToolbar (17),
+  LogMonitor (16), EditorApp (16).
+- The core's tables have a long name for every entry and a help (effect) text for 165 entries
+  (Appendix A gives no more); `describeTriplet` returns label, long name, help and notes per field.
+- Wayfinder Q10 (user, 2026-12-02): the help line explains the hovered/focused element; mapping
+  fields show label + long name + effect; later also short results ("Row 0C cleared · Undo");
+  toasts unchanged. Q11: cells show what the device draws (0004).
+
+## Decisions
+
+User, 2026-12-06, grilling round 1 (Q1–Q7):
+
+1. **Everything speaks** (Q1): every button, field, panel header, log entry and variable has a help
+   text; all browser tooltips (`title`) go. Icon-only buttons keep their `aria-label`. (There is no
+   help line yet: the user asked whether it existed; it doesn't, only the tooltips.)
+2. **Mouse, then focus, then idle** (Q2): the line shows the element under the mouse, else the one
+   with keyboard focus, else the idle line. No delay; a gap between elements keeps the last text, so
+   it doesn't flicker.
+3. **Mapping fields in the device's words** (Q3): `<field> · <label> <long name> · <XOR's effect
+   text>`; a packed value lists its parts; an unknown value says so and that it is kept as read.
+   Nothing written by us for device values; the same text whichever cell of the field.
+4. **One format for the editor's own help texts** (Q4): `<what it is / does> · <most common way>`,
+   one line at most, empty parts left out; the text sits in the component next to its element.
+5. **A fixed line at the bottom** (Q5): full width, one text line high, NerdSEQ style (dark,
+   monospace for device labels), never scrolls away, independent of 0005's layout. Text too long
+   for the line **scrolls slowly** (user's addition; details round 2).
+6. **Order: error, help, idle** (Q6): an error (refused edit, failed save) shows first and stays
+   until the mouse moves to another element; then the element's help; then idle. Results ("Row 0C
+   cleared · Undo") are this plan's last step. Toasts stay. Takes over the STATUS item "a refused
+   packed edit should give a message".
+7. **The idle line is a mapping summary** (Q7): `<name> · v<version> · <n> of 70 rows · <n>
+   variables in use`.
+
+User, 2026-12-06, grilling round 2 (Q8, Q9, Q11):
+
+8. **No per-entry help in the browser's own drop-down lists** (Q8): the list a `<select>` opens is
+   drawn by the browser/OS and tells the page nothing while open. 0003 explains the field and its
+   current value only and builds nothing around the lists; per-entry help comes with 0004's own
+   field picker, which replaces them.
+9. **Long text scrolls once** (Q9): the start holds for 1 s, then the text scrolls slowly (about
+   40 px/s) to its end and **stays there**; it starts again from the beginning only when the pointer
+   leaves the element and comes back. With the system's "Reduce motion" on, no scrolling: cut with "…".
+10. **Variables and row numbers name who uses them** (Q11): `Variable F · 967 (3C7) · read by rows
+    21, 22, 27… · written by row 18`, `Row 1F · read by row 24`, from the core's reference list.
+
+## Open questions
+
+Round 2 Q10 (results and Undo) asked again in round 3: the user asked why Undo would go on the line.
+
+## Steps
+
+Not cut yet.
+
+## Out of scope
+
+The field picker and per-option help while choosing a value (0004); the layout (0005); the key help
+overlay.

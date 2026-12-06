@@ -85,6 +85,16 @@ The single line at the bottom of the editor that describes whatever the pointer 
 manner of the NerdSEQ's own bottom line.
 _Avoid_: status bar, tooltip, hint
 
+**Help text**:
+What an element tells the help line. For a mapping field, the device's words from Appendix A (label,
+long name, effect); for the editor's own controls, what it does and the most common way to use it.
+_Avoid_: tooltip, description
+
+**Idle line**:
+What the help line shows when nothing is under the pointer or in focus: a short summary of the
+mapping.
+_Avoid_: default text, placeholder
+
 **Assign**:
 Giving a mapping row a received MIDI message as its source (channel, type and number).
 _Avoid_: map, learn (reserved for the NerdSEQ's own MIDI Learn interface)
