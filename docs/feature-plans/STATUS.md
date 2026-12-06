@@ -115,9 +115,6 @@ _Last updated: 2026-12-05 (plan 0002 built; `dev` and `marvin` pushed to the for
   condition, `/6` `%6`) decoded in useSkipAnalysis, useStaticAnalyzer and EditorApp, where the
   skip-active flag `Math.floor(fn / 6) + 1 > 0` is always true; rowWords' constantOperands /
   operandVariables wrappers to the front door.
-- [needs-triage] A refused packed edit (editPackedExtra throws, e.g. an as-read I2C part above
-  127) only goes to the debug log and the select snaps back: show the core's message as a toast
-  (PackedExtra.vue; 0002 final review).
 - [needs-triage] `'----'` literals left in the app (packedExtras.ts EMPTY_PART, VariableMonitor's
   `=== '----' || === 'EMPTY'`, 'EMPTY' dead): EMPTY_LABEL or test the key; fieldChoices' MCON
   controller list 0–127 from rangeLimits('mcon','controller') (0002 final review).
