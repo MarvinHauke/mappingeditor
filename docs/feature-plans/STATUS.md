@@ -88,6 +88,10 @@ _Last updated: 2026-12-05 (plan 0002 built; `dev` and `marvin` pushed to the for
   buildRowReadersMap (Writers/Readers buttons, classes) and the core's usesOf (help text, 0003
   step 6). Move the panel onto usesOf and retire the old ones. The "variable in use" rule also
   lives in the idle line and importMapping's planRenames: one core helper (nerd-reviewer).
+- [needs-triage] The undo history is saved to IndexedDB but never read back: since 5bd0eb4
+  (2026-02) a reload starts with empty History on purpose (stale document references), so
+  `loadHistoryFromIndexedDB` and the saving are dead weight. Either restore it safely or stop
+  saving it (architect, 0003 step 6 check).
 - [needs-triage] The A–P letter helper exists in about 8 places (nerd-reviewer, 0010 step 2): one core
   `variableLetter` used everywhere.
 - [needs-triage] Row numbers: the import dialogs, toasts and undo descriptions show decimal rows, the
