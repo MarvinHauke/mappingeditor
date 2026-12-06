@@ -1,6 +1,7 @@
 // Where a row refers to a variable (A-P) or another row (0-69), from Appendix A (v3.03): one list of
-// reference fields, read by referencesOf (analysis, import warnings) and moveRowReferences (moving rows).
-// The same in every firmware version, so neither takes one. references.test.ts checks this list
+// reference fields, read by referencesOf (analysis), moveRowReferences (moving rows) and renameVariableReferences
+// (the variable merge of an import; only importMapping calls it, with letters it chose, so its throw has no test).
+// The same in every firmware version, so none takes one. references.test.ts checks this list
 // against every value the generated tables mark with a reference, and the operands against operandOf.
 
 import type { Side, Triplet } from './lookup.js'
@@ -76,6 +77,24 @@ export function referencesOf(row: { source: TripletWords; destination: TripletWo
   }
   const sorted = (s: Set<number>) => [...s].sort((a, b) => a - b)
   return { variables: sorted(variables), rows: sorted(rows) }
+}
+
+/**
+ * The triplet with every variable reference renamed: a reference to variable v becomes one to
+ * renamed.get(v). A variable not in renamed, and every other value, stays as it is. Throws naming the
+ * value for a target that is not a variable (0-15).
+ */
+export function renameVariableReferences(side: Side, triplet: Triplet, renamed: ReadonlyMap<number, number>): Triplet {
+  for (const [from, to] of renamed) {
+    if (!Number.isInteger(to) || to < 0 || to >= VARIABLE_COUNT) {
+      throw new Error('renameVariableReferences: variable ' + from + ' renamed to ' + to + ', which is not a variable (0-' + (VARIABLE_COUNT - 1) + ')')
+    }
+  }
+  const out = { ...triplet }
+  for (const f of referenceFields(side, triplet)) {
+    out[f.field] = mapCodes(f, triplet[f.field], (n) => (n >= 0 && n < VARIABLE_COUNT ? renamed.get(n) ?? n : n))
+  }
+  return out
 }
 
 /**

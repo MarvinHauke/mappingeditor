@@ -1,9 +1,12 @@
-// Import into a mapping (plan 0001, Decisions 12, 14, 16, 18; plan 0010, Decisions 6-7).
+// Import into a mapping (plan 0001, Decisions 12, 14, 16, 18; plan 0010, Decisions 1-5, 7-11).
 
-import { MappingDocument, Header, Row, Source, Destination, DestinationExtra, Variable } from './documentModel.js'
+import {
+  MappingDocument, Header, Row, Source, SourceFunction, SourceExtra, Destination, DestinationFunction, DestinationExtra, Variable,
+} from './documentModel.js'
+import { EMPTY_LABEL } from './bases.js'
 import type { Annotations } from './annotations.js'
-import { referencesOf } from './references.js'
-import { ROW_COUNT, EMPTY_KEY, isV303OrLater } from './mapLayout.js'
+import { referencesOf, moveRowReferences, renameVariableReferences } from './references.js'
+import { ROW_COUNT, VARIABLE_COUNT, EMPTY_KEY, isV303OrLater } from './mapLayout.js'
 import { describeTriplet, convertOldI2cExtra } from './lookup.js'
 
 /** A mapping (what a .MAP holds) together with its Annotations. */
@@ -15,7 +18,7 @@ export interface MappingWithAnnotations {
 export type ImportChoice =
   /** The whole file: all 70 rows, the 16 variables, the header and the name, as read. */
   | { kind: 'whole-file'; rowComments: boolean; rowColors: boolean; globalComment: boolean }
-  /** Rows first..last of the file at row `at`; never name, version or variables. */
+  /** Rows first..last of the file at row `at`; never name or version; the variables its rows use come along by the variable merge (plan 0010). */
   | { kind: 'block'; first: number; last: number; at: number; rowComments: boolean; rowColors: boolean }
 
 export interface ImportResult {
@@ -27,11 +30,12 @@ export interface ImportResult {
   rows: { first: number; last: number } | null
   /** Rows of a block left out because they ran past row 69. */
   cut: number
+  /** Variables of a block import that moved to another letter (0-15 for A-P); empty when none moved. */
+  renames: { from: number; to: number }[]
   warnings: string[]
 }
 
 const hex = (n: number) => n.toString(16).toUpperCase().padStart(2, '0')
-const letter = (n: number) => String.fromCharCode(65 + n)
 
 /**
  * Imports rows (and for a whole file: header, name and variables) from `from` into `into`.
@@ -51,7 +55,7 @@ export function importMapping(into: MappingWithAnnotations, from: MappingWithAnn
       rowColors: { ...(choice.rowColors ? from : into).annotations.rowColors },
       globalComment: (choice.globalComment ? from : into).annotations.globalComment,
     }
-    return { document, annotations, rows: { first: 0, last: ROW_COUNT - 1 }, cut: 0, warnings: [] }
+    return { document, annotations, rows: { first: 0, last: ROW_COUNT - 1 }, cut: 0, renames: [], warnings: [] }
   }
 
   const { first, last, at } = choice
@@ -63,18 +67,31 @@ export function importMapping(into: MappingWithAnnotations, from: MappingWithAnn
   const count = Math.min(last - first + 1, ROW_COUNT - at)
   const shift = at - first
   const i2cWarnings: string[] = []
-  const rows = into.document.rows.map((row, i) => {
-    if (i < at || i >= at + count) return copyRow(row, i)
-    const copy = copyRow(from.document.rows[i - shift], i)
+  const imported = Array.from({ length: Math.max(count, 0) }, (_, n) => {
+    const copy = copyRow(from.document.rows[first + n], at + n)
     const converted = convertOldI2c(copy, from.document.header, into.document.header)
     if (converted) i2cWarnings.push(converted)
     return copy
   })
-  const document = new MappingDocument(
-    copyHeader(into.document.header),
-    rows,
-    into.document.variables.map((v) => new Variable(v.name, v.value)),
-  )
+  const kept = into.document.rows.filter((_, i) => i < at || i >= at + count)
+
+  // Plan 0010: the imported rows bring their variables; a letter in use moves to the first free one
+  const renames = planRenames(imported, kept, into.document)
+  const renamed = new Map(renames.map((r) => [r.from, r.to]))
+  const rowMoves = new Map(Array.from({ length: count }, (_, n) => [first + n, at + n] as [number, number]))
+  const outside: string[] = []
+  imported.forEach((row) => {
+    for (const target of referencesOf(row).rows) {
+      if (!rowMoves.has(target)) outside.push(`Row ${hex(row.index)} refers to row ${hex(target)}, which was not imported; check it by hand`)
+    }
+    rewriteRow(row, renamed, rowMoves, into.document.header)
+  })
+
+  const variables = into.document.variables.map((v) => new Variable(v.name, v.value))
+  const usedByImported = new Set(imported.flatMap((row) => referencesOf(row).variables))
+  for (const v of usedByImported) variables[v].value = from.document.variables[renameBack(v, renames)].value
+  const rows = into.document.rows.map((row, i) => (i < at || i >= at + count ? copyRow(row, i) : imported[i - at]))
+  const document = new MappingDocument(copyHeader(into.document.header), rows, variables)
 
   const moved = (record: Record<number, string>, source: Record<number, string>) => {
     const out: Record<number, string> = {}
@@ -101,7 +118,8 @@ export function importMapping(into: MappingWithAnnotations, from: MappingWithAnn
     annotations,
     rows: count > 0 ? { first: at, last: at + count - 1 } : null,
     cut: last - first + 1 - count,
-    warnings: [...i2cWarnings, ...blockWarnings(rows.slice(at, at + count), at, first, last)],
+    renames,
+    warnings: [...i2cWarnings, ...outside],
   }
 }
 
@@ -130,30 +148,48 @@ export function isEmptyMapping(document: MappingDocument): boolean {
   return !document.rows.some(isRowInUse) && document.variables.every((v) => v.value === 0)
 }
 
-/** Until plan 0010, a block import changes no variable and no row number; it says where that matters. */
-function blockWarnings(imported: Row[], at: number, first: number, last: number): string[] {
-  const warnings: string[] = []
-  const usingRows: number[] = []
-  const variables = new Set<number>()
-  imported.forEach((row, n) => {
-    const refs = referencesOf(row)
-    if (refs.variables.length > 0) usingRows.push(at + n)
-    refs.variables.forEach((v) => variables.add(v))
-  })
-  if (usingRows.length > 0) {
-    const names = [...variables].sort((a, b) => a - b).map(letter).join(', ')
-    const rows = usingRows.map(hex).join(', ')
-    warnings.push(`${usingRows.length === 1 ? 'Row' : 'Rows'} ${rows} use${usingRows.length === 1 ? 's' : ''} `
-      + `variable${variables.size === 1 ? '' : 's'} ${names}; the mapping's variables were left as they are (variable merge: plan 0010)`)
+/**
+ * Decision 9: which variables of the imported rows move, and where to. A letter keeps its place when
+ * no row the mapping keeps uses it and its start value is 0; the others take the free letters in order.
+ */
+function planRenames(imported: Row[], kept: Row[], into: MappingDocument): { from: number; to: number }[] {
+  const wanted = [...new Set(imported.flatMap((row) => referencesOf(row).variables))].sort((a, b) => a - b)
+  const taken = new Set(kept.flatMap((row) => referencesOf(row).variables))
+  into.variables.forEach((v, i) => { if (v.value !== 0) taken.add(i) })
+  const colliding = wanted.filter((v) => taken.has(v))
+  const free: number[] = []
+  for (let v = 0; v < VARIABLE_COUNT; v++) if (!taken.has(v) && !wanted.includes(v)) free.push(v)
+  if (colliding.length > free.length) {
+    throw new Error(`Import: needs ${colliding.length} free variables, ${free.length} are free`)
   }
-  imported.forEach((row, n) => {
-    for (const target of referencesOf(row).rows) {
-      // Still right when the block lands where it was and the row it refers to came along
-      if (at === first && target >= first && target <= last) continue
-      warnings.push(`Row ${hex(at + n)} refers to row ${hex(target)}; row numbers were not shifted (plan 0010)`)
-    }
-  })
-  return warnings
+  return colliding.map((from, n) => ({ from, to: free[n] }))
+}
+
+/** The letter a variable had in the file, given the renames. */
+const renameBack = (v: number, renames: { from: number; to: number }[]) => renames.find((r) => r.to === v)?.from ?? v
+
+/** Renames variable references and moves row references of one imported row, relabelling its fields. */
+function rewriteRow(row: Row, renamed: ReadonlyMap<number, number>, rowMoves: ReadonlyMap<number, number>, header: Header): void {
+  const side = (s: 'source' | 'destination') => {
+    const t = row[s]
+    const triplet = { base: t.type.key, function: t.function.key, extra: t.extra.keyOrValue }
+    const next = moveRowReferences(s, renameVariableReferences(s, triplet, renamed), rowMoves)
+    if (next.function === triplet.function && next.extra === triplet.extra) return null
+    return { triplet: next, meaning: describeTriplet(s, next, header) }
+  }
+  const text = (f: { empty: boolean; longName: string }) => (f.empty ? EMPTY_LABEL : f.longName)
+  const src = side('source')
+  if (src) {
+    row.source = new Source(row.source.type,
+      new SourceFunction(src.triplet.function, src.meaning.function.label, text(src.meaning.function)),
+      new SourceExtra(src.triplet.extra, src.meaning.extra.label, text(src.meaning.extra)))
+  }
+  const dst = side('destination')
+  if (dst) {
+    row.destination = new Destination(row.destination.type,
+      new DestinationFunction(dst.triplet.function, dst.meaning.function.label, text(dst.meaning.function)),
+      new DestinationExtra(dst.triplet.extra, dst.meaning.extra.label, text(dst.meaning.extra)))
+  }
 }
 
 const I2C_DESTINATION = 6
