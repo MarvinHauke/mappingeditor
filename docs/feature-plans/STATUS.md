@@ -82,6 +82,8 @@ _Last updated: 2026-12-05 (plan 0002 built; `dev` and `marvin` pushed to the for
   it next to the document model (nerd-reviewer, 0003 step 6).
 - [needs-triage] The static analyzer's warnings name rows in decimal ("set in Row 4") whatever
   the Row Index Format; follow the setting like the help line (0003 Decision 16).
+  Same job: four more copies of the hex/decimal row formatter (LogMonitor, VariableMonitor,
+  useStaticAnalyzer, RowRefBadge) should use the shared `rowNumber` (nerd-reviewer).
 - [needs-triage] Two who-uses-what sources in VariableMonitor: the old useVariableUsage /
   buildRowReadersMap (Writers/Readers buttons, classes) and the core's usesOf (help text, 0003
   step 6). Move the panel onto usesOf and retire the old ones. The "variable in use" rule also
