@@ -97,8 +97,9 @@ Architect, 2026-12-06 (step 6 browser check):
 
 16. **Row numbers on the line follow the Row Index Format setting** (Settings), as the table and
     the row badges do: hex by default (`Row 0C`), decimal when the user set DEC. Refines Decision
-    12's "hex row numbers", which assumed the table's default. Undo descriptions take the setting
-    in force when they are written.
+    12's "hex row numbers", which assumed the table's default. Undo descriptions render with the
+    setting in force when shown (as today, from the row index; no stored text), so the History list
+    follows a change of the setting too.
 
 ## Open questions
 
