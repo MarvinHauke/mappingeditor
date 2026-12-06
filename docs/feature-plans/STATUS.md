@@ -71,6 +71,8 @@ _Last updated: 2026-12-05 (plan 0002 built; `dev` and `marvin` pushed to the for
   cell colour"). The editor has 8 and saves `rgba(…)` strings in the JSON. Needed: the device's
   actual RGB values (a screenshot of the device or XOR); proposal: save the colour number 0–15
   instead of a CSS string, with plan 0009 (JSON shape).
+- [needs-triage] The A–P letter helper exists in about 8 places (nerd-reviewer, 0010 step 2): one core
+  `variableLetter` used everywhere.
 - [needs-triage] Row numbers: the import dialogs, toasts and undo descriptions show decimal rows, the
   core's warnings hex (GLOSSARY: `00`–`45`). One helper, hex everywhere. A core `cloneMapping`
   instead of copying through `importMapping` (nerd-reviewer, 0001 step 4).

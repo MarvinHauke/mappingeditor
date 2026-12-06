@@ -120,6 +120,8 @@ None.
 2. **Show the moves** — nerd-ui · blocked by: step 1 · after a block import, a toast "Variables moved:
    A → E, B → F" and the same line in the log; the refusal shows as today's import-failed toast.
    Checks: browser list (block import with colliding variables, without, too few letters, undo).
+   Built 2026-12-06: `ab9248c` (reviewed), `acb985c` (no doubled "Import" in the refusal toast).
+   Browser check pending: the Chrome extension was not connected.
 
 ## Out of scope
 
