@@ -2,6 +2,7 @@ import { nextTick, type Ref, type ComputedRef } from 'vue';
 import { readMap, writeMap, type MappingDocument } from '@/core';
 import type { CachedMapping, CacheSlot } from './useMappingCache';
 import { useWarningLog } from './useWarningLog';
+import { showHelpError } from './useHelpLine';
 
 export interface UseDocumentSerializationOptions {
   /** The active mapping; typed loosely for the same reason as in useRowEditing (UnwrapRef). */
@@ -101,7 +102,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
         lastSaveError = message;
         addError('system', message);
       }
-      if (isNew || force) showToast(message, 'error', 6000);
+      if (isNew || force) { showToast(message, 'error', 6000); showHelpError(message); }
       return false;
     }
     lastSaveError = null;

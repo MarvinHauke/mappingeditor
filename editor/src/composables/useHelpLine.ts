@@ -1,4 +1,23 @@
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+
+/**
+ * An error on the line (Decision 6): a refused edit or a failed save. It shows first and stays until the
+ * pointer or the focus moves to another element than the one it came from (`anchor`).
+ */
+const errorState = shallowRef<{ message: string; anchor: Element | null } | null>(null);
+// One help line per page: the mounted useHelpLine() sets this
+let currentElement: () => Element | null = () => null;
+
+/** Puts an error on the help line; the toast, if any, stays as it is. */
+export function showHelpError(message: string): void {
+  errorState.value = { message, anchor: currentElement() };
+}
+
+/** The element the pointer or the focus left or entered: a different one than the error's clears it. */
+function elementEntered(next: Element | null): void {
+  const error = errorState.value;
+  if (error && next && next !== error.anchor) errorState.value = null;
+}
 
 /**
  * The help line's source (plan 0003, Decision 2): the `data-help` text of the element under the mouse,
@@ -9,7 +28,10 @@ export function useHelpLine() {
   const hover = shallowRef<Element | null>(null);
   const focus = shallowRef<Element | null>(null);
   /** The text of the current element, re-read when its data-help changes. */
-  const text = ref<string | null>(null);
+  const elementText = ref<string | null>(null);
+  /** The error first, else the element's text. */
+  const text = computed(() => errorState.value?.message ?? elementText.value);
+  const isError = computed(() => errorState.value !== null);
   /** Counts every change of the current element: the scroll restarts when the pointer leaves and comes back (Decision 9). */
   const serial = ref(0);
   let observer: MutationObserver | null = null;
@@ -24,7 +46,7 @@ export function useHelpLine() {
 
   function refresh(): void {
     const el = current();
-    text.value = el?.getAttribute('data-help') || null; // an empty text shows the idle line
+    elementText.value = el?.getAttribute('data-help') || null; // an empty text shows the idle line
     if (el !== observed) {
       serial.value++;
       observer?.disconnect();
@@ -38,6 +60,7 @@ export function useHelpLine() {
   const over = (e: Event): void => {
     const next = find(e.target);
     if (!next) { leftElement = true; return; }
+    elementEntered(next);
     if (leftElement && next === current()) serial.value++;
     leftElement = false;
     hover.value = next;
@@ -45,11 +68,12 @@ export function useHelpLine() {
   };
   const leave = (): void => { hover.value = null; refresh(); };
   // Moving focus is newer than the mouse resting: the keyboard's element wins until the mouse enters another
-  const focusIn = (e: Event): void => { focus.value = find(e.target); hover.value = null; refresh(); };
+  const focusIn = (e: Event): void => { elementEntered(find(e.target)); focus.value = find(e.target); hover.value = null; refresh(); };
   // A microtask reads where focus really is: a focus() call from script fires focusout, then focusin
   const focusOut = (): void => { queueMicrotask(() => { focus.value = find(document.activeElement); refresh(); }); };
 
   onMounted(() => {
+    currentElement = current;
     observer = new MutationObserver(refresh);
     document.addEventListener('pointerover', over);
     document.documentElement.addEventListener('pointerleave', leave);
@@ -57,6 +81,7 @@ export function useHelpLine() {
     document.addEventListener('focusout', focusOut);
   });
   onBeforeUnmount(() => {
+    currentElement = () => null;
     observer?.disconnect();
     document.removeEventListener('pointerover', over);
     document.documentElement.removeEventListener('pointerleave', leave);
@@ -64,5 +89,5 @@ export function useHelpLine() {
     document.removeEventListener('focusout', focusOut);
   });
 
-  return { text, serial };
+  return { text, serial, isError };
 }

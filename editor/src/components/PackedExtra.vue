@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import { EMPTY_KEY, editPackedExtra, fitExtra, type Side, type Triplet, type Version } from '@/core';
 import { packedState, type PartOption } from '../composables/packedExtras';
 import { useWarningLog } from '../composables/useWarningLog';
+import { showHelpError } from '../composables/useHelpLine';
 
 const props = defineProps<{
   side: Side;
@@ -47,7 +48,9 @@ function onChange(event: Event, index: number): void {
   } catch (error) {
     // Expected only for an "as read" value out of its range (I2C part above 127): keep the row as is,
     // and leave a trace in the debug log for anything else
-    addDebug('system', 'Packed extra not edited: ' + (error instanceof Error ? error.message : String(error)));
+    const reason = error instanceof Error ? error.message : String(error);
+    addDebug('system', 'Packed extra not edited: ' + reason);
+    showHelpError('Not changed: ' + reason); // plan 0003 Decision 6
     (event.target as HTMLSelectElement).value = String(state.value?.parts[index]?.value ?? EMPTY_KEY);
     return;
   }

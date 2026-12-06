@@ -22,6 +22,7 @@ import {
 } from '../commands';
 import { tripletLabels, editorOnlyFields } from './fieldChoices';
 import { tripletOf, rowTriplets, hexRow } from '../services/rowWords';
+import { showHelpError } from './useHelpLine';
 
 // ---------------------------------------------------------------------------
 // Options interface
@@ -289,7 +290,9 @@ export function useRowEditing(options: UseRowEditingOptions) {
         globalComment: globalComment.value,
       });
     } catch (error) {
-      showToast(`JSON file not saved: ${error instanceof Error ? error.message : String(error)}`, 'error', 6000);
+      const message = `JSON file not saved: ${error instanceof Error ? error.message : String(error)}`;
+      showToast(message, 'error', 6000);
+      showHelpError(message);
       return;
     }
     const blob = new Blob([output], { type: 'application/json' });
@@ -302,7 +305,9 @@ export function useRowEditing(options: UseRowEditingOptions) {
     try {
       bytes = writeMap(mappingDocument.value as MappingDocument);
     } catch (error) {
-      showToast(`MAP file not saved: ${error instanceof Error ? error.message : String(error)}`, 'error', 6000);
+      const message = `MAP file not saved: ${error instanceof Error ? error.message : String(error)}`;
+      showToast(message, 'error', 6000);
+      showHelpError(message);
       return;
     }
     const blob = new Blob([bytes], { type: 'application/octet-stream' });

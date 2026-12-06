@@ -7,7 +7,7 @@
  */
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-const props = defineProps<{ text: string; serial: number }>();
+const props = defineProps<{ text: string; serial: number; error?: boolean }>();
 
 const HOLD_MS = 1000;
 const SPEED_PX_PER_S = 40;
@@ -54,7 +54,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="hl-line" role="status" aria-live="off">
+  <div class="hl-line" :class="{ 'hl-error': error }" role="status" aria-live="off">
     <div ref="box" class="hl-text" :class="{ 'hl-cut': reduceMotion }">
       <span ref="inner" class="hl-inner">{{ text }}</span>
     </div>
@@ -80,6 +80,8 @@ onBeforeUnmount(() => {
   white-space: nowrap;
   overflow: hidden;
 }
+/* An error (Decision 6): shows first, stays until the pointer moves to another element */
+.hl-error { color: #ff8a80; border-top-color: #dc3545; }
 .hl-text { flex: 1; min-width: 0; overflow: hidden; }
 .hl-inner { display: inline-block; will-change: transform; }
 /* Reduce motion: no scrolling, cut with an ellipsis */

@@ -151,7 +151,7 @@ const {
 const { variableUsage } = useVariableUsage(mappingDocument);
 
 // Help line (plan 0003): the hovered or focused element's data-help, else the idle line
-const { text: helpText, serial: helpSerial } = useHelpLine();
+const { text: helpText, serial: helpSerial, isError: helpIsError } = useHelpLine();
 const helpLineText = computed(() => helpText.value ?? idleLine(mappingDocument.value as MappingDocument)); // the cast: Vue's UnwrapRef
 /** The row number's help: its warnings, else how to select it. */
 const rowIndexHelp = (index: number): string => {
@@ -692,7 +692,7 @@ const {
   <!-- Toast Notifications -->
   <ToastNotifications ref="toastNotifications" />
 
-  <HelpLine :text="helpLineText" :serial="helpSerial" />
+  <HelpLine :text="helpLineText" :serial="helpSerial" :error="helpIsError" />
 
   <header>
     <div class="pt-5">
