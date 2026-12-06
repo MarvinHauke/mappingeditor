@@ -1,6 +1,6 @@
 # 0003 — The help line
 
-_Stage: draft (2026-12-06), grilling round 3 asked. Wayfinder ticket 08._
+_Stage: grilled (2026-12-06, rounds 1–3); next `/to-spec` and `/to-tickets`. Wayfinder ticket 08._
 _Owner: nerd-ui (the line, help texts), nerd-core (mapping field texts) · Depends on: 0002 (tables
 with long names and help texts)_
 
@@ -66,9 +66,19 @@ User, 2026-12-06, grilling round 2 (Q8, Q9, Q11):
 10. **Variables and row numbers name who uses them** (Q11): `Variable F · 967 (3C7) · read by rows
     21, 22, 27… · written by row 18`, `Row 1F · read by row 24`, from the core's reference list.
 
+User, 2026-12-06, grilling round 3 (Q10, Q12):
+
+11. **Results are plain text on the line** (Q10): after an action the line shows its result, e.g.
+    `Row 0C cleared · Ctrl+Z undoes`, in place of the help text until the pointer moves to another
+    element (as errors do); the log keeps it as today. No Undo button and no second slot on the
+    line: undo is Ctrl/⌘+Z and the Log panel's button. (Round 2 Q10's result slot was dropped: the
+    user asked why Undo would go on the line.)
+12. **Every undoable action shows its undo description** (Q12), with hex row numbers ("row 1A");
+    actions that can't be undone (saving a file …) keep their toast.
+
 ## Open questions
 
-Round 2 Q10 (results and Undo) asked again in round 3: the user asked why Undo would go on the line.
+None: grilled through round 3, the user confirmed.
 
 ## Steps
 
