@@ -107,6 +107,10 @@ None: grilled through round 3, the user confirmed.
    toasts end above the line, toolbar and row buttons speak, long text cut with "…". Not seen: a
    panel reaching the window bottom (no panel did); goes on step 4/5's browser list.
 3. **Long text scrolls once** — nerd-ui · blocked by: 2 · Decision 9, "Reduce motion" cuts with "…".
+   Done 2026-12-06: `5afab49` (reviewed). Browser-checked: hold, slow scroll to the exact end and
+   stay, restart on return (also via a gap or the line itself), short text still, restart on a
+   narrower line, idle line scrolls. Reduce motion only simulated: the OS switch is the user's
+   (STATUS).
 4. **Tooltips go: the table and the selection toolbar** — nerd-ui · blocked by: 2 · every `title`
    there becomes a help text (Decisions 1, 4); icon buttons keep `aria-label`.
 5. **Tooltips go: the panels and dialogs** — nerd-ui · blocked by: 2 · VariableMonitor, LogMonitor,
