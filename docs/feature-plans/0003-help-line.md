@@ -96,6 +96,8 @@ None: grilled through round 3, the user confirmed.
 1. **Field help in the core** — nerd-core · blocked by: none · `fieldHelp` (Decision 13) with tests:
    a list value, a range value, a packed value (operands, I2C, MIDI CC event), an empty field, an
    unknown value, a value with a note. Checks: unit tests, type-check.
+   Done 2026-12-06: `835f0ad` (reviewed, 444 tests). A packed value's parts come in describeTriplet's
+   long name ("TH=4 Operand A: threshold (Nerd Menu), Operand B: constant 4").
 2. **The line** — nerd-ui · blocked by: none (wires step 1 in when it lands) · the fixed bottom
    line (Decision 5) fed by `data-help` on elements, mouse > focus > idle (Decision 2), no flicker,
    the idle line (Decision 7), mapping table cells speak through `fieldHelp`, a first few editor

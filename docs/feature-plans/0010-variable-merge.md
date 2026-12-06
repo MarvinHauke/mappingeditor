@@ -1,6 +1,6 @@
 # 0010 — Block import merges variables
 
-_Stage: in work (spec and steps 2026-12-06); step 1 done, step 2 with nerd-ui._
+_Stage: built (2026-12-06: both steps, browser-checked)._
 _Owner: nerd-core (merge in the core), nerd-ui (dialog, messages) · Depends on: 0001 (import as a
 core function, Decision 16), 0002 (tables)_
 
@@ -121,7 +121,12 @@ None.
    A → E, B → F" and the same line in the log; the refusal shows as today's import-failed toast.
    Checks: browser list (block import with colliding variables, without, too few letters, undo).
    Built 2026-12-06: `ab9248c` (reviewed), `acb985c` (no doubled "Import" in the refusal toast).
-   Browser check pending: the Chrome extension was not connected.
+   Browser-checked 2026-12-06, all six passed: A → C, B → D with start values 100/200 and the
+   old rows unchanged, toast and log line; no collision: no move message, letters and start values
+   kept; too few letters: "Import failed: needs 2 free variables, 1 is free", nothing imported; one
+   undo restores rows and variables; whole-file import into an empty slot: no move message; the
+   block's CALC reading row 00 reads row 0A after landing at 0A. Longest toast (8 moves) wraps to
+   two lines; it was partly under 0003's new help line, sent to nerd-ui with 0003 step 2.
 
 ## Out of scope
 
