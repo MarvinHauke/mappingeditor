@@ -45,6 +45,7 @@ editor/src/
 
 ```
 .MAP/.JSON file → readMap/readJson → MappingDocument + Annotations → Vue UI → writeMap/writeJson/toHtml/toMarkdown → download
+                              Vue UI → fieldHelp / usesOf → help line
 ```
 
 ### The core (`editor/src/core/`, plan 0001)
@@ -76,6 +77,12 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 - **core/textExport.ts**: `toHtml(document, useBsStyles)` and `toMarkdown(document, annotations, useAbbreviations)`, plain strings; the app does the download.
 
+- **core/importMapping.ts**: `importMapping` (whole-file or block import; the block's variables merge into free letters, `ImportResult.renames`, plan 0010), `isEmptyMapping`, `isRowInUse`.
+
+- **core/references.ts**: the one reference list (every place a row names a variable or row): `referencesOf`, `moveRowReferences`; the variable rename stays internal.
+
+- **core/fieldHelp.ts** / **core/uses.ts**: `fieldHelp(side, field, triplet, version)`, the help-line text of a mapping field in the device's words; `usesOf(document)`, who reads and writes each variable and row (plan 0003).
+
 ### UI Components (`editor/src/components/`)
 
 #### Main Application
@@ -89,6 +96,7 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **MidiMonitor.vue**: MIDI message monitoring and live trace.
 - **VariableMonitor.vue**: Variable A-P display with values.
 - **LogMonitor.vue**: Centralized log and validation message display.
+- **HelpLine.vue**: the help line at the bottom (plan 0003); elements speak through `data-help`, no `title` tooltips.
 
 #### UI Components
 
@@ -114,10 +122,12 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **useMidi.ts**: Web MIDI API integration, NRPN assembly, learn mode (10s timeout).
 - **useStaticAnalyzer.ts**: Logic validation and warning generation (unused vars, read-before-write, conflicts).
 - **useWarningLog.ts**: Centralized warning log management.
+- **useHelpLine.ts** / **helpLine.ts**: what the help line shows (mouse > focus > idle; notices: `showHelpError`, `showHelpResult`) and its texts (idle line, who reads/writes).
 
 ### Services (`editor/src/services/`)
 
 - **rowReferenceService.ts**: Handles row reference tracking and analysis.
+- **rowWords.ts**: `rowNumber` formats a row as Settings → Row Index Format says (`setRowNumberFormat`); `hexRow` for the device's own numbering.
 
 ### Constants (`editor/src/constants/`)
 
