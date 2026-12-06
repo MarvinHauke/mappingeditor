@@ -97,9 +97,16 @@ Architect, 2026-12-06 (step 6 browser check):
 
 16. **Row numbers on the line follow the Row Index Format setting** (Settings), as the table and
     the row badges do: hex by default (`Row 0C`), decimal when the user set DEC. Refines Decision
-    12's "hex row numbers", which assumed the table's default. Undo descriptions render with the
-    setting in force when shown (as today, from the row index; no stored text), so the History list
-    follows a change of the setting too.
+    12's "hex row numbers", which assumed the table's default. Where the text comes from:
+    - commands that build their description from the row index render it with the setting in
+      force when shown, so the History list follows a change of the setting;
+    - commands that already carry a description string (source/destination edits, import, clipboard
+      batches) format the row with the setting in force when they are made, and keep that text;
+      no change to what is saved;
+    - the Log entry and the line's `Done: …` are written when the action runs: a record, not
+      re-rendered.
+    The setting reaches the plain command classes through a module-level getter the app sets, not
+    through a composable import (nerd-reviewer, 2026-12-06).
 
 ## Open questions
 
