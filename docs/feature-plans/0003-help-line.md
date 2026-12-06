@@ -87,6 +87,12 @@ User, 2026-12-06, round 4 (Q13, Q14):
 14. **Tests** (Q14): unit tests for the two core functions through `@/core`; the line, its order,
     scrolling and the help texts are checked in the browser by the architect after each step.
 
+Architect, 2026-12-06 (step 8, a wording rule):
+
+15. **Result wording**: the undo descriptions stay imperative ("Clear row 0C"), one text for the
+    History list and the line; the line prefixes the outcome: `Done: Clear row 0C · Ctrl+Z undoes`,
+    `Undone: Clear row 0C`, `Redone: Clear row 0C`.
+
 ## Open questions
 
 None: grilled through round 3, the user confirmed.
@@ -129,6 +135,10 @@ None: grilled through round 3, the user confirmed.
    variables and row numbers speak per Decision 10.
 7. **Errors on the line** — nerd-ui · blocked by: 2 · a refused edit or failed save shows first and
    stays until the pointer moves (Decision 6); the STATUS item on refused packed edits closes.
+   Done 2026-12-06: `ed7dc80` (reviewed). Browser-checked: a refused operand ("Not changed:
+   operand A: 999 is out of range (0-255)") in red, value kept, stays with no timeout and over a
+   gap, another element or Tab out of the cell clears it. Not tested: a failed save (no way to
+   cause one from the UI), a long error (same scroller as step 3). STATUS item closed.
 8. **Results on the line** — nerd-ui · blocked by: 7 · every undoable action shows its undo
    description with hex rows (Decisions 11, 12).
 9. **fieldHelp says a label once** — nerd-core · blocked by: none · when label and long name are
