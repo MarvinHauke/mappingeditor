@@ -1,6 +1,7 @@
 // Where a row refers to a variable (A-P) or another row (0-69), from Appendix A (v3.03): one list of
 // reference fields, read by referencesOf (analysis), moveRowReferences (moving rows) and renameVariableReferences
-// (the variable merge of an import; only importMapping calls it, with letters it chose, so its throw has no test).
+// (the variable merge of an import; only importMapping calls it, with letters it chose, so its throw has no test)
+// and referenceCodes (usesOf: who reads and writes what).
 // The same in every firmware version, so none takes one. references.test.ts checks this list
 // against every value the generated tables mark with a reference, and the operands against operandOf.
 
@@ -60,6 +61,15 @@ function mapCodes(f: ReferenceField, value: number, fn: (code: number) => number
 }
 
 const tripletOf = (w: TripletWords): Triplet => ({ base: w.type.key, function: w.function.key, extra: w.extra.keyOrValue })
+
+/** The reference codes of one side (0-15 variables A-P, 16-85 rows 0-69), in field order; none for a field that holds no reference. */
+export function referenceCodes(side: Side, t: Triplet): number[] {
+  const codes: number[] = []
+  for (const f of referenceFields(side, t)) {
+    mapCodes(f, t[f.field], (n) => { if (n >= 0 && n < VARIABLE_COUNT + ROW_COUNT) codes.push(n); return n })
+  }
+  return codes
+}
 
 /** The variables and rows a row refers to. Takes a Row or any object of its shape. */
 export function referencesOf(row: { source: TripletWords; destination: TripletWords }): RowReferences {
