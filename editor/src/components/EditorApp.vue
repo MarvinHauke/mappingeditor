@@ -2,7 +2,7 @@
 import _ from "lodash";
 import { ref, shallowRef, computed, onMounted, watch } from 'vue';
 import {
-  EMPTY_KEY, EMPTY_LABEL, SOURCE_BASE, DESTINATION_BASE, MIDI_LEARN_FUNCTION,
+  EMPTY_KEY, EMPTY_LABEL, fieldHelp, SOURCE_BASE, DESTINATION_BASE, MIDI_LEARN_FUNCTION,
   type Triplet, type Version,
 } from '@/core';
 import type { Annotations } from '@/core';
@@ -31,6 +31,9 @@ import { useWarningLog, type LogChildEntry } from '../composables/useWarningLog'
 import { useMappingCache, waitForCacheReady } from '../composables/useMappingCache';
 import { useActionHistory, type DeserializationContext } from '../composables/useActionHistory';
 import { useVariableUsage } from '../composables/useVariableUsage';
+import { useHelpLine } from '../composables/useHelpLine';
+import { idleLine } from '../composables/helpLine';
+import HelpLine from './HelpLine.vue';
 import { useSkipAnalysis } from '../composables/useSkipAnalysis';
 import { useRowSelection } from '../composables/useRowSelection';
 import { usePanelState } from '../composables/usePanelState';
@@ -146,6 +149,13 @@ const {
 
 // Variable Usage tracking
 const { variableUsage } = useVariableUsage(mappingDocument);
+
+// Help line (plan 0003): the hovered or focused element's data-help, else the idle line
+const { text: helpText } = useHelpLine();
+const helpLineText = computed(() => helpText.value ?? idleLine(mappingDocument.value as MappingDocument)); // the cast: Vue's UnwrapRef
+/** The help text of one cell of a row (the same text whichever cell of the field). */
+const cellHelp = (side: 'source' | 'destination', field: 'base' | 'function' | 'extra', row: { source: TripletView; destination: TripletView }): string =>
+  fieldHelp(side, field, side === 'source' ? sourceTriplet(row) : destinationTriplet(row), mappingVersion());
 
 // Warning Log
 const {
@@ -675,6 +685,8 @@ const {
   <!-- Toast Notifications -->
   <ToastNotifications ref="toastNotifications" />
 
+  <HelpLine :text="helpLineText" />
+
   <header>
     <div class="pt-5">
       <img alt="NerdSeq Logo" class="logo" src="/src/assets/images/nerdseq-logo.png" height="100" />
@@ -835,7 +847,7 @@ const {
           <span v-if="rowHasWarnings(row.index)" class="warning-indicator">!</span>
         </div>
 
-        <div class="gridItem">
+        <div class="gridItem" :data-help="cellHelp('source', 'base', row)">
           <select :value="row.source.type.key" @change="sourceTypeSelectionChanged($event, row.index)"
             :title="row.source.type.description" class="form-select pt-1"
             :disabled="isCurrentLocked"
@@ -848,7 +860,7 @@ const {
           </select>
         </div>
 
-        <div class="gridItem">
+        <div class="gridItem" :data-help="cellHelp('source', 'function', row)">
           <label class="label-empty border-dark pt-1" v-if="row.source.type.key === EMPTY_KEY">{{ EMPTY_LABEL
           }}</label>
 
@@ -863,7 +875,7 @@ const {
           </select>
         </div>
 
-        <div class="gridItem">
+        <div class="gridItem" :data-help="cellHelp('source', 'extra', row)">
           <!-- If no source type is selected then just show a label -->
           <label class="label-empty border-dark pt-1" v-if="row.source.type.key === EMPTY_KEY">{{ EMPTY_LABEL
           }}</label>
@@ -922,11 +934,12 @@ const {
 
         <div class="gridItem row-status pt-1"
           :class="{ 'row-status-active': !isRowSkipped(row), 'row-status-skipped': isRowSkipped(row) }"
-          :title="isRowSkipped(row) ? 'Row will be skipped conditionally' : 'Row is active'">
+          :title="isRowSkipped(row) ? 'Row will be skipped conditionally' : 'Row is active'"
+          :data-help="isRowSkipped(row) ? 'Row status X: this row is skipped (a SKIP row above says so)' : 'Row status >: this row runs'">
           {{ isRowSkipped(row) ? 'X' : '>' }}
         </div>
 
-        <div class="gridItem">
+        <div class="gridItem" :data-help="cellHelp('destination', 'base', row)">
           <select :value="row.destination.type.key" @change="destinationTypeSelectionChanged($event, row.index)"
             :title="row.destination.type.description" class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
@@ -939,7 +952,7 @@ const {
           </select>
         </div>
 
-        <div class="gridItem">
+        <div class="gridItem" :data-help="cellHelp('destination', 'function', row)">
           <label class="label-empty border-dark pt-1" v-if="row.destination.type.key === EMPTY_KEY">{{ EMPTY_LABEL
           }}</label>
 
@@ -955,7 +968,7 @@ const {
 
         </div>
 
-        <div class="gridItem">
+        <div class="gridItem" :data-help="cellHelp('destination', 'extra', row)">
           <!-- If no destination type is selected then just show a label -->
           <label class="label-empty border-dark pt-1" v-if="row.destination.type.key === EMPTY_KEY">{{ EMPTY_LABEL
           }}</label>
@@ -1023,6 +1036,7 @@ const {
             :disabled="isCurrentLocked"
             @click="clearRow(row.index)"
             title="Clear this row"
+            data-help="Clear: empties this row"
           >
             X
           </IconButton>

@@ -6,6 +6,10 @@
  */
 
 :root {
+  /* The help line (plan 0003): its height, and the space the page and the toasts keep free above it */
+  --help-line-height: 28px;
+  --help-line-space: 32px;
+
   /* ========== Colors ========== */
 
   /* Primary Colors */

@@ -47,7 +47,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="toast-container position-fixed bottom-0 start-0 p-3" style="z-index: 1100;">
+  <div class="toast-container position-fixed start-0 p-3" style="z-index: 1100; bottom: var(--help-line-space);">
     <div
       v-for="toast in toasts"
       :key="toast.id"

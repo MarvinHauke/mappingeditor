@@ -268,6 +268,7 @@ function onExpandedChange(expanded: boolean): void {
               :disabled="isLocked"
               @click="$emit('cut')"
               title="Cut (Ctrl+X)"
+              data-help="Cut: copies the selected rows and clears them · Ctrl+X"
             >
               Cut
             </button>
@@ -275,6 +276,7 @@ function onExpandedChange(expanded: boolean): void {
               class="action-btn"
               @click="$emit('copy')"
               title="Copy (Ctrl+C)"
+              data-help="Copy: copies the selected rows · Ctrl+C"
             >
               Copy
             </button>
@@ -283,6 +285,7 @@ function onExpandedChange(expanded: boolean): void {
               @click="$emit('paste')"
               :disabled="!canPaste || isLocked"
               title="Paste (Ctrl+V)"
+              data-help="Paste: puts the copied rows in at the selected row · Ctrl+V"
             >
               Paste
             </button>
@@ -323,6 +326,7 @@ function onExpandedChange(expanded: boolean): void {
               :disabled="isLocked"
               @click="$emit('clear')"
               title="Clear (Delete)"
+              data-help="Clear: empties the selected rows · Delete"
             >
               Clear
             </button>
@@ -330,6 +334,7 @@ function onExpandedChange(expanded: boolean): void {
               class="action-btn btn-cancel"
               @click="$emit('cancel')"
               title="Cancel (Escape)"
+              data-help="Deselect: drops the row selection · Esc"
             >
               Deselect
             </button>
