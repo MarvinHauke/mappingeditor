@@ -95,7 +95,9 @@ export function useMappingImport(options: UseMappingImportOptions) {
     try {
       result = importMapping(target.read(), from, choice);
     } catch (error) {
-      showToast(`Import failed: ${error instanceof Error ? error.message : String(error)}`, 'error');
+      // The core's messages start with "Import: "; the toast says it already
+      const reason = (error instanceof Error ? error.message : String(error)).replace(/^Import: /, '');
+      showToast(`Import failed: ${reason}`, 'error');
       return null;
     }
     if (!result.rows) {
