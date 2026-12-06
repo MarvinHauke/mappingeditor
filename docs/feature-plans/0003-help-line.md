@@ -1,6 +1,6 @@
 # 0003 — The help line
 
-_Stage: in work (grilled rounds 1–3, spec and steps 2026-12-06). Wayfinder ticket 08._
+_Stage: built (2026-12-06: all nine steps, browser-checked). Wayfinder ticket 08 closed._
 _Owner: nerd-ui (the line, help texts), nerd-core (mapping field texts) · Depends on: 0002 (tables
 with long names and help texts)_
 
@@ -150,7 +150,10 @@ None: grilled through round 3, the user confirmed.
    variables and row numbers speak per Decision 10.
    Core done 2026-12-06: `a837288` (reviewed, 454 tests): `usesOf(document)` →
    `{ variables: {reads, writes}[16], rows: {reads, writes}[70] }`, row numbers sorted; a row in
-   use writes itself; a VAR with an empty extra only reads. UI half: nerd-ui after step 8.
+   use writes itself; a VAR with an empty extra only reads. UI done 2026-12-06: `b5c5c30` (reviewed,
+   with Decision 16). Browser-checked: variables "Variable C · 0 (000) · read by row 02 · written
+   by row 04", row numbers give warnings, readers and the selection hint, an edit updates them at
+   once; DEC/HEX switch changes the line, row numbers, variables, Undo help and the History list.
 7. **Errors on the line** — nerd-ui · blocked by: 2 · a refused edit or failed save shows first and
    stays until the pointer moves (Decision 6); the STATUS item on refused packed edits closes.
    Done 2026-12-06: `ed7dc80` (reviewed). Browser-checked: a refused operand ("Not changed:

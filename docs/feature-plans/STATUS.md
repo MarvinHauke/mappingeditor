@@ -4,12 +4,15 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-05 (plan 0002 built; `dev` and `marvin` pushed to the fork)._
+_Last updated: 2026-12-06 (plans 0010 and 0003 built)._
 
 ## In work
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
-  device labels, layout, Connections + MIDI monitor. Frontier: ticket 08 (plan 0003, help line; ticket 07 closed 2026-12-05).
+  device labels, layout, Connections + MIDI monitor. Frontier: ticket 09 (plan 0004, field display and picker; ticket 08 closed 2026-12-06).
+- **0003 help line: built (2026-12-06).** All nine steps browser-checked; user checks below
+  (Reduce motion). Not yet pushed.
+- **0010 variable merge: built (2026-12-06).** Not yet pushed.
 - **0002 v3.03 parity: built and closed (2026-12-05).** All steps, including 5c (80a062f) from the
   final branch review, done and browser-checked. Waiting on the user: the device checks below, then
   the PR from the fork's `marvin` (pushed 2026-12-05 with `dev`; the `Marvin` branches on the fork
