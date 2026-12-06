@@ -102,7 +102,7 @@ None: grilled through round 3, the user confirmed.
    line (Decision 5) fed by `data-help` on elements, mouse > focus > idle (Decision 2), no flicker,
    the idle line (Decision 7), mapping table cells speak through `fieldHelp`, a first few editor
    controls get help texts in the format of Decision 4. Browser: hover/focus/idle, each field kind.
-   Browser-checked 2026-12-06 (architect), all passed but one: every field kind, focus and Tab,
+   Done: `8309056`. Browser-checked 2026-12-06 (architect), all passed but one: every field kind, focus and Tab,
    mouse wins, gap keeps the text, idle line on leaving the window, value change updates the line,
    toasts end above the line, toolbar and row buttons speak, long text cut with "…". Not seen: a
    panel reaching the window bottom (no panel did); goes on step 4/5's browser list.
