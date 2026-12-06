@@ -113,6 +113,10 @@ None: grilled through round 3, the user confirmed.
    (STATUS).
 4. **Tooltips go: the table and the selection toolbar** — nerd-ui · blocked by: 2 · every `title`
    there becomes a help text (Decisions 1, 4); icon buttons keep `aria-label`.
+   Done 2026-12-06: `161124c` (reviewed). Browser-checked: no tooltip left in the table, toolbar
+   and row detail; every toolbar button, swatch, slot, File/Save button and the two text boxes
+   speak, also on focus; row numbers explain selection or give their warnings; the row detail's
+   C/P/X have aria-labels. ("Paste Available" without a selection: STATUS question.)
 5. **Tooltips go: the panels and dialogs** — nerd-ui · blocked by: 2 · VariableMonitor, LogMonitor,
    MidiMonitor, SettingsPanel, the import dialogs, the extra components; no `title` left. Browser
    list includes a panel dragged or sized down to the window bottom: its last lines stay usable
