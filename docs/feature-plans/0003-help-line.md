@@ -1,6 +1,6 @@
 # 0003 — The help line
 
-_Stage: grilled (2026-12-06, rounds 1–3); next `/to-spec` and `/to-tickets`. Wayfinder ticket 08._
+_Stage: in work (grilled rounds 1–3, spec and steps 2026-12-06). Wayfinder ticket 08._
 _Owner: nerd-ui (the line, help texts), nerd-core (mapping field texts) · Depends on: 0002 (tables
 with long names and help texts)_
 
@@ -76,13 +76,41 @@ User, 2026-12-06, grilling round 3 (Q10, Q12):
 12. **Every undoable action shows its undo description** (Q12), with hex row numbers ("row 1A");
     actions that can't be undone (saving a file …) keep their toast.
 
+User, 2026-12-06, round 4 (Q13, Q14):
+
+13. **Two new core functions at the front door** (Q13):
+    - `fieldHelp(side, field, triplet, version): string`: the help text of one mapping field in
+      the device's words (Decision 3), from `describeTriplet`; the core owns the wording.
+    - `usesOf(document)`: who reads and who writes each variable (A–P) and each row (00–45), each
+      as sorted row numbers, from the core's reference list (Decision 10). A row's own result
+      counts as written by that row; `SETV` writes, a `VAR` source with a value writes and reads.
+14. **Tests** (Q14): unit tests for the two core functions through `@/core`; the line, its order,
+    scrolling and the help texts are checked in the browser by the architect after each step.
+
 ## Open questions
 
 None: grilled through round 3, the user confirmed.
 
 ## Steps
 
-Not cut yet.
+1. **Field help in the core** — nerd-core · blocked by: none · `fieldHelp` (Decision 13) with tests:
+   a list value, a range value, a packed value (operands, I2C, MIDI CC event), an empty field, an
+   unknown value, a value with a note. Checks: unit tests, type-check.
+2. **The line** — nerd-ui · blocked by: none (wires step 1 in when it lands) · the fixed bottom
+   line (Decision 5) fed by `data-help` on elements, mouse > focus > idle (Decision 2), no flicker,
+   the idle line (Decision 7), mapping table cells speak through `fieldHelp`, a first few editor
+   controls get help texts in the format of Decision 4. Browser: hover/focus/idle, each field kind.
+3. **Long text scrolls once** — nerd-ui · blocked by: 2 · Decision 9, "Reduce motion" cuts with "…".
+4. **Tooltips go: the table and the selection toolbar** — nerd-ui · blocked by: 2 · every `title`
+   there becomes a help text (Decisions 1, 4); icon buttons keep `aria-label`.
+5. **Tooltips go: the panels and dialogs** — nerd-ui · blocked by: 2 · VariableMonitor, LogMonitor,
+   MidiMonitor, SettingsPanel, the import dialogs, the extra components; no `title` left.
+6. **Who uses a variable or row** — nerd-core then nerd-ui · blocked by: 2 · `usesOf` with tests;
+   variables and row numbers speak per Decision 10.
+7. **Errors on the line** — nerd-ui · blocked by: 2 · a refused edit or failed save shows first and
+   stays until the pointer moves (Decision 6); the STATUS item on refused packed edits closes.
+8. **Results on the line** — nerd-ui · blocked by: 7 · every undoable action shows its undo
+   description with hex rows (Decisions 11, 12).
 
 ## Out of scope
 
