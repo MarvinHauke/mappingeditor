@@ -78,6 +78,8 @@ _Last updated: 2026-12-05 (plan 0002 built; `dev` and `marvin` pushed to the for
 - [needs-triage] "Paste Available" (toolbar, rows copied, nothing selected) does nothing without a
   selection (old behaviour). Paste at row 00, at the first free row, or hide it? (nerd-reviewer,
   0003 step 4.)
+- [needs-triage] `isRowInUse` lives in importMapping.ts and uses.ts imports it from there; move
+  it next to the document model (nerd-reviewer, 0003 step 6).
 - [needs-triage] The A–P letter helper exists in about 8 places (nerd-reviewer, 0010 step 2): one core
   `variableLetter` used everywhere.
 - [needs-triage] Row numbers: the import dialogs, toasts and undo descriptions show decimal rows, the

@@ -133,6 +133,9 @@ None: grilled through round 3, the user confirmed.
    content): that check moves to 0005.
 6. **Who uses a variable or row** — nerd-core then nerd-ui · blocked by: 2 · `usesOf` with tests;
    variables and row numbers speak per Decision 10.
+   Core done 2026-12-06: `a837288` (reviewed, 454 tests): `usesOf(document)` →
+   `{ variables: {reads, writes}[16], rows: {reads, writes}[70] }`, row numbers sorted; a row in
+   use writes itself; a VAR with an empty extra only reads. UI half: nerd-ui after step 8.
 7. **Errors on the line** — nerd-ui · blocked by: 2 · a refused edit or failed save shows first and
    stays until the pointer moves (Decision 6); the STATUS item on refused packed edits closes.
    Done 2026-12-06: `ed7dc80` (reviewed). Browser-checked: a refused operand ("Not changed:
@@ -147,6 +150,8 @@ None: grilled through round 3, the user confirmed.
    tooltip's hint (0002 Decision 31), now on the line: "Source extra · empty · pick operand A or B;
    changing the function or base clears it" (architect, 2026-12-06: an editor hint on how to fill
    the field, not a device word, so Decision 3 allows it).
+   Done 2026-12-06: `3be45d0` (reviewed). Browser-checked: "Source function · IF<>"; a new CALC
+   ADD row's empty extra gives the hint (not shown while the function is still empty).
 
 ## Out of scope
 
