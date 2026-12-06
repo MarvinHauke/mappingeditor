@@ -120,7 +120,10 @@ None: grilled through round 3, the user confirmed.
 5. **Tooltips go: the panels and dialogs** — nerd-ui · blocked by: 2 · VariableMonitor, LogMonitor,
    MidiMonitor, SettingsPanel, the import dialogs, the extra components; no `title` left. Browser
    list includes a panel dragged or sized down to the window bottom: its last lines stay usable
-   above the help line (open from step 2).
+   above the help line (open from step 2). Browser-checked 2026-12-06: no title and no silent
+   control, also in both dialogs and the History tab; the line stays on top of a dialog. A panel
+   at the window bottom can't happen in today's layout (the panels don't grow past their
+   content): that check moves to 0005.
 6. **Who uses a variable or row** — nerd-core then nerd-ui · blocked by: 2 · `usesOf` with tests;
    variables and row numbers speak per Decision 10.
 7. **Errors on the line** — nerd-ui · blocked by: 2 · a refused edit or failed save shows first and
@@ -129,7 +132,10 @@ None: grilled through round 3, the user confirmed.
    description with hex rows (Decisions 11, 12).
 9. **fieldHelp says a label once** — nerd-core · blocked by: none · when label and long name are
    equal without spaces ("IF<>" / "IF <>"), the text shows it once; with a test. (Architect's
-   browser check of step 2, reviewer's note.)
+   browser check of step 2, reviewer's note.) Also: an empty CALC/SKIP operand word keeps the old
+   tooltip's hint (0002 Decision 31), now on the line: "Source extra · empty · pick operand A or B;
+   changing the function or base clears it" (architect, 2026-12-06: an editor hint on how to fill
+   the field, not a device word, so Decision 3 allows it).
 
 ## Out of scope
 
