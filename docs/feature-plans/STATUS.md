@@ -9,7 +9,7 @@ _Last updated: 2026-12-05 (plan 0002 built; `dev` and `marvin` pushed to the for
 ## In work
 
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
-  device labels, layout, Connections + MIDI monitor. Frontier: ticket 07 (plan 0002, table shape).
+  device labels, layout, Connections + MIDI monitor. Frontier: ticket 08 (plan 0003, help line; ticket 07 closed 2026-12-05).
 - **0002 v3.03 parity: built and closed (2026-12-05).** All steps, including 5c (80a062f) from the
   final branch review, done and browser-checked. Waiting on the user: the device checks below, then
   the PR from the fork's `marvin` (pushed 2026-12-05 with `dev`; the `Marvin` branches on the fork
