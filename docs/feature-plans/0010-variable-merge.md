@@ -1,6 +1,6 @@
 # 0010 — Block import merges variables
 
-_Stage: in work (spec and steps 2026-12-06); step 1 with nerd-core._
+_Stage: in work (spec and steps 2026-12-06); step 1 done, step 2 with nerd-ui._
 _Owner: nerd-core (merge in the core), nerd-ui (dialog, messages) · Depends on: 0001 (import as a
 core function, Decision 16), 0002 (tables)_
 
@@ -114,6 +114,9 @@ None.
    variables (Decisions 1–5, 8–11), copies start values, shifts row references inside the block,
    throws for too few letters; drops the stopgap warnings. Checks: the cases under "Testing
    decisions" in `importMapping.test.ts`; full suite and type-check.
+   Done 2026-12-06: `c83d3e9` (reviewed; 433 tests). The rename stays inside the core (no new
+   front-door export). A reference to a row outside the block warns "Row 05 refers to row 0C,
+   which was not imported; check it by hand".
 2. **Show the moves** — nerd-ui · blocked by: step 1 · after a block import, a toast "Variables moved:
    A → E, B → F" and the same line in the log; the refusal shows as today's import-failed toast.
    Checks: browser list (block import with colliding variables, without, too few letters, undo).
