@@ -118,12 +118,13 @@ const storageKey = 'selection-toolbar-expanded';
 const initialExpanded = localStorage.getItem(storageKey) === 'true';
 const isExpanded = ref(initialExpanded);
 
-function getSlotTitle(slot: 'A' | 'B'): string {
+/** The help text of a slot button (plan 0003 Decision 4). */
+function getSlotHelp(slot: 'A' | 'B'): string {
   const isActive = props.activeSlot === slot;
   const isLocked = slot === 'A' ? props.isLockedA : props.isLockedB;
   const num = slot === 'A' ? '1' : '2';
-  if (isActive) return isLocked ? `Click to unlock [${num}]` : `Click to lock [${num}]`;
-  return isLocked ? `Switch to slot ${num} (locked) [${num}]` : `Switch to slot ${num} [${num}]`;
+  if (isActive) return isLocked ? `Slot ${num}: unlocks it for editing · ${num} again` : `Slot ${num}: locks it against changes · ${num} again`;
+  return isLocked ? `Slot ${num} (locked): switches to it · ${num}` : `Slot ${num}: switches to it · ${num}`;
 }
 
 // Panel title based on selection count and expanded state
@@ -180,7 +181,8 @@ function onExpandedChange(expanded: boolean): void {
                 'slot-btn--locked': isLockedA,
                 'slot-btn--no-data': !hasDataA
               }"
-              :title="getSlotTitle('A')"
+              :data-help="getSlotHelp('A')"
+              aria-label="Slot 1"
               @click="$emit('switchSlot', 'A')"
             >1</button>
             <button
@@ -190,7 +192,8 @@ function onExpandedChange(expanded: boolean): void {
                 'slot-btn--locked': isLockedB,
                 'slot-btn--no-data': !hasDataB
               }"
-              :title="getSlotTitle('B')"
+              :data-help="getSlotHelp('B')"
+              aria-label="Slot 2"
               @click="$emit('switchSlot', 'B')"
             >2</button>
           </div>
@@ -198,7 +201,7 @@ function onExpandedChange(expanded: boolean): void {
             class="reset-btn"
             :disabled="isLocked"
             @click="$emit('reset')"
-            title="Reset mapping to empty"
+            data-help="Reset: empties all 70 rows, the variables, comments and colours of this slot · can't be undone"
           >
             Reset
           </button>
@@ -211,7 +214,7 @@ function onExpandedChange(expanded: boolean): void {
               :value="fileName"
               :disabled="isLocked"
               :class="{ 'input-locked': isLocked }"
-              title="File name used for all exports"
+              data-help="Slot name: the file name for every save · type in it"
               @input="$emit('update:fileName', ($event.target as HTMLInputElement).value)"
             />
           </div>
@@ -229,16 +232,16 @@ function onExpandedChange(expanded: boolean): void {
             @change="onImportFileChange"
           />
           <div class="file-buttons">
-            <button class="file-btn" @click="importFileRef?.click()">Import Local Mapping</button>
-            <button class="file-btn" @click="emit('open-preset-library')">Open Preset Library</button>
+            <button class="file-btn" data-help="Import local mapping: reads a .MAP or .JSON file from your computer into this slot" @click="importFileRef?.click()">Import Local Mapping</button>
+            <button class="file-btn" data-help="Open preset library: the NerdSEQ's own mappings, to import" @click="emit('open-preset-library')">Open Preset Library</button>
           </div>
           <div class="save-label">Save as:</div>
           <div class="save-grid">
-            <button class="save-btn" @click="emit('download-html')">HTML</button>
-            <button class="save-btn" @click="emit('download-markdown')">MD</button>
-            <button class="save-btn" @click="emit('download-markdown-ns')">NS MD</button>
-            <button class="save-btn" @click="emit('download-json')">JSON</button>
-            <button class="save-btn" @click="emit('download-map')">MAP</button>
+            <button class="save-btn" data-help="HTML: saves the mapping as a web page" @click="emit('download-html')">HTML</button>
+            <button class="save-btn" data-help="MD: saves the mapping as a Markdown table" @click="emit('download-markdown')">MD</button>
+            <button class="save-btn" data-help="NS MD: saves the Markdown table in the NerdSEQ's short labels" @click="emit('download-markdown-ns')">NS MD</button>
+            <button class="save-btn" data-help="JSON: saves the mapping with comments and colours, to open here again" @click="emit('download-json')">JSON</button>
+            <button class="save-btn" data-help="MAP: saves the file the NerdSEQ reads, no comments or colours" @click="emit('download-map')">MAP</button>
           </div>
         </CollapsibleSection>
       </div>
@@ -253,7 +256,7 @@ function onExpandedChange(expanded: boolean): void {
             v-if="canPaste"
             class="action-btn paste-available"
             @click="$emit('paste')"
-            title="Paste rows"
+            data-help="Paste: rows are copied; select a row to put them in there · Ctrl+V"
           >
             Paste Available
           </button>
@@ -267,7 +270,6 @@ function onExpandedChange(expanded: boolean): void {
               class="action-btn"
               :disabled="isLocked"
               @click="$emit('cut')"
-              title="Cut (Ctrl+X)"
               data-help="Cut: copies the selected rows and clears them · Ctrl+X"
             >
               Cut
@@ -275,7 +277,6 @@ function onExpandedChange(expanded: boolean): void {
             <button
               class="action-btn"
               @click="$emit('copy')"
-              title="Copy (Ctrl+C)"
               data-help="Copy: copies the selected rows · Ctrl+C"
             >
               Copy
@@ -284,7 +285,6 @@ function onExpandedChange(expanded: boolean): void {
               class="action-btn"
               @click="$emit('paste')"
               :disabled="!canPaste || isLocked"
-              title="Paste (Ctrl+V)"
               data-help="Paste: puts the copied rows in at the selected row · Ctrl+V"
             >
               Paste
@@ -297,7 +297,7 @@ function onExpandedChange(expanded: boolean): void {
               class="action-btn"
               @click="$emit('moveUp')"
               :disabled="!canMoveUp || isLocked"
-              title="Move Up"
+              data-help="Move up: moves the selected rows one row up"
             >
               Move Up
             </button>
@@ -305,7 +305,7 @@ function onExpandedChange(expanded: boolean): void {
               class="action-btn"
               @click="$emit('moveDown')"
               :disabled="!canMoveDown || isLocked"
-              title="Move Down"
+              data-help="Move down: moves the selected rows one row down"
             >
               Move Down
             </button>
@@ -317,7 +317,7 @@ function onExpandedChange(expanded: boolean): void {
               class="action-btn color-btn"
               :disabled="isLocked"
               @click="showColorPicker = !showColorPicker"
-              title="Set Color"
+              data-help="Color: gives the selected rows a background colour"
             >
               Color
             </button>
@@ -325,7 +325,6 @@ function onExpandedChange(expanded: boolean): void {
               class="action-btn btn-danger"
               :disabled="isLocked"
               @click="$emit('clear')"
-              title="Clear (Delete)"
               data-help="Clear: empties the selected rows · Delete"
             >
               Clear
@@ -333,7 +332,6 @@ function onExpandedChange(expanded: boolean): void {
             <button
               class="action-btn btn-cancel"
               @click="$emit('cancel')"
-              title="Cancel (Escape)"
               data-help="Deselect: drops the row selection · Esc"
             >
               Deselect
@@ -348,12 +346,14 @@ function onExpandedChange(expanded: boolean): void {
               class="color-swatch"
               :style="{ backgroundColor: color.value }"
               @click="handleColorSelect(color.name)"
-              :title="color.name"
+              :data-help="'Color ' + color.name + ': gives the selected rows this colour'"
+              :aria-label="color.name"
             ></button>
             <button
               class="color-swatch color-none"
               @click="handleColorSelect(null)"
-              title="Clear color"
+              data-help="No color: takes the colour off the selected rows"
+              aria-label="No colour"
             >
               X
             </button>
@@ -370,12 +370,13 @@ function onExpandedChange(expanded: boolean): void {
             :value="globalComment ?? ''"
             :disabled="isLocked"
             placeholder="Add a description for this mapping…"
+            data-help="Description: a note on the whole mapping, saved in JSON and Markdown, not in the .MAP · type in it"
             @input="onDescriptionInput"
           ></textarea>
         </div>
         <div
           class="resize-handle"
-          title="Drag to resize"
+          data-help="Description size: makes the text box taller or shorter · drag"
           @mousedown="startDescriptionResize"
         >
           <div class="resize-indicator"></div>

@@ -73,19 +73,22 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
           <button
             class="action-btn"
             @click="emit('copySource', rowIndex)"
-            title="Copy Source"
+            data-help="Copy source: copies this row's source"
+            aria-label="Copy source"
             :disabled="sourceEmpty"
           >C</button>
           <button
             class="action-btn"
             @click="emit('pasteSource', rowIndex)"
-            title="Paste Source"
+            data-help="Paste source: puts the copied source in here"
+            aria-label="Paste source"
             :disabled="!hasCopiedSource"
           >P</button>
           <button
             class="action-btn"
             @click="emit('clearSource', rowIndex)"
-            title="Clear Source"
+            data-help="Clear source: empties this row's source"
+            aria-label="Clear source"
             :disabled="sourceEmpty || isLocked"
           >X</button>
         </div>
@@ -101,7 +104,7 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
               <div class="progress-fill" :style="{ width: toPercent(sourceValue.value) + '%' }"></div>
             </div>
           </template>
-          <span v-else class="value-item value-dec" :title="sourceValue.title">{{ sourceValue.label }}</span>
+          <span v-else class="value-item value-dec" :data-help="sourceValue.title">{{ sourceValue.label }}</span>
         </div>
       </div>
 
@@ -113,19 +116,22 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
           <button
             class="action-btn"
             @click="emit('copyDestination', rowIndex)"
-            title="Copy Destination"
+            data-help="Copy destination: copies this row's destination"
+            aria-label="Copy destination"
             :disabled="destinationEmpty"
           >C</button>
           <button
             class="action-btn"
             @click="emit('pasteDestination', rowIndex)"
-            title="Paste Destination"
+            data-help="Paste destination: puts the copied destination in here"
+            aria-label="Paste destination"
             :disabled="!hasCopiedDestination"
           >P</button>
           <button
             class="action-btn"
             @click="emit('clearDestination', rowIndex)"
-            title="Clear Destination"
+            data-help="Clear destination: empties this row's destination"
+            aria-label="Clear destination"
             :disabled="destinationEmpty || isLocked"
           >X</button>
         </div>
@@ -141,7 +147,7 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
               <div class="progress-fill" :style="{ width: toPercent(destinationValue.value) + '%' }"></div>
             </div>
           </template>
-          <span v-else class="value-item value-dec" :title="destinationValue.title">{{ destinationValue.label }}</span>
+          <span v-else class="value-item value-dec" :data-help="destinationValue.title">{{ destinationValue.label }}</span>
         </div>
       </div>
     </div>
@@ -164,7 +170,8 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
         <button
           class="action-btn notice-btn"
           @click="emit('noticeWarning', warning.id, warning)"
-          title="Acknowledge this warning"
+          data-help="Acknowledge: hides this warning in the row; the Log can show it again"
+          aria-label="Acknowledge this warning"
         >&#10003;</button>
       </div>
     </div>
@@ -173,6 +180,7 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
       :value="modelValue"
       @change="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
       class="comment-textarea"
+      data-help="Row comment: a note on this row, saved in JSON and Markdown, not in the .MAP · type in it"
       placeholder="Add a comment for this row..."
       rows="2"
     ></textarea>

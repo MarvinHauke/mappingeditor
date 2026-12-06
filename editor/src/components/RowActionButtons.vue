@@ -33,7 +33,7 @@ function handlePaste(): void {
       size="sm"
       variant="secondary"
       @click="handleCopy"
-      title="Copy this row"
+      data-help="Copy: copies this row"
       :disabled="!hasContent"
     >
       Copy
@@ -47,7 +47,7 @@ function handlePaste(): void {
       size="sm"
       variant="secondary"
       @click="handlePaste"
-      title="Paste copied row here"
+      data-help="Paste: puts the copied row in here"
       :disabled="!hasCopiedData"
     >
       Paste

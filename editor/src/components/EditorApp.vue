@@ -48,7 +48,7 @@ import {
 } from '../commands';
 import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
-import { baseOptions, functionOptions, extraOptions, controllerOptions, tripletLabels, fieldTitle } from '../composables/fieldChoices';
+import { baseOptions, functionOptions, extraOptions, controllerOptions, tripletLabels } from '../composables/fieldChoices';
 import { packingOf } from '../composables/packedExtras';
 import { tripletOf, type TripletView } from '../services/rowWords';
 import { varIncomingValue, sourceShownValue, destinationShownValue } from '../services/rowValues';
@@ -153,6 +153,13 @@ const { variableUsage } = useVariableUsage(mappingDocument);
 // Help line (plan 0003): the hovered or focused element's data-help, else the idle line
 const { text: helpText, serial: helpSerial } = useHelpLine();
 const helpLineText = computed(() => helpText.value ?? idleLine(mappingDocument.value as MappingDocument)); // the cast: Vue's UnwrapRef
+/** The row number's help: its warnings, else how to select it. */
+const rowIndexHelp = (index: number): string => {
+  const label = formatRowIndex(index);
+  return rowHasWarnings(index)
+    ? `Row ${label}: ${getRowWarnings(index).map((w) => w.message).join('; ')}`
+    : `Row ${label}: selects it · Shift+click a range, Ctrl/Cmd+click adds one`;
+};
 /** The help text of one cell of a row (the same text whichever cell of the field). */
 const cellHelp = (side: 'source' | 'destination', field: 'base' | 'function' | 'extra', row: { source: TripletView; destination: TripletView }): string =>
   fieldHelp(side, field, side === 'source' ? sourceTriplet(row) : destinationTriplet(row), mappingVersion());
@@ -824,7 +831,7 @@ const {
         <div>Source Base</div>
         <div>Source Function</div>
         <div>Source Extra(s)</div>
-        <div title="Row status: > = Active (default), X = Skip row (conditional)">●</div>
+        <div data-help="Row status: > runs the row, X skips it (a SKIP row sets that)">●</div>
         <div>Destination Base</div>
         <div>Destination Function</div>
         <div>Destination Extra</div>
@@ -841,20 +848,18 @@ const {
             'row-has-warning': rowHasWarnings(row.index)
           }"
           @click="handleRowClick(row.index, $event)"
-          :title="rowHasWarnings(row.index) ? getRowWarnings(row.index).map(w => w.message).join('; ') : ''"
+          :data-help="rowIndexHelp(row.index)"
         >
           {{ formatRowIndex(row.index) }}
           <span v-if="rowHasWarnings(row.index)" class="warning-indicator">!</span>
         </div>
 
         <div class="gridItem" :data-help="cellHelp('source', 'base', row)">
-          <select :value="row.source.type.key" @change="sourceTypeSelectionChanged($event, row.index)"
-            :title="row.source.type.description" class="form-select pt-1"
+          <select :value="row.source.type.key" @change="sourceTypeSelectionChanged($event, row.index)" class="form-select pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.source.type.key === EMPTY_KEY, 'select-locked': isCurrentLocked }">
 
-            <option v-for="base in baseOptions('source', sourceTriplet(row), mappingVersion())" :key="base.key" :value="base.key"
-              :title="base.title">
+            <option v-for="base in baseOptions('source', sourceTriplet(row), mappingVersion())" :key="base.key" :value="base.key">
               {{ base.text }}
             </option>
           </select>
@@ -864,13 +869,11 @@ const {
           <label class="label-empty border-dark pt-1" v-if="row.source.type.key === EMPTY_KEY">{{ EMPTY_LABEL
           }}</label>
 
-          <select v-else :value="row.source.function.key" @change="sourceFunctionSelectionChanged($event, row.index)"
-            :title="row.source.function.description" class="form-select border-dark pt-1"
+          <select v-else :value="row.source.function.key" @change="sourceFunctionSelectionChanged($event, row.index)" class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.source.function.key === EMPTY_KEY, 'select-locked': isCurrentLocked }">
 
-            <option v-for="func in functionOptions('source', sourceTriplet(row), mappingVersion())" :key="func.key" :value="func.key"
-              :title="func.title">
+            <option v-for="func in functionOptions('source', sourceTriplet(row), mappingVersion())" :key="func.key" :value="func.key">
               {{ func.text }}</option>
           </select>
         </div>
@@ -920,13 +923,11 @@ const {
             :incoming-value="varIncomingValue(row.source, mappingDocument.variables)" />
 
           <!-- Else show a select with all the extras for this source type -->
-          <select v-else :value="row.source.extra.keyOrValue" @change="sourceExtraSelectionChanged($event, row.index)"
-            :title="fieldTitle('source', sourceTriplet(row), mappingVersion(), 'extra')" class="form-select border-dark pt-1"
+          <select v-else :value="row.source.extra.keyOrValue" @change="sourceExtraSelectionChanged($event, row.index)" class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.source.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
 
-            <option v-for="extra in extraOptions('source', sourceTriplet(row), mappingVersion())" :key="extra.key" :value="extra.key"
-              :title="extra.title">
+            <option v-for="extra in extraOptions('source', sourceTriplet(row), mappingVersion())" :key="extra.key" :value="extra.key">
               {{ extra.text }}</option>
           </select>
 
@@ -934,19 +935,17 @@ const {
 
         <div class="gridItem row-status pt-1"
           :class="{ 'row-status-active': !isRowSkipped(row), 'row-status-skipped': isRowSkipped(row) }"
-          :title="isRowSkipped(row) ? 'Row will be skipped conditionally' : 'Row is active'"
           :data-help="isRowSkipped(row) ? 'Row status X: this row is skipped (a SKIP row above says so)' : 'Row status >: this row runs'">
           {{ isRowSkipped(row) ? 'X' : '>' }}
         </div>
 
         <div class="gridItem" :data-help="cellHelp('destination', 'base', row)">
-          <select :value="row.destination.type.key" @change="destinationTypeSelectionChanged($event, row.index)"
-            :title="row.destination.type.description" class="form-select border-dark pt-1"
+          <select :value="row.destination.type.key" @change="destinationTypeSelectionChanged($event, row.index)" class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.destination.type.key === EMPTY_KEY, 'select-locked': isCurrentLocked }">
 
             <option v-for="base in baseOptions('destination', destinationTriplet(row), mappingVersion())" :key="base.key"
-              :value="base.key" :title="base.title">
+              :value="base.key">
               {{ base.text }}</option>
 
           </select>
@@ -957,12 +956,12 @@ const {
           }}</label>
 
           <select v-else :value="row.destination.function.key"
-            @change="destinationFunctionSelectionChanged($event, row.index)" :title="row.destination.function.description"
+            @change="destinationFunctionSelectionChanged($event, row.index)"
             class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.destination.function.key === EMPTY_KEY, 'select-locked': isCurrentLocked }">
             <option v-for="func in functionOptions('destination', destinationTriplet(row), mappingVersion())" :key="func.key"
-              :value="func.key" :title="func.title">
+              :value="func.key">
               {{ func.text }}</option>
           </select>
 
@@ -1015,12 +1014,12 @@ const {
 
           <!-- Else show a select with all the extras for this destination type -->
           <select v-else :value="row.destination.extra.keyOrValue"
-            @change="destinationExtraSelectionChanged($event, row.index)" :title="fieldTitle('destination', destinationTriplet(row), mappingVersion(), 'extra')"
+            @change="destinationExtraSelectionChanged($event, row.index)"
             class="form-select border-dark pt-1"
             :disabled="isCurrentLocked"
             :class="{ 'select-empty': row.destination.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
             <option v-for="extra in extraOptions('destination', destinationTriplet(row), mappingVersion())" :key="extra.key"
-              :value="extra.key" :title="extra.title">
+              :value="extra.key">
               {{ extra.text }}</option>
           </select>
         </div>
@@ -1035,7 +1034,7 @@ const {
             variant="clear"
             :disabled="isCurrentLocked"
             @click="clearRow(row.index)"
-            title="Clear this row"
+            aria-label="Clear this row"
             data-help="Clear: empties this row"
           >
             X

@@ -20,7 +20,7 @@ function formatIndex(index: number, asHex: boolean): string {
   <span
     class="row-ref-badge"
     @click.stop="emit('click', rowIndex)"
-    title="Click to scroll to row"
+    :data-help="`Row ${formatIndex(rowIndex, displayAsHex)}: scrolls to it`"
   >{{ formatIndex(rowIndex, displayAsHex) }}</span>
 </template>
 
