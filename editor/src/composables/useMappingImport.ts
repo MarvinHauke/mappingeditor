@@ -126,6 +126,14 @@ export function useMappingImport(options: UseMappingImportOptions) {
         : `File imported: ${affected.length} rows from rows ${choice.first}–${choice.first + affected.length - 1}.`,
       'success',
     );
+    if (result.renames.length > 0) {
+      // Plan 0010: imported rows whose variable letter was taken in the mapping (a kept row or a start value)
+      const letter = (index: number) => String.fromCharCode(65 + index);
+      showToast(
+        `Variables moved: ${result.renames.map((r) => `${letter(r.from)} → ${letter(r.to)}`).join(', ')}`,
+        'info', 8000,
+      );
+    }
     reportWarnings(`Import ${label}`, result.warnings);
     return result;
   }
