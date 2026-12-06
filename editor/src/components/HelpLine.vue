@@ -1,14 +1,63 @@
 <script setup lang="ts">
 /**
- * The help line (plan 0003, Decision 5): one fixed line along the bottom of the window. Shows the help
- * text of the element under the mouse or focus, else the idle line. Long text is cut with "…" (step 3 scrolls it).
+ * The help line (plan 0003, Decisions 5 and 9): one fixed line along the bottom of the window. Shows the
+ * help text of the element under the mouse or focus, else the idle line. Text too long for the line holds
+ * for 1 s, scrolls slowly (about 40 px/s) to its end and stays there; it starts again from the beginning
+ * when the element changes (`serial`). With "Reduce motion" on, it is cut with "…" instead.
  */
-defineProps<{ text: string }>();
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+
+const props = defineProps<{ text: string; serial: number }>();
+
+const HOLD_MS = 1000;
+const SPEED_PX_PER_S = 40;
+
+const box = ref<HTMLElement | null>(null);
+const inner = ref<HTMLElement | null>(null);
+const reduceMotion = ref(false);
+let media: MediaQueryList | null = null;
+const onMedia = (): void => { reduceMotion.value = media?.matches ?? false; void restart(); };
+
+/** Back to the start, then scrolls when the text is wider than the line. */
+let run = 0;
+async function restart(): Promise<void> {
+  const my = ++run;
+  const el = inner.value;
+  const outer = box.value;
+  if (!el || !outer) return;
+  el.style.transition = 'none';
+  el.style.transform = 'translateX(0)';
+  await nextTick();
+  if (my !== run) return; // a newer call took over
+  if (reduceMotion.value) return;
+  const overflow = el.scrollWidth - outer.clientWidth;
+  if (overflow <= 0) return;
+  void el.offsetWidth; // the reset takes effect before the transition is set
+  el.style.transition = `transform ${overflow / SPEED_PX_PER_S}s linear ${HOLD_MS}ms`;
+  el.style.transform = `translateX(-${overflow}px)`;
+}
+
+watch(() => [props.text, props.serial], () => { void restart(); });
+// The window's width changes how much overflows
+const onResize = (): void => { void restart(); };
+onMounted(() => {
+  media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  reduceMotion.value = media.matches;
+  media.addEventListener('change', onMedia);
+  window.addEventListener('resize', onResize);
+  void restart();
+});
+onBeforeUnmount(() => {
+  media?.removeEventListener('change', onMedia);
+  window.removeEventListener('resize', onResize);
+});
 </script>
 
 <template>
   <div class="hl-line" role="status" aria-live="off">
-    <span class="hl-text">{{ text }}</span>
+    <div ref="box" class="hl-text" :class="{ 'hl-cut': reduceMotion }">
+      <span ref="inner" class="hl-inner">{{ text }}</span>
+    </div>
   </div>
 </template>
 
@@ -31,5 +80,9 @@ defineProps<{ text: string }>();
   white-space: nowrap;
   overflow: hidden;
 }
-.hl-text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hl-text { flex: 1; min-width: 0; overflow: hidden; }
+.hl-inner { display: inline-block; will-change: transform; }
+/* Reduce motion: no scrolling, cut with an ellipsis */
+.hl-cut { text-overflow: ellipsis; }
+.hl-cut .hl-inner { display: inline; }
 </style>

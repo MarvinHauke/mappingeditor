@@ -10,6 +10,8 @@ export function useHelpLine() {
   const focus = shallowRef<Element | null>(null);
   /** The text of the current element, re-read when its data-help changes. */
   const text = ref<string | null>(null);
+  /** Counts every change of the current element: the scroll restarts when the pointer leaves and comes back (Decision 9). */
+  const serial = ref(0);
   let observer: MutationObserver | null = null;
   let observed: Element | null = null;
 
@@ -24,13 +26,23 @@ export function useHelpLine() {
     const el = current();
     text.value = el?.getAttribute('data-help') ?? null;
     if (el !== observed) {
+      serial.value++;
       observer?.disconnect();
       observed = el;
       if (el) observer?.observe(el, { attributes: true, attributeFilter: ['data-help'] });
     }
   }
 
-  const over = (e: Event): void => { const next = find(e.target); if (next) { hover.value = next; refresh(); } };
+  // The pointer left the element for a gap and came back to it: the long text scrolls again (Decision 9)
+  let leftElement = false;
+  const over = (e: Event): void => {
+    const next = find(e.target);
+    if (!next) { leftElement = true; return; }
+    if (leftElement && next === current()) serial.value++;
+    leftElement = false;
+    hover.value = next;
+    refresh();
+  };
   const leave = (): void => { hover.value = null; refresh(); };
   // Moving focus is newer than the mouse resting: the keyboard's element wins until the mouse enters another
   const focusIn = (e: Event): void => { focus.value = find(e.target); hover.value = null; refresh(); };
@@ -52,5 +64,5 @@ export function useHelpLine() {
     document.removeEventListener('focusout', focusOut);
   });
 
-  return { text };
+  return { text, serial };
 }

@@ -151,7 +151,7 @@ const {
 const { variableUsage } = useVariableUsage(mappingDocument);
 
 // Help line (plan 0003): the hovered or focused element's data-help, else the idle line
-const { text: helpText } = useHelpLine();
+const { text: helpText, serial: helpSerial } = useHelpLine();
 const helpLineText = computed(() => helpText.value ?? idleLine(mappingDocument.value as MappingDocument)); // the cast: Vue's UnwrapRef
 /** The help text of one cell of a row (the same text whichever cell of the field). */
 const cellHelp = (side: 'source' | 'destination', field: 'base' | 'function' | 'extra', row: { source: TripletView; destination: TripletView }): string =>
@@ -685,7 +685,7 @@ const {
   <!-- Toast Notifications -->
   <ToastNotifications ref="toastNotifications" />
 
-  <HelpLine :text="helpLineText" />
+  <HelpLine :text="helpLineText" :serial="helpSerial" />
 
   <header>
     <div class="pt-5">
