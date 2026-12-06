@@ -144,6 +144,11 @@ None: grilled through round 3, the user confirmed.
    cause one from the UI), a long error (same scroller as step 3). STATUS item closed.
 8. **Results on the line** — nerd-ui · blocked by: 7 · every undoable action shows its undo
    description with hex rows (Decisions 11, 12).
+   Done 2026-12-06: `e4bbb67` (reviewed). Browser-checked: "Done: Clear row 0C · Ctrl+Z undoes",
+   "Undone: …"/"Redone: …" from keys and the Log button, "Clear rows 0C–0E", "Move rows 0C–0E up",
+   "Paste 3 rows at row 20"; stays on the button and over a gap, goes on another element. Not
+   tested: the block-import toast in hex, a long import text scrolling. Undo entries saved before
+   this keep their decimal text.
 9. **fieldHelp says a label once** — nerd-core · blocked by: none · when label and long name are
    equal without spaces ("IF<>" / "IF <>"), the text shows it once; with a test. (Architect's
    browser check of step 2, reviewer's note.) Also: an empty CALC/SKIP operand word keeps the old
