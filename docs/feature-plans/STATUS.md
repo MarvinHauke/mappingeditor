@@ -68,7 +68,8 @@ _Last updated: 2026-12-06 (plans 0010 and 0003 built)._
 - [needs-triage] Undo history (nerd-reviewer, 0001 step 4): commands sit in a deep `ref`, so every
   command runs proxied (`ImportMappingCommand` holds two whole mappings): `markRaw` or a
   `shallowRef` for `slotHistories`. The history is written to IndexedDB after every command but
-  never read back (`initialize()` starts empty on purpose): restore it or stop writing it.
+  never read back since 5bd0eb4 (2026-02, `initialize()` starts empty on purpose:
+  `loadHistoryFromIndexedDB` is dead code): restore it or stop writing it (idea below).
 - [needs-triage] `toHtml` keeps the old odd markup (`<table>` inside `<tr>`, an unopened `</tbody>`,
   Bootstrap class names); a `|` in a row comment, header text or filename breaks the Markdown table
   (nerd-core, 0001 step 4).
@@ -85,25 +86,22 @@ _Last updated: 2026-12-06 (plans 0010 and 0003 built)._
   it next to the document model (nerd-reviewer, 0003 step 6).
 - [needs-triage] Row numbers in messages follow the Row Index Format (as the help line does,
   0003 Decision 16): the analyzer's warnings say decimal ("set in Row 4"), rowReferenceService's
-  move warnings and the core's parser warnings say hex, whatever the setting; four more copies of
-  the formatter (LogMonitor, VariableMonitor, useStaticAnalyzer, RowRefBadge) go to the shared
-  `rowNumber` (nerd-reviewer).
+  move warnings and the core's parser warnings say hex, whatever the setting; the import dialogs'
+  Start / To / Insert at take decimal numbers while their toast and undo text follow the setting;
+  four more copies of the app's formatter (LogMonitor, VariableMonitor, useStaticAnalyzer,
+  RowRefBadge, and packedExtras' hex2) go to `rowNumber`/`hexRow`; the core has four hex-row
+  helpers (parsers, importMapping, mapWriter, textExport), one exported from mapLayout
+  (nerd-reviewer, 0001 step 4, 0002 final review, 0010+0003 branch review).
 - [needs-triage] Two who-uses-what sources in VariableMonitor: the old useVariableUsage /
   buildRowReadersMap (Writers/Readers buttons, classes) and the core's usesOf (help text, 0003
   step 6). Move the panel onto usesOf and retire the old ones. The "variable in use" rule also
   lives in the idle line and importMapping's planRenames: one core helper (nerd-reviewer).
-- [needs-triage] The undo history is saved to IndexedDB but never read back: since 5bd0eb4
-  (2026-02) a reload starts with empty History on purpose (stale document references), so
-  `loadHistoryFromIndexedDB` and the saving are dead weight. Either restore it safely or stop
-  saving it (architect, 0003 step 6 check).
 - [needs-triage] The A–P letter helper exists in about 8 places (nerd-reviewer, 0010 step 2): one core
   `variableLetter` used everywhere.
-- [needs-triage] Row numbers: the import dialogs, toasts and undo descriptions show decimal rows, the
-  core's warnings hex (GLOSSARY: `00`–`45`). One helper, hex everywhere. A core `cloneMapping`
-  instead of copying through `importMapping` (nerd-reviewer, 0001 step 4).
-- [needs-triage] Row numbers are formatted as hex in 5 files next to `services/rowWords.hexRow`
-  (EditorApp, useStaticAnalyzer, LogMonitor, RowRefBadge, VariableMonitor); history labels say
-  "row 26" (1-based decimal). One helper (nerd-reviewer, 0001 step 4, 0002 final review).
+- [needs-triage] A core `cloneMapping` instead of copying through `importMapping` (nerd-reviewer,
+  0001 step 4).
+- [needs-triage] `services/rowValues.ts` `ShownValue.title` is now only used as `data-help`
+  (RowCommentSection, VariableSourceExtra): rename it `help` (nerd-reviewer, 0003 branch review).
 - [needs-triage] The header text ("NerdSEQ Mapping") is written as text + `00`, not from the bytes as
   read; all 8 examples come out the same. Strictly kept bytes would need `headerTextBytes`. Low.
 - [needs-info] Switching a Variable source between a fader value and "From Row/Var" may leave a stale

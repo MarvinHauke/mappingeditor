@@ -90,6 +90,11 @@ What an element tells the help line. For a mapping field, the device's words fro
 long name, effect); for the editor's own controls, what it does and the most common way to use it.
 _Avoid_: tooltip, description
 
+**Notice**:
+An error or a result shown on the help line in place of the help text, until the pointer moves to
+another element. A result names the action just done ("Done: Clear row 0C").
+_Avoid_: status message, toast (toasts are separate)
+
 **Idle line**:
 What the help line shows when nothing is under the pointer or in focus: a short summary of the
 mapping.
