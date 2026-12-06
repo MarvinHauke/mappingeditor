@@ -31,7 +31,7 @@ import { useWarningLog, type LogChildEntry } from '../composables/useWarningLog'
 import { useMappingCache, waitForCacheReady } from '../composables/useMappingCache';
 import { useActionHistory, type DeserializationContext } from '../composables/useActionHistory';
 import { useVariableUsage } from '../composables/useVariableUsage';
-import { useHelpLine } from '../composables/useHelpLine';
+import { useHelpLine, showHelpResult } from '../composables/useHelpLine';
 import { idleLine } from '../composables/helpLine';
 import HelpLine from './HelpLine.vue';
 import { useSkipAnalysis } from '../composables/useSkipAnalysis';
@@ -214,12 +214,15 @@ const {
   context: actionHistoryContext,
   onExecute: (cmd, slot) => {
     logInfo('command', `[Slot ${slot === 'A' ? '1' : '2'}] ${cmd.getDescription()}`);
+    showHelpResult(`Done: ${cmd.getDescription()} · Ctrl+Z undoes`); // plan 0003 Decision 11
   },
   onUndo: (cmd, slot) => {
     logInfo('command', `[Slot ${slot === 'A' ? '1' : '2'}] Undid: ${cmd.getDescription()}`);
+    showHelpResult(`Undone: ${cmd.getDescription()}`);
   },
   onRedo: (cmd, slot) => {
     logInfo('command', `[Slot ${slot === 'A' ? '1' : '2'}] Redid: ${cmd.getDescription()}`);
+    showHelpResult(`Redone: ${cmd.getDescription()}`);
   }
 });
 

@@ -21,6 +21,15 @@ export const rowTriplets = (row: { index: number; source: TripletView; destinati
 /** A row number as the device shows it: two hex digits. */
 export const hexRow = (n: number): string => n.toString(16).toUpperCase().padStart(2, '0');
 
+/** Rows named for an undo description: "row 0C", "rows 0C–0E" (one run), or "3 rows" (scattered). */
+export function rowsText(indices: number[]): string {
+  const sorted = [...indices].sort((a, b) => a - b);
+  if (sorted.length === 0) return '0 rows';
+  if (sorted.length === 1) return `row ${hexRow(sorted[0])}`;
+  const run = sorted.every((n, i) => i === 0 || n === sorted[i - 1] + 1);
+  return run ? `rows ${hexRow(sorted[0])}–${hexRow(sorted[sorted.length - 1])}` : `${sorted.length} rows`;
+}
+
 /** The two operands of an operand-pair word, decoded by the core; null for the empty word. */
 export function operandsOf(word: number): [Operand, Operand] | null {
   if (word === EMPTY_KEY) return null;

@@ -1,22 +1,28 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 
 /**
- * An error on the line (Decision 6): a refused edit or a failed save. It shows first and stays until the
- * pointer or the focus moves to another element than the one it came from (`anchor`).
+ * A notice on the line: an error (a refused edit, a failed save; Decision 6) or a result (an undoable
+ * action's description; Decision 11). It shows in place of the element's help and stays until the
+ * pointer or the focus enters an element other than the one it came from (`anchor`).
  */
-const errorState = shallowRef<{ message: string; anchor: Element | null } | null>(null);
+const noticeState = shallowRef<{ message: string; anchor: Element | null; kind: 'error' | 'result' } | null>(null);
 // One help line per page: the mounted useHelpLine() sets this
 let currentElement: () => Element | null = () => null;
 
 /** Puts an error on the help line; the toast, if any, stays as it is. */
 export function showHelpError(message: string): void {
-  errorState.value = { message, anchor: currentElement() };
+  noticeState.value = { message, anchor: currentElement(), kind: 'error' };
 }
 
-/** The element the pointer or the focus left or entered: a different one than the error's clears it. */
+/** Puts an action's result on the line: "Done: Clear row 0C · Ctrl+Z undoes". */
+export function showHelpResult(message: string): void {
+  noticeState.value = { message, anchor: currentElement(), kind: 'result' };
+}
+
+/** The element the pointer or the focus left or entered: a different one than the notice's clears it. */
 function elementEntered(next: Element | null): void {
-  const error = errorState.value;
-  if (error && next && next !== error.anchor) errorState.value = null;
+  const notice = noticeState.value;
+  if (notice && next && next !== notice.anchor) noticeState.value = null;
 }
 
 /**
@@ -29,9 +35,9 @@ export function useHelpLine() {
   const focus = shallowRef<Element | null>(null);
   /** The text of the current element, re-read when its data-help changes. */
   const elementText = ref<string | null>(null);
-  /** The error first, else the element's text. */
-  const text = computed(() => errorState.value?.message ?? elementText.value);
-  const isError = computed(() => errorState.value !== null);
+  /** The notice (error or result) first, else the element's text. */
+  const text = computed(() => noticeState.value?.message ?? elementText.value);
+  const isError = computed(() => noticeState.value?.kind === 'error');
   /** Counts every change of the current element: the scroll restarts when the pointer leaves and comes back (Decision 9). */
   const serial = ref(0);
   let observer: MutationObserver | null = null;

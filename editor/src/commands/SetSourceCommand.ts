@@ -6,6 +6,7 @@
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import type { MappingDocument } from '@/core';
 import { type SourceSnapshot, applySourceSnapshot, captureSourceSnapshot } from './snapshotHelpers';
+import { hexRow } from '../services/rowWords';
 
 export class SetSourceCommand implements Command {
   private oldSnapshot: SourceSnapshot;
@@ -32,7 +33,7 @@ export class SetSourceCommand implements Command {
   }
 
   getDescription(): string {
-    return this.descriptionLabel ?? `Set source for row ${this.rowIndex + 1}`;
+    return this.descriptionLabel ?? `Set source for row ${hexRow(this.rowIndex)}`;
   }
 
   getMetadata(): CommandMetadata {

@@ -7,7 +7,7 @@
 import { ref, computed, type Ref } from 'vue';
 import type { MappingDocument, Row as MappingRow, Source, Destination, Version } from '@/core';
 import type { ReferenceUpdateResult, ReferenceWarning } from '../services/rowReferenceService';
-import { hexRow } from '../services/rowWords';
+import { hexRow, rowsText } from '../services/rowWords';
 import type { Command, CommandResult } from '../commands/Command';
 import {
   BatchCommand,
@@ -171,12 +171,12 @@ export function useClipboard(options: UseClipboardOptions): UseClipboardReturn {
       .map((data, i) => ({ data, target: startIndex + i }))
       .filter(({ target }) => target < maxRows)
       .map(({ data, target }) => pasteRowCommand(target, data));
-    run(cmds, `Paste ${cmds.length} rows`);
+    run(cmds, `Paste ${cmds.length} rows at row ${hexRow(startIndex)}`);
   }
 
   function clearRows(rowIndices: number[]): void {
     const cmds = rowIndices.map((idx) => new ClearRowCommand(idx, doc(), comments()));
-    run(cmds, `Clear ${cmds.length} rows`);
+    run(cmds, `Clear ${rowsText(rowIndices)}`);
   }
 
   function cutRows(rowIndices: number[]): void {

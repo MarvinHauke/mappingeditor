@@ -3,6 +3,7 @@
  */
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
+import { hexRow } from '../services/rowWords';
 
 export class SetRowColorCommand implements Command {
   private oldColor: string | null;
@@ -34,9 +35,9 @@ export class SetRowColorCommand implements Command {
 
   getDescription(): string {
     if (this.newColor === null) {
-      return `Clear color for row ${this.rowIndex + 1}`;
+      return `Clear color for row ${hexRow(this.rowIndex)}`;
     }
-    return `Set row ${this.rowIndex + 1} color to ${this.newColor}`;
+    return `Set row ${hexRow(this.rowIndex)} color to ${this.newColor}`;
   }
 
   getMetadata(): CommandMetadata {

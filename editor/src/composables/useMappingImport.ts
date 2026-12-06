@@ -6,6 +6,7 @@ import {
 import { ImportMappingCommand, type ImportTarget } from '../commands';
 import type { CommandResult, Command } from '../commands/Command';
 import { useWarningLog } from './useWarningLog';
+import { hexRow } from '../services/rowWords';
 
 type ToastType = 'success' | 'info' | 'warning' | 'error';
 
@@ -109,7 +110,7 @@ export function useMappingImport(options: UseMappingImportOptions) {
     const affected = Array.from({ length: last - first + 1 }, (_, i) => first + i);
     const description = choice.kind === 'whole-file'
       ? `Import ${label} (whole file)`
-      : `Import ${label}: rows ${choice.first}–${choice.first + affected.length - 1} at row ${first}`;
+      : `Import ${label}: rows ${hexRow(choice.first)}–${hexRow(choice.first + affected.length - 1)} at row ${hexRow(first)}`;
     const outcome = executeCommand(new ImportMappingCommand(target, result, description, affected));
     if (!outcome.success) {
       showToast(`Import failed: ${outcome.error ?? 'unknown error'}`, 'error');
@@ -125,7 +126,7 @@ export function useMappingImport(options: UseMappingImportOptions) {
     showToast(
       choice.kind === 'whole-file'
         ? `File imported: ${label}, all ${affected.length} rows, name and variables.`
-        : `File imported: ${affected.length} rows from rows ${choice.first}–${choice.first + affected.length - 1}.`,
+        : `File imported: ${affected.length} rows from rows ${hexRow(choice.first)}–${hexRow(choice.first + affected.length - 1)}.`,
       'success',
     );
     if (result.renames.length > 0) {

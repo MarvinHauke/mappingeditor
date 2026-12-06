@@ -16,6 +16,7 @@ import {
   type ReferenceUpdateResult
 } from '../services/rowReferenceService';
 import { type RowSnapshot, applyRowSnapshot, captureRowSnapshot } from './snapshotHelpers';
+import { rowsText } from '../services/rowWords';
 
 export type MoveDirection = 'up' | 'down';
 
@@ -108,8 +109,7 @@ export class MoveRowsCommand implements Command {
 
   getDescription(): string {
     const dir = this.direction === 'up' ? 'up' : 'down';
-    const count = this.rowIndices.length;
-    return `Move ${count} row${count !== 1 ? 's' : ''} ${dir}`;
+    return `Move ${rowsText(this.rowIndices)} ${dir}`;
   }
 
   getMetadata(): CommandMetadata {

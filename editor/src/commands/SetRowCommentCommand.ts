@@ -3,6 +3,7 @@
  */
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
+import { hexRow } from '../services/rowWords';
 
 export class SetRowCommentCommand implements Command {
   private oldComment: string | null;
@@ -34,9 +35,9 @@ export class SetRowCommentCommand implements Command {
 
   getDescription(): string {
     if (this.newComment === null || this.newComment.trim() === '') {
-      return `Clear comment for row ${this.rowIndex + 1}`;
+      return `Clear comment for row ${hexRow(this.rowIndex)}`;
     }
-    return `Set comment for row ${this.rowIndex + 1}`;
+    return `Set comment for row ${hexRow(this.rowIndex)}`;
   }
 
   getMetadata(): CommandMetadata {

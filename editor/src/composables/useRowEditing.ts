@@ -90,20 +90,20 @@ export function useRowEditing(options: UseRowEditingOptions) {
     const base = parseInt((event.target as HTMLSelectElement).value);
     const snapshot = sourceSnapshot({ base, function: EMPTY_KEY, extra: EMPTY_KEY });
     executeCommand(new SetSourceCommand(rowIndex, snapshot, doc(),
-      `Set source base for row ${rowIndex + 1}`));
+      `Set source base for row ${hexRow(rowIndex)}`));
   }
 
   function sourceFunctionSelectionChanged(event: Event, rowIndex: number): void {
     const fn = parseInt((event.target as HTMLSelectElement).value);
     // The device's field rule (Decision 19): a function change keeps the extra as it is
     executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot({ ...sourceTriplet(rowIndex), function: fn }), doc(),
-      `Set source function for row ${rowIndex + 1}`));
+      `Set source function for row ${hexRow(rowIndex)}`));
   }
 
   function sourceExtraSelectionChanged(event: Event, rowIndex: number): void {
     const extra = parseInt((event.target as HTMLSelectElement).value);
     executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot({ ...sourceTriplet(rowIndex), extra }), doc(),
-      `Set source extra for row ${rowIndex + 1}`));
+      `Set source extra for row ${hexRow(rowIndex)}`));
   }
 
   /** A MIDI learn's result (core learnedExtra): function and extra in one undo step. */
@@ -181,20 +181,20 @@ export function useRowEditing(options: UseRowEditingOptions) {
     const base = parseInt((event.target as HTMLSelectElement).value);
     const snapshot = destinationSnapshot({ base, function: EMPTY_KEY, extra: EMPTY_KEY });
     executeCommand(new SetDestinationCommand(rowIndex, snapshot, doc(),
-      `Set destination base for row ${rowIndex + 1}`));
+      `Set destination base for row ${hexRow(rowIndex)}`));
   }
 
   function destinationFunctionSelectionChanged(event: Event, rowIndex: number): void {
     const fn = parseInt((event.target as HTMLSelectElement).value);
     // The device's field rule (Decision 19): a function change keeps the extra as it is
     executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot({ ...destinationTriplet(rowIndex), function: fn }), doc(),
-      `Set destination function for row ${rowIndex + 1}`));
+      `Set destination function for row ${hexRow(rowIndex)}`));
   }
 
   function destinationExtraSelectionChanged(event: Event, rowIndex: number): void {
     const extra = parseInt((event.target as HTMLSelectElement).value);
     executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot({ ...destinationTriplet(rowIndex), extra }), doc(),
-      `Set destination extra for row ${rowIndex + 1}`));
+      `Set destination extra for row ${hexRow(rowIndex)}`));
   }
 
   /** A MIDI learn's result (core learnedExtra): function and extra in one undo step. */

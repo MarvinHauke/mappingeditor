@@ -5,6 +5,7 @@
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import type { MappingDocument } from '@/core';
 import { type RowSnapshot, applyRowSnapshot, captureRowSnapshot, createEmptySourceSnapshot, createEmptyDestinationSnapshot } from './snapshotHelpers';
+import { hexRow } from '../services/rowWords';
 
 export class ClearRowCommand implements Command {
   private oldSnapshot: RowSnapshot;
@@ -36,7 +37,7 @@ export class ClearRowCommand implements Command {
   }
 
   getDescription(): string {
-    return `Clear row ${this.rowIndex + 1}`;
+    return `Clear row ${hexRow(this.rowIndex)}`;
   }
 
   getMetadata(): CommandMetadata {
