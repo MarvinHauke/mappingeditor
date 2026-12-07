@@ -365,6 +365,11 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     guide §3.1, 0002 Decision 19); the same value changes nothing. Clearing a field (`----`, or
     Shift+Backspace / Shift+Delete) clears it and the fields after it in that half, as the manual's
     SHIFT+DELETE clears "the additional parameter fields".
+52. **Field picker details from step 2** (nerd-ui, architect, 2026-12-07): Shift+Backspace in the
+    picker clears the field and closes it (with an empty filter; with letters typed it edits the
+    filter); picking `----` ends the walk; Left / Shift+Tab on a base does nothing; Tab is swallowed
+    while the picker is open; in a locked slot the picker stays open and refuses with "Slot is
+    locked"; Shift+Tab steps back from an extra popup with one control to the function picker.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
