@@ -48,3 +48,4 @@ Exact firmware timing; hardware-in-the-loop testing.
 
 - From 0004 (2026-12-07): the device's top line `MAPPING Hex:000 Dec:0000 Bool:0` (the cursor row's
   value) and the live red `X` on rows a SKIP skips belong here.
+- Shift+Enter is kept free for the device's `SHIFT+OK`, executing the cursor row once (0004 Decision 49).

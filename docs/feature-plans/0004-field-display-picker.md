@@ -354,6 +354,9 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
 48. **Arrows move, Shift+arrows change** (Q40, user, 2026-12-07): as on the NerdSEQ, the arrow keys
     move the cursor and Shift+arrows change the value under it (Decision 39); with Vim keys on,
     `H` `J` `K` `L` do what Shift+Left/Down/Up/Right do. `+`/`-` stay as an extra.
+49. **Enter is the device's OK** (user, 2026-12-07): Enter opens the field picker on the field under
+    the cursor and takes the highlighted entry ("OK->Set"); Esc is `SHIFT+OK` ("Abort"). Shift+Enter
+    stays free for the device's `SHIFT+OK` "execute this row" (the simulator, 0007).
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
