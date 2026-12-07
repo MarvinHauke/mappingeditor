@@ -360,6 +360,11 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
 50. **Three keyboard details from step 1** (nerd-ui, architect, 2026-12-07): Tab past either end of
     the table leaves it (to the next control on the page); Enter on the row number selects the row
     (until 0012 replaces the row selection); Enter on a MIDI learn extra focuses its Learn button.
+51. **Setting and clearing a field** (nerd-core, architect, 2026-12-07): a changed base clears
+    function and extra; a changed function keeps the extra word as it is, in range or not (story 16,
+    guide §3.1, 0002 Decision 19); the same value changes nothing. Clearing a field (`----`, or
+    Shift+Backspace / Shift+Delete) clears it and the fields after it in that half, as the manual's
+    SHIFT+DELETE clears "the additional parameter fields".
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
