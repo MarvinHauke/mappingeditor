@@ -45,3 +45,6 @@ Not written.
 ## Out of scope
 
 Exact firmware timing; hardware-in-the-loop testing.
+
+- From 0004 (2026-12-07): the device's top line `MAPPING Hex:000 Dec:0000 Bool:0` (the cursor row's
+  value) and the live red `X` on rows a SKIP skips belong here.

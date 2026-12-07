@@ -4,10 +4,20 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-06 (plans 0010 and 0003 built)._
+_Last updated: 2026-12-07 (0004 and 0012 specified)._
 
 ## In work
 
+- **0004 field display and picker, 0012 mark mode: specified** (2026-12-07; 0004 Decisions 1–46,
+  0012 Decisions 1–12). Next: `/to-tickets` on both. Prototype done (8 passes); handover note
+  `.scratch/nerdseq-v303/prototype-0004/NOTES.md`.
+  Prototype up (nerd-ui, 2026-12-07): `.scratch/nerdseq-v303/prototype-0004/`, own Vite on
+  http://localhost:5175/ (restart: `cd editor && node_modules/.bin/vite --config
+  ../.scratch/nerdseq-v303/prototype-0004/vite.config.mjs`). Architect-checked, no console errors.
+  Core gaps found
+  (for the steps): effect sentences with Y/Z (guide §4), run mark `>`/`X`, operand group names,
+  next/previous value for stepping, picker-entry help wording, list ranges from Appendix A for
+  folding, destination scaling (§11), the two halves of a packed cell.
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 09 (plan 0004, field display and picker; ticket 08 closed 2026-12-06).
 - **0003 help line: built (2026-12-06).** All nine steps browser-checked; user checks below
@@ -234,6 +244,8 @@ Findings planned into steps 3 and 4 are in the plan; these are left, all judgeme
 
 ## Ideas
 
+- [idea: not device-related] Command mode as in vim (`:`), e.g. commands on registers (user,
+  2026-12-07, 0004 Decision 34).
 - [idea: not device-related] Simulation and debugger: engine, transport, running light, breakpoints,
   mock inputs, execution history. Draft stub 0007.
 - [idea: not device-related] Virtual MIDI ports (editor ⇄ DAW) and MIDI test injection (old 5.2, 5.3).

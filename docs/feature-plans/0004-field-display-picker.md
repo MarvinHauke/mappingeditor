@@ -1,0 +1,372 @@
+# 0004 — Mapping fields as the device draws them; the field picker
+
+_Stage: grilled and specified (2026-12-07: 6 grilling rounds, an 8-pass prototype, `/to-spec`); steps
+next (`/to-tickets`). Wayfinder ticket 09._
+_Owner: nerd-core (cell text, sentences, stepping, groups), nerd-ui (the table, the field picker,
+keys) · Depends on: 0002 (tables, field rules), 0003 (help
+line)_
+
+## Problem
+
+A mapping row in the editor looks nothing like the row on the NerdSEQ: browser drop-down lists with
+long names, sliders and boxes in the cells, columns that cut the text. What the user builds in the
+editor is hard to compare with the device screen, and editing is a chain of browser lists that can't
+show a label beside its description or move on to the next field as the device's Mapping Selector does.
+
+## Design
+
+### Solution
+
+The **mapping row** in the table is drawn as close to the NerdSEQ's row as possible: row number,
+source base, function, extra, the run mark (`>` / `X`), destination base, function, extra; each field
+as the device draws it (`VA|64`, `14|7F`, `3101`, `# 21`, `1234`), monospace, fixed width, constants
+9–167 inverted, no column headers. A cursor block moves over the fields as on the device. Clicking a
+field, or Enter on it, opens the **field picker** (GLOSSARY), modelled on the device's Mapping
+Selector: a title ("Select source base", position "3/15"), "LABEL  long name" per entry, `----`
+first, typing filters, long lists fold by Appendix A's ranges, and a footer with the keys. A pick
+walks on base → function → extra. Two-value extras (CALC/SKIP operands, I2C, MIDI CC event) open an
+editor with the two values side by side; numbers are typed in decimal with the device form shown.
+Keys follow the device (`+`/`-` and Shift+arrows step like the encoder) with vim keys beside them;
+`?` shows every key. The help line speaks the device's sentence for the half ("Add VarA + 100",
+"Midi NRPN #1235 TRS Channel 16"), then the field's own text, and inside an open picker what the
+list can't say (effect, scaling, who uses a variable, what a row does).
+
+### User stories
+
+1. As a NerdSEQ user, I want each mapping row drawn as the device draws it, so that I can compare
+   the editor with my device at a glance.
+2. As a NerdSEQ user, I want a closed cell to show only the device's label, so that the table is as
+   compact as the device screen.
+3. As a NerdSEQ user, I want two-value extras drawn as the device draws them (`VA|64`, `14|7F`,
+   `3101`), so that I read them the same way in both places.
+4. As a NerdSEQ user, I want operand constants 9–167 drawn inverted, so that `64` (constant 100)
+   can't be mistaken for row 64.
+5. As a NerdSEQ user, I want row numbers inside cells in hex whatever the Row Index Format, so that
+   the cell matches the device; the help line gives my format.
+6. As a NerdSEQ user, I want fixed-width monospace columns and no column headers, so that the table
+   looks like the device's mapping screen.
+7. As a NerdSEQ user, I want a cursor block that moves over the fields with the arrow keys and Tab,
+   so that I work the table as on the device.
+8. As a NerdSEQ user, I want `+`/`-` and Shift+arrows to step a value like the encoder (by 1 or by
+   16; on a two-value extra Shift+Up/Down the first value, Shift+Left/Right the second), so that my
+   hands know the keys from the device.
+9. As a NerdSEQ user, I want a run of steps on one field undone with one Ctrl+Z, so that stepping
+   doesn't flood the undo history.
+10. As a NerdSEQ user, I want Enter or a click on a field to open a list of what it can hold, label
+    and long name per entry, so that I see my choices in the device's words.
+11. As a NerdSEQ user, I want the list titled and counted as on the device ("Select source base",
+    "3/15") with the keys in a footer, so that it feels like the Mapping Selector.
+12. As a NerdSEQ user, I want to type to filter the list, so that I find an entry fast.
+13. As a NerdSEQ user, I want a pick to open the next field's list (base → function → extra) and the
+    walk to end after the extra or where there is nothing to pick, with the reason on the help line,
+    so that I fill a half in one go.
+14. As a NerdSEQ user, I want Esc to end the walk keeping what I picked, and Shift+Tab / Left to step
+    back a field, so that I can correct a pick.
+15. As a NerdSEQ user, I want `----` first in every list and Shift+Backspace to clear the field (the
+    row, on the row number), so that I can empty a field as with the device's `SHIFT+DELETE`.
+16. As a NerdSEQ user, I want a changed base to clear function and extra and a changed function to
+    keep the extra, so that the editor behaves like the device.
+17. As a NerdSEQ user, I want long lists folded by Appendix A's ranges with the current value's range
+    open, and short lists (up to the Destination base list's length) flat, so that I see the shape of
+    a long list without scrolling through it.
+18. As a NerdSEQ user, I want typing to search every range of a folded list, so that folding never
+    hides an entry.
+19. As a NerdSEQ user, I want CALC/SKIP operands picked in an editor with the two operands side by
+    side, each folded into Variables / Rows / Nerd menu / Constants, so that the long operand list
+    stays short.
+20. As a NerdSEQ user, I want the device's sentence under the operands ("Add VarA + 100"), so that I
+    see what the row will do before I close the editor.
+21. As a NerdSEQ user, I want an open editor to stay open until Esc or both values are entered, and
+    every click inside it to work, so that a stray arrow key or click doesn't lose my edit.
+22. As a NerdSEQ user, I want I2C address and port, and MIDI CC controller and value, side by side in
+    one row, so that I see where each value belongs.
+23. As a NerdSEQ user, I want to type numbers in decimal, with the device form shown in the box
+    ("64 → hex 40") and explained on the help line, so that I don't convert by hand.
+24. As a NerdSEQ user, I want Ctrl+Shift+Up/Down to switch a MIDI CC source between level and event,
+    so that I have the device's mode switch on the keyboard.
+25. As a NerdSEQ user, I want the help line to start with the device's sentence for the half, so that
+    it reads like the device's bottom line.
+26. As a NerdSEQ user, I want the help line in an open list to say what the list can't (effect text,
+    a destination's scaling, who uses a variable, what a row does, a constant in both forms), never
+    the name again, so that the line adds information.
+27. As a NerdSEQ user, I want calculated results where the editor can know them (scaling, note names,
+    a CALC from start values when both operands are variables or constants), so that I can check a
+    row without running it.
+28. As a NerdSEQ user, I want `?` to show every key, device and vim, by area, so that I can learn
+    the keys.
+29. As a vim user, I want `h j k l`, `gg`/`G`, `0`/`$`, `{`/`}`, `u`/`U`, so that I move and undo as I
+    am used to.
+30. As a NerdSEQ user, I want Shift+Up/Down free of page jumps and pages on `{` `}` and
+    PageUp/PageDown, so that Shift+arrows step values as on the device.
+31. As a NerdSEQ user, I want the cursor row always fully visible above the help line, so that I
+    never edit a hidden row.
+32. As a NerdSEQ user with a locked slot, I want the lists to open read-only and every change to say
+    "Slot is locked", so that I can browse without changing anything.
+33. As a NerdSEQ user, I want `X` on rows a SKIP can exclude, with the help line naming the SKIP,
+    so that I see what the device can't show while stopped.
+34. As a NerdSEQ user, I want unknown values shown as `F?9` and kept, so that nothing the editor
+    doesn't know is lost.
+35. As a NerdSEQ user, I want the row colour and the `!` warning mark kept, so that the editor's own
+    help stays visible.
+36. As a NerdSEQ user learning MIDI, I want the Learn button beside its cell until the Assign flow
+    comes, so that learning still works.
+
+### Implementation decisions
+
+- **Where the knowledge lives**: what the device draws, says and steps is the core's (0001); the
+  app draws and dispatches keys. New or extended functions at the front door (user, 2026-12-07,
+  Decision 44):
+  - `cellText(side, field, triplet, version)`: the cell as the device draws it: its text, its
+    values (halves) with their part numbers, which are inverted, and whether a divider is drawn
+    (CALC/SKIP and MIDI CC event yes, I2C no). Replaces the app's own label trimming.
+  - `halfSentence(side, triplet, version)`: the device's bottom-line sentence for a half. From
+    sentence patterns in the table generator (Decision 45); without a pattern, the long names.
+  - `stepField(side, field, triplet, version, value, delta)`: the next or previous value as the
+    device steps it (first or second value of an extra, by 1 or 16, ranges clamped, list order).
+  - setting a field returns the new triplet with the device's rule (a changed base clears function
+    and extra; picking the same value changes nothing).
+  - `choicesFor` entries carry their Appendix A range group (name, first, last); the operand groups
+    are named Variables / Rows / Nerd menu / Constants; the threshold operand gets a help text.
+  - `fieldHelp` starts with the half's sentence; destinations add their scaling (guide §11, a new
+    generated column), notes add their names.
+  - The NRPN source label drops its `#` (the device draws `1234`); an empty two-value extra is one
+    `----` cell.
+- **Sentence patterns** (Decision 45): a small hand-made list in the generator's overrides, marked as
+  the editor's own, checked against the user's photos; we may ask XOR for the real strings later.
+- **The table**: one cursor stop per field plus the row number; the six extra components and the
+  browser lists go; a field picker component and one editor for two values / numbers replace them.
+  The Learn button stays.
+- **Keys**: one key table drives both the handlers and the `?` overlay (UC4 Editor plan 0006,
+  Decisions 41–42). Letters are read from the key value (German Mac: `{` is Option+8), Shift+letter
+  from the key and `shiftKey`.
+- **Undo**: a run of steps on one field (same row, field, value) is one command; picks, clears and
+  number entries one each.
+- **Run mark**: `X` from the SKIP rows (static), as today; the help line names the SKIP (Decision 46).
+- **Help line**: 0003's line; inside an open picker the texts of Decision 22; Clear buttons say what
+  they clear on hover; no `title` anywhere.
+
+### Testing decisions
+
+- One seam: the core's front door, `@/core`, in vitest, mappings built in memory: a triplet in, the
+  cell text / sentence / next value / choices out. Cases: each packed kind (CALC, SKIP, MIDI CC level
+  and event, I2C), an inverted constant, an empty and an unknown value, NRPN without `#`, stepping
+  at both ends of a range and over SRC for VAR, a base change clearing, range groups present for every
+  list longer than 19, sentences for the photographed rows ("Add VarA + 100", "Skip 2 rows if
+  Row01<=1", "Midi NRPN #1235 TRS Channel 16"). Prior art: `lookup.test.ts`, `fieldHelp.test.ts`.
+- The app (cells, picker, editors, keys, `?`, locked slot) is checked in the browser by the architect
+  after each step, from the prototype's click lists.
+
+### Further notes
+
+- The prototype (`.scratch/nerdseq-v303/prototype-0004/`, NOTES.md) is the reference for behaviour
+  details; it is not code to copy (vanilla TS, no Vue).
+- Device photos still missing: the device's operand editor; mark mode (0012).
+
+Facts (architect, 2026-12-07):
+- The core already gives every field's label, long name and help (`describeTriplet`), the parts of a
+  packed extra, and marks the operand constants 9–167 the device draws inverted (`PartMeaning.inverted`).
+- Mapping Selector (`nerdseq_mapping_coding.md` §3.1): `OK` takes the entry and steps on base →
+  function → extra; `CURSOR LEFT` walks back; `SHIFT+OK` leaves the field alone; a field with nothing
+  to pick ends the walk and says so; picking the value already there changes nothing; only a changed
+  base clears function and extra.
+- The device draws `>` (runs) or `X` (excluded by SKIP / XXMP…) between the halves (§1.2).
+- Today: `<select>` lists in base/function/extra; six extra components with their own controls
+  (PackedExtra, NrpnSourceExtra, VariableSourceExtra with a slider, MidiLearnExtra,
+  DualDestinationExtra, MidiCcDestinationExtra); a `●` status column; the row detail
+  (RowCommentSection) opens under a selected row.
+
+Earlier decisions this plan builds on (wayfinder, user, 2026-12-02): Q11 cells show what the device
+draws (labels, extras in device form, inverted constants, hex row numbers); Q18b a custom list,
+mouse first, label + long name per entry, typing filters, a pick closes it, Enter on a pick moves on
+to the next field, CALC/SKIP get the operand editor with its sentence; Q19 only a changed base clears
+function and extra.
+
+## Decisions
+
+User, 2026-12-07, grilling round 1 (Q1–Q11):
+
+1. **One plan** (Q1): cell display, the field picker, the keyboard path and the operand editor are
+   steps of 0004; the display comes first.
+2. **Field picker** (Q2) is the word for the list that opens on a field (GLOSSARY). "Mapping
+   Selector" stays the device's own screen.
+3. **A closed cell shows the device's label only** (Q3): `CALC`, `ADD`, `VA64`. Long name and help
+   are on the help line and in the open field picker.
+4. **Row numbers inside a cell are hex** (Q4), as the device draws them, also with Row Index Format
+   DEC; the help line gives them in the set format (0003 Decision 16).
+5. **Fixed field widths, monospace** (Q5), as the device. The wish for resizable columns moves to
+   0005 (layout) and is dropped if fixed columns suffice.
+6. **The cell shows the device text only** (Q6); the extra controls (VAR slider, NRPN box, MIDI CC
+   destination, Dual) move into the field picker; the Learn button stays beside the cell until the
+   Assign flow (wayfinder ticket 11). The user's wish: **the normal row view becomes as close to the
+   device's row as possible.** The row detail (RowCommentSection: comments, warnings, per-half
+   copy/paste) is not reshaped here; whether it stays and how goes to 0005 (layout).
+7. **Numbers as the device** (Q7): a number extra is shown and edited as close to the device as
+   possible (no slider in the cell). How the field picker takes a number: round 2.
+8. **Keys** (Q8): arrow keys and Tab move between cells; `+`/`-` step the value by one,
+   Shift+`+`/`-` by 16; Enter opens the field picker, Esc closes it. A run of steps on one field is
+   one undo entry.
+9. **Operand editor** (Q9): for CALC/SKIP extras, two operand pickers (A, B), each grouped as
+   Variables / Rows / Nerd menu / Constants, and under them the sentence: the function's effect text
+   from Appendix A with Y and Z replaced by the operands picked (`ADD: variable A + 100`).
+10. **A throwaway prototype first** (Q10): one HTML page outside the app (`.scratch/`, not
+    committed) with real labels, a few rows, the field picker, the keys and the operand editor; the
+    user clicks through it, then round 2.
+11. **The look** (Q11): monospace, inverted constants, the cursor as an inverted block as on the
+    device, inside today's dark theme; no new colours until the restyle plan.
+
+User, 2026-12-07, grilling round 2 (Q12–Q15):
+
+12. **A number in hex, as the device** (Q12): the cell shows the device form; `+`/`-` step by 1,
+    Shift by 16; the field picker for a number is a small box showing the device form, typed in hex
+    digits, Enter takes it; the help line gives the decimal ("2049 (801)").
+13. **What a row holds** (Q13): row number, source base / function / extra, `>`/`X`, destination
+    base / function / extra. The row colour (background) and the `!` warning mark on the row number
+    stay (editor extras, no room taken). The Clear button leaves the row: Delete on a selected row,
+    or the selection toolbar. The user asked whether headers fit the device's style: the device
+    shows no column headers (architect, from XOR's guide), so the table has **none either**; the help
+    line names the field under the pointer. Anything else the row can't show goes to the help line.
+    The prototype shows it; round 3 may change it.
+14. **The walk** (Q14): a pick (click or Enter) opens the next field's picker; after the extra, or at
+    a field with nothing to pick, the walk ends and the help line says why ("PLSE has no extra"); Esc
+    ends the walk and keeps what was picked; Shift+Tab / Left steps back one field (`CURSOR LEFT`).
+15. **Locked slot** (Q15): the field picker opens read-only (browse values, read help); `+`/`-` do
+    nothing and the help line says "Slot is locked".
+
+User, 2026-12-07, round 3 after clicking through the prototype (Q16–Q18 and remarks):
+
+16. **Numbers are typed in decimal** (Q16; replaces Decision 12's "typed in hex digits"): the number
+    box takes decimal; a ghost text in the box shows what the cell will read (`42 = #02A`,
+    `1234 = #1234`).
+17. **Clearing a field** (Q17): every field picker has `----` first; clearing a base clears its
+    function and extra. The key is **Shift+Delete** (Shift+Backspace on a Mac keyboard), as on the
+    NerdSEQ; on the row number it clears the row. (The plain Delete key needs fn on a German Mac
+    keyboard and didn't work in the prototype.)
+18. **Two values, two cells** (Q18): a packed extra is split into its two halves as on the device,
+    with the divider between them (XOR's guide writes `01|00`, `=0|64` and says the MCC event cell
+    is "drawn as two 2 digit halves with a divider"). Each half is a cursor stop; `+`/`-` turn that
+    half; Enter opens the operand editor on it. The device check confirms the divider (EDTEST).
+19. **Keys** (remark; adds to Decision 8): `+`/`-` stay, Shift for steps of 16; **Shift+Up/Down
+    jump a page** (16 rows); PageUp/PageDown as well.
+20. **The variable monitor is not in this plan** (remark): the device's Variable screen shows live
+    values; the editor only needs that as a simulator (0007) or for the layout (0005).
+
+User, 2026-12-07, round 4 (Q19, Q20):
+
+21. **Operand lists fold by category** (Q19; a grid was rejected: it loses the long name beside each
+    entry). The operand list shows its categories folded (Variables A–P, Rows 00–45, Nerd menu,
+    Constants); the category holding the current value is open; Right/Enter on a category opens it,
+    Left closes it. Typing searches all categories and shows the matching entries unfolded. Rows keep
+    "value + long name"; the keyboard path stays as in the prototype.
+22. **The help line in an open field picker says what the list can't** (Q20): the entry's effect
+    text from XOR and, for a destination, how the value is scaled (guide §11); for an operand variable
+    who reads and writes it; for an operand row what that row does; for a constant both forms
+    ("constant 100 (64)"); "no description from XOR" when there is none, never the name again. The
+    user also wants calculated results and short help texts where they help: round 5.
+
+User, 2026-12-07, round 5 (Q21, Q22) and the second prototype pass:
+
+23. **Long lists fold by Appendix A's ranges** (Q21): a list folds only when it is longer than the
+    Destination base list, so base lists never fold; the range holding the current value is open,
+    typing searches all.
+24. **Calculated results on the help line** (Q22): how a destination maps the value (guide §11,
+    "0–FFF → transpose −24…+24"); note names ("note 60 = C-3"); a CALC result from the start values
+    only when both operands are variables or constants, marked "with start values"; the rest waits
+    for the simulator (0007).
+25. **Two values side by side** (remark): the editors for a two-value field (MCC, I2C, operands)
+    show the two values in one row, in the order the cell draws them.
+26. **An open editor stays open** (remark): it closes on Esc or when both values are entered, never
+    because an arrow key went one step too far; every mouse click inside it works.
+27. **Mark mode, as on the NerdSEQ** (remark): the device's mapping screen has "a regular Mark / Copy
+    / Paste, just like the sequencer and the pattern screen" (manual); the user wants it, with
+    vim-like keys, and Shift+click marking the cells between two clicks. Round 6.
+
+28. **Mark mode is plan 0012** (Q23–Q29, user 2026-12-07); its decisions are there. Shift+Tab inside
+    an open editor only switches between its two values (architect, 2026-12-07, from Decision 26).
+
+User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
+
+29. **Clear says what it does** (remark): the editors' clear button reads "---- Clear" with what it
+    clears ("Clear both operands", "Clear the extra"), as plain text; no browser tooltip (0003
+    Decision 1).
+30. **Decimal and hex are named** (remark): the number box is labelled "dec", its ghost text names the
+    cell's form ("64 → hex 40"), and the help line explains it ("Type a decimal number 0–127; the
+    device shows it in hex: 64 → 40").
+31. **Key help on `?`** (remark), as in the UC4 Editor (its plan 0006, decisions 41–42): an overlay
+    "Keys" with a close ×, sections by area (moving, field picker, editors, mark mode, undo), key chips
+    left and the action right, device keys and vim keys; one key table drives both the handlers and
+    the overlay. Replaces 0003's "key help overlay" out-of-scope line.
+32. **Dividers and halves as the device draws them** (Q32): `|` only where the device draws it
+    (CALC/SKIP, per the manual); I2C and MIDI CC halves stay separate cursor stops without it unless
+    the device photos show one. MIDI CC level mode is never shown as `LVL` on the device; the cell
+    shows what the device shows (photos, user, 2026-12-07).
+33. **MIDI CC level / event toggle** (Q33): Ctrl+Shift+Up/Down, near the device's `SHIFT+CURSOR UP`
+    (Shift+Up stays the page jump). Note: macOS uses Ctrl+Up/Down without Shift for Mission Control.
+35. **`{` and `}` jump a page** (user, 2026-12-07; vim's paragraph keys), beside Shift+Up/Down and
+    PageUp/PageDown (Decision 19), which stay for users who don't use vim keys; inside a mark they
+    stretch it.
+36. **Device photos** (user, 2026-12-07, EDTEST.MAP loaded, firmware v3.03), facts:
+    - The row reads `00 CALC ADD  VA|64 > SETV V   B SRC`; the divider `|` is drawn for CALC/SKIP
+      operands **and** MIDI CC event (`14|7F`), **not** for I2C (`3101`, `4105`). MIDI CC level reads
+      `# 21`. The NRPN source reads `1234` (no `#`). MCON `N300`, DUAL `PSET`, `CALC CLMP =0|VA`.
+    - Constants 9–167 drawn inverted (`64`). The cursor is an orange block; on a packed extra it
+      covers the whole extra (`01=1` all orange), not one half.
+    - Every row shows `>` (nothing excluded while stopped). Source fields white, destination fields
+      green; row numbers alternate green / white; a scroll bar left of the row numbers; the top line
+      `MAPPING Hex:000 Dec:0000 Bool:0` (the current row's value) and a run square.
+    - The bottom line speaks the extra as a sentence: `Add VarA + 100`, `Skip 2 rows if Row01<=1`.
+    - The Mapping Selector: title "Mapping selector  1/15", subtitle "Select source base", label
+      column + long name (our long names), the entry under the cursor orange, a scroll bar, footer
+      `OK->Set SHIFT+OK->Abort`; no `----` entry. Destination bases: 19 entries.
+    - On an extra, Shift+Left/Right steps one of its two values and Shift+Up/Down the other (user).
+    - Video (user, 2026-12-07): `OK` on a number extra (NRPN `1234`) opens no selector; the bottom
+      line says `MANUALLY CHANGE THIS FIELD` and the encoder changes it (`1235`). With the cursor on
+      the function the bottom line speaks the whole half: `Midi NRPN #1235 TRS Channel 16`. The NRPN
+      function list is flat and scrolls ("Select NRPN->", `16/49`, `TC 9  TRS MIDI channel 9` …
+      `HC 1  USB Host MIDI channel 1`). While the mapping runs (▶ top right) rows skipped by a SKIP
+      show a red `X`.
+37. **Shift+Up/Down no longer jump a page** (user, 2026-12-07; changes Decisions 19 and 35): they step
+    a value as on the device (Decision 36); pages are `{` `}` and PageUp/PageDown.
+38. **The clear button says "Clear"** (user, 2026-12-07; shortens Decision 29): just "Clear"; the
+    help line may say what gets cleared. The "dec" mark sits inside its box, not between two boxes.
+39. **Which Shift+arrow steps which value** (Q34, user, 2026-12-07): on a two-value extra,
+    Shift+Up/Down step the first value (operand A, controller, address), Shift+Left/Right the second
+    (operand B, value, port). On a one-value field Shift+Left/Right step by 1, Shift+Up/Down by 16.
+40. **The prototype's colours stay** (Q35): the photos show the user's own colour scheme; the
+    NerdSEQ lets every user set colours and font (manual: User Interface Setup, presets/skins on the
+    SD card), so there is no one device look. Device themes later (0008).
+41. **No top value line for now** (Q36): `MAPPING Hex Dec Bool` waits for the simulator (0007).
+42. **The number box stays** (Q37), an editor addition: the device only steps a number ("MANUALLY
+    CHANGE THIS FIELD").
+43. **The help line starts with the half's sentence** (Q38): on any field of a half, the device's
+    sentence for that half first (`Midi NRPN #1235 TRS Channel 16`, `Add VarA + 100`), then "·" and
+    the field's effect text. The sentences for every base come from the core.
+44. **Test seam and core interface** (user, 2026-12-07, `/to-spec`): one seam, the core's front
+    door; the new and extended core functions under "Implementation decisions".
+45. **Sentence patterns are ours** (user, 2026-12-07): Appendix A has no device sentences; a small
+    hand-made list in the generator, checked against the photos; long names where none.
+46. **`X` from the SKIP rows** (Q39, user, 2026-12-07): the editor keeps its static `X`; the help
+    line names the SKIP ("X: a SKIP in row 03 can skip this row"); the live `X` comes with 0007.
+34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
+    this plan.
+
+Manual facts (architect, 2026-12-07, https://xor.eu/manual §28): CALC/SKIP extras: "the left 2 digits
+define the first operand and the last two digits on the right define the second operand. This is
+indicated with a '|' between the operands"; for I2C (address + port, "one 4 digit hex value") and
+MIDI CC pulse mode (example `0A01`) the manual states no divider. The Mapping Selector "shows a small
+editor for the two operands instead of a list — Constant, Threshold, Variable or Row for each side"
+(our operand editor's categories). MIDI CC pulse mode is toggled with `SHIFT+CURSOR UP` on the device.
+UP/DOWN page by 16 steps.
+
+## Open questions
+
+None. Device photos of the operand editor and of mark mode may refine details; the steps that
+depend on them say so.
+
+## Steps
+
+Written by `/to-tickets` after the prototype.
+
+## Out of scope
+
+The row detail and the panels (0005); the Assign flow (ticket 11); the xor.eu restyle; per-entry help
+in the browser's lists (they go).

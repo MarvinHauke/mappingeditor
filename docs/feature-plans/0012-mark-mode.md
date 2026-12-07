@@ -1,0 +1,185 @@
+# 0012 — Mark mode
+
+_Stage: grilled and specified (2026-12-07, with 0004's prototype and `/to-spec`); built after 0004's
+display and field picker steps._
+_Owner: nerd-ui (keys, mouse, the mark), nerd-core (block copy, insert and delete with row
+renumbering) · Depends on: 0004 (cells as cursor stops)_
+
+## Problem
+
+The editor selects whole rows only (Shift/Ctrl-click on row numbers, the selection toolbar). The
+NerdSEQ marks a block of cells and copies, pastes, inserts, empties or deletes it with a few buttons;
+a user who knows the device, or vim, can't work the same way in the editor.
+
+## Design
+
+**Mark mode** as on the NerdSEQ's mapping screen (manual: "Mappings have a regular Mark / Copy /
+Paste, just like the sequencer and the pattern screen"; the pattern screen's section describes the
+buttons), with vim keys beside the device's. A **mark** (GLOSSARY) is a rectangle of cells; a **row
+mark** takes whole rows. It replaces today's row selection; the selection toolbar's actions (colour,
+comments) work on the marked rows.
+
+### Solution
+
+Shift+M or `v` starts a mark at the cursor, `V` (or the row number) a row mark; the arrows, `hjkl`,
+`gg`/`G`, `0`/`$`, `{`/`}` stretch it; the table's border changes colour and the marked cells are
+tinted; the help line shows the mark's size and keys. `y` or Shift+M copies and ends, Esc ends
+without copying. `p` / Ctrl/⌘+V paste over at the cursor's row, `P` / Ctrl/⌘+Shift+V insert (rows
+below move down), `x` / Shift+Backspace empty the mark, `d` / Ctrl/⌘+Shift+Backspace delete its
+rows (rows below move up); empty and delete also copy. Row references follow inserted and deleted
+rows. `+`/`-` and Shift+arrows step every marked value. With the mouse: click, then Shift+click or
+drag. Each action is one undo step.
+
+### User stories
+
+1. As a NerdSEQ user, I want to start a mark with the device's key (Shift+M), so that marking works
+   as on the device.
+2. As a vim user, I want `v` and `V` to start a mark and a row mark, so that I mark as in vim.
+3. As a NerdSEQ user, I want the mark to be a rectangle of fields across rows, so that I can copy a
+   column of sources or destinations.
+4. As a NerdSEQ user, I want a row mark from the row number column, so that whole rows (with colour
+   and comment) are easy to take.
+5. As a NerdSEQ user, I want the table border to change colour and the marked cells tinted, so that
+   I always know I am in mark mode, as the device shows it.
+6. As a NerdSEQ user, I want every movement key (arrows, `hjkl`, `gg`/`G`, `0`/`$`, `{`/`}`,
+   PageUp/PageDown) to stretch the mark, so that large marks are quick.
+7. As a NerdSEQ user, I want `y` (or Shift+M again) to copy and end, so that I confirm the copy.
+8. As a NerdSEQ user, I want Esc to end without copying, so that I can back out.
+9. As a NerdSEQ user, I want `p` / Ctrl/⌘+V to paste over at the cursor's row, so that I can repeat
+   a block.
+10. As a NerdSEQ user, I want a block to land in its own columns whatever column the cursor is in,
+    with the help line saying so, so that sources never land in destination fields.
+11. As a NerdSEQ user, I want `P` / Ctrl/⌘+Shift+V to insert the block and push the rows below
+    down, so that I can make room as with `SHIFT+DOWN+COPY`.
+12. As a NerdSEQ user, I want `x` / Shift+Backspace to empty the mark and keep it on the clipboard,
+    so that empty works as cut.
+13. As a NerdSEQ user, I want `d` / Ctrl/⌘+Shift+Backspace to delete the marked rows and pull the
+    rows below up, also copying them, as with `SHIFT+UP+DELETE`.
+14. As a NerdSEQ user, I want insert and delete to move whole rows even when the mark covers only
+    some fields, with the help line saying so, so that sources and destinations stay paired.
+15. As a NerdSEQ user, I want row references (CALC/SKIP operands, VAR rows, "from row") to follow
+    inserted and deleted rows, so that the mapping keeps working, as the device renumbers them.
+16. As a NerdSEQ user, I want a reference to a deleted row kept with a warning on the help line and
+    in the log, so that I can check it by hand.
+17. As a NerdSEQ user, I want a paste or insert that doesn't fit before row 45 refused with a notice,
+    so that no row falls off the end.
+18. As a NerdSEQ user, I want `+`/`-` and Shift+arrows to step every marked value as one undo step,
+    with empty and unknown values left alone, as with `SHIFT+OK+arrows`.
+19. As a NerdSEQ user, I want each paste, insert, empty, delete and block step to be one undo entry,
+    so that one Ctrl+Z (or `u`) takes it back.
+20. As a mouse user, I want click then Shift+click, or a drag, to mark the rectangle between, and
+    Shift+click on two row numbers to mark rows, so that I can mark without keys.
+21. As a NerdSEQ user, I want row colours and comments to go with whole rows, so that annotations
+    stay on their rows.
+22. As a NerdSEQ user, I want the selection toolbar's colour and comment actions to work on the
+    marked rows, so that I don't lose them.
+23. As a NerdSEQ user with a locked slot, I want marking and copying allowed and every change refused
+    with "Slot is locked", so that I can still copy from a locked slot.
+
+### Implementation decisions
+
+- **Block operations in the core** (user, 2026-12-07, 0004 Decision 44): `copyBlock`, `pasteBlock`
+  (over / insert), `emptyBlock`, `deleteRows` at the front door, on the mapping and its annotations:
+  they return the new rows plus warnings; row references are renumbered with the reference list
+  (`moveRowReferences`); a reference to a deleted row stays and is listed in the warnings (Decision
+  9); a paste or insert that doesn't fit before row 45 throws an error naming the counts; insert
+  refuses when the rows it would push off the end are not empty (architect, from the prototype).
+  A mark spanning all six fields is whole rows.
+- **The mark in the app**: a rectangle in field units (a two-value extra is one field); the clipboard
+  holds the block with its columns; today's row selection (Shift/Ctrl-click) and `useClipboard`'s
+  row / source / destination copy are replaced by the mark, the selection toolbar's colour and
+  comment actions read the marked rows.
+- **Keys** come from 0004's one key table; letters read from the key value plus `shiftKey`.
+- **Undo**: each block action is one command; the existing batch command is the prior art.
+
+### Testing decisions
+
+- One seam: the block operations at `@/core`, vitest, mappings built in memory: paste over and insert
+  at a row, empty, delete; renumbering of every reference kind on insert and delete; a reference to a
+  deleted row kept and warned; past row 45 refused; insert with non-empty rows at the end refused;
+  annotations moving with rows. Prior art: `importMapping.test.ts` (block import, references).
+- Marking, the keys, the mouse and the visuals are checked in the browser by the architect.
+
+### Further notes
+
+- Device checks still open (EDTEST.md): what the device does with a reference to a deleted row, and
+  with an insert or delete of a mark that covers only some fields; mark mode photos. The editor
+  follows the device once known.
+
+Device facts (manual, pattern screen): `SHIFT+MARK` starts (the screen border changes colour), the
+cursor stretches the block, `SHIFT+MARK` again copies it and ends; `SHIFT+COPY` pastes over,
+`SHIFT+DOWN+COPY` inserts and pushes rows down; `SHIFT+DELETE` empties, `SHIFT+UP+DELETE` deletes and
+pulls rows up, both also copy (cut); `SHIFT+OK+arrows` change every marked value; copying only between
+matching columns. The mapping guide: the device renumbers row numbers inside operands when rows are
+inserted or deleted.
+
+## Decisions
+
+User, 2026-12-07, grilling (0004 round 6, Q23–Q29):
+
+1. **Its own plan** (Q23): mark mode replaces today's row selection and the selection toolbar's
+   row picking; grilled now, prototyped with 0004, built after 0004's display and field picker steps.
+2. **A mark is a rectangle of cells** (Q24): any rows, any fields. A **row mark** takes whole rows:
+   from the row number column, or Shift+V (vim's visual line mode). Ctrl-click on single rows goes
+   (the device has no gaps in a mark). Row colours and comments go with whole rows.
+3. **Keys** (Q25): device keys and vim keys side by side, always on (single letters do nothing else in
+   the table):
+
+   | Device | Editor | Vim |
+   |---|---|---|
+   | `SHIFT+MARK` start | Shift+M | `v` (mark), `V` (row mark) |
+   | move | arrows | `h` `j` `k` `l` |
+   | `SHIFT+MARK` again: copy, end | Shift+M | `y` |
+   | `SHIFT+COPY` paste over | Ctrl/⌘+V | `p` |
+   | `SHIFT+DOWN+COPY` insert | Ctrl/⌘+Shift+V | `P` |
+   | `SHIFT+DELETE` empty (cut) | Shift+Backspace | `x` |
+   | `SHIFT+UP+DELETE` delete, rows move up (cut) | Ctrl/⌘+Shift+Backspace | `d` |
+   | — | Esc ends without copying | Esc |
+
+   Ctrl/⌘+C copies as usual. `y` is the user's acknowledgement step: it copies and ends, like the
+   device's second `SHIFT+MARK`. The table's border changes colour in mark mode. (The user turns off
+   the Vimium browser extension for the editor; hjkl are for users coming from vim.)
+4. **Mouse** (Q26): click a cell, Shift+click another: the rectangle between is marked; dragging
+   marks too; Shift+click on two row numbers marks whole rows.
+5. **A block keeps its columns** (Q27): only the row it lands on is chosen; with the cursor in
+   another column the block still lands in its own columns and the help line says so; a paste past
+   row 45 is refused with a notice.
+6. **Insert and delete renumber rows** (Q28): every row reference moves, as the device does, in one
+   undo step (the core's `moveRowReferences`).
+7. **Stepping a block** (Q29): `+`/`-` (Shift: 16) on a mark step every marked value, one undo entry;
+   empty and unknown values stay.
+
+8. **`gg` and `G`** (user, 2026-12-07, after the prototype): `gg` jumps to row 00, `G` to row 45,
+   keeping the column; inside a mark they stretch it. The same keys work outside mark mode.
+
+User, 2026-12-07, after the prototype (Q30, Q31, keys):
+
+9. **Deleting a row another row reads** (Q30): the operand keeps its number; the help line and the
+   log warn ("Row 01 read row 00, which was deleted; check it by hand"), the rule of a block import
+   (0010 Decision 5). The manual only says row numbers "will be automatically corrected when rows
+   are shifted up or down, if necessary"; the device check (EDTEST) settles it, then the editor
+   follows the device.
+10. **Insert and delete move whole rows** (Q31), also when the mark covers only some fields; the help
+    line says so; paste over (`p`) and empty (`x`) stay field by field. The manual supports it: a
+    marked block is exported as "the marked rows (with all of their columns)", and the only insert
+    and delete it describes are whole rows.
+11. **`0` and `$`** jump to the first and last field of the row (vim); in a mark they stretch it.
+12. **`u` undoes, `U` redoes** (vim keys; Ctrl/⌘+Z and the Log panel stay).
+
+Manual facts (architect, 2026-12-07, https://xor.eu/manual §28 and the local manual): `SHIFT+DELETE`
+"will clear the current field (and the additional parameter fields)"; `SHIFT+UP+DELETE` deletes the
+row, rows below move up; `SHIFT+DOWN+DELETE` inserts an empty row; the device has no keys for the
+first/last row or field.
+
+## Open questions
+
+None; the device checks above may change Decisions 9 and 10.
+
+## Steps
+
+Written by `/to-tickets` after 0004's steps.
+
+## Out of scope
+
+Partial mapping files from a marked block ("Export Part", 0011); the layout of the selection toolbar
+(0005).

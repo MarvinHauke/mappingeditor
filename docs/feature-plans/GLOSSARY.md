@@ -95,6 +95,16 @@ An error or a result shown on the help line in place of the help text, until the
 another element. A result names the action just done ("Done: Clear row 0C").
 _Avoid_: status message, toast (toasts are separate)
 
+**Field picker**:
+The list that opens on a base, function or extra of a mapping row and offers what that field can
+hold, label and long name per entry, in the manner of the NerdSEQ's Mapping Selector.
+_Avoid_: dropdown, select, menu; "Mapping Selector" (the device's own screen)
+
+**Mark**:
+A rectangle of cells chosen in mark mode, to copy, paste, insert, empty or delete, as on the
+NerdSEQ. A **row mark** takes whole rows.
+_Avoid_: selection, highlight
+
 **Idle line**:
 What the help line shows when nothing is under the pointer or in focus: a short summary of the
 mapping.
