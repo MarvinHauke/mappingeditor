@@ -7,7 +7,7 @@ import { EMPTY_LABEL } from './bases.js'
 import type { Annotations } from './annotations.js'
 import { referencesOf, moveRowReferences, renameVariableReferences } from './references.js'
 import { ROW_COUNT, VARIABLE_COUNT, EMPTY_KEY, isV303OrLater } from './mapLayout.js'
-import { describeTriplet, convertOldI2cExtra } from './lookup.js'
+import { describeTriplet, convertOldI2cExtra, type Version } from './lookup.js'
 
 /** A mapping (what a .MAP holds) together with its Annotations. */
 export interface MappingWithAnnotations {
@@ -202,7 +202,7 @@ const hex4 = (n: number) => n.toString(16).toUpperCase().padStart(4, '0')
  * Relabels the row's I2C extra for the mapping it lands in. Decision 25: address 00 from a 3.03 file
  * into a mapping below 3.03 is kept, with a warning. Returns the warning, or null.
  */
-function convertOldI2c(row: Row, fromHeader: Header, intoHeader: Header): string | null {
+export function convertOldI2c(row: Row, fromHeader: Version, intoHeader: Version): string | null {
   const d = row.destination
   if (d.type.key !== I2C_DESTINATION || d.extra.keyOrValue === EMPTY_KEY) return null
   const intoNew = isV303OrLater(intoHeader.majorVersion, intoHeader.minorVersion)
@@ -229,7 +229,7 @@ function copyHeader(header: Header): Header {
 }
 
 /** A row with all 10 words (and the editor-only fields), at a new index. */
-function copyRow(row: Row, index: number): Row {
+export function copyRow(row: Row, index: number): Row {
   const copy = new Row(
     index,
     new Source(row.source.type, row.source.function, row.source.extra),

@@ -17,6 +17,7 @@ export {
 export { fieldHelp } from './fieldHelp';
 export { setField } from './setField';
 export { stepField } from './stepField';
+export { copyBlock, pasteBlock, emptyBlock, PasteFitError, type Mark, type Block, type BlockResult } from './blocks';
 export { cellText, type CellText, type CellValue } from './cellText';
 export { usesOf, type Uses, type DocumentUses } from './uses';
 export { editPackedExtra } from './packedEdit';
