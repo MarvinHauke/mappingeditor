@@ -15,6 +15,7 @@ export {
   type FieldMeaning, type TripletMeaning, type RowMeaning, type Choices, type Packing,
 } from './lookup';
 export { fieldHelp } from './fieldHelp';
+export { cellText, type CellText, type CellValue } from './cellText';
 export { usesOf, type Uses, type DocumentUses } from './uses';
 export { editPackedExtra } from './packedEdit';
 export { referencesOf, moveRowReferences, type RowReferences } from './references';

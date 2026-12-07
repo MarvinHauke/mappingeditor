@@ -137,7 +137,8 @@ function describeExtra(side: Side, base: TableBase | undefined, t: Triplet, vers
 function rangeEntry(rule: RangeRule, value: number): Entry {
   switch (rule) {
     case 'nrpn':
-      return { value, label: '#' + String(value).padStart(3, ' '), longName: 'Midi NRPN Controller ' + value };
+      // four cells: from 1000 the number fills them and the device draws no # (device photo, plan 0004)
+      return { value, label: value < 1000 ? '#' + String(value).padStart(3, ' ') : String(value), longName: 'Midi NRPN Controller ' + value };
     case 'var':
       return { value, label: '#' + hex(value - 1, 3), longName: 'Set Variable/Row to ' + (value - 1) + '/' + hex(value - 1, 3) };
     case 'mcon': {

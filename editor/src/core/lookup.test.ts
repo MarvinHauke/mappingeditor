@@ -107,8 +107,8 @@ describe('describe: ranges and packed words', () => {
     expect(src(6, 0, 0x8000 | (32 << 8) | 12).extra.label).toBe('200C');
   });
   it('NRPN, VAR and MIDI CC destination', () => {
-    // Unconfirmed on the device: what the NerdSEQ shows for NRPN 1000-9999 (asked, STATUS)
-    expect(src(7, 0, 9999).extra.label).toBe('#9999');
+    // Device photo (plan 0004 Decision 36): four digits, no #
+    expect(src(7, 0, 9999).extra.label).toBe('9999');
     expect(src(9, 0, 0).extra.label).toBe('SRC');
     expect(src(9, 0, 1).extra.label).toBe('#000');
     expect(src(9, 0, 4096).extra.label).toBe('#FFF');
