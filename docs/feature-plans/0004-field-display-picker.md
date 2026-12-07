@@ -381,6 +381,12 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     follows Decision 39 (Up/Down the controller, Left/Right the value), so `+`/`-` with Shift move the
     controller by 16. Lists are not filtered by version (as in the picker); a step never lands on
     the editor's own MCON `LRN`.
+54. **The number box's core** (nerd-core, architect, 2026-12-07): `numberBox(side, triplet)` gives
+    the decimals a number extra accepts and its current value as typed (`42`, `SRC`, `N5`), or
+    nothing when the extra is not a number; `typedExtra(side, triplet, version, text)` gives the
+    word and the cell the table will draw, or throws naming the field and range. Number boxes are
+    the NRPN source, VAR and MCON extras; MCON reads digits up to 127 as a controller, above as an
+    NRPN, `N5` as NRPN 5. I2C and the MIDI CC level are step 4's two-value editors.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
