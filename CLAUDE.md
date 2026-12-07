@@ -94,7 +94,8 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **MappingTable.vue**: the 70 rows as the device draws them, the cursor and the popup that edits a field. No column headers: the help line names the field.
 - **MappingRowLine.vue**: one row: number, source base/function/extra, run mark, destination base/function/extra; cell texts from the core's `cellText`.
 - **FieldPopup.vue**: the popup at a cell; takes the focus, closes on Esc, Enter or a press outside.
-- **FieldControl.vue**: the old editing controls, shown in the popup until the field picker and editors replace them (0004 steps 2–5).
+- **FieldPicker.vue**: the field picker for base and function (the device's Mapping Selector): title and position, `----` first, typing filters, the walk base → function → extra.
+- **FieldControl.vue**: the old controls for extras, shown in the popup until 0004 steps 3–5 replace them.
 
 #### Panel Components (BasePanel-based)
 
@@ -130,6 +131,8 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **useStaticAnalyzer.ts**: Logic validation and warning generation (unused vars, read-before-write, conflicts).
 - **useWarningLog.ts**: Centralized warning log management.
 - **keyTable.ts**: the one key table: the handlers dispatch from it, the `?` key help reads it (Vim keys only with the setting).
+- **pickerList.ts**: what the field picker lists and says (title, filtered entries, position, entry help). Plain TypeScript.
+- **usePressOutside.ts**: closes a popup on a press outside it.
 - **tableCursor.ts**: where a cursor move lands (one stop per field plus the row number). Plain TypeScript.
 - **useHelpLine.ts** / **helpLine.ts**: what the help line shows (mouse > focus > idle; notices: `showHelpError`, `showHelpResult`) and its texts (idle line, who reads/writes).
 
