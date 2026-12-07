@@ -7,6 +7,7 @@ import {
   choicesFor, packExtra, unpackExtra, convertOldI2cExtra,
   type Side, type Triplet, type Version, type RangeRule,
 } from './lookup';
+import { cellText } from './cellText';
 import { SOURCE_BASE, DESTINATION_BASE } from './bases';
 import { EMPTY_KEY } from './mapLayout';
 
@@ -69,6 +70,68 @@ export function rangeNumber(rule: RangeRule, word: number): RangeNumber | null {
   const k = kinds.find((k) => word >= k.offset);
   if (!k || word - k.offset > k.max) return null;
   return { kind: k.kind, number: word - k.offset } as RangeNumber;
+}
+
+// ---------------------------------------------------------------- the number box
+
+/** What the number box of a number extra takes (plan 0004 step 3). */
+export interface NumberBox {
+  /** The decimals that can be typed. */
+  min: number;
+  max: number;
+  /** MIDI CC destination: a number up to this is a controller, above it (or after N) an NRPN. */
+  controllerMax?: number;
+  /** VAR source: also takes SRC. */
+  takesSrc?: true;
+  /** The current value as it would be typed ('42', 'SRC', 'N5'); '' for an empty or unknown word. */
+  text: string;
+}
+
+const BOX_NAMES: Record<RangeRule, string> = {
+  nrpn: 'NRPN source number', var: 'VAR source value', mcon: 'MIDI CC controller or NRPN',
+};
+
+function boxRule(side: Side, triplet: Triplet): RangeRule | null {
+  const c = choicesFor(side, 'extra', { base: triplet.base, function: triplet.function });
+  return c.kind === 'range' ? c.rule ?? null : null;
+}
+
+/** The number box for the triplet's extra, or null when the extra is not a number. */
+export function numberBox(side: Side, triplet: Triplet): NumberBox | null {
+  const rule = boxRule(side, triplet);
+  if (!rule) return null;
+  const n = rangeNumber(rule, triplet.extra);
+  const { min, max } = rangeLimits(rule, rule === 'var' ? 'value' : 'nrpn');
+  const controllerMax = rule === 'mcon' ? rangeLimits(rule, 'controller').max : undefined;
+  const text = !n ? '' : n.kind === 'pass' ? 'SRC'
+    : n.kind === 'nrpn' && controllerMax !== undefined && n.number <= controllerMax ? 'N' + n.number : String(n.number);
+  return { min, max, ...(controllerMax !== undefined ? { controllerMax } : {}), ...(rule === 'var' ? { takesSrc: true as const } : {}), text };
+}
+
+/**
+ * What typing `text` into the number box stores: the extra word, and the cell as it will be drawn.
+ * Decimal digits; SRC for a VAR source; N before an NRPN of a MIDI CC destination. Throws naming the
+ * field and its range for anything else, or when the extra is not a number. An empty box is refused
+ * too: the app should read it as no change, not show the error.
+ */
+export function typedExtra(side: Side, triplet: Triplet, version: Version, text: string): { word: number; cell: string } {
+  const box = numberBox(side, triplet);
+  const rule = boxRule(side, triplet);
+  if (!box || !rule) throw new Error(side + ' extra of base ' + triplet.base + ' function ' + triplet.function + ' is not a number extra');
+  const typed = text.trim().toUpperCase();
+  const parts = /^(N?)(\d+)$/.exec(typed);
+  let word: number;
+  if (box.takesSrc && typed === 'SRC') {
+    word = rangeWord(rule, { kind: 'pass' });
+  } else if (parts && (!parts[1] || rule === 'mcon')) {
+    const number = Number(parts[2]);
+    const kind = rule === 'var' ? 'value'
+      : rule === 'nrpn' || parts[1] || number > box.controllerMax! ? 'nrpn' : 'controller';
+    word = rangeWord(rule, { kind, number });
+  } else {
+    throw new Error(BOX_NAMES[rule] + ': "' + text + '" is not a number (' + box.min + '-' + box.max + (box.takesSrc ? ', or SRC' : '') + ')');
+  }
+  return { word, cell: cellText(side, 'extra', { ...triplet, extra: word }, version).text };
 }
 
 // ---------------------------------------------------------------- MIDI learn

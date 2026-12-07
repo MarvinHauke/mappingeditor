@@ -23,8 +23,8 @@ export { usesOf, type Uses, type DocumentUses } from './uses';
 export { editPackedExtra } from './packedEdit';
 export { referencesOf, moveRowReferences, type RowReferences } from './references';
 export {
-  learnedExtra, rangeWord, rangeNumber, rangeLimits, fitExtra,
-  type LearnMessage, type MidiPort, type RangeNumber,
+  learnedExtra, rangeWord, rangeNumber, rangeLimits, fitExtra, numberBox, typedExtra,
+  type NumberBox, type LearnMessage, type MidiPort, type RangeNumber,
 } from './fieldRules';
 export { SOURCE_BASE, DESTINATION_BASE, MIDI_LEARN_FUNCTION, EMPTY_LABEL } from './bases';
 export { readJson, writeJson, type JsonReadResult } from './jsonFormat';
