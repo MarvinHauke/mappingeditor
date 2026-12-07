@@ -25,14 +25,12 @@ export function fieldHelp(side: Side, field: FieldName, triplet: Triplet, versio
   const out: string[] = [title];
   if (m.empty) {
     out.push('empty');
-    if (field === 'extra' && isOperandWord(side, triplet)) out.push('pick operand A or B; changing the function or base clears it');
+    if (field === 'extra' && isOperandWord(side, triplet)) out.push('pick operand A or B; changing the base clears it');
   }
   else if (!m.known) out.push(m.label + ' unknown value ' + m.value + (m.note?.includes('kept') ? '' : ', kept as read'));
   else {
     // a packed value's long name already lists its parts; some long names are the start of their help text: say each once
-    // a long name that is the label with other spacing ("IF<>" / "IF <>") is not said twice
-    const sameAsLabel = m.longName.replace(/ /g, '') === m.label.replace(/ /g, '');
-    const text = m.help?.startsWith(m.longName) ? m.help : sameAsLabel ? m.label : m.longName;
+    const text = m.help?.startsWith(m.longName) ? m.help : m.longName;
     out.push(m.label + (text && text !== m.label ? ' ' + text : ''));
     if (m.help && text !== m.help && m.help !== m.longName) out.push(m.help);
   }

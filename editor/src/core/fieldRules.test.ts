@@ -58,18 +58,18 @@ describe('learnedExtra (Decisions 29, 32, 33; Appendix A MCC, NRPN, MCON)', () =
 
 describe('operandOf (Decision 32; Appendix A operand table)', () => {
   it('codes 0-8 are constants, 9 the threshold, 10-25 variables, 26-95 rows, 96-255 inverted constants', () => {
-    expect(operandOf(9)).toMatchObject({ kind: 'threshold', value: null, group: 'threshold', label: 'TH' });
+    expect(operandOf(9)).toMatchObject({ kind: 'threshold', value: null, group: 'nerdMenu', label: 'TH' });
     expect(operandOf(10)).toMatchObject({ kind: 'variable', value: 0, group: 'variables', label: 'VA',
       reference: { kind: 'variable', index: 0 } });
     expect(operandOf(26)).toMatchObject({ kind: 'row', value: 0, group: 'rows', label: '00', reference: { kind: 'row', index: 0 } });
     expect(operandOf(3)).toMatchObject({ kind: 'constant', value: 3, group: 'constants', label: '=3' });
-    expect(operandOf(100)).toMatchObject({ kind: 'constant', value: 13, group: 'invertedConstants', inverted: true });
-    expect(operandOf(255)).toMatchObject({ kind: 'constant', value: 168, group: 'invertedConstants', label: 'A8' });
+    expect(operandOf(100)).toMatchObject({ kind: 'constant', value: 13, group: 'constants', inverted: true });
+    expect(operandOf(255)).toMatchObject({ kind: 'constant', value: 168, group: 'constants', label: 'A8' });
   });
   it('group names cover the codes they hold', () => {
     expect(operandOf(254).groupName).toBe(operandOf(255).groupName);
-    expect(operandOf(255).groupName).toMatch(/9-168/);
-    expect(operandOf(95).groupName).toMatch(/00-45/);
+    expect(operandOf(255).groupName).toBe('Constants');
+    expect(operandOf(95).groupName).toBe('Rows');
   });
   it('the decoder and the describer agree on every code', () => {
     for (let code = 0; code < 255; code++) {

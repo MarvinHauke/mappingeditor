@@ -152,7 +152,8 @@ function rangeEntry(rule: RangeRule, value: number): Entry {
 // ---- operands (Appendix A §4.1 operand table, lines 1510-1519; names written here, not generated)
 
 export type OperandKind = 'constant' | 'threshold' | 'variable' | 'row';
-export type OperandGroup = 'constants' | 'threshold' | 'variables' | 'rows' | 'invertedConstants';
+/** The operand picker's categories (plan 0004 Decision 21). */
+export type OperandGroup = 'variables' | 'rows' | 'nerdMenu' | 'constants';
 
 /** What an operand code (one half of a CALC/SKIP extra) means: plain data (Decision 32). */
 export interface Operand {
@@ -170,13 +171,14 @@ export interface Operand {
   reference?: Reference;
 }
 
+// in the order the picker lists them
 const OPERAND_GROUP_NAMES: Record<OperandGroup, string> = {
-  constants: 'Constants 0-8',
-  threshold: 'Threshold',
-  variables: 'Variables A-P',
-  rows: 'Rows 00-45',
-  invertedConstants: 'Constants 9-168 (inverted on the device)',
+  variables: 'Variables',
+  rows: 'Rows',
+  nerdMenu: 'Nerd menu',
+  constants: 'Constants',
 };
+const THRESHOLD_HELP = 'The threshold set in the Nerd Menu, one value for the whole mapping';
 
 /** Decodes an operand code 0-255. Throws naming the code outside that range. */
 export function operandOf(code: number): Operand {
@@ -184,7 +186,7 @@ export function operandOf(code: number): Operand {
   const op = (kind: OperandKind, value: number | null, group: OperandGroup, label: string, longName: string,
     more: Partial<Operand> = {}): Operand => ({ code, kind, value, group, groupName: OPERAND_GROUP_NAMES[group], label, longName, ...more });
   if (code <= 8) return op('constant', code, 'constants', '=' + code, 'constant ' + code);
-  if (code === 9) return op('threshold', null, 'threshold', 'TH', 'threshold (Nerd Menu)');
+  if (code === 9) return op('threshold', null, 'nerdMenu', 'TH', 'threshold (Nerd Menu)');
   if (code <= 25) {
     const i = code - 10;
     return op('variable', i, 'variables', 'V' + LETTERS[i], 'variable ' + LETTERS[i], { reference: { kind: 'variable', index: i } });
@@ -195,12 +197,13 @@ export function operandOf(code: number): Operand {
   }
   // 96-254: constants 9-167, drawn inverted; 255 (never written by the device) reads as 168
   const n = code - 96 + 9;
-  return op('constant', n, 'invertedConstants', hex(n, 2), 'constant ' + n, { inverted: true });
+  return op('constant', n, 'constants', hex(n, 2), 'constant ' + n, { inverted: true });
 }
 
 function operand(code: number, which: 'A' | 'B'): PartMeaning {
   const o = operandOf(code);
   return { value: code, label: o.label, longName: 'Operand ' + which + ': ' + o.longName,
+    ...(o.kind === 'threshold' ? { help: THRESHOLD_HELP } : {}),
     ...(o.reference ? { reference: o.reference } : {}), ...(o.inverted ? { inverted: o.inverted } : {}) };
 }
 
@@ -297,6 +300,17 @@ const OPERAND_CHOICES: Choices = { kind: 'list', entries: Array.from({ length: 2
   const { inverted: _inv, ...e } = operand(code, 'A');
   return { ...e, longName: e.longName.replace('Operand A: ', '') };
 }) };
+/**
+ * The operands of a CALC / SKIP half in the picker's categories, each in code order (constants 0-8,
+ * then 9-167). FF (never written by the device) is not offered.
+ */
+export function operandGroups(): { group: OperandGroup; name: string; entries: Entry[] }[] {
+  const entries = (OPERAND_CHOICES as Extract<Choices, { kind: 'list' }>).entries;
+  return (Object.keys(OPERAND_GROUP_NAMES) as OperandGroup[]).map((group) => ({
+    group, name: OPERAND_GROUP_NAMES[group], entries: entries.filter((e) => operandOf(e.value).group === group).map(copy),
+  }));
+}
+
 const BYTE_RANGE: Choices = { kind: 'range', min: 0, max: 127, entries: [] };
 const PACKED_PARTS: Record<Packing, Choices[]> = {
   operands: [OPERAND_CHOICES, OPERAND_CHOICES],

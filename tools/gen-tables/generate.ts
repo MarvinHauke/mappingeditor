@@ -1,7 +1,7 @@
 // Builds the lookup tables from Appendix A (plan 0002, 0001 Decision 7).
 // Run from editor/: npm run gen:tables  (Node 24 runs this TypeScript file directly).
-// Reads docs/references/nerdseq_mapping_coding.md (gitignored, never commit) and
-// tools/gen-tables/corrections.json; checks against VALUE_REFERENCE.md §10; writes
+// Reads docs/references/nerdseq_mapping_coding.md (gitignored, never commit),
+// tools/gen-tables/corrections.json and sentences.json (the editor's own wording); checks against VALUE_REFERENCE.md §10; writes
 // editor/src/core/tables/generated/tables.ts and prints every disagreement.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -24,6 +24,7 @@ const APPENDIX = join(ROOT, 'docs/references/nerdseq_mapping_coding.md');
 const VALUE_REF = join(ROOT, 'docs/references/nerdseq-json-reference-revC/VALUE_REFERENCE.md');
 const OUT = join(ROOT, 'editor/src/core/tables/generated/tables.ts');
 const corrections = JSON.parse(readFileSync(join(HERE, 'corrections.json'), 'utf8'));
+const wording = JSON.parse(readFileSync(join(HERE, 'sentences.json'), 'utf8'));
 
 const problems: string[] = [];
 const key = (side: Side, base: number) => side + ':' + base;
@@ -411,6 +412,22 @@ const sources = raws.filter((b) => b.side === 'source').map((b) => build(b, desc
 const destinations = raws.filter((b) => b.side === 'destination').map((b) => build(b, descriptions));
 const { known, unknown } = crossCheck([sources, destinations], vr);
 
+// ---- CALC and SKIP: the editor's own long names and sentence patterns (sentences.json)
+
+const skipSentences: string[] = [];
+for (const b of [...sources, ...destinations]) {
+  if (b.label === 'CALC') {
+    if (b.functions.length !== wording.calc.length) problems.push('CALC: ' + b.functions.length + ' functions, ' + wording.calc.length + ' sentences');
+    for (const f of b.functions) f.longName = wording.calcLongNames[f.value] ?? f.longName;
+  }
+  if (b.label === 'SKIP') {
+    for (const f of b.functions) {
+      const rows = Number(f.label.slice(0, 2));
+      skipSentences[f.value] = wording.skip.replace('{N}', rows === 1 ? '1 row' : rows + ' rows').replace('{op}', f.label.slice(2).trim());
+    }
+  }
+}
+
 const body = (name: string, bases: unknown[]) =>
   'export const ' + name + ': TableBase[] = [\n' + bases.map((b: any) => {
     const { functions, extras, ...head } = b;
@@ -426,10 +443,13 @@ const body = (name: string, bases: unknown[]) =>
   }).join('\n') + '\n];\n';
 
 const out = '// generated, do not edit: built by tools/gen-tables (npm run gen:tables) from Appendix A of\n' +
-  '// nerdseq_mapping_coding.md (firmware v3.03) and tools/gen-tables/corrections.json.\n' +
+  '// nerdseq_mapping_coding.md (firmware v3.03), tools/gen-tables/corrections.json and sentences.json.\n' +
   '/* eslint-disable */\n' +
   "import type { TableBase } from '../types.js';\n\n" +
-  body('SOURCE_BASES', sources) + '\n' + body('DESTINATION_BASES', destinations);
+  body('SOURCE_BASES', sources) + '\n' + body('DESTINATION_BASES', destinations) +
+  "\n// The editor's own sentences (tools/gen-tables/sentences.json), by function value\n" +
+  [['CALC_SENTENCES', wording.calc], ['SKIP_SENTENCES', skipSentences]].map(([name, list]) =>
+    'export const ' + name + ': string[] = [\n' + (list as string[]).map((s) => '  ' + JSON.stringify(s) + ',').join('\n') + '\n];\n').join('');
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, out);
 

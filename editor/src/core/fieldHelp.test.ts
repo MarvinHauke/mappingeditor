@@ -45,11 +45,11 @@ describe('fieldHelp: the help line text of one field (plan 0003, Decisions 3, 13
       .toBe('Destination extra · E?52 unknown value 52 · Not used by SYNC; kept as read');
     expect(fieldHelp('source', 'extra', t(SOURCE_BASE.CV), V)).toBe('Source extra · empty · Read as VAL by the NerdSEQ');
   });
-  it('a label that is the long name with other spacing is said once', () => {
-    expect(fieldHelp('source', 'function', t(SOURCE_BASE.CALC, 25), V)).toBe('Source function · IF<>');
+  it('a comparison reads as a sentence after its label', () => {
+    expect(fieldHelp('source', 'function', t(SOURCE_BASE.CALC, 25), V)).toBe('Source function · IF<> If A <> B');
   });
   it('an empty CALC/SKIP operand word says how to fill it', () => {
-    const hint = 'Source extra · empty · pick operand A or B; changing the function or base clears it';
+    const hint = 'Source extra · empty · pick operand A or B; changing the base clears it';
     expect(fieldHelp('source', 'extra', t(SOURCE_BASE.CALC, 0), V)).toBe(hint);
     expect(fieldHelp('source', 'extra', t(SOURCE_BASE.SKIP, 0), V)).toBe(hint);
     expect(fieldHelp('destination', 'extra', t(DESTINATION_BASE.CALC, 0), V)).toBe(hint.replace('Source', 'Destination'));

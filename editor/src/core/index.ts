@@ -9,7 +9,7 @@ export type { Annotations } from './annotations';
 export { writeMap } from './mapWriter';
 export { ROW_COUNT, EMPTY_KEY } from './mapLayout';
 export {
-  describeRow, describeTriplet, choicesFor, packExtra, unpackExtra, defaultI2cAddress, operandOf,
+  describeRow, describeTriplet, choicesFor, packExtra, unpackExtra, defaultI2cAddress, operandOf, operandGroups,
   type Operand, type OperandKind, type OperandGroup, type RangeRule,
   type Side, type FieldName, type Version, type Triplet, type Reference, type Entry, type PartMeaning,
   type FieldMeaning, type TripletMeaning, type RowMeaning, type Choices, type Packing,
@@ -17,6 +17,7 @@ export {
 export { fieldHelp } from './fieldHelp';
 export { setField } from './setField';
 export { stepField } from './stepField';
+export { halfSentence } from './sentence';
 export { copyBlock, pasteBlock, emptyBlock, PasteFitError, type Mark, type Block, type BlockResult } from './blocks';
 export { cellText, type CellText, type CellValue } from './cellText';
 export { usesOf, type Uses, type DocumentUses } from './uses';
