@@ -1,14 +1,14 @@
 /**
- * Composable for row field editing: source/destination base, function, and extra
- * selection handlers with debounced undo coalescing, plus document download helpers.
+ * Composable for row field editing: setting a field, the extra controls'
+ * handlers with debounced undo coalescing, plus document download helpers.
  *
  * Extracted from EditorApp.vue to keep the main component focused on orchestration.
  */
 
 import { ref, type Ref } from 'vue';
 import {
-  type Triplet, type Version,
-  EMPTY_KEY,
+  type Triplet, type Version, type Side, type FieldName,
+  EMPTY_KEY, setField,
 } from '@/core';
 import {
   MappingDocument, Row as MappingRow, SourceExtra, DestinationExtra,
@@ -74,7 +74,22 @@ export function useRowEditing(options: UseRowEditingOptions) {
   const version = (): Version => doc().header;
 
   // -------------------------------------------------------------------------
-  // Source: base, function and extra selection (select drop-downs)
+  // One field set or cleared (field picker, Shift+Backspace)
+  // -------------------------------------------------------------------------
+
+  /** Sets a field by the device's rule (core setField); the value already there adds no undo step. */
+  function setFieldValue(rowIndex: number, side: Side, field: FieldName, value: number): void {
+    const triplet = side === 'source' ? sourceTriplet(rowIndex) : destinationTriplet(rowIndex);
+    const next = setField(side, field, triplet, value);
+    if (next === triplet) return;
+    const description = `${value === EMPTY_KEY ? 'Clear' : 'Set'} ${side} ${field} for row ${rowNumber(rowIndex)}`;
+    executeCommand(side === 'source'
+      ? new SetSourceCommand(rowIndex, sourceSnapshot(next), doc(), description)
+      : new SetDestinationCommand(rowIndex, destinationSnapshot(next), doc(), description));
+  }
+
+  // -------------------------------------------------------------------------
+  // Source: extra selection (select drop-down)
   // -------------------------------------------------------------------------
 
   /** The row's source with one field changed, labelled by the lookup (plan 0002, step 4). */
@@ -84,20 +99,6 @@ export function useRowEditing(options: UseRowEditingOptions) {
 
   function sourceTriplet(rowIndex: number): Triplet {
     return tripletOf((mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow).source);
-  }
-
-  function sourceTypeSelectionChanged(event: Event, rowIndex: number): void {
-    const base = parseInt((event.target as HTMLSelectElement).value);
-    const snapshot = sourceSnapshot({ base, function: EMPTY_KEY, extra: EMPTY_KEY });
-    executeCommand(new SetSourceCommand(rowIndex, snapshot, doc(),
-      `Set source base for row ${rowNumber(rowIndex)}`));
-  }
-
-  function sourceFunctionSelectionChanged(event: Event, rowIndex: number): void {
-    const fn = parseInt((event.target as HTMLSelectElement).value);
-    // The device's field rule (Decision 19): a function change keeps the extra as it is
-    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot({ ...sourceTriplet(rowIndex), function: fn }), doc(),
-      `Set source function for row ${rowNumber(rowIndex)}`));
   }
 
   function sourceExtraSelectionChanged(event: Event, rowIndex: number): void {
@@ -165,7 +166,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   // -------------------------------------------------------------------------
-  // Destination: base, function and extra selection (select drop-downs)
+  // Destination: extra selection (select drop-down)
   // -------------------------------------------------------------------------
 
   /** The row's destination with one field changed, labelled by the lookup (plan 0002, step 4). */
@@ -175,20 +176,6 @@ export function useRowEditing(options: UseRowEditingOptions) {
 
   function destinationTriplet(rowIndex: number): Triplet {
     return tripletOf((mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow).destination);
-  }
-
-  function destinationTypeSelectionChanged(event: Event, rowIndex: number): void {
-    const base = parseInt((event.target as HTMLSelectElement).value);
-    const snapshot = destinationSnapshot({ base, function: EMPTY_KEY, extra: EMPTY_KEY });
-    executeCommand(new SetDestinationCommand(rowIndex, snapshot, doc(),
-      `Set destination base for row ${rowNumber(rowIndex)}`));
-  }
-
-  function destinationFunctionSelectionChanged(event: Event, rowIndex: number): void {
-    const fn = parseInt((event.target as HTMLSelectElement).value);
-    // The device's field rule (Decision 19): a function change keeps the extra as it is
-    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot({ ...destinationTriplet(rowIndex), function: fn }), doc(),
-      `Set destination function for row ${rowNumber(rowIndex)}`));
   }
 
   function destinationExtraSelectionChanged(event: Event, rowIndex: number): void {
@@ -334,16 +321,14 @@ export function useRowEditing(options: UseRowEditingOptions) {
   // -------------------------------------------------------------------------
 
   return {
+    setFieldValue,
+
     // Source handlers
-    sourceTypeSelectionChanged,
-    sourceFunctionSelectionChanged,
     sourceExtraSelectionChanged,
     handleSourceExtraUpdate,
     applySourceLearn,
 
     // Destination handlers
-    destinationTypeSelectionChanged,
-    destinationFunctionSelectionChanged,
     destinationExtraSelectionChanged,
     handleDestExtraUpdate,
     applyDestinationLearn,

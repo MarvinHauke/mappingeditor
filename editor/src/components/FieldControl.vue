@@ -1,27 +1,27 @@
 <script setup lang="ts">
 /**
- * The control that edits one field of a row, as the table's cells held it until plan 0004: a list,
- * or one of the extra components. Shown in the field's popup; steps 2-5 replace it.
+ * The control that edits a row's extra, as the table's cells held it until plan 0004: a list, or one
+ * of the extra components. Shown in the field's popup; steps 3-5 replace it (base and function have
+ * the field picker).
  */
 import { computed } from 'vue';
 import {
   EMPTY_KEY,
-  type Row, type SourceExtra, type DestinationExtra, type Variable, type Version,
+  type Row, type Side, type SourceExtra, type DestinationExtra, type Variable, type Version,
 } from '@/core';
 import PackedExtra from './PackedExtra.vue';
 import NrpnSourceExtra from './NrpnSourceExtra.vue';
 import VariableSourceExtra from './VariableSourceExtra.vue';
 import MidiCcDestinationExtra from './MidiCcDestinationExtra.vue';
 import DualDestinationExtra from './DualDestinationExtra.vue';
-import { baseOptions, functionOptions, extraOptions, controllerOptions, extraControlOf } from '../composables/fieldChoices';
-import type { FieldStop } from '../composables/tableCursor';
+import { extraOptions, controllerOptions, extraControlOf } from '../composables/fieldChoices';
 import type { useRowEditing } from '../composables/useRowEditing';
 import { tripletOf } from '../services/rowWords';
 import { varIncomingValue } from '../services/rowValues';
 
 const props = defineProps<{
   row: Row;
-  stop: FieldStop;
+  side: Side;
   version: Version;
   variables: Variable[];
   isLocked: boolean;
@@ -29,26 +29,17 @@ const props = defineProps<{
   editing: ReturnType<typeof useRowEditing>;
 }>();
 
-const side = computed(() => props.stop.side);
-const isSource = computed(() => side.value === 'source');
-const triplet = computed(() => tripletOf(props.row[side.value]));
+const isSource = computed(() => props.side === 'source');
+const triplet = computed(() => tripletOf(props.row[props.side]));
 
-/** Which control edits the field; base and function are always a list. */
-const kind = computed(() => (props.stop.field === 'extra' ? extraControlOf(side.value, triplet.value) : 'list'));
+/** Which control edits the extra. */
+const kind = computed(() => extraControlOf(props.side, triplet.value));
 
-const options = computed(() => {
-  const list = { base: baseOptions, function: functionOptions, extra: extraOptions }[props.stop.field];
-  return list(side.value, triplet.value, props.version);
-});
+const options = computed(() => extraOptions(props.side, triplet.value, props.version));
 
 function listChanged(event: Event): void {
   const e = props.editing;
-  const handlers = {
-    base: [e.sourceTypeSelectionChanged, e.destinationTypeSelectionChanged],
-    function: [e.sourceFunctionSelectionChanged, e.destinationFunctionSelectionChanged],
-    extra: [e.sourceExtraSelectionChanged, e.destinationExtraSelectionChanged],
-  }[props.stop.field];
-  handlers[isSource.value ? 0 : 1](event, props.row.index);
+  (isSource.value ? e.sourceExtraSelectionChanged : e.destinationExtraSelectionChanged)(event, props.row.index);
 }
 
 function extraChanged(value: number): void {
@@ -60,11 +51,11 @@ function extraChanged(value: number): void {
 <template>
   <select
     v-if="kind === 'list'"
-    :value="triplet[stop.field]"
-    :aria-label="side + ' ' + stop.field"
+    :value="triplet.extra"
+    :aria-label="side + ' extra'"
     class="form-select fc-select"
     :disabled="isLocked"
-    :class="{ 'select-empty': triplet[stop.field] === EMPTY_KEY, 'select-locked': isLocked }"
+    :class="{ 'select-empty': triplet.extra === EMPTY_KEY, 'select-locked': isLocked }"
     @change="listChanged"
   >
     <option v-for="o in options" :key="o.key" :value="o.key">{{ o.text }}</option>

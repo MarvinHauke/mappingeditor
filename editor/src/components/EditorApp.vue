@@ -820,6 +820,7 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
         :number-help="rowIndexHelp"
         :row-class="getRowPreviewClass"
         @row-click="handleRowClick"
+        @clear-row="clearRow"
       >
         <template #beside="{ row }">
           <MidiLearnExtra

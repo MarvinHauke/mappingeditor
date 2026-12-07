@@ -1,21 +1,24 @@
 <script setup lang="ts">
 /**
  * The mapping table (plan 0004 step 1): the 70 rows as the device draws them, the cursor over their
- * fields and the popup that edits one. Keys arrive from useKeyboardShortcuts through move / open.
+ * fields, and what edits one: the field picker for base and function, a popup for the extra (step 2).
+ * A set entry walks on to the next field. Keys arrive from useKeyboardShortcuts through move / open / clear.
  * No column headers (Decision 13): the help line names the field.
  */
 import { computed, nextTick, ref } from 'vue';
 import {
   EMPTY_KEY,
-  cellText, type Row, type Variable, type Version,
+  cellText, type FieldName, type Row, type Variable, type Version,
 } from '@/core';
 import MappingRowLine from './MappingRowLine.vue';
 import FieldPopup from './FieldPopup.vue';
 import FieldControl from './FieldControl.vue';
+import FieldPicker from './FieldPicker.vue';
 import { fieldAt, moveCursor, type CursorPos } from '../composables/tableCursor';
 import type { MoveAction } from '../composables/keyTable';
-import { extraOptions, extraControlOf } from '../composables/fieldChoices';
-import { showHelpResult } from '../composables/useHelpLine';
+import type { PickerField } from '../composables/pickerList';
+import { extraOptions, extraControlOf, functionOptions } from '../composables/fieldChoices';
+import { showHelpError, showHelpResult } from '../composables/useHelpLine';
 import type { useRowEditing } from '../composables/useRowEditing';
 import { tripletOf } from '../services/rowWords';
 
@@ -36,6 +39,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   rowClick: [index: number, event: MouseEvent | KeyboardEvent];
+  clearRow: [index: number];
 }>();
 
 const root = ref<HTMLElement | null>(null);
@@ -70,13 +74,16 @@ function focusLearn({ row, col }: CursorPos): void {
   buttons[fieldAt(col)!.side === 'source' ? 0 : buttons.length - 1].focus({ preventScroll: true });
 }
 
-/** Why a field has nothing to edit, or null when its control opens. */
+/** Why a field has nothing to edit, or null when its picker or control opens. */
 function nothingToEdit({ row, col }: CursorPos): string | null {
   const { side, field } = fieldAt(col)!;
   const triplet = tripletOf(props.rows[row][side]);
   if (field === 'base') return null;
   if (triplet.base === EMPTY_KEY) return `---- has no ${field} · pick a base first`;
-  if (field === 'function') return null;
+  if (field === 'function') {
+    return functionOptions(side, triplet, props.version).length > 1 ? null
+      : `${cellText(side, 'base', triplet, props.version).text} has no function`;
+  }
   const control = extraControlOf(side, triplet);
   if (control === 'learn') return LEARN_HINT;
   // The extra components other than DUAL's list have something to edit without options
@@ -85,15 +92,64 @@ function nothingToEdit({ row, col }: CursorPos): string | null {
   return `${name} has no extra`;
 }
 
+/** Ends editing with a reason on the help line; the focus settles first, or it would take the line back. */
+async function endWalk(pos: CursorPos, reason: string): Promise<void> {
+  open.value = null;
+  await focusCursor();
+  if (reason === LEARN_HINT) focusLearn(pos);
+  showHelpResult(reason);
+}
+
 function openField(pos: CursorPos): void {
   const reason = nothingToEdit(pos);
-  if (reason) {
-    open.value = null;
-    if (reason === LEARN_HINT) focusLearn(pos);
-    showHelpResult(reason);
-    return;
+  if (reason) void endWalk(pos, reason);
+  else open.value = { ...pos };
+}
+
+const SLOT_LOCKED = 'Slot is locked';
+
+/** Sets or clears a field of the row under the cursor; false in a locked slot. */
+function write({ row, col }: CursorPos, value: number): boolean {
+  if (props.isLocked) {
+    showHelpError(SLOT_LOCKED);
+    return false;
   }
-  open.value = { ...pos };
+  const { side, field } = fieldAt(col)!;
+  props.editing.setFieldValue(row, side, field, value);
+  return true;
+}
+
+const NEXT_FIELD: Record<FieldName, FieldName | null> = { base: 'function', function: 'extra', extra: null };
+
+/** The picker's entry was set: on to the next field of the half; `----` leaves nothing to pick there. */
+function setAndWalk(value: number): void {
+  const pos = open.value;
+  if (!pos || !write(pos, value)) return;
+  const next = NEXT_FIELD[fieldAt(pos.col)!.field]!;
+  cursor.value = { row: pos.row, col: pos.col + 1 };
+  if (value === EMPTY_KEY) void endWalk(cursor.value, `---- has no ${next}`);
+  else openField(cursor.value);
+}
+
+/** Shift+Backspace in the picker: clears and closes. */
+function clearAndClose(): void {
+  if (open.value && write(open.value, EMPTY_KEY)) close(true);
+}
+
+/** Shift+Tab or Left: one field back within the half; a base has nothing before it. */
+function stepBack(): void {
+  const pos = open.value;
+  if (!pos || fieldAt(pos.col)!.field === 'base') return;
+  cursor.value = { row: pos.row, col: pos.col - 1 };
+  openField(cursor.value);
+}
+
+/** Shift+Backspace in the table: the field and those after it, or the whole row on its number. */
+function clearAtCursor(): void {
+  const { row, col } = cursor.value;
+  if (col > 0) write(cursor.value, EMPTY_KEY);
+  else if (props.isLocked) showHelpError(SLOT_LOCKED);
+  else emit('clearRow', row);
 }
 
 function close(refocus: boolean): void {
@@ -119,7 +175,7 @@ function openAtCursor(event: KeyboardEvent): void {
 
 const multi = computed(() => props.selected.size > 1);
 
-defineExpose({ move, open: openAtCursor, close, isEditing: () => open.value !== null });
+defineExpose({ move, open: openAtCursor, clear: clearAtCursor, close, isEditing: () => open.value !== null });
 </script>
 
 <template>
@@ -141,10 +197,23 @@ defineExpose({ move, open: openAtCursor, close, isEditing: () => open.value !== 
         @field="(col) => clickField(row.index, col)"
       >
         <template #popup="{ col, help }">
-          <FieldPopup :help="help" :wide="fieldAt(col)!.field === 'extra'" :align-right="col > 3" @close="close">
+          <FieldPicker
+            v-if="fieldAt(col)!.field !== 'extra'"
+            :side="fieldAt(col)!.side"
+            :field="(fieldAt(col)!.field as PickerField)"
+            :triplet="tripletOf(row[fieldAt(col)!.side])"
+            :version="version"
+            :is-locked="isLocked"
+            :align-right="col > 3"
+            @set="setAndWalk"
+            @clear="clearAndClose"
+            @back="stepBack"
+            @close="close"
+          />
+          <FieldPopup v-else :help="help" wide :align-right="col > 3" @close="close" @back="stepBack">
             <FieldControl
               :row="row"
-              :stop="fieldAt(col)!"
+              :side="fieldAt(col)!.side"
               :version="version"
               :variables="variables"
               :is-locked="isLocked"

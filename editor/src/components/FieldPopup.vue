@@ -1,12 +1,14 @@
 <script setup lang="ts">
 /**
  * The small popup at a cell that holds its editing control (plan 0004 step 1). Takes the focus when
- * it opens; Esc or Enter closes it, and so does a press outside it.
+ * it opens; Esc or Enter closes it, and so does a press outside it. With a single control, Shift+Tab
+ * steps back one field, as in the field picker.
  */
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref } from 'vue';
+import { usePressOutside } from '../composables/usePressOutside';
 
 defineProps<{ help: string; wide?: boolean; alignRight?: boolean }>();
-const emit = defineEmits<{ close: [refocus: boolean] }>();
+const emit = defineEmits<{ close: [refocus: boolean]; back: [] }>();
 
 const box = ref<HTMLElement | null>(null);
 
@@ -20,20 +22,25 @@ function closeByKey(event: KeyboardEvent): void {
   emit('close', true);
 }
 
-const pressed = (event: PointerEvent): void => {
-  if (!box.value || box.value.contains(event.target as Node)) return;
+const CONTROLS = 'select:not(:disabled), input:not(:disabled), button:not(:disabled)';
+
+/** Between two controls Shift+Tab is the browser's. */
+function backByKey(event: KeyboardEvent): void {
+  if ((box.value?.querySelectorAll(CONTROLS).length ?? 0) > 1) return;
+  event.preventDefault();
+  // As in closeByKey: a number box commits on blur
   (document.activeElement as HTMLElement | null)?.blur();
-  emit('close', false);
-};
+  emit('back');
+}
+
+usePressOutside(box, () => emit('close', false));
 
 onMounted(async () => {
-  document.addEventListener('pointerdown', pressed, true);
   await nextTick();
-  const control = box.value?.querySelector<HTMLElement>('select:not(:disabled), input:not(:disabled), button:not(:disabled)');
+  const control = box.value?.querySelector<HTMLElement>(CONTROLS);
   (control ?? box.value)?.focus({ preventScroll: true });
   box.value?.scrollIntoView({ block: 'nearest' });
 });
-onBeforeUnmount(() => document.removeEventListener('pointerdown', pressed, true));
 </script>
 
 <template>
@@ -46,6 +53,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressed, true)
     :data-help="help"
     @keydown.esc="closeByKey"
     @keydown.enter="closeByKey"
+    @keydown.shift.tab="backByKey"
   >
     <div class="fpop-body"><slot /></div>
   </div>

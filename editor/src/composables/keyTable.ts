@@ -11,13 +11,23 @@ export type MoveAction =
   | 'cursorUp' | 'cursorDown' | 'cursorLeft' | 'cursorRight' | 'nextStop' | 'prevStop'
   | 'pageUp' | 'pageDown' | 'firstRow' | 'lastRow' | 'firstField' | 'lastField';
 
+/** What the keys do inside an open field picker. */
+export type PickAction =
+  | 'pickUp' | 'pickDown' | 'pickPageUp' | 'pickPageDown' | 'pickSet' | 'pickAbort' | 'pickClear' | 'pickBack';
+
+export const isPickAction = (action: KeyAction): action is PickAction => action.startsWith('pick');
+
 export type KeyAction =
   | MoveAction
-  | 'open'
+  | 'open' | 'clearField'
+  | PickAction
   | 'slotA' | 'slotB' | 'undo' | 'redo'
   | 'copyRows' | 'cutRows' | 'pasteRows' | 'clearRows' | 'clearSelection';
 
-export type KeyArea = 'moving' | 'editing' | 'rows' | 'undo' | 'slots';
+export type KeyArea = 'moving' | 'editing' | 'picker' | 'rows' | 'undo' | 'slots';
+
+/** Where a binding applies: the table and page, or inside an open field picker. */
+export type KeyContext = 'table' | 'picker';
 
 interface Chord {
   /** KeyboardEvent.key; letters in lower case. */
@@ -37,6 +47,8 @@ export interface KeyBinding {
   what: string;
   chords: Chord[];
   vim?: true;
+  /** Without it, the binding belongs to the table. */
+  context?: 'picker';
 }
 
 export const KEY_TABLE: readonly KeyBinding[] = [
@@ -60,6 +72,16 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'pageDown', area: 'moving', chips: ['}'], what: '16 rows down', chords: [{ key: '}' }], vim: true },
 
   { action: 'open', area: 'editing', chips: ['Enter'], what: 'Edit the field; on the row number, select the row', chords: [{ key: 'Enter' }] },
+  { action: 'clearField', area: 'editing', chips: ['Shift+Backspace', 'Shift+Delete'], what: 'Clear the field and those after it; on the row number, the row', chords: [{ key: 'Backspace', shift: true }, { key: 'Delete', shift: true }] },
+
+  { action: 'pickUp', area: 'picker', context: 'picker', chips: ['↑'], what: 'Entry up', chords: [{ key: 'ArrowUp' }] },
+  { action: 'pickDown', area: 'picker', context: 'picker', chips: ['↓'], what: 'Entry down', chords: [{ key: 'ArrowDown' }] },
+  { action: 'pickPageUp', area: 'picker', context: 'picker', chips: ['PageUp'], what: '10 entries up', chords: [{ key: 'PageUp' }] },
+  { action: 'pickPageDown', area: 'picker', context: 'picker', chips: ['PageDown'], what: '10 entries down', chords: [{ key: 'PageDown' }] },
+  { action: 'pickSet', area: 'picker', context: 'picker', chips: ['Enter'], what: 'Set the entry and go on to the next field', chords: [{ key: 'Enter' }] },
+  { action: 'pickAbort', area: 'picker', context: 'picker', chips: ['Esc'], what: 'Close, keeping the old value', chords: [{ key: 'Escape' }] },
+  { action: 'pickClear', area: 'picker', context: 'picker', chips: ['Shift+Backspace', 'Shift+Delete'], what: 'Clear the field and those after it (empty filter)', chords: [{ key: 'Backspace', shift: true }, { key: 'Delete', shift: true }] },
+  { action: 'pickBack', area: 'picker', context: 'picker', chips: ['Shift+Tab', '←'], what: 'Back one field (← with an empty filter)', chords: [{ key: 'Tab', shift: true }, { key: 'ArrowLeft' }] },
 
   { action: 'clearSelection', area: 'rows', chips: ['Esc'], what: 'Drop the row selection', chords: [{ key: 'Escape' }] },
   { action: 'copyRows', area: 'rows', chips: ['Ctrl/⌘+C'], what: 'Copy the selected rows', chords: [{ key: 'c', mod: true }] },
@@ -104,13 +126,14 @@ function matches(chord: Chord, press: KeyPress): boolean {
 /** A matcher with the memory `gg` needs. Returns the binding, 'pending' after the first `g`, or null. */
 export function createKeyMatcher(now: () => number = Date.now) {
   let pending: { key: string; at: number } | null = null;
-  return function match(press: KeyPress, vim: boolean): KeyBinding | 'pending' | null {
+  return function match(press: KeyPress, vim: boolean, context: KeyContext = 'table'): KeyBinding | 'pending' | null {
     // A modifier on its own (Shift before G) doesn't break a pending `gg`
     if (['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock'].includes(press.key)) return null;
     const first = pending;
     pending = null;
     for (const binding of KEY_TABLE) {
       if (binding.vim && !vim) continue;
+      if ((binding.context ?? 'table') !== context) continue;
       const chord = binding.chords.find((c) => matches(c, press));
       if (!chord) continue;
       if (!chord.twice) return binding;

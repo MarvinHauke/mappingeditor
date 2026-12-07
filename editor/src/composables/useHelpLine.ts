@@ -19,6 +19,11 @@ export function showHelpResult(message: string): void {
   noticeState.value = { message, anchor: currentElement(), kind: 'result' };
 }
 
+/** Takes the notice off the line: the element it came from has something new to say (a picker's next entry). */
+export function clearHelpNotice(): void {
+  noticeState.value = null;
+}
+
 /** The element the pointer or the focus left or entered: a different one than the notice's clears it. */
 function elementEntered(next: Element | null): void {
   const notice = noticeState.value;

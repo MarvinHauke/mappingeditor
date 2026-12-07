@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted, type Ref, type ComputedRef } from 'vue';
 import type { PasteAutoAdvanceMode } from './usePanelState';
-import { createKeyMatcher, type KeyAction, type MoveAction } from './keyTable';
+import { createKeyMatcher, isPickAction, type KeyAction, type MoveAction } from './keyTable';
 
 /** What the keys need of the mapping table. */
 export interface TableKeys {
@@ -8,6 +8,8 @@ export interface TableKeys {
   move: (action: MoveAction) => boolean;
   /** Opens the field under the cursor (Enter). */
   open: (event: KeyboardEvent) => void;
+  /** Clears the field under the cursor, or its row on the row number (Shift+Backspace). */
+  clear: () => void;
   /** An editing popup is open: it owns the keys. */
   isEditing: () => boolean;
   /** Closes the popup and returns to the cursor (Esc with the focus outside the popup). */
@@ -118,10 +120,12 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
       default: break;
     }
 
-    if (!table) return false;
-    if (action === 'open') {
+    // The picker's keys are matched by the picker itself
+    if (!table || isPickAction(action)) return false;
+    if (action === 'open' || action === 'clearField') {
       if (!onTableOrPage(target) || event.repeat) return false;
-      table.open(event);
+      if (action === 'open') table.open(event);
+      else table.clear();
       return true;
     }
     // A focused panel or toolbar keeps its keys (PageDown scrolls a monitor)
