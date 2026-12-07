@@ -113,6 +113,7 @@ onMounted(async () => {
       type="text"
       placeholder="type to filter"
       aria-label="Filter the list"
+      :data-table-undo="typed === '' || undefined"
       autocomplete="off"
       spellcheck="false"
     />

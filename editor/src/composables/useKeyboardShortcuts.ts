@@ -102,11 +102,15 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
   function dispatch(action: KeyAction, event: KeyboardEvent): boolean {
     const table = options.table();
     const target = event.target as HTMLElement;
-    // With a popup open only Esc, undo and redo are taken
-    if (table?.isEditing() && action !== 'undo' && action !== 'redo') {
-      if (action !== 'clearSelection') return false;
-      table.close(true);
-      return true;
+    // With a popup open only Esc, undo and redo are taken. Undo and redo close it first: it may
+    // stand on a field the change takes away
+    if (table?.isEditing()) {
+      if (action === 'undo' || action === 'redo') table.close(true);
+      else if (action !== 'clearSelection') return false;
+      else {
+        table.close(true);
+        return true;
+      }
     }
 
     // A dialog over the table keeps rows, slots and cursor as they are; undo and redo stay global
@@ -146,11 +150,15 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
     // A checkbox takes no typing: the table's keys keep working after ticking a setting
     const typing = target.tagName === 'TEXTAREA' || target.tagName === 'SELECT'
       || (target instanceof HTMLInputElement && target.type !== 'checkbox');
-    if (typing) return;
+    // An empty picker filter and a list have nothing of their own to undo: Ctrl/⌘ keys go on, so
+    // undo and redo work while a walk has the next field open
+    const passes = (event.ctrlKey || event.metaKey) && (target.tagName === 'SELECT' || target.hasAttribute('data-table-undo'));
+    if (typing && !passes) return;
     if (event.defaultPrevented) return;
 
     const binding = match(event, options.vimKeys.value);
     if (!binding || binding === 'pending') return;
+    if (typing && binding.action !== 'undo' && binding.action !== 'redo') return;
     if (dispatch(binding.action, event)) event.preventDefault();
   }
 
