@@ -10,7 +10,7 @@ _Last updated: 2026-12-07 (0004 and 0012 specified)._
 
 - **0004 field display and picker, 0012 mark mode: in work** (2026-12-07; 0004 Decisions 1–50, 9
   steps; 0012 Decisions 1–12, 4 steps). Step 1 (cells and cursor): core committed (3e3a27b), app
-  committed 539b4b1, CLAUDE.md updated. Step 2 (field picker): core 7096adf, app browser-checked and reviewer-OK 2026-12-07, nerd-ui's commit pending.
+  committed 539b4b1, CLAUDE.md updated. Step 2 (field picker): done, core 7096adf, app 01300bb. Next waits on the user's design answers (Q41–Q45: the prototype look for the whole app, plan 0008).
   Notes for later steps: step 8, `fieldHelp` uses `cellText(...).text` (help line says `VA64`,
   `31|01`; the cells `VA|64`, `3101`); the import-preview ghost still draws old text and its
   outline spans the page width (redraw as device cells); an open Logs panel covers the top rows'
