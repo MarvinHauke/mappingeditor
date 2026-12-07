@@ -387,6 +387,12 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     word and the cell the table will draw, or throws naming the field and range. Number boxes are
     the NRPN source, VAR and MCON extras; MCON reads digits up to 127 as a controller, above as an
     NRPN, `N5` as NRPN 5. I2C and the MIDI CC level are step 4's two-value editors.
+55. **CALC/SKIP sentences** (nerd-core, architect, 2026-12-07): written as the photos space them
+    ("Skip 2 rows if Row01<=1", "If VarA<100"); the threshold operand reads "Threshold" until the
+    operand-editor photo shows the device's word; PASS reads "Pass {B} while {A} is on" (Appendix A
+    and guide §4.2 disagree; device check in EDTEST.md); chained functions name the row above
+    ("Scale RW0C to 61 key 0", field guide), a destination CALC says "the source value"; MIN/MAX get
+    long names that say more than the label.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
