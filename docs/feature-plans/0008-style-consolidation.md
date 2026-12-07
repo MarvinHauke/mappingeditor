@@ -41,7 +41,8 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
    in the last step.
 5. **Names say what, not which colour** (architect): `--bg`, `--fg`, `--dim`, `--accent`, `--line`,
    `--surface` (popups, panels), `--warn`, `--danger`, `--unknown`, `--selection`, and the row
-   colours as `--row-1` … `--row-8`. A component never writes a colour value.
+   colours as `--row-1` … `--row-8`; added in step 1: `--sunken`, `--shadow`, `--font-mono`,
+   `--text-size`, `--text-small`, `--row-height`. A component never writes a colour value.
 
 ## Steps
 
