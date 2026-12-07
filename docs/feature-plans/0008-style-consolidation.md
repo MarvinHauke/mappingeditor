@@ -1,36 +1,62 @@
-# 0008 — Style consolidation and the xor.eu look
+# 0008 — Themes: the prototype look, xor.eu, Bootstrap out
 
-_Stage: draft (stub from the old REFACTORING_PLAN phase 7; wayfinder ticket 05). After the v3.03 map._
-_Owner: nerd-ui · Depends on: 0005_
+_Stage: decided, steps written (user, 2026-12-07, Q42–Q45 in the 0004 grilling). Step 1 next._
+_Owner: nerd-ui · Depends on: 0004 step 1 (done); step 2 goes with 0005_
 
 ## Problem
 
-The app's look is spread over 23 components: about 160 hard-coded colours and 75 spacings, buttons
-styled two ways, panel headers, list items and scrollbars written several times. Every visual change
-touches many files, and the planned restyle to the xor.eu look would have to touch all of them.
+The app's look is spread over 23 components: about 300 hard-coded colours, spacings, buttons styled
+two ways, panel headers, list items and scrollbars written several times, on top of Bootstrap's Lux
+theme and a neon-green panel style. Plan 0004 gave the mapping table the prototype's quiet look, so
+today a device-style table sits between green panels. Every visual change touches many files.
 
-## Design
+## Solution
 
-Two passes, the first with the appearance unchanged:
-
-1. Consolidate: semantic CSS variables in `assets/styles/variables.css` (colours, success / warning /
-   danger, spacing), a few utility classes, components moved onto them one by one.
-2. Restyle to the xor.eu website look by changing the variables (out of scope of the v3.03 map;
-   layout decisions there stay style-neutral).
+One set of named colours (and a few sizes) in one style file; every component reads only those
+names. A **theme** is one set of values for the names, chosen in Settings. The default theme is the
+prototype's look; the xor.eu website's look comes as further themes, so the editor and XOR's site
+can share one style. The neon-green style goes, and so does Bootstrap, part by part.
 
 ## Decisions
 
-None yet.
-
-## Open questions
-
-1. Does pass 1 wait for the layout (0005), so it isn't done twice on panels that change?
-2. Does `docs/STYLING_GUIDE.md` become part of this plan?
+1. **The whole app gets the new look** (Q42, user): table, field picker, popups, help line, panels,
+   header, buttons, toasts, dialogs. The green panel style is removed, not kept as a theme ("a more
+   professional looking variant").
+2. **Themes, more than one** (Q43, user): named colours in one file; a theme sets their values;
+   Settings → Theme picks one, kept across reloads. Themes:
+   - **Graphite** (default): the 0004 prototype's look: dark grey `#1c1e22`, text `#d8dadf`, dim
+     `#7d828c`, one amber accent `#e8c36a`, lines `#34373d`, unknown values warm red `#ff9d7a`,
+     monospace throughout, thin borders, flat buttons.
+   - **xor.eu dark** and **xor.eu light**: the XOR website's look (seen 2026-12-07: near-black ground,
+     phosphor-green monospace text, outlined buttons, a dark/light switch). Its values are measured
+     from the site in step 3; the site's stylesheet could not be read by script.
+   Device colour skins (the NerdSEQ's User Interface Setup) may come later as further themes
+   (0004 Decision 40).
+3. **When** (Q44, user): step 1 now, beside 0004: the names and the Graphite theme, and the table,
+   field picker, popups and help line on them, so every editor 0004 still builds comes out in the
+   new look the first time. The panels, header and dialogs follow with the layout (0005), which
+   rebuilds them anyway.
+4. **The NERDSEQ logo stays, drawn in the theme's colours; Bootstrap goes** (Q45, user): each part
+   restyled drops its Bootstrap classes; the Bootswatch Lux theme and Bootstrap itself are removed
+   in the last step.
+5. **Names say what, not which colour** (architect): `--bg`, `--fg`, `--dim`, `--accent`, `--line`,
+   `--surface` (popups, panels), `--warn`, `--danger`, `--unknown`, `--selection`, and the row
+   colours as `--row-1` … `--row-8`. A component never writes a colour value.
 
 ## Steps
 
-Not written.
+1. **Graphite on the names; the table and its popups** — nerd-ui · blocked by: none · the named
+   colours and sizes in one style file, the Graphite values; the mapping table, field picker, field
+   popups, help line and toasts read only the names; the green and Bootstrap styling leaves them.
+   The page background, the logo and the header text switch to Graphite. Browser: the table area
+   has no green left, contrast readable, every 0004 popup in the new look.
+2. **Panels, header and dialogs** — nerd-ui · blocked by: 1, 0005 · the panels, Selection toolbar,
+   Settings, monitors, import and preset dialogs on the names, their Bootstrap classes removed.
+3. **Theme setting and the xor.eu themes** — nerd-ui · blocked by: 1 · Settings → Theme (kept across
+   reloads); xor.eu dark and light with values measured from the site; the help line names the theme.
+4. **Bootstrap out** — nerd-ui · blocked by: 2, 3 · remove Bootstrap and the Lux theme; no class or
+   colour left over; `docs/STYLING_GUIDE.md` rewritten to the names, or deleted.
 
 ## Out of scope
 
-New components or layout changes (0005).
+Layout changes (0005); device colour skins as themes (later); new components.
