@@ -52,8 +52,8 @@ _Last updated: 2026-12-07 (0004 and 0012 specified)._
 - [needs-triage] The generated tables add about 265 kB to the bundle (+40 kB gzip). If it matters,
   the generator can emit ranges as rules instead of entries (nerd-core, 0002 step 9). Low.
 
-- [needs-info] NRPN source extras 1000–9999: what does the NerdSEQ show? Appendix A gives only
-  `[#  (0-9999)]`; the core shows `#9999` (5 characters), test marked unconfirmed (0002 step 1).
+- [needs-info] NRPN source extras: 1000–9999 settled by the photos (the device draws `1234`, no `#`;
+  0004 Decision 36). Small numbers still to check on the device (EDTEST.md: does 5 read `#  5`?).
 
 - [needs-triage] Word 9 of a row is `SPECIALS` (runtime skip flags, Appendix A); the editor's
   `unused4` should say so. Settled by 0001 Decision 5 (kept as read, 0 for new rows).

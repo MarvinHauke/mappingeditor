@@ -189,7 +189,7 @@ User, 2026-12-07, grilling round 1 (Q1–Q11):
    steps of 0004; the display comes first.
 2. **Field picker** (Q2) is the word for the list that opens on a field (GLOSSARY). "Mapping
    Selector" stays the device's own screen.
-3. **A closed cell shows the device's label only** (Q3): `CALC`, `ADD`, `VA64`. Long name and help
+3. **A closed cell shows the device's label only** (Q3): `CALC`, `ADD`, `VA|64`. Long name and help
    are on the help line and in the open field picker.
 4. **Row numbers inside a cell are hex** (Q4), as the device draws them, also with Row Index Format
    DEC; the help line gives them in the set format (0003 Decision 16).
@@ -357,6 +357,9 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
 49. **Enter is the device's OK** (user, 2026-12-07): Enter opens the field picker on the field under
     the cursor and takes the highlighted entry ("OK->Set"); Esc is `SHIFT+OK` ("Abort"). Shift+Enter
     stays free for the device's `SHIFT+OK` "execute this row" (the simulator, 0007).
+50. **Three keyboard details from step 1** (nerd-ui, architect, 2026-12-07): Tab past either end of
+    the table leaves it (to the next control on the page); Enter on the row number selects the row
+    (until 0012 replaces the row selection); Enter on a MIDI learn extra focuses its Learn button.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
