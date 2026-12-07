@@ -8,6 +8,7 @@ const LOG_MONITOR_VISIBLE_KEY = 'nerdseq-show-log-monitor';
 const MIDI_LEARN_AUTO_ADVANCE_KEY = 'nerdseq-midi-learn-auto-advance';
 const PASTE_AUTO_ADVANCE_KEY = 'nerdseq-paste-auto-advance';
 const ROW_INDEX_DISPLAY_KEY = 'row-index-display-hex';
+const VIM_KEYS_KEY = 'nerdseq-vim-keys';
 
 export type PasteAutoAdvanceMode = 'disabled' | 'rows-only' | 'all';
 
@@ -35,6 +36,9 @@ function createPanelState() {
       : 'all' // Default: all
   );
 
+  // Vim keys in the table (plan 0004 Decision 47): off by default
+  const vimKeys = ref(localStorage.getItem(VIM_KEYS_KEY) === 'true');
+
   // Row index display format (hex/decimal)
   const displayRowIndexAsHex = ref(false);
 
@@ -60,6 +64,10 @@ function createPanelState() {
   });
   watch(pasteAutoAdvance, (val) => {
     localStorage.setItem(PASTE_AUTO_ADVANCE_KEY, val);
+  });
+
+  watch(vimKeys, (val) => {
+    localStorage.setItem(VIM_KEYS_KEY, val.toString());
   });
 
   function initDisplayPreferences(): void {
@@ -89,6 +97,8 @@ function createPanelState() {
     // Auto-advance settings
     midiLearnAutoAdvance,
     pasteAutoAdvance,
+    // Keys
+    vimKeys,
     // Row index display
     displayRowIndexAsHex,
     initDisplayPreferences,

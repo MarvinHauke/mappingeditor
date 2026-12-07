@@ -1,0 +1,133 @@
+<script setup lang="ts">
+/**
+ * One mapping row drawn as the NerdSEQ draws it (plan 0004 step 1): row number, source base,
+ * function, extra, the run mark, destination base, function, extra. The cell texts are the core's
+ * cellText. The popup of the open cell comes in through the `popup` slot.
+ */
+import { computed } from 'vue';
+import { cellText, fieldHelp, type Row, type Version } from '@/core';
+import { fieldAt, STOPS } from '../composables/tableCursor';
+import { tripletOf, rowNumber } from '../services/rowWords';
+
+const props = defineProps<{
+  row: Row;
+  version: Version;
+  /** The row's index format (a change redraws the row number). */
+  displayRowIndexAsHex: boolean;
+  /** The column under the cursor, when the cursor is in this row. */
+  cursorCol: number | null;
+  /** The column whose popup is open. */
+  openCol: number | null;
+  selected: boolean;
+  multiSelected: boolean;
+  warning: boolean;
+  skipped: boolean;
+  /** The help text of the row number. */
+  numberHelp: string;
+  color?: string;
+}>();
+
+const emit = defineEmits<{
+  number: [event: MouseEvent];
+  field: [col: number];
+}>();
+
+const cells = computed(() => Array.from({ length: STOPS - 1 }, (_, i) => {
+  const col = i + 1;
+  const { side, field } = fieldAt(col)!;
+  const triplet = tripletOf(props.row[side]);
+  return {
+    col, field,
+    cell: cellText(side, field, triplet, props.version),
+    help: fieldHelp(side, field, triplet, props.version),
+  };
+}));
+
+// displayRowIndexAsHex is read so the number follows the setting
+const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.row.index)));
+</script>
+
+<template>
+  <div class="mrl-line" :style="{ backgroundColor: color }">
+    <span
+      class="mrl-stop mrl-num"
+      :class="{ 'mrl-cursor': cursorCol === 0, 'mrl-selected': selected, 'mrl-multi': multiSelected, 'mrl-warning': warning }"
+      :data-stop="row.index + ':0'"
+      :data-help="numberHelp"
+      :tabindex="cursorCol === 0 ? 0 : -1"
+      @click="emit('number', $event)"
+    >{{ number }}<span v-if="warning" class="mrl-mark">!</span></span>
+
+    <template v-for="c in cells" :key="c.col">
+      <span
+        v-if="c.col === 4"
+        class="mrl-run"
+        :class="{ 'mrl-skipped': skipped }"
+        :data-help="skipped ? 'Row status X: this row is skipped (a SKIP row above says so)' : 'Row status >: this row runs'"
+      >{{ skipped ? 'X' : '>' }}</span>
+      <span class="mrl-slot">
+        <span
+          class="mrl-stop"
+          :class="['mrl-' + c.field, { 'mrl-cursor': cursorCol === c.col, 'mrl-empty': c.cell.empty, 'mrl-unknown': !c.cell.known }]"
+          :data-stop="row.index + ':' + c.col"
+          :data-help="c.help"
+          :tabindex="cursorCol === c.col ? 0 : -1"
+          @click="emit('field', c.col)"
+        ><template v-for="(v, i) in c.cell.values" :key="i"><span v-if="i > 0 && c.cell.divider" class="mrl-divider">|</span><span :class="{ 'mrl-inverted': v.inverted }">{{ v.text }}</span></template></span>
+        <slot v-if="openCol === c.col" name="popup" :col="c.col" :help="c.help" />
+      </span>
+    </template>
+    <slot />
+  </div>
+</template>
+
+<style scoped>
+.mrl-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  column-gap: 1ch;
+  height: 22px;
+  padding: 0 1ch;
+  white-space: pre;
+}
+
+.mrl-slot { position: relative; display: inline-block; }
+
+/* Room above the help line and below the panel bar when the cursor scrolls into view */
+.mrl-stop {
+  display: inline-block;
+  height: 22px;
+  line-height: 22px;
+  cursor: pointer;
+  outline: none;
+  scroll-margin-bottom: calc(var(--help-line-space) + 8px);
+  scroll-margin-top: 48px;
+}
+
+/* Fixed widths, as on the device */
+.mrl-num { width: 3ch; color: #888; }
+.mrl-base { width: 5ch; }
+.mrl-function { width: 5ch; }
+.mrl-extra { width: 7ch; }
+.mrl-run { width: 1ch; color: #888; }
+.mrl-skipped { color: #ff4444; }
+
+.mrl-stop:hover { background: #2c3038; }
+.mrl-empty { color: #6c757d; }
+.mrl-unknown { color: #ff9d7a; }
+.mrl-divider { color: #888; }
+.mrl-inverted { background: #d8d8d8; color: #16171a; }
+
+.mrl-warning { color: #ffc107; }
+.mrl-mark { font-weight: bold; }
+.mrl-selected { background: #F1F700; color: #000; }
+.mrl-multi { background: rgba(241, 247, 0, 0.7); color: #000; }
+
+/* The cursor block, as on the device: inverted */
+.mrl-stop.mrl-cursor { background: #d8d8d8; color: #16171a; }
+.mrl-num.mrl-cursor.mrl-selected,
+.mrl-num.mrl-cursor.mrl-multi { background: #fff; color: #000; box-shadow: 0 0 0 2px #F1F700; }
+.mrl-cursor .mrl-inverted { background: #16171a; color: #d8d8d8; }
+.mrl-cursor .mrl-divider { color: #16171a; }
+</style>

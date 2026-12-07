@@ -1,0 +1,123 @@
+/**
+ * The editor's one key table (plan 0004 Decision 31): the handlers dispatch from it, and the `?` key
+ * help (step 9) will read it. Plain TypeScript, no Vue.
+ *
+ * Letters are read from the key value plus shiftKey; characters like `{` `$` are taken as typed,
+ * whatever Shift or Option the keyboard layout needs for them (German Mac: `{` is Option+8).
+ * Bindings marked `vim` work only with Settings → Vim keys on (Decision 47).
+ */
+
+export type MoveAction =
+  | 'cursorUp' | 'cursorDown' | 'cursorLeft' | 'cursorRight' | 'nextStop' | 'prevStop'
+  | 'pageUp' | 'pageDown' | 'firstRow' | 'lastRow' | 'firstField' | 'lastField';
+
+export type KeyAction =
+  | MoveAction
+  | 'open'
+  | 'slotA' | 'slotB' | 'undo' | 'redo'
+  | 'copyRows' | 'cutRows' | 'pasteRows' | 'clearRows' | 'clearSelection';
+
+export type KeyArea = 'moving' | 'editing' | 'rows' | 'undo' | 'slots';
+
+interface Chord {
+  /** KeyboardEvent.key; letters in lower case. */
+  key: string;
+  shift?: true;
+  /** Ctrl or ⌘. */
+  mod?: true;
+  /** The key pressed twice (`gg`). */
+  twice?: true;
+}
+
+export interface KeyBinding {
+  action: KeyAction;
+  area: KeyArea;
+  /** The keys as the key help writes them. */
+  chips: string[];
+  what: string;
+  chords: Chord[];
+  vim?: true;
+}
+
+export const KEY_TABLE: readonly KeyBinding[] = [
+  { action: 'cursorUp', area: 'moving', chips: ['↑'], what: 'Row up', chords: [{ key: 'ArrowUp' }] },
+  { action: 'cursorDown', area: 'moving', chips: ['↓'], what: 'Row down', chords: [{ key: 'ArrowDown' }] },
+  { action: 'cursorLeft', area: 'moving', chips: ['←'], what: 'Field left', chords: [{ key: 'ArrowLeft' }] },
+  { action: 'cursorRight', area: 'moving', chips: ['→'], what: 'Field right', chords: [{ key: 'ArrowRight' }] },
+  { action: 'nextStop', area: 'moving', chips: ['Tab'], what: 'Next field', chords: [{ key: 'Tab' }] },
+  { action: 'prevStop', area: 'moving', chips: ['Shift+Tab'], what: 'Previous field', chords: [{ key: 'Tab', shift: true }] },
+  { action: 'pageUp', area: 'moving', chips: ['PageUp'], what: '16 rows up', chords: [{ key: 'PageUp' }] },
+  { action: 'pageDown', area: 'moving', chips: ['PageDown'], what: '16 rows down', chords: [{ key: 'PageDown' }] },
+  { action: 'cursorLeft', area: 'moving', chips: ['h'], what: 'Field left', chords: [{ key: 'h' }], vim: true },
+  { action: 'cursorDown', area: 'moving', chips: ['j'], what: 'Row down', chords: [{ key: 'j' }], vim: true },
+  { action: 'cursorUp', area: 'moving', chips: ['k'], what: 'Row up', chords: [{ key: 'k' }], vim: true },
+  { action: 'cursorRight', area: 'moving', chips: ['l'], what: 'Field right', chords: [{ key: 'l' }], vim: true },
+  { action: 'firstRow', area: 'moving', chips: ['gg'], what: 'First row', chords: [{ key: 'g', twice: true }], vim: true },
+  { action: 'lastRow', area: 'moving', chips: ['G'], what: 'Last row', chords: [{ key: 'g', shift: true }], vim: true },
+  { action: 'firstField', area: 'moving', chips: ['0'], what: 'First field', chords: [{ key: '0' }], vim: true },
+  { action: 'lastField', area: 'moving', chips: ['$'], what: 'Last field', chords: [{ key: '$' }], vim: true },
+  { action: 'pageUp', area: 'moving', chips: ['{'], what: '16 rows up', chords: [{ key: '{' }], vim: true },
+  { action: 'pageDown', area: 'moving', chips: ['}'], what: '16 rows down', chords: [{ key: '}' }], vim: true },
+
+  { action: 'open', area: 'editing', chips: ['Enter'], what: 'Edit the field; on the row number, select the row', chords: [{ key: 'Enter' }] },
+
+  { action: 'clearSelection', area: 'rows', chips: ['Esc'], what: 'Drop the row selection', chords: [{ key: 'Escape' }] },
+  { action: 'copyRows', area: 'rows', chips: ['Ctrl/⌘+C'], what: 'Copy the selected rows', chords: [{ key: 'c', mod: true }] },
+  { action: 'cutRows', area: 'rows', chips: ['Ctrl/⌘+X'], what: 'Cut the selected rows', chords: [{ key: 'x', mod: true }] },
+  { action: 'pasteRows', area: 'rows', chips: ['Ctrl/⌘+V'], what: 'Paste rows', chords: [{ key: 'v', mod: true }] },
+  { action: 'clearRows', area: 'rows', chips: ['Delete', 'Backspace'], what: 'Clear the selected rows', chords: [{ key: 'Delete' }, { key: 'Backspace' }] },
+
+  { action: 'undo', area: 'undo', chips: ['Ctrl/⌘+Z'], what: 'Undo', chords: [{ key: 'z', mod: true }] },
+  { action: 'redo', area: 'undo', chips: ['Ctrl/⌘+Shift+Z', 'Ctrl/⌘+Y'], what: 'Redo', chords: [{ key: 'z', mod: true, shift: true }, { key: 'y', mod: true }] },
+
+  { action: 'slotA', area: 'slots', chips: ['1'], what: 'Slot 1 (again: lock)', chords: [{ key: '1' }] },
+  { action: 'slotB', area: 'slots', chips: ['2'], what: 'Slot 2 (again: lock)', chords: [{ key: '2' }] },
+];
+
+/** What matching needs of a KeyboardEvent. */
+export interface KeyPress {
+  key: string;
+  shiftKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  altKey: boolean;
+  getModifierState?(key: string): boolean;
+}
+
+/** How long the second key of `gg` may take. */
+const TWICE_MS = 1000;
+
+const isLetter = (key: string): boolean => /^[a-z]$/i.test(key);
+
+function matches(chord: Chord, press: KeyPress): boolean {
+  const altGraph = press.getModifierState?.('AltGraph') ?? false;
+  const mod = press.metaKey || (press.ctrlKey && !altGraph);
+  if (mod !== !!chord.mod) return false;
+  if (isLetter(chord.key)) {
+    return press.key.toLowerCase() === chord.key && press.shiftKey === !!chord.shift && !press.altKey;
+  }
+  // A typed character: Shift and Alt belong to the layout
+  if (chord.key.length === 1) return press.key === chord.key;
+  return press.key === chord.key && press.shiftKey === !!chord.shift && !press.altKey;
+}
+
+/** A matcher with the memory `gg` needs. Returns the binding, 'pending' after the first `g`, or null. */
+export function createKeyMatcher(now: () => number = Date.now) {
+  let pending: { key: string; at: number } | null = null;
+  return function match(press: KeyPress, vim: boolean): KeyBinding | 'pending' | null {
+    // A modifier on its own (Shift before G) doesn't break a pending `gg`
+    if (['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock'].includes(press.key)) return null;
+    const first = pending;
+    pending = null;
+    for (const binding of KEY_TABLE) {
+      if (binding.vim && !vim) continue;
+      const chord = binding.chords.find((c) => matches(c, press));
+      if (!chord) continue;
+      if (!chord.twice) return binding;
+      if (first && first.key === chord.key && now() - first.at <= TWICE_MS) return binding;
+      pending = { key: chord.key, at: now() };
+      return 'pending';
+    }
+    return null;
+  };
+}

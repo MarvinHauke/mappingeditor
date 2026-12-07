@@ -34,7 +34,7 @@ export function useRowSelection(
     return sortedSelectedIndices.value[sortedSelectedIndices.value.length - 1] < maxIndex;
   });
 
-  function handleRowClick(rowIndex: number, event: MouseEvent): void {
+  function handleRowClick(rowIndex: number, event: Pick<MouseEvent, 'shiftKey' | 'ctrlKey' | 'metaKey'>): void {
     if (event.shiftKey && lastClickedRowIndex.value !== null) {
       // Shift+Click: Select range with sticky comment state
       const wasCommentOpen = expandedCommentRowIndex.value !== null;

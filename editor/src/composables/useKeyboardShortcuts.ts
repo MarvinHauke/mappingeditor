@@ -1,5 +1,18 @@
 import { onMounted, onUnmounted, type Ref, type ComputedRef } from 'vue';
 import type { PasteAutoAdvanceMode } from './usePanelState';
+import { createKeyMatcher, type KeyAction, type MoveAction } from './keyTable';
+
+/** What the keys need of the mapping table. */
+export interface TableKeys {
+  /** Moves the cursor; false when it can't (Tab past the table's end). */
+  move: (action: MoveAction) => boolean;
+  /** Opens the field under the cursor (Enter). */
+  open: (event: KeyboardEvent) => void;
+  /** An editing popup is open: it owns the keys. */
+  isEditing: () => boolean;
+  /** Closes the popup and returns to the cursor (Esc with the focus outside the popup). */
+  close: (refocus: boolean) => void;
+}
 
 export interface UseKeyboardShortcutsOptions {
   // State refs
@@ -9,6 +22,10 @@ export interface UseKeyboardShortcutsOptions {
   pasteAutoAdvance: Ref<PasteAutoAdvanceMode>;
   hasCopiedRow: Ref<boolean>;
   hasCopiedRows: Ref<boolean>;
+  vimKeys: Ref<boolean>;
+  table: () => TableKeys | null;
+  /** A dialog is open over the table. */
+  isModalOpen: () => boolean;
 
   // Actions
   handleSlotSwitch: (slot: 'A' | 'B') => void;
@@ -25,104 +42,105 @@ export interface UseKeyboardShortcutsOptions {
   advanceToNextRow: (currentRowIndex: number, keepCommentOpen?: boolean) => void;
 }
 
+/** The one keydown listener: keys are looked up in the key table and dispatched here. */
 export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
-  const {
-    selectedRowIndices,
-    sortedSelectedIndices,
-    isCurrentLocked,
-    pasteAutoAdvance,
-    hasCopiedRow,
-    hasCopiedRows,
-    handleSlotSwitch,
-    undo,
-    redo,
-    copyRow,
-    copyRows,
-    cutRows,
-    pasteRow,
-    pasteRows,
-    clearRow,
-    clearRows,
-    clearRowSelection,
-    advanceToNextRow
-  } = options;
+  const match = createKeyMatcher();
+
+  /** Moves also work from inside the table (a Learn button) and after ticking a setting. */
+  const movesFrom = (target: HTMLElement): boolean =>
+    onTableOrPage(target) || target.closest('.mt-table') !== null || target.matches('input[type="checkbox"]');
+
+  /** Enter and Tab belong to the focused control, unless the focus is on the table or nowhere. */
+  const onTableOrPage = (target: HTMLElement): boolean =>
+    target === document.body || target === document.documentElement || target.hasAttribute('data-stop');
+
+  function pasteSelected(indices: number[]): void {
+    if (options.hasCopiedRows.value && indices.length > 0) {
+      options.pasteRows(indices[0]);
+    } else if (options.hasCopiedRow.value && indices.length === 1) {
+      options.pasteRow(indices[0]);
+      // Auto-advance to next row after full row paste (if enabled)
+      const mode = options.pasteAutoAdvance.value;
+      if (mode === 'rows-only' || mode === 'all') options.advanceToNextRow(indices[0]);
+    }
+  }
+
+  /** The actions on the selected rows; false without a selection, so the browser keeps the key. */
+  function rowAction(action: KeyAction): boolean {
+    if (options.selectedRowIndices.value.size === 0) return false;
+    const indices = options.sortedSelectedIndices.value;
+    switch (action) {
+      case 'copyRows':
+        if (indices.length > 1) options.copyRows(indices);
+        else options.copyRow(indices[0]);
+        break;
+      case 'cutRows':
+        if (indices.length > 1) options.cutRows(indices);
+        break;
+      case 'pasteRows':
+        pasteSelected(indices);
+        break;
+      case 'clearRows':
+        if (options.isCurrentLocked.value) break;
+        if (indices.length > 1) options.clearRows(indices);
+        else options.clearRow(indices[0]);
+        break;
+      case 'clearSelection':
+        options.clearRowSelection();
+        break;
+      default:
+        return false;
+    }
+    return true;
+  }
+
+  /** Runs an action; true when it took the key. */
+  function dispatch(action: KeyAction, event: KeyboardEvent): boolean {
+    const table = options.table();
+    const target = event.target as HTMLElement;
+    // With a popup open only Esc, undo and redo are taken
+    if (table?.isEditing() && action !== 'undo' && action !== 'redo') {
+      if (action !== 'clearSelection') return false;
+      table.close(true);
+      return true;
+    }
+
+    // A dialog over the table keeps rows, slots and cursor as they are; undo and redo stay global
+    if (options.isModalOpen() && action !== 'undo' && action !== 'redo') return false;
+
+    switch (action) {
+      case 'slotA': options.handleSlotSwitch('A'); return true;
+      case 'slotB': options.handleSlotSwitch('B'); return true;
+      case 'undo': options.undo(); return true;
+      case 'redo': options.redo(); return true;
+      case 'copyRows': case 'cutRows': case 'pasteRows': case 'clearRows': case 'clearSelection':
+        return rowAction(action);
+      default: break;
+    }
+
+    if (!table) return false;
+    if (action === 'open') {
+      if (!onTableOrPage(target) || event.repeat) return false;
+      table.open(event);
+      return true;
+    }
+    // A focused panel or toolbar keeps its keys (PageDown scrolls a monitor)
+    const allowed = action === 'nextStop' || action === 'prevStop' ? onTableOrPage(target) : movesFrom(target);
+    return allowed && table.move(action);
+  }
 
   function handleKeyDown(event: KeyboardEvent): void {
     // Don't handle shortcuts if user is typing in an input
     const target = event.target as HTMLElement;
-    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
-      return;
-    }
+    // A checkbox takes no typing: the table's keys keep working after ticking a setting
+    const typing = target.tagName === 'TEXTAREA' || target.tagName === 'SELECT'
+      || (target instanceof HTMLInputElement && target.type !== 'checkbox');
+    if (typing) return;
+    if (event.defaultPrevented) return;
 
-    // Slot switching shortcuts (1 = Slot 1, 2 = Slot 2; press again to toggle lock)
-    if (event.key === '1' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-      handleSlotSwitch('A');
-      event.preventDefault();
-      return;
-    } else if (event.key === '2' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-      handleSlotSwitch('B');
-      event.preventDefault();
-      return;
-    }
-
-    // Undo/Redo shortcuts (work globally, not just for selections)
-    if ((event.ctrlKey || event.metaKey) && event.key === 'z' && !event.shiftKey) {
-      undo();
-      event.preventDefault();
-      return;
-    } else if ((event.ctrlKey || event.metaKey) && (event.key === 'y' || (event.key === 'z' && event.shiftKey))) {
-      redo();
-      event.preventDefault();
-      return;
-    }
-
-    // Rest of shortcuts require row selection
-    if (selectedRowIndices.value.size === 0) return;
-
-    const indices = sortedSelectedIndices.value;
-
-    if ((event.ctrlKey || event.metaKey) && event.key === 'c') {
-      if (selectedRowIndices.value.size > 1) {
-        copyRows(indices);
-      } else if (indices.length === 1) {
-        copyRow(indices[0]);
-      }
-      event.preventDefault();
-    } else if ((event.ctrlKey || event.metaKey) && event.key === 'x') {
-      if (selectedRowIndices.value.size > 1) {
-        cutRows(indices);
-      }
-      event.preventDefault();
-    } else if ((event.ctrlKey || event.metaKey) && event.key === 'v') {
-      if (hasCopiedRows.value && indices.length > 0) {
-        pasteRows(indices[0]);
-      } else if (hasCopiedRow.value && indices.length === 1) {
-        const currentRowIndex = indices[0];
-        pasteRow(currentRowIndex);
-
-        // Auto-advance to next row after full row paste (if enabled)
-        if (pasteAutoAdvance.value === 'rows-only' || pasteAutoAdvance.value === 'all') {
-          advanceToNextRow(currentRowIndex);
-        }
-      }
-      event.preventDefault();
-    } else if (event.key === 'Escape') {
-      clearRowSelection();
-      event.preventDefault();
-    } else if (event.key === 'Delete' || event.key === 'Backspace') {
-      // Check lock state before clearing
-      if (isCurrentLocked.value) {
-        event.preventDefault();
-        return;
-      }
-
-      if (selectedRowIndices.value.size > 1) {
-        clearRows(indices);
-      } else if (indices.length === 1) {
-        clearRow(indices[0]);
-      }
-      event.preventDefault();
-    }
+    const binding = match(event, options.vimKeys.value);
+    if (!binding || binding === 'pending') return;
+    if (dispatch(binding.action, event)) event.preventDefault();
   }
 
   onMounted(() => {

@@ -10,6 +10,7 @@ const props = defineProps<{
   showLogMonitor: boolean
   midiLearnAutoAdvance: boolean
   pasteAutoAdvance: 'disabled' | 'rows-only' | 'all'
+  vimKeys: boolean
   // Info section props
   headerText: string
   firmwareMajor: number
@@ -25,6 +26,7 @@ const emit = defineEmits<{
   'update:showLogMonitor': [value: boolean]
   'update:midiLearnAutoAdvance': [value: boolean]
   'update:pasteAutoAdvance': [value: 'disabled' | 'rows-only' | 'all']
+  'update:vimKeys': [value: boolean]
 }>()
 
 function toggleHexDisplay(): void {
@@ -115,6 +117,15 @@ function getPasteAutoAdvanceLabel(): string {
           >
             {{ getPasteAutoAdvanceLabel() }}
           </button>
+        </div>
+      </CollapsibleSection>
+
+      <CollapsibleSection label="Keys" storage-key="settings-keys-expanded">
+        <div class="setting-item">
+          <label class="checkbox-label" data-help="Vim keys: h j k l move, gg and G first and last row, 0 and $ first and last field, { and } 16 rows">
+            <input type="checkbox" :checked="vimKeys" @change="emit('update:vimKeys', !vimKeys)" />
+            <span>Vim keys</span>
+          </label>
         </div>
       </CollapsibleSection>
 

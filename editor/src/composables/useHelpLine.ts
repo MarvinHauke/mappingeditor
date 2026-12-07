@@ -63,7 +63,12 @@ export function useHelpLine() {
 
   // The pointer left the element for a gap and came back to it: the long text scrolls again (Decision 9)
   let leftElement = false;
-  const over = (e: Event): void => {
+  // Scrolling (the table's cursor) puts other elements under a resting pointer: the browser reports
+  // them as entered at the same position, and the cursor's text must stay
+  let pointerAt = '';
+  const moved = (e: PointerEvent): void => { pointerAt = e.clientX + ',' + e.clientY; };
+  const over = (e: PointerEvent): void => {
+    if (pointerAt === e.clientX + ',' + e.clientY) return;
     const next = find(e.target);
     if (!next) { leftElement = true; return; }
     elementEntered(next);
@@ -82,6 +87,7 @@ export function useHelpLine() {
     currentElement = current;
     observer = new MutationObserver(refresh);
     document.addEventListener('pointerover', over);
+    document.addEventListener('pointermove', moved);
     document.documentElement.addEventListener('pointerleave', leave);
     document.addEventListener('focusin', focusIn);
     document.addEventListener('focusout', focusOut);
@@ -90,6 +96,7 @@ export function useHelpLine() {
     currentElement = () => null;
     observer?.disconnect();
     document.removeEventListener('pointerover', over);
+    document.removeEventListener('pointermove', moved);
     document.documentElement.removeEventListener('pointerleave', leave);
     document.removeEventListener('focusin', focusIn);
     document.removeEventListener('focusout', focusOut);

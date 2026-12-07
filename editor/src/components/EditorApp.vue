@@ -2,17 +2,12 @@
 import _ from "lodash";
 import { ref, shallowRef, computed, onMounted, watch } from 'vue';
 import {
-  EMPTY_KEY, EMPTY_LABEL, fieldHelp, usesOf, SOURCE_BASE, DESTINATION_BASE, MIDI_LEARN_FUNCTION,
+  EMPTY_KEY, usesOf, SOURCE_BASE, DESTINATION_BASE,
   type Triplet, type Version,
 } from '@/core';
 import type { Annotations } from '@/core';
-import { MappingDocument, Row as MappingRow, Source, SourceType, SourceFunction, SourceExtra, DestinationType, DestinationFunction, DestinationExtra, Destination } from '@/core';
+import { MappingDocument, Row as MappingRow, type Variable } from '@/core';
 
-import PackedExtra from './PackedExtra.vue';
-import NrpnSourceExtra from './NrpnSourceExtra.vue';
-import VariableSourceExtra from './VariableSourceExtra.vue';
-import MidiCcDestinationExtra from './MidiCcDestinationExtra.vue';
-import DualDestinationExtra from './DualDestinationExtra.vue';
 import MidiMonitor from './MidiMonitor.vue';
 import VariableMonitor from './VariableMonitor.vue';
 import MidiLearnExtra from './MidiLearnExtra.vue';
@@ -22,7 +17,7 @@ import SettingsPanel from './SettingsPanel.vue';
 import LogMonitor from './LogMonitor.vue';
 import PresetLibraryModal from './PresetLibraryModal.vue';
 import LocalImportModal from './LocalImportModal.vue';
-import IconButton from './IconButton.vue';
+import MappingTable from './MappingTable.vue';
 import ToastNotifications from './ToastNotifications.vue';
 import { useMidi } from '../composables/useMidi';
 import { useClipboard } from '../composables/useClipboard';
@@ -48,10 +43,9 @@ import {
 } from '../commands';
 import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
-import { baseOptions, functionOptions, extraOptions, controllerOptions, tripletLabels } from '../composables/fieldChoices';
-import { packingOf } from '../composables/packedExtras';
+import { extraControlOf } from '../composables/fieldChoices';
 import { tripletOf, rowNumber, setRowNumberFormat, type TripletView } from '../services/rowWords';
-import { varIncomingValue, sourceShownValue, destinationShownValue } from '../services/rowValues';
+import { sourceShownValue, destinationShownValue } from '../services/rowValues';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
 // Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type for commands
@@ -122,6 +116,7 @@ const {
   showLogMonitor,
   midiLearnAutoAdvance,
   pasteAutoAdvance,
+  vimKeys,
   displayRowIndexAsHex,
   initDisplayPreferences,
   watchDisplayRowIndexAsHex
@@ -165,10 +160,6 @@ const rowIndexHelp = (index: number): string => {
   return [`Row ${rowNumber(index)}`, ...warnings, usesText(uses.value.rows[index], index), 'selects it', 'Shift+click a range, Ctrl/Cmd+click adds one']
     .filter(Boolean).join(' · ');
 };
-/** The help text of one cell of a row (the same text whichever cell of the field). */
-const cellHelp = (side: 'source' | 'destination', field: 'base' | 'function' | 'extra', row: { source: TripletView; destination: TripletView }): string =>
-  fieldHelp(side, field, side === 'source' ? sourceTriplet(row) : destinationTriplet(row), mappingVersion());
-
 // Warning Log
 const {
   addEntry: logAddEntry,
@@ -298,12 +289,9 @@ const { slotIsEmpty, importIntoSlot, reportWarnings } = useMappingImport({
 
 // A row's stored words for the lookup (plan 0002, step 4): the drop-downs and labels come from the core
 const sourceTriplet = (row: { source: TripletView }): Triplet => tripletOf(row.source);
-/** A MIDI, MCC or NRPN source on its Learn function (Appendix A). */
-const isMidiLearnSource = (row: { source: TripletView }): boolean =>
-  ([SOURCE_BASE.MIDI, SOURCE_BASE.MCC, SOURCE_BASE.NRPN] as number[]).includes(row.source.type.key) && row.source.function.key === MIDI_LEARN_FUNCTION;
-/** The MCON destination on the editor's LRN (Decision 12). */
-const isMidiLearnDestination = (row: { destination: TripletView }): boolean =>
-  row.destination.type.key === DESTINATION_BASE.MCON && row.destination.function.key === MIDI_LEARN_FUNCTION;
+/** A source or destination waiting for a MIDI learn: its Learn control shows beside the row. */
+const isMidiLearnSource = (row: { source: TripletView }): boolean => extraControlOf('source', tripletOf(row.source)) === 'learn';
+const isMidiLearnDestination = (row: { destination: TripletView }): boolean => extraControlOf('destination', tripletOf(row.destination)) === 'learn';
 const destinationTriplet = (row: { destination: TripletView }): Triplet => tripletOf(row.destination);
 /** The mapping's version: I2C extras read differently below 3.03 (Decision 16). */
 const mappingVersion = (): Version => mappingDocument.value.header;
@@ -363,11 +351,6 @@ function updateVariableValue(variableIndex: number, value: number): void {
     executeCommand(cmd);
     scheduleCacheSave();
   }
-}
-
-
-function formatRowIndex(index: number): string {
-  return rowNumber(index); // follows the same setting (EditorApp sets it from displayRowIndexAsHex)
 }
 
 // Multi-selection toolbar handlers
@@ -505,10 +488,6 @@ function setRowColor(color: string | null): void {
   // Note: Vue 3 tracks Map operations, no need to create new Map
 }
 
-function getRowBackgroundColor(rowIndex: number): string | undefined {
-  return rowColors.value.get(rowIndex);
-}
-
 // O(1) lookup: target rowIndex → GhostRow
 const previewRowMap = computed(() => {
   const map = new Map<number, GhostRow>();
@@ -557,6 +536,9 @@ watch(showLocalImportModal, (v) => {
   if (!v) importPreview.value = null;
 });
 
+// The mapping table: its cursor takes the keys, its popups edit
+const mappingTable = ref<InstanceType<typeof MappingTable> | null>(null);
+
 // Keyboard shortcuts composable (registers/unregisters event listeners)
 useKeyboardShortcuts({
   selectedRowIndices,
@@ -565,6 +547,9 @@ useKeyboardShortcuts({
   pasteAutoAdvance,
   hasCopiedRow,
   hasCopiedRows,
+  vimKeys,
+  table: () => mappingTable.value,
+  isModalOpen: () => showPresetLibraryModal.value || showLocalImportModal.value,
   handleSlotSwitch,
   undo,
   redo,
@@ -665,23 +650,8 @@ function runAnalysis(): void {
   }
 }
 
-// Row field editing: source/destination type, function, extra selection + download helpers
-const {
-  sourceTypeSelectionChanged,
-  sourceFunctionSelectionChanged,
-  sourceExtraSelectionChanged,
-  handleSourceExtraUpdate,
-  applySourceLearn,
-  destinationTypeSelectionChanged,
-  destinationFunctionSelectionChanged,
-  destinationExtraSelectionChanged,
-  handleDestExtraUpdate,
-  applyDestinationLearn,
-  downloadHtml,
-  downloadMarkdown,
-  downloadJson,
-  downloadMap,
-} = useRowEditing({
+// Row field editing: source/destination base, function, extra selection + download helpers
+const editing = useRowEditing({
   mappingDocument,
   doc,
   executeCommand,
@@ -691,6 +661,7 @@ const {
   globalComment,
   showToast,
 });
+const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown, downloadJson, downloadMap } = editing;
 
 </script>
 <template>
@@ -718,6 +689,7 @@ const {
     v-model:show-log-monitor="showLogMonitor"
     v-model:midi-learn-auto-advance="midiLearnAutoAdvance"
     v-model:paste-auto-advance="pasteAutoAdvance"
+    v-model:vim-keys="vimKeys"
     :header-text="mappingDocument.header.headerText"
     :firmware-major="mappingDocument.header.majorVersion"
     :firmware-minor="mappingDocument.header.minorVersion"
@@ -832,68 +804,26 @@ const {
 
   <main>
     <div id="docEditor" class="pt-3">
-      <div id="rowsGridContainerHeader" class="pt-3">
-        <div>Row</div>
-        <div>Source Base</div>
-        <div>Source Function</div>
-        <div>Source Extra(s)</div>
-        <div data-help="Row status: > runs the row, X skips it (a SKIP row sets that)">●</div>
-        <div>Destination Base</div>
-        <div>Destination Function</div>
-        <div>Destination Extra</div>
-        <div>Clear</div>
-      </div>
-      <div id="rowsGridContainer" v-for="row in mappingDocument.rows" :key="row.index" :data-row-index="row.index" :style="{ backgroundColor: getRowBackgroundColor(row.index) }" :class="getRowPreviewClass(row.index)">
-
-        <div
-          class="gridItem rowIndex pt-1"
-          :class="{
-            'row-empty': row.source.type.key === EMPTY_KEY,
-            'row-selected': isRowSelected(row.index),
-            'row-multi-selected': selectedRowIndices.size > 1 && isRowSelected(row.index),
-            'row-has-warning': rowHasWarnings(row.index)
-          }"
-          @click="handleRowClick(row.index, $event)"
-          :data-help="rowIndexHelp(row.index)"
-        >
-          {{ formatRowIndex(row.index) }}
-          <span v-if="rowHasWarnings(row.index)" class="warning-indicator">!</span>
-        </div>
-
-        <div class="gridItem" :data-help="cellHelp('source', 'base', row)">
-          <select :value="row.source.type.key" @change="sourceTypeSelectionChanged($event, row.index)" class="form-select pt-1"
-            :disabled="isCurrentLocked"
-            :class="{ 'select-empty': row.source.type.key === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-
-            <option v-for="base in baseOptions('source', sourceTriplet(row), mappingVersion())" :key="base.key" :value="base.key">
-              {{ base.text }}
-            </option>
-          </select>
-        </div>
-
-        <div class="gridItem" :data-help="cellHelp('source', 'function', row)">
-          <label class="label-empty border-dark pt-1" v-if="row.source.type.key === EMPTY_KEY">{{ EMPTY_LABEL
-          }}</label>
-
-          <select v-else :value="row.source.function.key" @change="sourceFunctionSelectionChanged($event, row.index)" class="form-select border-dark pt-1"
-            :disabled="isCurrentLocked"
-            :class="{ 'select-empty': row.source.function.key === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-
-            <option v-for="func in functionOptions('source', sourceTriplet(row), mappingVersion())" :key="func.key" :value="func.key">
-              {{ func.text }}</option>
-          </select>
-        </div>
-
-        <div class="gridItem" :data-help="cellHelp('source', 'extra', row)">
-          <!-- If no source type is selected then just show a label -->
-          <label class="label-empty border-dark pt-1" v-if="row.source.type.key === EMPTY_KEY">{{ EMPTY_LABEL
-          }}</label>
-
-          <!-- Else handel all the edge cases -->
-
-          <!-- MIDI Learn for MIDI source types when LRN function selected -->
+      <MappingTable
+        ref="mappingTable"
+        class="pt-3"
+        :rows="(mappingDocument.rows as MappingRow[])"
+        :variables="(mappingDocument.variables as Variable[])"
+        :version="mappingDocument.header"
+        :is-locked="isCurrentLocked"
+        :display-row-index-as-hex="displayRowIndexAsHex"
+        :editing="editing"
+        :selected="selectedRowIndices"
+        :colors="rowColors"
+        :has-warning="rowHasWarnings"
+        :is-skipped="isRowSkipped"
+        :number-help="rowIndexHelp"
+        :row-class="getRowPreviewClass"
+        @row-click="handleRowClick"
+      >
+        <template #beside="{ row }">
           <MidiLearnExtra
-            v-else-if="isMidiLearnSource(row)"
+            v-if="isMidiLearnSource(row)"
             side="source"
             :triplet="sourceTriplet(row)"
             :is-locked="isCurrentLocked"
@@ -902,87 +832,8 @@ const {
             @update-last-message="(msg: string) => lastLearnedMidiMessage = msg"
             @learned="(r) => handleMidiLearned('source', row.index, r)"
           />
-
-          <!-- Packed words: CALC/SKIP operands, MIDI CC source mode + controller + value -->
-          <PackedExtra
-            v-else-if="packingOf('source', sourceTriplet(row))"
-            side="source"
-            :triplet="sourceTriplet(row)"
-            :version="mappingVersion()"
-            :display-row-index-as-hex="displayRowIndexAsHex"
-            :is-locked="isCurrentLocked"
-            @update:value="(v: number) => handleSourceExtraUpdate(row.index, v)" />
-
-          <!-- NRPN Source Type -->
-          <NrpnSourceExtra
-            :model-value="row.source.extra as SourceExtra"
-            @update:value="(v: number) => handleSourceExtraUpdate(row.index, v)"
-            v-else-if="row.source.type.key === SOURCE_BASE.NRPN"
-            :is-locked="isCurrentLocked" />
-
-          <!-- Variable Source Type -->
-          <VariableSourceExtra
-            :model-value="row.source.extra as SourceExtra"
-            @update:value="(v: number) => handleSourceExtraUpdate(row.index, v)"
-            v-else-if="row.source.type.key === SOURCE_BASE.VAR"
-            :is-locked="isCurrentLocked"
-            :incoming-value="varIncomingValue(row.source, mappingDocument.variables)" />
-
-          <!-- Else show a select with all the extras for this source type -->
-          <select v-else :value="row.source.extra.keyOrValue" @change="sourceExtraSelectionChanged($event, row.index)" class="form-select border-dark pt-1"
-            :disabled="isCurrentLocked"
-            :class="{ 'select-empty': row.source.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-
-            <option v-for="extra in extraOptions('source', sourceTriplet(row), mappingVersion())" :key="extra.key" :value="extra.key">
-              {{ extra.text }}</option>
-          </select>
-
-        </div>
-
-        <div class="gridItem row-status pt-1"
-          :class="{ 'row-status-active': !isRowSkipped(row), 'row-status-skipped': isRowSkipped(row) }"
-          :data-help="isRowSkipped(row) ? 'Row status X: this row is skipped (a SKIP row above says so)' : 'Row status >: this row runs'">
-          {{ isRowSkipped(row) ? 'X' : '>' }}
-        </div>
-
-        <div class="gridItem" :data-help="cellHelp('destination', 'base', row)">
-          <select :value="row.destination.type.key" @change="destinationTypeSelectionChanged($event, row.index)" class="form-select border-dark pt-1"
-            :disabled="isCurrentLocked"
-            :class="{ 'select-empty': row.destination.type.key === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-
-            <option v-for="base in baseOptions('destination', destinationTriplet(row), mappingVersion())" :key="base.key"
-              :value="base.key">
-              {{ base.text }}</option>
-
-          </select>
-        </div>
-
-        <div class="gridItem" :data-help="cellHelp('destination', 'function', row)">
-          <label class="label-empty border-dark pt-1" v-if="row.destination.type.key === EMPTY_KEY">{{ EMPTY_LABEL
-          }}</label>
-
-          <select v-else :value="row.destination.function.key"
-            @change="destinationFunctionSelectionChanged($event, row.index)"
-            class="form-select border-dark pt-1"
-            :disabled="isCurrentLocked"
-            :class="{ 'select-empty': row.destination.function.key === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-            <option v-for="func in functionOptions('destination', destinationTriplet(row), mappingVersion())" :key="func.key"
-              :value="func.key">
-              {{ func.text }}</option>
-          </select>
-
-        </div>
-
-        <div class="gridItem" :data-help="cellHelp('destination', 'extra', row)">
-          <!-- If no destination type is selected then just show a label -->
-          <label class="label-empty border-dark pt-1" v-if="row.destination.type.key === EMPTY_KEY">{{ EMPTY_LABEL
-          }}</label>
-
-          <!-- Else handel all the edge cases -->
-
-          <!-- MIDI Learn for MIDI CC destination when LRN function selected -->
           <MidiLearnExtra
-            v-else-if="isMidiLearnDestination(row)"
+            v-if="isMidiLearnDestination(row)"
             side="destination"
             :triplet="destinationTriplet(row)"
             :is-locked="isCurrentLocked"
@@ -991,101 +842,49 @@ const {
             @update-last-message="(msg: string) => lastLearnedMidiMessage = msg"
             @learned="(r) => handleMidiLearned('destination', row.index, r)"
           />
-
-          <!-- Midi CC Destination Type -->
-          <MidiCcDestinationExtra
-            :model-value="row.destination.extra as DestinationExtra"
-            @update:value="(v: number) => handleDestExtraUpdate(row.index, v)"
-            v-else-if="row.destination.type.key === DESTINATION_BASE.MCON && row.destination.function.key !== MIDI_LEARN_FUNCTION"
-            :midi-cc-extras="controllerOptions(destinationTriplet(row), mappingVersion())"
-            :is-locked="isCurrentLocked" />
-
-          <!-- Packed words: SKIP/CALC operands, I2C address + port -->
-          <PackedExtra
-            v-else-if="packingOf('destination', destinationTriplet(row))"
-            side="destination"
-            :triplet="destinationTriplet(row)"
-            :version="mappingVersion()"
-            :display-row-index-as-hex="displayRowIndexAsHex"
+        </template>
+        <template #detail="{ row }">
+          <!-- Comment section (unfolds only when single row is selected) -->
+          <RowCommentSection
+            v-if="expandedCommentRowIndex === row.index"
+            :row-index="row.index"
+            :source-empty="row.source.type.key === EMPTY_KEY"
+            :destination-empty="row.destination.type.key === EMPTY_KEY"
+            :has-copied-source="hasCopiedSource"
+            :has-copied-destination="hasCopiedDestination"
+            :warnings="getRowWarnings(row.index)"
+            :source-value="sourceShownValue(row.source, mappingDocument.variables)"
+            :destination-value="destinationShownValue(row.destination, mappingDocument.variables, mappingVersion())"
+            :is-source-skip="row.source.type.key === SOURCE_BASE.SKIP"
+            :is-destination-skip="row.destination.type.key === DESTINATION_BASE.SKIP"
+            :source-skip-active="row.source.type.key === SOURCE_BASE.SKIP && row.source.function.key !== EMPTY_KEY && Math.floor(row.source.function.key / 6) + 1 > 0"
+            :destination-skip-active="row.destination.type.key === DESTINATION_BASE.SKIP && row.destination.function.key !== EMPTY_KEY && Math.floor(row.destination.function.key / 6) + 1 > 0"
             :is-locked="isCurrentLocked"
-            @update:value="(v: number) => handleDestExtraUpdate(row.index, v)" />
-
-          <!-- DUAL Destination Type -->
-          <DualDestinationExtra
-            :model-value="row.destination.extra as DestinationExtra"
-            @update:model-value="(v) => handleDestExtraUpdate(row.index, (v as DestinationExtra).keyOrValue)"
-            v-else-if="row.destination.type.key === DESTINATION_BASE.DUAL"
-            :dual-extras="extraOptions('destination', destinationTriplet(row), mappingVersion())"
-            :is-locked="isCurrentLocked" />
-
-          <!-- Else show a select with all the extras for this destination type -->
-          <select v-else :value="row.destination.extra.keyOrValue"
-            @change="destinationExtraSelectionChanged($event, row.index)"
-            class="form-select border-dark pt-1"
-            :disabled="isCurrentLocked"
-            :class="{ 'select-empty': row.destination.extra.keyOrValue === EMPTY_KEY, 'select-locked': isCurrentLocked }">
-            <option v-for="extra in extraOptions('destination', destinationTriplet(row), mappingVersion())" :key="extra.key"
-              :value="extra.key">
-              {{ extra.text }}</option>
-          </select>
-        </div>
-
-        <!-- Clear button at grid position 10 -->
-        <div class="endCap">
-          <IconButton
-            v-if="row.source.type.key !== EMPTY_KEY || row.destination.type.key !== EMPTY_KEY"
-            class="clear-btn-fixed"
-            :class="{ 'btn-locked': isCurrentLocked }"
-            size="sm"
-            variant="clear"
-            :disabled="isCurrentLocked"
-            @click="clearRow(row.index)"
-            aria-label="Clear this row"
-            data-help="Clear: empties this row"
-          >
-            X
-          </IconButton>
-        </div>
-
-        <!-- Comment section (unfolds only when single row is selected) -->
-        <RowCommentSection
-          v-if="expandedCommentRowIndex === row.index"
-          :row-index="row.index"
-          :source-empty="row.source.type.key === EMPTY_KEY"
-          :destination-empty="row.destination.type.key === EMPTY_KEY"
-          :has-copied-source="hasCopiedSource"
-          :has-copied-destination="hasCopiedDestination"
-          :warnings="getRowWarnings(row.index)"
-          :source-value="sourceShownValue(row.source, mappingDocument.variables)"
-          :destination-value="destinationShownValue(row.destination, mappingDocument.variables, mappingVersion())"
-          :is-source-skip="row.source.type.key === SOURCE_BASE.SKIP"
-          :is-destination-skip="row.destination.type.key === DESTINATION_BASE.SKIP"
-          :source-skip-active="row.source.type.key === SOURCE_BASE.SKIP && row.source.function.key !== EMPTY_KEY && Math.floor(row.source.function.key / 6) + 1 > 0"
-          :destination-skip-active="row.destination.type.key === DESTINATION_BASE.SKIP && row.destination.function.key !== EMPTY_KEY && Math.floor(row.destination.function.key / 6) + 1 > 0"
-          :is-locked="isCurrentLocked"
-          :model-value="rowComments[row.index] || ''"
-          @update:model-value="(val) => executeCommand(new SetRowCommentCommand(row.index, val, rowComments))"
-          @copy-source="copySource"
-          @paste-source="handlePasteSource"
-          @clear-source="clearSource"
-          @copy-destination="copyDestination"
-          @paste-destination="handlePasteDestination"
-          @clear-destination="clearDestination"
-          @notice-warning="(warningId: string) => handleNoticeWarning(warningId)"
-        />
-
-        <!-- Ghost overlay: shows incoming row data during import preview -->
-        <div v-if="previewRowMap.has(row.index)" class="ghost-overlay" aria-hidden="true">
-          <span class="ghost-src">← {{ previewRowMap.get(row.index)!.srcIndex }}</span>
-          <span class="ghost-content">
-            {{ previewRowMap.get(row.index)!.sourceType }}/{{ previewRowMap.get(row.index)!.sourceFunc }}
-            → {{ previewRowMap.get(row.index)!.destType }}/{{ previewRowMap.get(row.index)!.destFunc }}
-          </span>
-          <span v-if="isCutBoundaryRow(row.index)" class="ghost-cut-badge">
-            ↕ {{ importPreview!.cutCount }} cut
-          </span>
-        </div>
-      </div>
+            :model-value="rowComments[row.index] || ''"
+            @update:model-value="(val) => executeCommand(new SetRowCommentCommand(row.index, val, rowComments))"
+            @copy-source="copySource"
+            @paste-source="handlePasteSource"
+            @clear-source="clearSource"
+            @copy-destination="copyDestination"
+            @paste-destination="handlePasteDestination"
+            @clear-destination="clearDestination"
+            @notice-warning="(warningId: string) => handleNoticeWarning(warningId)"
+          />
+        </template>
+        <template #overlay="{ row }">
+          <!-- Ghost overlay: shows incoming row data during import preview -->
+          <div v-if="previewRowMap.has(row.index)" class="ghost-overlay" aria-hidden="true">
+            <span class="ghost-src">← {{ previewRowMap.get(row.index)!.srcIndex }}</span>
+            <span class="ghost-content">
+              {{ previewRowMap.get(row.index)!.sourceType }}/{{ previewRowMap.get(row.index)!.sourceFunc }}
+              → {{ previewRowMap.get(row.index)!.destType }}/{{ previewRowMap.get(row.index)!.destFunc }}
+            </span>
+            <span v-if="isCutBoundaryRow(row.index)" class="ghost-cut-badge">
+              ↕ {{ importPreview!.cutCount }} cut
+            </span>
+          </div>
+        </template>
+      </MappingTable>
       <div id="variablesContainer" class="pt-3"></div>
     </div>
   </main>
@@ -1103,6 +902,12 @@ const {
   align-items: flex-start;
   gap: 8px;
   z-index: 1000;
+  /* The bar is as tall as its tallest panel: only the panels take clicks, not the gaps below the others */
+  pointer-events: none;
+}
+
+#panel-bar > :deep(*) {
+  pointer-events: auto;
 }
 
 #panel-bar :deep(.base-panel) {
@@ -1145,25 +950,11 @@ h2 {
   color: #000 !important;
 }
 
-#rowsGridContainer,
-#rowsGridContainerHeader {
-  display: grid;
-  grid-template-columns: 2.5em 1.3fr 2fr 2.5fr 2em 1.3fr 2fr 2.5fr 3.5em;
-  gap: var(--grid-gap);
-  width: 100%;
-}
-
-#rowsGridContainer {
-  margin: 0px;
-  padding: 1px;
-  position: relative;
-}
-
 /* Ghost overlay for import preview */
 .ghost-overlay {
   position: absolute;
-  /* Start after the row-index column (~2.5em) to avoid colliding with the row number */
-  left: 2.5em;
+  /* Starts after the row number */
+  left: 5ch;
   top: 0;
   right: 0;
   bottom: 0;
@@ -1209,112 +1000,20 @@ h2 {
 }
 
 /* Import preview overlays (7.5) */
-.row--preview-insert {
+:deep(.row--preview-insert) {
   outline: 2px dashed rgba(52, 204, 153, 0.5);
   background-color: rgba(52, 204, 153, 0.08) !important;
 }
 
-.row--preview-replace {
+:deep(.row--preview-replace) {
   outline: 2px dashed rgba(220, 170, 0, 0.6);
   background-color: rgba(220, 170, 0, 0.08) !important;
-}
-
-#rowsGridContainerHeader {
-  font-weight: bold;
-  text-align: center;
 }
 
 .btn:hover {
   background-color: var(--color-hover) !important;
   color: var(--color-text-primary);
 }
-
-.rowIndex {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-primary) !important;
-  color: var(--color-text-primary);
-  border-radius: var(--form-border-radius-left);
-  text-align: center;
-  font-size: small;
-  font-weight: bold;
-}
-
-.row-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-primary);
-  text-align: center;
-  font-size: medium;
-  font-weight: bold;
-}
-
-.row-status-active {
-  color: #888888;
-}
-
-.row-status-skipped {
-  color: #ff4444;
-  padding: 3px 0;
-  cursor: pointer;
-}
-
-.rowIndex.row-selected {
-  background-color: #F1F700 !important;
-  color: #000;
-  box-shadow: 0 0 8px rgba(241, 247, 0, 0.5);
-}
-
-.rowIndex.row-multi-selected {
-  background-color: rgba(241, 247, 0, 0.7) !important;
-  color: #000;
-  border-left: 3px solid #F1F700;
-}
-
-.rowIndex.row-has-warning {
-  border-left: 3px solid #ffc107;
-}
-
-.rowIndex.row-has-warning:not(.row-selected):not(.row-multi-selected) {
-  background-color: rgba(255, 193, 7, 0.15) !important;
-}
-
-.warning-indicator {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  background-color: #ffc107;
-  color: #000;
-  font-size: 9px;
-  font-weight: bold;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-.rowIndex {
-  position: relative;
-}
-
-.gridItem {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.gridItem>select {
-  background-color: var(--color-primary);
-  color: var(--color-text-primary);
-  height: 100%;
-}
-
-/* Note: .select-empty and .label-empty are now in global form-elements.css */
 
 #buttonReset {
   background-color: var(--color-reset) !important;
@@ -1323,24 +1022,6 @@ h2 {
 #buttonReset:hover {
   background-color: var(--color-reset-hover) !important;
 }
-
-/* Clear button and endCap container */
-.endCap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-primary);
-  border-radius: var(--form-border-radius-right);
-}
-
-.clear-btn-fixed {
-  font-size: var(--button-font-size);
-  margin: 0;
-  height: 100%;
-  width: 100%;
-  border-radius: var(--form-border-radius-right);
-}
-
 
 /* Locked state overlay for editor */
 .editor-locked-overlay {
@@ -1362,29 +1043,4 @@ h2 {
   pointer-events: none;
 }
 
-/* Locked state for form elements */
-.select-locked {
-  opacity: 0.5;
-  cursor: not-allowed !important;
-  background-color: var(--color-disabled, #333) !important;
-}
-
-.select-locked:disabled {
-  pointer-events: none;
-}
-
-.btn-locked {
-  opacity: 0.5;
-  cursor: not-allowed !important;
-}
-
-.btn-locked:disabled {
-  pointer-events: none;
-}
-
-.input-locked {
-  opacity: 0.5;
-  cursor: not-allowed !important;
-  background-color: var(--color-disabled, #333) !important;
-}
 </style>

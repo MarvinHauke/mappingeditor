@@ -8,7 +8,7 @@
  */
 
 import {
-  choicesFor, describeTriplet, EMPTY_KEY, EMPTY_LABEL,
+  choicesFor, describeTriplet, EMPTY_KEY, EMPTY_LABEL, MIDI_LEARN_FUNCTION, SOURCE_BASE, DESTINATION_BASE,
   type Choices, type Entry, type FieldName, type Side, type Triplet, type Version,
 } from '@/core';
 
@@ -168,4 +168,19 @@ export function tripletLabels(side: Side, triplet: Triplet, version: Version): T
     funcKey: triplet.function, funcAbbr: m.function.label, funcDesc: desc(m.function),
     extraKey: triplet.extra, extraAbbr: m.extra.label, extraDesc: desc(m.extra),
   };
+}
+
+/** What edits a row's extra today: a MIDI learn, one of the extra components, or a plain list. */
+export type ExtraControl = 'learn' | 'packed' | 'nrpn' | 'var' | 'mcon' | 'dual' | 'list';
+
+export function extraControlOf(side: Side, triplet: Triplet): ExtraControl {
+  const { base } = triplet;
+  const learns = side === 'source'
+    ? base === SOURCE_BASE.MIDI || base === SOURCE_BASE.MCC || base === SOURCE_BASE.NRPN
+    : base === DESTINATION_BASE.MCON;
+  // The MIDI, MCC and NRPN sources' Learn function, and the editor's LRN on MCON (Decision 12)
+  if (learns && triplet.function === MIDI_LEARN_FUNCTION) return 'learn';
+  if (extraChoices(side, triplet).kind === 'packed') return 'packed';
+  if (side === 'source') return base === SOURCE_BASE.NRPN ? 'nrpn' : base === SOURCE_BASE.VAR ? 'var' : 'list';
+  return base === DESTINATION_BASE.MCON ? 'mcon' : base === DESTINATION_BASE.DUAL ? 'dual' : 'list';
 }
