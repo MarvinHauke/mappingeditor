@@ -166,6 +166,13 @@ User, 2026-12-07, after the prototype (Q30, Q31, keys):
     and delete it describes are whole rows.
 11. **`0` and `$`** jump to the first and last field of the row (vim); in a mark they stretch it.
 12. **`u` undoes, `U` redoes** (vim keys; Ctrl/⌘+Z and the Log panel stay).
+13. **Block details from step 1** (nerd-core, reviewer, architect, 2026-12-07): paste over writes
+    field by field, without 0004 Decision 51's clearing and without renumbering row references;
+    words 6–9 of a row stay the landing row's; emptying a whole row drops its comment and colour.
+    Emptying a base or function also clears the fields after it in that half (as 0004 Decision 51),
+    while a cut copies only the marked fields, so cutting a function column and pasting it back
+    loses the extras; undo restores them. Kept for now; the device check (EDTEST.md, mark mode)
+    decides.
 
 Manual facts (architect, 2026-12-07, https://xor.eu/manual §28 and the local manual): `SHIFT+DELETE`
 "will clear the current field (and the additional parameter fields)"; `SHIFT+UP+DELETE` deletes the
