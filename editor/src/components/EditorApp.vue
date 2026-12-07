@@ -200,6 +200,8 @@ const {
   redoHistory,
   executeCommand,
   pushCommand,
+  stepCommand,
+  endStepRun,
   undo,
   redo,
   clearCurrentHistory
@@ -656,6 +658,8 @@ const editing = useRowEditing({
   doc,
   executeCommand,
   pushCommand,
+  stepCommand,
+  endStepRun,
   rowComments,
   rowColors,
   globalComment,

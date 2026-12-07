@@ -17,14 +17,20 @@ export type PickAction =
 
 export const isPickAction = (action: KeyAction): action is PickAction => action.startsWith('pick');
 
+/** Turning the value under the cursor, as the device's encoder does. */
+export type StepAction =
+  | 'stepUp' | 'stepDown' | 'stepLeft' | 'stepRight' | 'stepPlus' | 'stepMinus' | 'stepPlus16' | 'stepMinus16';
+
+export const isStepAction = (action: KeyAction): action is StepAction => action.startsWith('step');
+
 export type KeyAction =
   | MoveAction
   | 'open' | 'clearField'
-  | PickAction
+  | PickAction | StepAction
   | 'slotA' | 'slotB' | 'undo' | 'redo'
   | 'copyRows' | 'cutRows' | 'pasteRows' | 'clearRows' | 'clearSelection';
 
-export type KeyArea = 'moving' | 'editing' | 'picker' | 'rows' | 'undo' | 'slots';
+export type KeyArea = 'moving' | 'editing' | 'stepping' | 'picker' | 'rows' | 'undo' | 'slots';
 
 /** Where a binding applies: the table and page, or inside an open field picker. */
 export type KeyContext = 'table' | 'picker';
@@ -35,6 +41,8 @@ interface Chord {
   shift?: true;
   /** Ctrl or ⌘. */
   mod?: true;
+  /** KeyboardEvent.code, where the key's place counts (the number pad); Shift then counts too. */
+  code?: string;
   /** The key pressed twice (`gg`). */
   twice?: true;
 }
@@ -74,6 +82,20 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'open', area: 'editing', chips: ['Enter'], what: 'Edit the field; on the row number, select the row', chords: [{ key: 'Enter' }] },
   { action: 'clearField', area: 'editing', chips: ['Shift+Backspace', 'Shift+Delete'], what: 'Clear the field and those after it; on the row number, the row', chords: [{ key: 'Backspace', shift: true }, { key: 'Delete', shift: true }] },
 
+  { action: 'stepUp', area: 'stepping', chips: ['Shift+↑'], what: 'Value up by 16 (two values: the first by 1)', chords: [{ key: 'ArrowUp', shift: true }] },
+  { action: 'stepDown', area: 'stepping', chips: ['Shift+↓'], what: 'Value down by 16 (two values: the first by 1)', chords: [{ key: 'ArrowDown', shift: true }] },
+  { action: 'stepLeft', area: 'stepping', chips: ['Shift+←'], what: 'Value down by 1 (two values: the second)', chords: [{ key: 'ArrowLeft', shift: true }] },
+  { action: 'stepRight', area: 'stepping', chips: ['Shift+→'], what: 'Value up by 1 (two values: the second)', chords: [{ key: 'ArrowRight', shift: true }] },
+  // The number pad's Shift comes first: its + and - type the same characters with or without it
+  { action: 'stepPlus16', area: 'stepping', chips: ['*', 'Shift+Num +'], what: 'Value up by 16', chords: [{ key: '+', code: 'NumpadAdd', shift: true }, { key: '*' }] },
+  { action: 'stepMinus16', area: 'stepping', chips: ['_', 'Shift+Num -'], what: 'Value down by 16', chords: [{ key: '-', code: 'NumpadSubtract', shift: true }, { key: '_' }] },
+  { action: 'stepPlus', area: 'stepping', chips: ['+'], what: 'Value up by 1', chords: [{ key: '+' }] },
+  { action: 'stepMinus', area: 'stepping', chips: ['-'], what: 'Value down by 1', chords: [{ key: '-' }] },
+  { action: 'stepLeft', area: 'stepping', chips: ['H'], what: 'As Shift+←', chords: [{ key: 'h', shift: true }], vim: true },
+  { action: 'stepDown', area: 'stepping', chips: ['J'], what: 'As Shift+↓', chords: [{ key: 'j', shift: true }], vim: true },
+  { action: 'stepUp', area: 'stepping', chips: ['K'], what: 'As Shift+↑', chords: [{ key: 'k', shift: true }], vim: true },
+  { action: 'stepRight', area: 'stepping', chips: ['L'], what: 'As Shift+→', chords: [{ key: 'l', shift: true }], vim: true },
+
   { action: 'pickUp', area: 'picker', context: 'picker', chips: ['↑'], what: 'Entry up', chords: [{ key: 'ArrowUp' }] },
   { action: 'pickDown', area: 'picker', context: 'picker', chips: ['↓'], what: 'Entry down', chords: [{ key: 'ArrowDown' }] },
   { action: 'pickPageUp', area: 'picker', context: 'picker', chips: ['PageUp'], what: '10 entries up', chords: [{ key: 'PageUp' }] },
@@ -91,6 +113,8 @@ export const KEY_TABLE: readonly KeyBinding[] = [
 
   { action: 'undo', area: 'undo', chips: ['Ctrl/⌘+Z'], what: 'Undo', chords: [{ key: 'z', mod: true }] },
   { action: 'redo', area: 'undo', chips: ['Ctrl/⌘+Shift+Z', 'Ctrl/⌘+Y'], what: 'Redo', chords: [{ key: 'z', mod: true, shift: true }, { key: 'y', mod: true }] },
+  { action: 'undo', area: 'undo', chips: ['u'], what: 'Undo', chords: [{ key: 'u' }], vim: true },
+  { action: 'redo', area: 'undo', chips: ['U'], what: 'Redo', chords: [{ key: 'u', shift: true }], vim: true },
 
   { action: 'slotA', area: 'slots', chips: ['1'], what: 'Slot 1 (again: lock)', chords: [{ key: '1' }] },
   { action: 'slotB', area: 'slots', chips: ['2'], what: 'Slot 2 (again: lock)', chords: [{ key: '2' }] },
@@ -99,6 +123,7 @@ export const KEY_TABLE: readonly KeyBinding[] = [
 /** What matching needs of a KeyboardEvent. */
 export interface KeyPress {
   key: string;
+  code?: string;
   shiftKey: boolean;
   ctrlKey: boolean;
   metaKey: boolean;
@@ -115,6 +140,7 @@ function matches(chord: Chord, press: KeyPress): boolean {
   const altGraph = press.getModifierState?.('AltGraph') ?? false;
   const mod = press.metaKey || (press.ctrlKey && !altGraph);
   if (mod !== !!chord.mod) return false;
+  if (chord.code) return press.code === chord.code && press.shiftKey === !!chord.shift && !press.altKey;
   if (isLetter(chord.key)) {
     return press.key.toLowerCase() === chord.key && press.shiftKey === !!chord.shift && !press.altKey;
   }

@@ -2,10 +2,10 @@
 /**
  * The mapping table (plan 0004 step 1): the 70 rows as the device draws them, the cursor over their
  * fields, and what edits one: the field picker for base and function, a popup for the extra (step 2).
- * A set entry walks on to the next field. Keys arrive from useKeyboardShortcuts through move / open / clear.
+ * A set entry walks on to the next field. Keys arrive from useKeyboardShortcuts through move / open / clear / step.
  * No column headers (Decision 13): the help line names the field.
  */
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import {
   EMPTY_KEY,
   cellText, type FieldName, type Row, type Variable, type Version,
@@ -15,10 +15,11 @@ import FieldPopup from './FieldPopup.vue';
 import FieldControl from './FieldControl.vue';
 import FieldPicker from './FieldPicker.vue';
 import { fieldAt, moveCursor, type CursorPos } from '../composables/tableCursor';
-import type { MoveAction } from '../composables/keyTable';
+import type { MoveAction, StepAction } from '../composables/keyTable';
+import { stepOf } from '../composables/stepKeys';
 import type { PickerField } from '../composables/pickerList';
 import { extraOptions, extraControlOf, functionOptions } from '../composables/fieldChoices';
-import { showHelpError, showHelpResult } from '../composables/useHelpLine';
+import { clearHelpNotice, showHelpError, showHelpResult } from '../composables/useHelpLine';
 import type { useRowEditing } from '../composables/useRowEditing';
 import { tripletOf } from '../services/rowWords';
 
@@ -45,6 +46,9 @@ const emit = defineEmits<{
 const root = ref<HTMLElement | null>(null);
 const cursor = ref<CursorPos>({ row: 0, col: 1 });
 const open = ref<CursorPos | null>(null);
+
+// Leaving a field ends its run of steps: coming back starts a new undo entry
+watch(cursor, () => props.editing.endStepRun());
 
 const cellElement = (pos: CursorPos): HTMLElement | null =>
   root.value?.querySelector(`[data-stop="${pos.row}:${pos.col}"]`) ?? null;
@@ -173,9 +177,28 @@ function openAtCursor(event: KeyboardEvent): void {
   else openField(cursor.value);
 }
 
+/** Shift+arrows, + and -: turns the value under the cursor; the help line follows it. */
+async function step(action: StepAction): Promise<void> {
+  const pos = cursor.value;
+  const stop = fieldAt(pos.col);
+  await focusCursor();
+  if (!stop) return showHelpResult('The row number has no value to step');
+  if (props.isLocked) return showHelpError(SLOT_LOCKED);
+  const { side, field } = stop;
+  const twoValues = cellText(side, field, tripletOf(props.rows[pos.row][side]), props.version).values.length > 1;
+  const { value, delta } = stepOf(action, twoValues);
+  if (props.editing.stepFieldValue(pos.row, side, field, value, delta)) {
+    // The command's "Done:" notice would hide the new value's help
+    clearHelpNotice();
+    return;
+  }
+  const reason = nothingToEdit(pos);
+  if (reason && reason !== LEARN_HINT) showHelpResult(reason);
+}
+
 const multi = computed(() => props.selected.size > 1);
 
-defineExpose({ move, open: openAtCursor, clear: clearAtCursor, close, isEditing: () => open.value !== null });
+defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, close, isEditing: () => open.value !== null });
 </script>
 
 <template>

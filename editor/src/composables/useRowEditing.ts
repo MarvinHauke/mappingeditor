@@ -8,7 +8,7 @@
 import { ref, type Ref } from 'vue';
 import {
   type Triplet, type Version, type Side, type FieldName,
-  EMPTY_KEY, setField,
+  EMPTY_KEY, setField, stepField,
 } from '@/core';
 import {
   MappingDocument, Row as MappingRow, SourceExtra, DestinationExtra,
@@ -44,6 +44,9 @@ export interface UseRowEditingOptions {
   executeCommand: (cmd: Command) => unknown;
   /** Push an already-applied command into undo history without executing it. */
   pushCommand: (cmd: Command) => unknown;
+  /** One step of a run: a run on one field is one undo entry. */
+  stepCommand: (runKey: string, build: () => Command | null) => unknown;
+  endStepRun: () => void;
   /** Row comments keyed by row index — needed for Markdown export. */
   rowComments: Ref<Record<number, string>>;
   /** Row colors keyed by row index — needed for JSON export. */
@@ -64,6 +67,8 @@ export function useRowEditing(options: UseRowEditingOptions) {
     doc,
     executeCommand,
     pushCommand,
+    stepCommand,
+    endStepRun,
     rowComments,
     rowColors,
     globalComment,
@@ -77,15 +82,39 @@ export function useRowEditing(options: UseRowEditingOptions) {
   // One field set or cleared (field picker, Shift+Backspace)
   // -------------------------------------------------------------------------
 
+  const halfOf = (rowIndex: number, side: Side): Triplet =>
+    (side === 'source' ? sourceTriplet(rowIndex) : destinationTriplet(rowIndex));
+
+  function halfCommand(rowIndex: number, side: Side, next: Triplet, description: string): Command {
+    return side === 'source'
+      ? new SetSourceCommand(rowIndex, sourceSnapshot(next), doc(), description)
+      : new SetDestinationCommand(rowIndex, destinationSnapshot(next), doc(), description);
+  }
+
   /** Sets a field by the device's rule (core setField); the value already there adds no undo step. */
   function setFieldValue(rowIndex: number, side: Side, field: FieldName, value: number): void {
-    const triplet = side === 'source' ? sourceTriplet(rowIndex) : destinationTriplet(rowIndex);
+    const triplet = halfOf(rowIndex, side);
     const next = setField(side, field, triplet, value);
     if (next === triplet) return;
     const description = `${value === EMPTY_KEY ? 'Clear' : 'Set'} ${side} ${field} for row ${rowNumber(rowIndex)}`;
-    executeCommand(side === 'source'
-      ? new SetSourceCommand(rowIndex, sourceSnapshot(next), doc(), description)
-      : new SetDestinationCommand(rowIndex, destinationSnapshot(next), doc(), description));
+    executeCommand(halfCommand(rowIndex, side, next, description));
+  }
+
+  /**
+   * Turns a field as the device's encoder does (core stepField); false when it can't turn further.
+   * Steps on one value of one field are one undo entry.
+   */
+  function stepFieldValue(rowIndex: number, side: Side, field: FieldName, value: 0 | 1, delta: number): boolean {
+    const triplet = halfOf(rowIndex, side);
+    const next = stepField(side, field, triplet, version(), value, delta);
+    if (next === triplet) return false;
+    stepCommand([rowIndex, side, field, value].join(':'), () => {
+      // Built after the run's earlier steps are undone: stepped back to the start, there is nothing to keep
+      const start = halfOf(rowIndex, side);
+      const same = start.base === next.base && start.function === next.function && start.extra === next.extra;
+      return same ? null : halfCommand(rowIndex, side, next, `Step ${side} ${field} for row ${rowNumber(rowIndex)}`);
+    });
+    return true;
   }
 
   // -------------------------------------------------------------------------
@@ -322,6 +351,8 @@ export function useRowEditing(options: UseRowEditingOptions) {
 
   return {
     setFieldValue,
+    stepFieldValue,
+    endStepRun,
 
     // Source handlers
     sourceExtraSelectionChanged,

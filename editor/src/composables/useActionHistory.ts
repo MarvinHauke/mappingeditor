@@ -53,6 +53,8 @@ export interface UseActionHistoryReturn {
   // Operations (operate on ACTIVE slot)
   executeCommand: (cmd: Command) => CommandResult;
   pushCommand: (cmd: Command) => CommandResult;
+  stepCommand: (runKey: string, build: () => Command | null) => CommandResult;
+  endStepRun: () => void;
   undo: () => void;
   redo: () => void;
 
@@ -292,6 +294,49 @@ export function useActionHistory(
     }, 500); // Debounce 500ms
   }
 
+  // The run of steps under way: its key and the entry it keeps in the undo stack (plan 0004 step 6)
+  let stepRun: { key: string; slot: CacheSlot; command: Command } | null = null;
+
+  /** The next step starts an undo entry of its own. */
+  function endStepRun(): void {
+    stepRun = null;
+  }
+
+  /**
+   * A step of a run (same `runKey`, nothing in between) replaces the run's undo entry: the entry is
+   * undone first, so `build` makes a command from the state before the run. null: the run is back
+   * where it started and leaves no entry. Only a run's first entry is announced (onExecute).
+   */
+  function stepCommand(runKey: string, build: () => Command | null): CommandResult {
+    if (isCurrentSlotLocked.value) {
+      return { success: false, error: `Slot ${activeSlot.value} is locked` };
+    }
+    const history = getActiveHistory();
+    const top = history.undoStack[history.undoStack.length - 1];
+    const goesOn = stepRun !== null && stepRun.key === runKey && stepRun.slot === activeSlot.value
+      && top !== undefined && toRaw(top) === stepRun.command && history.redoStack.length === 0;
+
+    if (!goesOn) {
+      const command = build();
+      if (!command) return { success: true };
+      const result = executeCommand(command);
+      if (result.success) stepRun = { key: runKey, slot: activeSlot.value, command };
+      return result;
+    }
+
+    history.undoStack.pop()!.undo();
+    const command = build();
+    if (command) {
+      command.execute();
+      history.undoStack.push(command);
+      stepRun!.command = command;
+    } else {
+      stepRun = null;
+    }
+    scheduleSave(activeSlot.value);
+    return { success: true };
+  }
+
   /**
    * Execute command on ACTIVE slot
    */
@@ -303,6 +348,7 @@ export function useActionHistory(
       };
     }
 
+    stepRun = null;
     try {
       cmd.execute();
 
@@ -379,6 +425,7 @@ export function useActionHistory(
       return;
     }
 
+    stepRun = null;
     const history = getActiveHistory();
     const cmd = history.undoStack.pop()!;
 
@@ -410,6 +457,7 @@ export function useActionHistory(
       return;
     }
 
+    stepRun = null;
     const history = getActiveHistory();
     const cmd = history.redoStack.pop()!;
 
@@ -470,6 +518,8 @@ export function useActionHistory(
     currentPosition,
     executeCommand,
     pushCommand,
+    stepCommand,
+    endStepRun,
     undo,
     redo,
     clearSlotHistory,
