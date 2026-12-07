@@ -87,7 +87,14 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 #### Main Application
 
-- **EditorApp.vue**: Main component (~1100 lines) with file I/O, 70-row mapping table, row management, and panel coordination.
+- **EditorApp.vue**: Main component (~1040 lines): file I/O, row management, panel coordination; the grid is in MappingTable.
+
+#### Mapping table (plan 0004)
+
+- **MappingTable.vue**: the 70 rows as the device draws them, the cursor and the popup that edits a field. No column headers: the help line names the field.
+- **MappingRowLine.vue**: one row: number, source base/function/extra, run mark, destination base/function/extra; cell texts from the core's `cellText`.
+- **FieldPopup.vue**: the popup at a cell; takes the focus, closes on Esc, Enter or a press outside.
+- **FieldControl.vue**: the old editing controls, shown in the popup until the field picker and editors replace them (0004 steps 2–5).
 
 #### Panel Components (BasePanel-based)
 
@@ -122,6 +129,8 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **useMidi.ts**: Web MIDI API integration, NRPN assembly, learn mode (10s timeout).
 - **useStaticAnalyzer.ts**: Logic validation and warning generation (unused vars, read-before-write, conflicts).
 - **useWarningLog.ts**: Centralized warning log management.
+- **keyTable.ts**: the one key table: the handlers dispatch from it, the `?` key help reads it (Vim keys only with the setting).
+- **tableCursor.ts**: where a cursor move lands (one stop per field plus the row number). Plain TypeScript.
 - **useHelpLine.ts** / **helpLine.ts**: what the help line shows (mouse > focus > idle; notices: `showHelpError`, `showHelpResult`) and its texts (idle line, who reads/writes).
 
 ### Services (`editor/src/services/`)
