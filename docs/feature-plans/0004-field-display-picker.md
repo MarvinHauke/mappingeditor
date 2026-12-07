@@ -391,7 +391,8 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     ("Skip 2 rows if Row01<=1", "If VarA<100"); the threshold operand reads "Threshold" until the
     operand-editor photo shows the device's word; PASS reads "Pass {B} while {A} is on" (Appendix A
     and guide §4.2 disagree; device check in EDTEST.md); chained functions name the row above
-    ("Scale RW0C to 61 key 0", field guide), a destination CALC says "the source value"; MIN/MAX get
+    ("Scale RW0C to 61 key 0", field guide), a destination CALC names its chained value "SRC" (guide
+    §4.2); DIV. reads "by (B * 0.1)", RNGE "Scale C into A..B"; MIN/MAX get
     long names that say more than the label.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
