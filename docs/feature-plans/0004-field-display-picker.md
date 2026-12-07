@@ -347,7 +347,7 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
 46. **`X` from the SKIP rows** (Q39, user, 2026-12-07): the editor keeps its static `X`; the help
     line names the SKIP ("X: a SKIP in row 03 can skip this row"); the live `X` comes with 0007.
 47. **Vim keys are a setting** (user, 2026-12-07; changes 0012 Decision 3's "always on"): Settings
-    → "Vim keys", off by default, kept in the browser. Off: no letter keys in the table (`hjkl`,
+    → "Vim keys", on by default (user, 2026-12-07; was off), kept in the browser. Off: no letter keys in the table (`hjkl`,
     `gg`/`G`, `0`/`$`, `{`/`}`, `u`/`U`, `v`/`V`/`y`/`p`/`P`/`x`/`d`); the device keys, arrows,
     Shift+M, Ctrl/⌘ keys and PageUp/PageDown always work. The `?` key help shows the vim keys only
     when the setting is on (as in the UC4 Editor).
