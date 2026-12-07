@@ -10,11 +10,11 @@ _Last updated: 2026-12-07 (0004 and 0012 specified)._
 
 - **0004 field display and picker, 0012 mark mode: in work** (2026-12-07; 0004 Decisions 1–50, 9
   steps; 0012 Decisions 1–12, 4 steps). Step 1 (cells and cursor): core committed (3e3a27b), app
-  committed 539b4b1, CLAUDE.md updated. Step 2 (field picker) given to nerd-core and nerd-ui 2026-12-07.
+  committed 539b4b1, CLAUDE.md updated. Step 2 (field picker): core 7096adf, app browser-checked and reviewer-OK 2026-12-07, nerd-ui's commit pending.
   Notes for later steps: step 8, `fieldHelp` uses `cellText(...).text` (help line says `VA64`,
   `31|01`; the cells `VA|64`, `3101`); the import-preview ghost still draws old text and its
   outline spans the page width (redraw as device cells); an open Logs panel covers the top rows'
-  destination half (0005). Prototype done (8 passes); handover note
+  destination half (0005); step 5, the CALC/SKIP comparison long names repeat the label (`IF <` reads "IF <") and should read as the device's sentence ("If A < B", Decision 45). Prototype done (8 passes); handover note
   `.scratch/nerdseq-v303/prototype-0004/NOTES.md`.
   Prototype up (nerd-ui, 2026-12-07): `.scratch/nerdseq-v303/prototype-0004/`, own Vite on
   http://localhost:5175/ (restart: `cd editor && node_modules/.bin/vite --config
