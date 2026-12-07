@@ -10,7 +10,7 @@ _Last updated: 2026-12-07 (0004 and 0012 specified)._
 
 - **0004 field display and picker, 0012 mark mode: in work** (2026-12-07; 0004 Decisions 1–50, 9
   steps; 0012 Decisions 1–12, 4 steps). Step 1 (cells and cursor): core committed (3e3a27b), app
-  committed 539b4b1, CLAUDE.md updated. Step 2 (field picker): done, core 7096adf, app 01300bb. Step 6 (stepping): core 7ec3a6e, app 013f887, browser check next. 0012 step 1 (mark, copy, paste over, empty): core part with nerd-core. Design answered (Q42–Q45, plan 0008: Graphite default, xor.eu dark/light themes, green style and Bootstrap out); 0008 step 1 next for nerd-ui. Q41 (vitest for plain-TS app logic) still open.
+  committed 539b4b1, CLAUDE.md updated. Step 2 (field picker): done, core 7096adf, app 01300bb. Step 6 (stepping): done, core 7ec3a6e, app 013f887, undo fix 632aa4d (browser-checked on a build). Step 3 core 0f8c486; step 5 core with nerd-core. 0012 step 1 core 85da409. nerd-ui: 0008 step 1 (Graphite). 0012 step 1 (mark, copy, paste over, empty): core part with nerd-core. Design answered (Q42–Q45, plan 0008: Graphite default, xor.eu dark/light themes, green style and Bootstrap out); 0008 step 1 next for nerd-ui. Q41 (vitest for plain-TS app logic) still open.
   Notes for later steps: step 8, `fieldHelp` uses `cellText(...).text` (help line says `VA64`,
   `31|01`; the cells `VA|64`, `3101`); the import-preview ghost still draws old text and its
   outline spans the page width (redraw as device cells); an open Logs panel covers the top rows'
