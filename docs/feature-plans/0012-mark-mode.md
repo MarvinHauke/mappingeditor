@@ -136,6 +136,7 @@ User, 2026-12-07, grilling (0004 round 6, Q23–Q29):
    | `SHIFT+UP+DELETE` delete, rows move up (cut) | Ctrl/⌘+Shift+Backspace | `d` |
    | — | Esc ends without copying | Esc |
 
+   The vim column works only with Settings → "Vim keys" on (0004 Decision 47, 2026-12-07).
    Ctrl/⌘+C copies as usual. `y` is the user's acknowledgement step: it copies and ends, like the
    device's second `SHIFT+MARK`. The table's border changes colour in mark mode. (The user turns off
    the Vimium browser extension for the editor; hjkl are for users coming from vim.)
@@ -177,7 +178,26 @@ None; the device checks above may change Decisions 9 and 10.
 
 ## Steps
 
-Written by `/to-tickets` after 0004's steps.
+Written by `/to-tickets` (user approved, 2026-12-07), numbered after 0004's nine (0004's list is
+steps 1–9; these are 10–13 of the same breakdown).
+
+1. **Mark, copy, paste over, empty** (10) — nerd-core, nerd-ui · blocked by: 0004 step 1 ·
+   `copyBlock`, `pasteBlock` (over), `emptyBlock` with tests; Shift+M, Esc and with Vim keys `v`, `V`,
+   `y`, `p`, `x`; Ctrl/⌘+C/V, Shift+Backspace; border colour, tinted cells, the help line's mark
+   size and keys; a block keeps its columns (Decision 5); past row 45 refused.
+2. **Insert and delete rows with renumbering** (11) — nerd-core, nerd-ui · blocked by: 1 ·
+   `pasteBlock` (insert), `deleteRows`: whole rows (Decision 10), row references renumbered (Decision
+   6), a reference to a deleted row kept and warned (Decision 9), insert refused when rows in use
+   would fall off the end; Ctrl/⌘+Shift+V, Ctrl/⌘+Shift+Backspace, with Vim keys `P`, `d`;
+   annotations move with their rows.
+3. **Mouse, stepping a mark, the mark replaces the row selection** (12) — nerd-ui · blocked by: 1,
+   0004 step 6 · click + Shift+click and drag (Decision 4); `+`/`-` and Shift+arrows step every marked
+   value as one undo step (Decision 7); today's Shift/Ctrl-click row selection and the row / source /
+   destination copy give way to the mark; the selection toolbar's colour and comment actions work on
+   the marked rows; locked slot: marking and copying allowed, changes refused.
+4. **Follow the device checks** (13) — nerd-core, nerd-ui · blocked by: 2, 0004 step 5, the user's
+   device checks (EDTEST.md) · adjust the deleted-row rule, a partial-mark insert/delete and the
+   operand editor to what the device does.
 
 ## Out of scope
 

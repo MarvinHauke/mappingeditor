@@ -8,8 +8,8 @@ _Last updated: 2026-12-07 (0004 and 0012 specified)._
 
 ## In work
 
-- **0004 field display and picker, 0012 mark mode: specified** (2026-12-07; 0004 Decisions 1–46,
-  0012 Decisions 1–12). Next: `/to-tickets` on both. Prototype done (8 passes); handover note
+- **0004 field display and picker, 0012 mark mode: in work** (2026-12-07; 0004 Decisions 1–48, 9
+  steps; 0012 Decisions 1–12, 4 steps). Step 1 (cells and cursor) given to nerd-core and nerd-ui. Prototype done (8 passes); handover note
   `.scratch/nerdseq-v303/prototype-0004/NOTES.md`.
   Prototype up (nerd-ui, 2026-12-07): `.scratch/nerdseq-v303/prototype-0004/`, own Vite on
   http://localhost:5175/ (restart: `cd editor && node_modules/.bin/vite --config
@@ -19,7 +19,7 @@ _Last updated: 2026-12-07 (0004 and 0012 specified)._
   next/previous value for stepping, picker-entry help wording, list ranges from Appendix A for
   folding, destination scaling (§11), the two halves of a packed cell.
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
-  device labels, layout, Connections + MIDI monitor. Frontier: ticket 09 (plan 0004, field display and picker; ticket 08 closed 2026-12-06).
+  device labels, layout, Connections + MIDI monitor. Frontier: ticket 10 (plan 0005, layout) once 0004 is built; ticket 09 closed 2026-12-07.
 - **0003 help line: built (2026-12-06).** All nine steps browser-checked; user checks below
   (Reduce motion). Not yet pushed.
 - **0010 variable merge: built (2026-12-06).** Not yet pushed.

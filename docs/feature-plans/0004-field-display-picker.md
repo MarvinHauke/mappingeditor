@@ -346,6 +346,14 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     hand-made list in the generator, checked against the photos; long names where none.
 46. **`X` from the SKIP rows** (Q39, user, 2026-12-07): the editor keeps its static `X`; the help
     line names the SKIP ("X: a SKIP in row 03 can skip this row"); the live `X` comes with 0007.
+47. **Vim keys are a setting** (user, 2026-12-07; changes 0012 Decision 3's "always on"): Settings
+    → "Vim keys", off by default, kept in the browser. Off: no letter keys in the table (`hjkl`,
+    `gg`/`G`, `0`/`$`, `{`/`}`, `u`/`U`, `v`/`V`/`y`/`p`/`P`/`x`/`d`); the device keys, arrows,
+    Shift+M, Ctrl/⌘ keys and PageUp/PageDown always work. The `?` key help shows the vim keys only
+    when the setting is on (as in the UC4 Editor).
+48. **Arrows move, Shift+arrows change** (Q40, user, 2026-12-07): as on the NerdSEQ, the arrow keys
+    move the cursor and Shift+arrows change the value under it (Decision 39); with Vim keys on,
+    `H` `J` `K` `L` do what Shift+Left/Down/Up/Right do. `+`/`-` stay as an extra.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
@@ -364,7 +372,52 @@ depend on them say so.
 
 ## Steps
 
-Written by `/to-tickets` after the prototype.
+Written by `/to-tickets` (user approved, 2026-12-07). Each step: nerd-core adds its core function with
+vitest tests through `@/core`, nerd-ui builds the app part, nerd-reviewer reviews, the architect
+checks it in the browser. Steps 1, 6 and 0012's step 1 can run beside steps 2–5.
+
+1. **Cells as the device draws them; cursor and movement** — nerd-core, nerd-ui · blocked by: none ·
+   `cellText` (Decision 44): every cell shows the device text (`VA|64`, `14|7F`, `3101`, `# 21`,
+   `1234`, inverted constants, `F?9`, `----`), monospace, fixed width, no column headers (Decisions
+   3–6, 13, 32, 36). A cursor block over the fields and the row number; arrows, Tab/Shift+Tab move it,
+   PageUp/PageDown jump 16 rows; with Settings → "Vim keys" on (Decision 47, off by default) also
+   `hjkl`, `gg`/`G`, `0`/`$`, `{`/`}`. The cursor row stays fully above the help line. One key table
+   from the start (Decision 31). Until steps 2–5 replace them, Enter or a click opens today's control
+   for that field in a small popup, so editing keeps working. The help line keeps 0003's texts.
+   Browser: every EDTEST row reads as on the device photos; every key moves as listed; vim keys only
+   with the setting on.
+2. **Field picker for base and function** — nerd-core, nerd-ui · blocked by: 1 · setting a field in the
+   core (a changed base clears function and extra; the same value changes nothing). The field picker
+   (Decisions 2, 14, 17, 36): title and position, "LABEL  long name", typing filters, `----` first,
+   the walk base → function → extra, Esc keeps, Shift+Tab / Left steps back, footer with the keys;
+   Shift+Backspace / Shift+Delete clears (on the row number: the row); locked slot read-only
+   (Decision 15).
+3. **Extras: lists and numbers** — nerd-core, nerd-ui · blocked by: 2 · list extras in the field
+   picker; number extras in the number box: decimal, "dec" in the box, ghost "64 → hex 40", help line
+   wording, out of range refused with a notice (Decisions 16, 30, 42). The VAR slider and the NRPN
+   box go.
+4. **I2C and MIDI CC editors** — nerd-core, nerd-ui · blocked by: 3 · the two values side by side,
+   "Clear", stays open until Esc or both entered (Decisions 25, 26, 38); Ctrl+Shift+Up/Down switch a
+   MIDI CC source between level and event (Decision 33). The Dual and MIDI CC destination controls go.
+5. **CALC/SKIP operand editor with its sentence** — nerd-core, nerd-ui · blocked by: 4 · sentence
+   patterns for CALC and SKIP in the generator (Decision 45), the operand group names Variables /
+   Rows / Nerd menu / Constants and the threshold's help in the core; the editor with columns A and B
+   and the sentence under them (Decisions 9, 21, 26). The packed-extra component goes.
+6. **Stepping like the encoder** — nerd-core, nerd-ui · blocked by: 1 · `stepField`: Shift+arrows
+   (two values: Up/Down the first, Left/Right the second; one value: Left/Right 1, Up/Down 16),
+   `+`/`-` and Shift for 16, with Vim keys `H J K L` (Decisions 39, 48); stepping a base clears like a
+   pick; a run of steps on one field is one undo entry; `u` / `U` with Vim keys.
+7. **Folding long lists** — nerd-core, nerd-ui · blocked by: 2, 5 · the generator adds Appendix A's
+   ranges per list; lists longer than the Destination base list fold, the current value's range open,
+   typing searches all; the operand categories fold the same way (Decisions 21, 23).
+8. **The help line speaks the device** — nerd-core, nerd-ui · blocked by: 5 · `halfSentence` for every
+   base, first on the help line (Decision 43); inside an open picker the effect text, a destination's
+   scaling (guide §11, a new generated column), who uses a variable, what a row does, a constant in
+   both forms, "no description from XOR" (Decision 22); note names and the CALC result from start
+   values (Decision 24); `X` names its SKIP (Decision 46).
+9. **`?` key help and clean-up** — nerd-ui · blocked by: 6, 7 · the key help overlay from the key
+   table, vim keys only with the setting on (Decisions 31, 47); the last browser lists, extra
+   components and popups from step 1 removed; no `title` left.
 
 ## Out of scope
 
