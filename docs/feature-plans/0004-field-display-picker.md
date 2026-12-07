@@ -377,7 +377,10 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     the device: in level mode a small step changes the controller, a large step up switches to event
     mode on that controller with value 0, a large step down does nothing; in event mode a large step
     changes the controller, a small step the value, stepping the value below 0 returns to level, at
-    127 it stops. Ctrl+Shift+Up/Down (Decision 33) stays as a direct toggle.
+    127 it stops. Ctrl+Shift+Up/Down (Decision 33) stays as a direct toggle. Which value a key steps
+    follows Decision 39 (Up/Down the controller, Left/Right the value), so `+`/`-` with Shift move the
+    controller by 16. Lists are not filtered by version (as in the picker); a step never lands on
+    the editor's own MCON `LRN`.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
