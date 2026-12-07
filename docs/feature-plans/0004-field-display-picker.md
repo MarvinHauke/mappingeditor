@@ -370,6 +370,14 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     filter); picking `----` ends the walk; Left / Shift+Tab on a base does nothing; Tab is swallowed
     while the picker is open; in a locked slot the picker stays open and refuses with "Slot is
     locked"; Shift+Tab steps back from an extra popup with one control to the function picker.
+53. **Stepping at the edges** (nerd-core, architect, 2026-12-07; sources: field guide, Appendix A
+    `SOURCE_MIDI_CC_EXTRA`, guide §8.10): a step stops at the first and last value, never wraps
+    (not stated by XOR; device check in EDTEST.md). From `----` a + step gives the first value, a
+    - step does nothing; stepping never reaches `----` (that is clearing). MIDI CC source extras as
+    the device: in level mode a small step changes the controller, a large step up switches to event
+    mode on that controller with value 0, a large step down does nothing; in event mode a large step
+    changes the controller, a small step the value, stepping the value below 0 returns to level, at
+    127 it stops. Ctrl+Shift+Up/Down (Decision 33) stays as a direct toggle.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
