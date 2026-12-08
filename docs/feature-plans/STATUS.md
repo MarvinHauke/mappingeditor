@@ -51,6 +51,10 @@ _Last updated: 2026-12-08 (team restarted)._
 
 ## Small items
 
+- [needs-triage] After a mark paste puts function/extra words under another base (F?/E?, or SKIP
+  reading MCC words differently), the help line could add "N fields read differently under this
+  base" (reviewer's idea, 0012 Decision 13). Decide after the EDTEST mark check on the device.
+
 - [needs-triage] Fold names in the field picker are Appendix A's line text and differ between lists
   ("Variable A - P" / "Variable A-P", "Mapping rows 00 - 45h" / "ROW 0-69"). Normalise? (0004
   Decision 56.)
