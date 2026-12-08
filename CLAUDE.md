@@ -95,7 +95,8 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **MappingRowLine.vue**: one row: number, source base/function/extra, run mark, destination base/function/extra; cell texts from the core's `cellText`.
 - **FieldPopup.vue**: the popup at a cell; takes the focus, closes on Esc, Enter or a press outside.
 - **FieldPicker.vue**: the field picker for base and function (the device's Mapping Selector): title and position, `----` first, typing filters, the walk base → function → extra.
-- **FieldControl.vue**: the old controls for extras, shown in the popup until 0004 steps 3–5 replace them.
+- **FieldEditor.vue**: what opens at a cell: the field picker for base, function and a list extra, the number box for a number extra, the old two-part control for a packed extra (until 0004 steps 4–5).
+- **NumberBox.vue**: the decimal number box of a number extra, with the ghost "64 → hex 40" (plan 0004 step 3).
 
 #### Panel Components (BasePanel-based)
 
@@ -117,11 +118,7 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 #### Source/Destination Extra Components
 
 - **PackedExtra.vue**: packed extras: CALC/SKIP operands, I2C address + port, MIDI CC source level/event.
-- **NrpnSourceExtra.vue**: NRPN source parameters.
-- **VariableSourceExtra.vue**: Variable source parameters.
 - **MidiLearnExtra.vue**: MIDI learn mode UI.
-- **DualDestinationExtra.vue**: Dual destination parameters.
-- **MidiCcDestinationExtra.vue**: MIDI CC destination parameters.
 
 ### Composables (`editor/src/composables/`)
 
@@ -132,6 +129,8 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **useWarningLog.ts**: Centralized warning log management.
 - **keyTable.ts**: the one key table: the handlers dispatch from it, the `?` key help reads it (Vim keys only with the setting).
 - **pickerList.ts**: what the field picker lists and says (title, filtered entries, position, entry help). Plain TypeScript.
+- **numberEntry.ts**: what the number box says about what was typed (ghost text, refusal); stores through the core's `numberBox`, `typedExtra`. Plain TypeScript.
+- **rowColorName.ts**: a row's stored colour as the theme's `--row-n`.
 - **usePressOutside.ts**: closes a popup on a press outside it.
 - **tableCursor.ts**: where a cursor move lands (one stop per field plus the row number). Plain TypeScript.
 - **useHelpLine.ts** / **helpLine.ts**: what the help line shows (mouse > focus > idle; notices: `showHelpError`, `showHelpResult`) and its texts (idle line, who reads/writes).
@@ -143,7 +142,11 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 ### Constants (`editor/src/constants/`)
 
-- **colors.ts**: Row background color definitions.
+- **colors.ts**: Row background color definitions (drawn through the theme's `--row-n`).
+
+### Theme (`editor/src/assets/styles/theme.css`, plan 0008)
+
+Colours and a few sizes named by what they are for (`--bg`, `--surface`, `--fg`, `--dim`, …); Graphite's values. Components read these names and never write a colour value.
 - **midi.ts**: MIDI-related constants (interfaces, channels, learn mode).
 
 ### Binary Format Reference
