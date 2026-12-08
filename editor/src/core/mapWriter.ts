@@ -5,6 +5,7 @@ import {
   FILE_NAME_LENGTH, FILE_NAME_TEXT_LENGTH, RESERVED_OFFSET, isV303OrLater, RESERVED_LENGTH, ROWS_OFFSET, ROW_COUNT, ROW_LENGTH,
   VARIABLES_OFFSET, VARIABLE_COUNT,
 } from './mapLayout.js'
+import { hexRow } from './rowName.js'
 
 
 /**
@@ -32,7 +33,7 @@ export function writeMap(document: MappingDocument): Uint8Array {
     throw new Error(`Rows: expected ${ROW_COUNT}, got ${document.rows.length}`);
   }
   document.rows.forEach((row, r) => {
-    const name = `Row ${r.toString(16).toUpperCase().padStart(2, '0')}`;
+    const name = `Row ${hexRow(r)}`;
     const words: [string, number][] = [
       ['source base', row.source.type.key],
       ['source function', row.source.function.key],

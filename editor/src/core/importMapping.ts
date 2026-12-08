@@ -8,6 +8,7 @@ import type { Annotations } from './annotations.js'
 import { referencesOf, moveRowReferences, renameVariableReferences } from './references.js'
 import { ROW_COUNT, VARIABLE_COUNT, EMPTY_KEY, isV303OrLater } from './mapLayout.js'
 import { describeTriplet, convertOldI2cExtra, type Version } from './lookup.js'
+import { hexRow, type RowName } from './rowName.js'
 
 /** A mapping (what a .MAP holds) together with its Annotations. */
 export interface MappingWithAnnotations {
@@ -34,8 +35,6 @@ export interface ImportResult {
   renames: { from: number; to: number }[]
   warnings: string[]
 }
-
-const hex = (n: number) => n.toString(16).toUpperCase().padStart(2, '0')
 
 /**
  * Imports rows (and for a whole file: header, name and variables) from `from` into `into`.
@@ -82,7 +81,7 @@ export function importMapping(into: MappingWithAnnotations, from: MappingWithAnn
   const outside: string[] = []
   imported.forEach((row) => {
     for (const target of referencesOf(row).rows) {
-      if (!rowMoves.has(target)) outside.push(`Row ${hex(row.index)} refers to row ${hex(target)}, which was not imported; check it by hand`)
+      if (!rowMoves.has(target)) outside.push(`Row ${hexRow(row.index)} refers to row ${hexRow(target)}, which was not imported; check it by hand`)
     }
     rewriteRow(row, renamed, rowMoves, into.document.header)
   })
@@ -194,7 +193,7 @@ export function rewriteRow(row: Row, renamed: ReadonlyMap<number, number>, rowMo
 }
 
 const I2C_DESTINATION = 6
-const hex4 = (n: number) => n.toString(16).toUpperCase().padStart(4, '0')
+const hex = (n: number, width: number) => n.toString(16).toUpperCase().padStart(width, '0')
 
 /**
  * Decision 17 (corrected): a row from a file below 3.03 going into a 3.03 mapping gets its old-form
@@ -202,7 +201,7 @@ const hex4 = (n: number) => n.toString(16).toUpperCase().padStart(4, '0')
  * Relabels the row's I2C extra for the mapping it lands in. Decision 25: address 00 from a 3.03 file
  * into a mapping below 3.03 is kept, with a warning. Returns the warning, or null.
  */
-export function convertOldI2c(row: Row, fromHeader: Version, intoHeader: Version, rowName: (row: number) => string = hex): string | null {
+export function convertOldI2c(row: Row, fromHeader: Version, intoHeader: Version, rowName: RowName = hexRow): string | null {
   const d = row.destination
   if (d.type.key !== I2C_DESTINATION || d.extra.keyOrValue === EMPTY_KEY) return null
   const intoNew = isV303OrLater(intoHeader.majorVersion, intoHeader.minorVersion)
@@ -211,11 +210,11 @@ export function convertOldI2c(row: Row, fromHeader: Version, intoHeader: Version
   const value = (intoNew ? convertOldI2cExtra(old, fromHeader) : null) ?? old
   const extra = describeTriplet('destination', { base: d.type.key, function: d.function.key, extra: value }, intoHeader).extra
   row.destination = new Destination(d.type, d.function, new DestinationExtra(value, extra.label, extra.longName))
-  if (value !== old) return `Row ${rowName(row.index)}: I2C extra ${hex4(old)} → ${hex4(value)}, as the NerdSEQ converts files below 3.03`
+  if (value !== old) return `Row ${rowName(row.index)}: I2C extra ${hex(old, 4)} → ${hex(value, 4)}, as the NerdSEQ converts files below 3.03`
   // Decision 25: address 00 from a 3.03 file has no old form; the value is kept, the device reads 31
   const readAs = fromNew ? convertOldI2cExtra(old, intoHeader) : null
   if (readAs !== null) {
-    return `Row ${rowName(row.index)}: I2C extra ${hex4(old)} reads as address ${hex(readAs >> 8)} in a mapping below 3.03`
+    return `Row ${rowName(row.index)}: I2C extra ${hex(old, 4)} reads as address ${hex(readAs >> 8, 2)} in a mapping below 3.03`
   }
   return null
 }

@@ -8,6 +8,7 @@ import {
   VARIABLES_OFFSET, VARIABLE_COUNT, PARTIAL_FLAG_OFFSET, PARTIAL_FLAG, PARTIAL_FIRST_ROW_OFFSET,
   PARTIAL_LAST_ROW_OFFSET,
 } from './mapLayout.js'
+import { hexRow } from './rowName.js'
 
 
 export interface MapReadResult {
@@ -81,8 +82,6 @@ export class MappingDocumentParser {
     }
   }
 }
-
-const hexRow = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
 
 /** Decision 19: the warning for a file flagged partial (Appendix A bytes 30-32), or null. */
 function partialFileWarning(buffer: Uint8Array): string | null {

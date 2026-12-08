@@ -10,6 +10,7 @@ import { halfSentence } from './sentence.js';
 import { usesOf } from './uses.js';
 import { isRowInUse } from './importMapping.js';
 import type { MappingDocument } from './documentModel.js';
+import { hexRow, type RowName } from './rowName.js';
 
 const FIELD_WORD: Record<FieldName, string> = { base: 'base', function: 'function', extra: 'extra' };
 const SIDE_WORD: Record<Side, string> = { source: 'Source', destination: 'Destination' };
@@ -73,9 +74,6 @@ function withoutName(m: { help?: string; longName: string }): string {
 
 // ---------------------------------------------------------------- the open field picker
 
-const hexRow = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
-type RowName = (row: number) => string;
-
 /** Who reads and writes a variable, or what a row does. */
 function referenceHelp(ref: Reference, document: MappingDocument, rowName: RowName): string {
   if (ref.kind === 'variable') {
@@ -109,6 +107,6 @@ export function pickHelp(side: Side, field: FieldName, triplet: Triplet, version
 export function operandHelp(code: number, document: MappingDocument, rowName: RowName = hexRow): string {
   const o = operandOf(code);
   if (o.reference) return referenceHelp(o.reference, document, rowName);
-  if (o.kind === 'constant') return 'constant ' + o.value + ' (' + hexRow(o.value!) + ')';
+  if (o.kind === 'constant') return 'constant ' + o.value + ' (' + o.value!.toString(16).toUpperCase().padStart(2, '0') + ')';
   return 'The threshold set in the Nerd Menu, one value for the whole mapping';
 }

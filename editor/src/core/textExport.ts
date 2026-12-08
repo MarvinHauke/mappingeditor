@@ -2,6 +2,7 @@
 
 import type { MappingDocument, Row } from './documentModel.js'
 import type { Annotations } from './annotations.js'
+import { hexRow } from './rowName.js'
 
 type Cell = { abbr: string; description: string }
 const cells = (row: Row): Cell[] => [
@@ -60,7 +61,7 @@ export function toMarkdown(document: MappingDocument, annotations: Annotations, 
   output += '| --- | --- | --- | --- | --- | --- | --- | --- |\n'
   for (const row of document.rows) {
     const comment = annotations.rowComments[row.index]?.trim() || '----'
-    const index = useAbbreviations ? row.index.toString(16).toUpperCase().padStart(2, '0') : String(row.index)
+    const index = useAbbreviations ? hexRow(row.index) : String(row.index)
     const labels = cells(row).map((cell) => (useAbbreviations ? cell.abbr : cell.description))
     output += `| ${[index, ...labels, comment].join(' | ')} |\n`
   }

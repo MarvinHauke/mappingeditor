@@ -6,14 +6,13 @@ import { describeTriplet, operandOf, unpackExtra, type Side, type Triplet, type 
 import { rangeNumber } from './fieldRules';
 import { SOURCE_BASE, DESTINATION_BASE } from './bases';
 import { EMPTY_KEY, ROW_COUNT } from './mapLayout';
-
-const hex2 = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
+import { hexRow } from './rowName';
 
 /** An operand as the device's sentence names it. */
 function operandName(code: number): string {
   const o = operandOf(code);
   if (o.kind === 'variable') return 'Var' + String.fromCharCode(65 + o.value!);
-  if (o.kind === 'row') return 'Row' + hex2(o.value!);
+  if (o.kind === 'row') return 'Row' + hexRow(o.value!);
   // the device's short name for the threshold is not known yet
   return o.kind === 'threshold' ? 'Threshold' : String(o.value);
 }
@@ -24,7 +23,7 @@ function operandName(code: number): string {
  */
 function chained(side: Side, row: number | undefined): string {
   if (side === 'destination') return 'SRC';
-  return row === undefined ? 'the row above' : 'RW' + hex2((row + ROW_COUNT - 1) % ROW_COUNT);
+  return row === undefined ? 'the row above' : 'RW' + hexRow((row + ROW_COUNT - 1) % ROW_COUNT);
 }
 
 /**
@@ -66,7 +65,7 @@ function filled(side: Side, triplet: Triplet, meaning: TripletMeaning): string {
   // SRC passes the row's own value on: the sentence says that already
   if (side === 'destination' && triplet.base === DESTINATION_BASE.SETV && extra?.label === 'SRC') names.x = '';
   const ref = meaning.function.reference;
-  if (ref) names.ref = ref.kind === 'variable' ? 'Var' + String.fromCharCode(65 + ref.index) : 'Row' + hex2(ref.index);
+  if (ref) names.ref = ref.kind === 'variable' ? 'Var' + String.fromCharCode(65 + ref.index) : 'Row' + hexRow(ref.index);
 
   let pattern = HALF_SENTENCES[key] ?? HALF_SENTENCES.default;
   if (side === 'source' && triplet.base === SOURCE_BASE.MCC && extra?.parts) {

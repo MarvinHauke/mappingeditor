@@ -9,6 +9,7 @@ import { referencesOf } from './references';
 import { describeTriplet, type Side, type FieldName, type Triplet, type Version } from './lookup';
 import { setField } from './setField';
 import { EMPTY_LABEL } from './bases';
+import { hexRow, type RowName } from './rowName';
 import { ROW_COUNT, EMPTY_KEY } from './mapLayout';
 import type { Annotations } from './annotations';
 
@@ -39,10 +40,6 @@ export interface BlockResult {
 const SIDES: Side[] = ['source', 'destination'];
 const FIELDS: FieldName[] = ['base', 'function', 'extra'];
 const COLUMNS = SIDES.length * FIELDS.length;
-
-/** How a message names a row; the app passes its Row Index Format, the default is the device's hex. */
-type RowName = (row: number) => string;
-const hexRow: RowName = (n) => n.toString(16).toUpperCase().padStart(2, '0');
 
 /** A paste that would run past the last row; the numbers too, for an app that words its own message. */
 export class PasteFitError extends Error {

@@ -8,6 +8,7 @@ export type { MapReadResult } from './parsers';
 export type { Annotations } from './annotations';
 export { writeMap } from './mapWriter';
 export { ROW_COUNT, EMPTY_KEY } from './mapLayout';
+export type { RowName } from './rowName';
 export {
   describeRow, describeTriplet, choicesFor, packExtra, unpackExtra, defaultI2cAddress, operandOf, operandGroups,
   type Operand, type OperandKind, type OperandGroup, type RangeRule, listFolds, type ListFold,
