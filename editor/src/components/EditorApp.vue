@@ -3,7 +3,7 @@ import _ from "lodash";
 import { ref, shallowRef, computed, onMounted, watch } from 'vue';
 import {
   EMPTY_KEY, usesOf, SOURCE_BASE, DESTINATION_BASE,
-  type Triplet, type Version,
+  type Mark, type Triplet, type Version,
 } from '@/core';
 import type { Annotations } from '@/core';
 import { MappingDocument, Row as MappingRow, type Variable } from '@/core';
@@ -20,7 +20,7 @@ import LocalImportModal from './LocalImportModal.vue';
 import MappingTable from './MappingTable.vue';
 import ToastNotifications from './ToastNotifications.vue';
 import { useMidi } from '../composables/useMidi';
-import { useClipboard } from '../composables/useClipboard';
+import { useRowActions } from '../composables/useRowActions';
 import { useBlockActions } from '../composables/useBlockActions';
 import { useStaticAnalyzer } from '../composables/useStaticAnalyzer';
 import { useWarningLog, type LogChildEntry } from '../composables/useWarningLog';
@@ -35,18 +35,17 @@ import { useSkipAnalysis } from '../composables/useSkipAnalysis';
 import { useRowSelection } from '../composables/useRowSelection';
 import { usePanelState } from '../composables/usePanelState';
 import { useKeyboardShortcuts } from '../composables/useKeyboardShortcuts';
-import { useAutoAdvance } from '../composables/useAutoAdvance';
 import { useDocumentSerialization } from '../composables/useDocumentSerialization';
 import { loadLocalFile, type LoadedFileResult, type ImportPreview, type GhostRow } from '../composables/usePresetImport';
 import { useMappingImport } from '../composables/useMappingImport';
 import {
-  SetRowColorCommand, SetRowCommentCommand,
+  BatchCommand, SetRowColorCommand, SetRowCommentCommand,
   SetVariableValueCommand,
 } from '../commands';
 import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
 import { extraControlOf } from '../composables/fieldChoices';
-import { tripletOf, rowNumber, setRowNumberFormat, type TripletView } from '../services/rowWords';
+import { tripletOf, rowNumber, rowsText, setRowNumberFormat, type TripletView } from '../services/rowWords';
 import { sourceShownValue, destinationShownValue } from '../services/rowValues';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
@@ -73,16 +72,12 @@ const globalComment = ref('');
 // Row selection composable
 const {
   selectedRowIndices,
-  lastClickedRowIndex,
   expandedCommentRowIndex,
-  sortedSelectedIndices,
-  canMoveUp,
-  canMoveDown,
   handleRowClick,
   handleScrollToRow,
   clearRowSelection,
   isRowSelected
-} = useRowSelection(70, rowComments);
+} = useRowSelection(rowComments);
 
 // Row colors storage (keyed by row index)
 const rowColors = ref<Map<number, string>>(new Map());
@@ -117,7 +112,6 @@ const {
   showVariableMonitor,
   showLogMonitor,
   midiLearnAutoAdvance,
-  pasteAutoAdvance,
   vimKeys,
   displayRowIndexAsHex,
   initDisplayPreferences,
@@ -159,7 +153,7 @@ const helpLineText = computed(() => helpText.value ?? idleLine(mappingDocument.v
 /** The row number's help: who uses its result, its warnings, how to select it ("Row 1F · read by row 24 · selects it …"). */
 const rowIndexHelp = (index: number): string => {
   const warnings = rowHasWarnings(index) ? [getRowWarnings(index).map((w) => w.message).join('; ')] : [];
-  return [`Row ${rowNumber(index)}`, ...warnings, usesText(uses.value.rows[index], index), 'selects it', 'Shift+click a range, Ctrl/Cmd+click adds one']
+  return [`Row ${rowNumber(index)}`, ...warnings, usesText(uses.value.rows[index], index), 'selects it (again: comment)', 'Shift+click or drag marks rows']
     .filter(Boolean).join(' · ');
 };
 // Warning Log
@@ -213,7 +207,7 @@ const {
   context: actionHistoryContext,
   onExecute: (cmd, slot) => {
     logInfo('command', `[Slot ${slot === 'A' ? '1' : '2'}] ${cmd.getDescription()}`);
-    showHelpResult(`Done: ${cmd.getDescription()} · Ctrl+Z undoes`); // plan 0003 Decision 11
+    showHelpResult(`Done: ${cmd.getDescription()} · Ctrl/⌘+Z undoes`); // plan 0003 Decision 11
   },
   onUndo: (cmd, slot) => {
     logInfo('command', `[Slot ${slot === 'A' ? '1' : '2'}] Undid: ${cmd.getDescription()}`);
@@ -227,26 +221,12 @@ const {
 
 // Clipboard functionality via composable
 const {
-  hasCopiedRow,
-  hasCopiedSource,
-  hasCopiedDestination,
-  hasCopiedRows,
-  copyRow,
-  pasteRow,
   clearRow,
-  copyRows,
-  pasteRows,
-  cutRows,
-  clearRows,
-  moveRowsUp,
-  moveRowsDown,
-  copySource,
-  pasteSource,
   clearSource,
-  copyDestination,
-  pasteDestination,
-  clearDestination
-} = useClipboard({
+  clearDestination,
+  moveRowsUp,
+  moveRowsDown
+} = useRowActions({
   mappingDocument,
   rowComments,  // Pass rowComments so they swap with rows
   executeCommand  // Enable undo/redo for clipboard operations
@@ -359,61 +339,28 @@ function updateVariableValue(variableIndex: number, value: number): void {
   }
 }
 
-// Multi-selection toolbar handlers
-function handleMultiCut(): void {
-  cutRows(sortedSelectedIndices.value);
-}
-
-function handleMultiCopy(): void {
-  const indices = sortedSelectedIndices.value;
-  if (indices.length === 1) {
-    copyRow(indices[0]);
-  } else if (indices.length > 1) {
-    copyRows(indices);
-  }
-}
-
-function handleMultiPaste(): void {
-  if (sortedSelectedIndices.value.length > 0) {
-    const startIndex = sortedSelectedIndices.value[0];
-
-    // For single row paste, use handlePasteRow to get auto-advance behavior
-    if (hasCopiedRow.value && sortedSelectedIndices.value.length === 1) {
-      handlePasteRow(startIndex);
-    } else {
-      // For multi-row paste, use pasteRows directly (no auto-advance)
-      pasteRows(startIndex);
-    }
-  }
-}
-
-function handleMultiMoveUp(): void {
-  const result = moveRowsUp(sortedSelectedIndices.value);
-  selectedRowIndices.value = new Set(result.newIndices);
-  handleMoveWarnings(result.referenceUpdateResult);
-}
-
-function handleMultiMoveDown(): void {
-  const result = moveRowsDown(sortedSelectedIndices.value);
-  selectedRowIndices.value = new Set(result.newIndices);
-  handleMoveWarnings(result.referenceUpdateResult);
-}
-
-// Auto-advance composable (paste + advance to next row)
-const {
-  advanceToNextRow,
-  handlePasteRow,
-  handlePasteSource,
-  handlePasteDestination
-} = useAutoAdvance({
-  selectedRowIndices,
-  expandedCommentRowIndex,
-  pasteAutoAdvance,
-  totalRowCount: 70,
-  pasteRow,
-  pasteSource,
-  pasteDestination
+// The Selection panel works on the table's mark, else on the selected row (plan 0012 Decision 16)
+const tableMark = shallowRef<Mark | null>(null);
+const targetRows = computed<number[]>(() => {
+  const mark = tableMark.value;
+  if (!mark) return [...selectedRowIndices.value];
+  return Array.from({ length: mark.lastRow - mark.firstRow + 1 }, (_, i) => mark.firstRow + i);
 });
+const canMoveUp = computed(() => targetRows.value.length > 0 && targetRows.value[0] > 0);
+const canMoveDown = computed(() => targetRows.value.length > 0 && targetRows.value[targetRows.value.length - 1] < 69);
+
+function handleMove(direction: -1 | 1): void {
+  const marked = tableMark.value !== null;
+  const result = (direction < 0 ? moveRowsUp : moveRowsDown)(targetRows.value);
+  if (marked) mappingTable.value?.shiftMark(direction);
+  else selectedRowIndices.value = new Set(result.newIndices);
+  handleMoveWarnings(result.referenceUpdateResult);
+}
+
+function endSelection(): void {
+  mappingTable.value?.endMark();
+  clearRowSelection();
+}
 
 // Track accumulated reference updates for toast deduplication
 let accumulatedReferenceCount = 0;
@@ -453,10 +400,6 @@ function handleMoveWarnings(result: { updatedCount: number; warnings: Array<{ me
   }, 1000);
 }
 
-function handleMultiClear(): void {
-  clearRows(sortedSelectedIndices.value);
-}
-
 /**
  * Handle "noticing" a warning — moves it from row display to log monitor
  */
@@ -486,11 +429,10 @@ function handleUnnoticeWarning(analyzerWarningId: string): void {
 }
 
 function setRowColor(color: string | null): void {
-  for (const idx of selectedRowIndices.value) {
-    const colorValue = color && COLOR_PALETTE[color] ? COLOR_PALETTE[color] : null;
-    const cmd = new SetRowColorCommand(idx, colorValue, rowColors.value);
-    executeCommand(cmd);
-  }
+  const colorValue = color && COLOR_PALETTE[color] ? COLOR_PALETTE[color] : null;
+  const commands = targetRows.value.map((idx) => new SetRowColorCommand(idx, colorValue, rowColors.value));
+  if (commands.length === 1) executeCommand(commands[0]);
+  else if (commands.length > 1) executeCommand(new BatchCommand(commands, `Colour ${rowsText(targetRows.value)}`));
   // Note: Vue 3 tracks Map operations, no need to create new Map
 }
 
@@ -548,26 +490,13 @@ const mappingTable = ref<InstanceType<typeof MappingTable> | null>(null);
 // Keyboard shortcuts composable (registers/unregisters event listeners)
 useKeyboardShortcuts({
   selectedRowIndices,
-  sortedSelectedIndices,
-  isCurrentLocked,
-  pasteAutoAdvance,
-  hasCopiedRow,
-  hasCopiedRows,
   vimKeys,
   table: () => mappingTable.value,
   isModalOpen: () => showPresetLibraryModal.value || showLocalImportModal.value || keyHelpOpen.value,
   handleSlotSwitch,
   undo,
   redo,
-  copyRow,
-  copyRows,
-  cutRows,
-  pasteRow,
-  pasteRows,
-  clearRow,
-  clearRows,
-  clearRowSelection,
-  advanceToNextRow
+  clearRowSelection
 });
 
 onMounted(async () => {
@@ -695,7 +624,6 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
     v-model:show-variable-monitor="showVariableMonitor"
     v-model:show-log-monitor="showLogMonitor"
     v-model:midi-learn-auto-advance="midiLearnAutoAdvance"
-    v-model:paste-auto-advance="pasteAutoAdvance"
     v-model:vim-keys="vimKeys"
     :header-text="mappingDocument.header.headerText"
     :firmware-major="mappingDocument.header.majorVersion"
@@ -706,9 +634,9 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
   <!-- Selection Toolbar (docked to left of Settings) -->
   <SelectionToolbar
     v-if="showSelectionToolbar"
-    :selected-count="selectedRowIndices.size"
-    :has-copied-row="hasCopiedRow"
-    :has-copied-rows="hasCopiedRows"
+    :row-count="targetRows.length"
+    :is-marked="tableMark !== null"
+    :has-block="blocks.clipboard.value !== null"
     :can-move-up="canMoveUp"
     :can-move-down="canMoveDown"
     :is-locked="isCurrentLocked"
@@ -722,14 +650,11 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
     @update:file-name="mappingDocument.header.fileName = $event"
     @update:global-comment="globalComment = $event ?? ''"
     @expanded-change="selectionToolbarExpanded = $event"
-    @cut="handleMultiCut"
-    @copy="handleMultiCopy"
-    @paste="handleMultiPaste"
-    @move-up="handleMultiMoveUp"
-    @move-down="handleMultiMoveDown"
-    @clear="handleMultiClear"
+    @block="(command) => mappingTable?.runBlock(command)"
+    @move-up="handleMove(-1)"
+    @move-down="handleMove(1)"
     @set-color="setRowColor"
-    @cancel="clearRowSelection"
+    @cancel="endSelection"
     @switch-slot="handleSlotSwitch"
     @reset="reset"
     @local-file-selected="onLocalFileSelected"
@@ -830,6 +755,7 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
         @row-click="handleRowClick"
         @clear-row="clearRow"
         @mark-start="clearRowSelection"
+        @mark-change="tableMark = $event"
       >
         <template #beside="{ row }">
           <MidiLearnExtra
@@ -860,8 +786,6 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
             :row-index="row.index"
             :source-empty="row.source.type.key === EMPTY_KEY"
             :destination-empty="row.destination.type.key === EMPTY_KEY"
-            :has-copied-source="hasCopiedSource"
-            :has-copied-destination="hasCopiedDestination"
             :warnings="getRowWarnings(row.index)"
             :source-value="sourceShownValue(row.source, mappingDocument.variables)"
             :destination-value="destinationShownValue(row.destination, mappingDocument.variables, mappingVersion())"
@@ -872,11 +796,7 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
             :is-locked="isCurrentLocked"
             :model-value="rowComments[row.index] || ''"
             @update:model-value="(val) => executeCommand(new SetRowCommentCommand(row.index, val, rowComments))"
-            @copy-source="copySource"
-            @paste-source="handlePasteSource"
             @clear-source="clearSource"
-            @copy-destination="copyDestination"
-            @paste-destination="handlePasteDestination"
             @clear-destination="clearDestination"
             @notice-warning="(warningId: string) => handleNoticeWarning(warningId)"
           />

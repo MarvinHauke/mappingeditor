@@ -9,7 +9,6 @@ const props = defineProps<{
   showVariableMonitor: boolean
   showLogMonitor: boolean
   midiLearnAutoAdvance: boolean
-  pasteAutoAdvance: 'disabled' | 'rows-only' | 'all'
   vimKeys: boolean
   // Info section props
   headerText: string
@@ -25,7 +24,6 @@ const emit = defineEmits<{
   'update:showVariableMonitor': [value: boolean]
   'update:showLogMonitor': [value: boolean]
   'update:midiLearnAutoAdvance': [value: boolean]
-  'update:pasteAutoAdvance': [value: 'disabled' | 'rows-only' | 'all']
   'update:vimKeys': [value: boolean]
 }>()
 
@@ -51,21 +49,6 @@ function toggleLogMonitor(): void {
 
 function toggleMidiLearnAutoAdvance(): void {
   emit('update:midiLearnAutoAdvance', !props.midiLearnAutoAdvance)
-}
-
-function togglePasteAutoAdvance(): void {
-  const states: Array<'disabled' | 'rows-only' | 'all'> = ['disabled', 'rows-only', 'all']
-  const currentIndex = states.indexOf(props.pasteAutoAdvance)
-  const nextIndex = (currentIndex + 1) % states.length
-  emit('update:pasteAutoAdvance', states[nextIndex])
-}
-
-function getPasteAutoAdvanceLabel(): string {
-  switch (props.pasteAutoAdvance) {
-    case 'disabled': return 'OFF'
-    case 'rows-only': return 'ROWS'
-    case 'all': return 'ALL'
-  }
 }
 
 </script>
@@ -106,17 +89,6 @@ function getPasteAutoAdvanceLabel(): string {
             />
             <span>MIDI Learn Auto-Advance</span>
           </label>
-        </div>
-        <div class="setting-item">
-          <span class="setting-label">Paste Auto-Advance</span>
-          <button
-            class="toggle-btn"
-            :class="{ active: pasteAutoAdvance !== 'disabled' }"
-            @click="togglePasteAutoAdvance"
-            :data-help="pasteAutoAdvance === 'disabled' ? 'Paste auto-advance: off, the selection stays where it is' : pasteAutoAdvance === 'rows-only' ? 'Paste auto-advance: moves to the next row after pasting whole rows' : 'Paste auto-advance: moves to the next row after every paste, rows, sources and destinations'"
-          >
-            {{ getPasteAutoAdvanceLabel() }}
-          </button>
         </div>
       </CollapsibleSection>
 
@@ -192,11 +164,6 @@ function getPasteAutoAdvanceLabel(): string {
   padding: 4px;
 }
 
-.setting-label {
-  color: #34cc99;
-  font-size: 11px;
-  font-weight: 500;
-}
 
 .toggle-btn {
   width: 100%;

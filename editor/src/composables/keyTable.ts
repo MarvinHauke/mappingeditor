@@ -97,7 +97,7 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   // The number pad's Shift comes first: its + and - type the same characters with or without it
   { action: 'stepPlus16', area: 'stepping', chips: ['*', 'Shift+Num +'], what: 'Value up by 16', chords: [{ key: '+', code: 'NumpadAdd', shift: true }, { key: '*' }] },
   { action: 'stepMinus16', area: 'stepping', chips: ['_', 'Shift+Num -'], what: 'Value down by 16', chords: [{ key: '-', code: 'NumpadSubtract', shift: true }, { key: '_' }] },
-  { action: 'stepPlus', area: 'stepping', chips: ['+'], what: 'Value up by 1', chords: [{ key: '+' }] },
+  { action: 'stepPlus', area: 'stepping', chips: ['+'], what: 'Value up by 1 (on a mark every value, as all step keys)', chords: [{ key: '+' }] },
   { action: 'stepMinus', area: 'stepping', chips: ['-'], what: 'Value down by 1', chords: [{ key: '-' }] },
   { action: 'stepLeft', area: 'stepping', chips: ['H'], what: 'As Shift+←', chords: [{ key: 'h', shift: true }], vim: true },
   { action: 'stepDown', area: 'stepping', chips: ['J'], what: 'As Shift+↓', chords: [{ key: 'j', shift: true }], vim: true },
@@ -129,11 +129,11 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'blockDelete', area: 'mark', chips: ['Ctrl/⌘+Shift+Backspace'], what: 'Delete the marked rows (also copies them); rows below move up', chords: [{ key: 'Backspace', mod: true, shift: true }, { key: 'Delete', mod: true, shift: true }] },
   { action: 'blockDelete', area: 'mark', chips: ['d'], what: 'As Ctrl/⌘+Shift+Backspace', chords: [{ key: 'd' }], vim: true },
 
-  { action: 'clearSelection', area: 'rows', chips: ['Esc'], what: 'End the mark, or drop the row selection', chords: [{ key: 'Escape' }] },
-  { action: 'copyRows', area: 'rows', chips: ['Ctrl/⌘+C'], what: 'Copy the mark or the selected rows', chords: [{ key: 'c', mod: true }] },
-  { action: 'cutRows', area: 'rows', chips: ['Ctrl/⌘+X'], what: 'Empty the mark or the selected rows (also copies them)', chords: [{ key: 'x', mod: true }] },
-  { action: 'pasteRows', area: 'rows', chips: ['Ctrl/⌘+V'], what: 'Paste the copied mark or rows', chords: [{ key: 'v', mod: true }] },
-  { action: 'clearRows', area: 'rows', chips: ['Delete', 'Backspace'], what: 'Clear the selected rows', chords: [{ key: 'Delete' }, { key: 'Backspace' }] },
+  { action: 'clearSelection', area: 'rows', chips: ['Esc'], what: 'End the mark, or let the selected row go', chords: [{ key: 'Escape' }] },
+  { action: 'copyRows', area: 'rows', chips: ['Ctrl/⌘+C'], what: 'Copy the mark or the selected row', chords: [{ key: 'c', mod: true }] },
+  { action: 'cutRows', area: 'rows', chips: ['Ctrl/⌘+X'], what: 'Empty the mark or the selected row (also copies it)', chords: [{ key: 'x', mod: true }] },
+  { action: 'pasteRows', area: 'rows', chips: ['Ctrl/⌘+V'], what: 'Paste the copied block over', chords: [{ key: 'v', mod: true }] },
+  { action: 'clearRows', area: 'rows', chips: ['Delete', 'Backspace'], what: 'Empty the selected row (also copies it)', chords: [{ key: 'Delete' }, { key: 'Backspace' }] },
 
   { action: 'undo', area: 'undo', chips: ['Ctrl/⌘+Z'], what: 'Undo', chords: [{ key: 'z', mod: true }] },
   { action: 'redo', area: 'undo', chips: ['Ctrl/⌘+Shift+Z', 'Ctrl/⌘+Y'], what: 'Redo', chords: [{ key: 'z', mod: true, shift: true }, { key: 'y', mod: true }] },

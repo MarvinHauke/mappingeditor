@@ -170,7 +170,7 @@ onMounted(() => {
         class="pbox-btn"
         :class="{ 'pbox-on': mode === isEvent }"
         :aria-pressed="mode === isEvent"
-        :data-help="(mode ? 'Event: acts on one value of the controller' : 'Level: follows the controller value') + ' · Ctrl+Shift+Up/Down switches'"
+        :data-help="(mode ? 'Event: acts on one value of the controller' : 'Level: follows the controller value') + ' · Ctrl/⌘+Shift+Up/Down switches'"
         @click="mode !== isEvent && switchMode()"
       >{{ mode ? 'Event' : 'Level' }}</button>
     </div>

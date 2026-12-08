@@ -6,13 +6,13 @@ const MIDI_MONITOR_VISIBLE_KEY = 'nerdseq-show-midi-monitor';
 const VARIABLE_MONITOR_VISIBLE_KEY = 'nerdseq-show-variable-monitor';
 const LOG_MONITOR_VISIBLE_KEY = 'nerdseq-show-log-monitor';
 const MIDI_LEARN_AUTO_ADVANCE_KEY = 'nerdseq-midi-learn-auto-advance';
-const PASTE_AUTO_ADVANCE_KEY = 'nerdseq-paste-auto-advance';
 const ROW_INDEX_DISPLAY_KEY = 'row-index-display-hex';
 const VIM_KEYS_KEY = 'nerdseq-vim-keys';
 
-export type PasteAutoAdvanceMode = 'disabled' | 'rows-only' | 'all';
-
 function createPanelState() {
+  // Paste auto-advance went with the row paste (plan 0012 Decision 16)
+  localStorage.removeItem('nerdseq-paste-auto-advance');
+
   // Panel expanded states — read from localStorage using the same keys BasePanel uses
   const settingsPanelExpanded = ref(localStorage.getItem('settings-panel-expanded') === 'true');
   const selectionToolbarExpanded = ref(localStorage.getItem('selection-toolbar-expanded') === 'true');
@@ -27,14 +27,6 @@ function createPanelState() {
   const showVariableMonitor = ref(localStorage.getItem(VARIABLE_MONITOR_VISIBLE_KEY) === 'true');
   const showLogMonitor = ref(localStorage.getItem(LOG_MONITOR_VISIBLE_KEY) === 'true');
   const midiLearnAutoAdvance = ref(localStorage.getItem(MIDI_LEARN_AUTO_ADVANCE_KEY) !== 'false'); // Default: true
-
-  // Initialize paste auto-advance setting with proper type handling
-  const storedPasteAutoAdvance = localStorage.getItem(PASTE_AUTO_ADVANCE_KEY);
-  const pasteAutoAdvance = ref<PasteAutoAdvanceMode>(
-    storedPasteAutoAdvance === 'disabled' || storedPasteAutoAdvance === 'rows-only' || storedPasteAutoAdvance === 'all'
-      ? storedPasteAutoAdvance
-      : 'all' // Default: all
-  );
 
   // Vim keys in the table (plan 0004 Decision 47): on unless turned off
   const vimKeys = ref(localStorage.getItem(VIM_KEYS_KEY) !== 'false');
@@ -61,9 +53,6 @@ function createPanelState() {
   });
   watch(midiLearnAutoAdvance, (val) => {
     localStorage.setItem(MIDI_LEARN_AUTO_ADVANCE_KEY, val.toString());
-  });
-  watch(pasteAutoAdvance, (val) => {
-    localStorage.setItem(PASTE_AUTO_ADVANCE_KEY, val);
   });
 
   watch(vimKeys, (val) => {
@@ -96,7 +85,6 @@ function createPanelState() {
     showLogMonitor,
     // Auto-advance settings
     midiLearnAutoAdvance,
-    pasteAutoAdvance,
     // Keys
     vimKeys,
     // Row index display

@@ -1,21 +1,28 @@
 /**
- * Mark mode of the mapping table (plan 0012 steps 1 and 2): the mark's state, what the keys do with it and
- * what the help line says. The cursor is the table's; it is the mark's moving end.
+ * Mark mode of the mapping table (plan 0012): the mark's state, what the keys, the mouse and the
+ * Selection panel do with it, and what the help line says. The cursor is the table's; it is the mark's
+ * moving end. Without a mark, the block actions take the selected row.
  */
 import { computed, ref, watch, type Ref } from 'vue';
-import type { Row } from '@/core';
-import { isStepAction, type KeyAction, type MoveAction } from './keyTable';
-import { isWholeRows, markHelp, markOf, moveMark, type MarkState } from './tableMark';
+import type { Mark, Row, Version } from '@/core';
+import { isStepAction, type KeyAction, type MoveAction, type StepAction } from './keyTable';
+import { isWholeRows, LAST_COLUMN, markHelp, markOf, markText, moveMark, type MarkState } from './tableMark';
+import { steppedHalves } from './blockStep';
+import type { useRowEditing } from './useRowEditing';
 import type { CursorPos } from './tableCursor';
+
+export type BlockCommand = 'copy' | 'paste' | 'insert' | 'empty' | 'delete';
 import type { BlockOutcome, useBlockActions } from './useBlockActions';
 import { showHelpError, showHelpResult } from './useHelpLine';
 
 export interface UseTableMarkOptions {
   props: {
     rows: Row[];
+    version: Version;
     isLocked: boolean;
+    editing: ReturnType<typeof useRowEditing>;
     vimKeys: boolean;
-    /** Rows picked with the row selection, which keeps Ctrl/⌘+V for its own copies. */
+    /** The row picked by its number (at most one). */
     selected: Set<number>;
     blocks: ReturnType<typeof useBlockActions>;
   };
@@ -49,6 +56,18 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
     void sayMark();
   }
 
+  /** The mouse: a mark from `anchor` to `to`; with a row number at either end it takes whole rows. */
+  function between(anchor: CursorPos, to: CursorPos): void {
+    const rows = anchor.col === 0 || to.col === 0;
+    state.value = { anchor: { ...anchor }, rows };
+    cursor.value = { ...to };
+    started();
+    void sayMark();
+  }
+
+  /** Shift+click: the mark reaches from where it started, or from the cursor, to the click. */
+  const extend = (to: CursorPos): void => between(state.value?.anchor ?? cursor.value, to);
+
   /** A move while marking stretches the mark; false outside mark mode. */
   function stretch(action: MoveAction): boolean {
     if (!state.value) return false;
@@ -64,17 +83,51 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
   }
 
   /** A change ends the mark; a locked slot refuses it and the mark stays. */
-  function change(run: () => BlockOutcome): void {
+  function change(blockAction: () => BlockOutcome): void {
     if (props.isLocked) return void say('Slot is locked', false);
-    const outcome = run();
+    const outcome = blockAction();
     end();
     void report(outcome);
   }
 
-  const paste = (): void => change(() => props.blocks.paste(cursor.value.row));
-  const empty = (): void => change(() => props.blocks.empty(mark.value!));
+  const paste = (atRow = cursor.value.row): void => change(() => props.blocks.paste(atRow));
 
-  /** The keys that concern a mark; false leaves the key to the table's usual handling. */
+  /** What the block actions take: the mark, else the selected row. */
+  function target(): Mark | null {
+    if (mark.value) return mark.value;
+    const [row] = props.selected;
+    return row === undefined ? null : { firstRow: row, lastRow: row, firstColumn: 0, lastColumn: LAST_COLUMN };
+  }
+
+  /** The Selection panel's buttons; paste and insert go to the target's first row. */
+  function run(command: BlockCommand): void {
+    const on = target();
+    if (!on) return;
+    if (command === 'copy') return void report(props.blocks.copy(on));
+    if (command === 'paste') return paste(on.firstRow);
+    change(() => (command === 'insert' ? props.blocks.insert(on.firstRow)
+      : command === 'empty' ? props.blocks.empty(on) : props.blocks.remove(on)));
+  }
+
+  /** `+`, `-` and Shift+arrows on a mark: every marked value, one undo entry; the mark stays. */
+  function step(action: StepAction): void {
+    if (props.isLocked) return void say('Slot is locked', false);
+    const m = mark.value!;
+    const runKey = ['mark', m.firstRow, m.lastRow, m.firstColumn, m.lastColumn].join(':');
+    const halves = steppedHalves(props.rows, m, action, props.version);
+    const changed = props.editing.stepHalves(runKey, halves, `Step ${markText(m)}`);
+    void say(changed ? `Stepped ${markText(m)} · Esc ends the mark` : 'No marked value can step');
+  }
+
+  /** The Selection panel's Move Up / Down take the mark along. */
+  function shift(rows: number): void {
+    if (!state.value) return;
+    state.value = { ...state.value, anchor: { ...state.value.anchor, row: state.value.anchor.row + rows } };
+    cursor.value = { ...cursor.value, row: cursor.value.row + rows };
+    void sayMark();
+  }
+
+  /** The keys that concern a mark or the selected row; false leaves the key to the usual handling. */
   function key(action: KeyAction): boolean {
     switch (action) {
       case 'mark':
@@ -86,29 +139,37 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
       case 'blockPaste': paste(); return true;
       case 'blockInsert': change(() => props.blocks.insert(cursor.value.row)); return true;
       case 'blockDelete':
-        // Only a mark is deleted; the key is taken either way
-        if (state.value) change(() => props.blocks.remove(mark.value!));
+        // The key is taken either way, so the browser doesn't get it
+        if (target()) run('delete');
         else void say('Mark the rows to delete first (Shift+M)', false);
         return true;
     }
     if (!state.value) {
-      // Ctrl/⌘+V pastes the block, unless the row selection has something of its own to paste
-      if (action !== 'pasteRows' || props.selected.size > 0 || !props.blocks.clipboard.value) return false;
-      paste();
+      const selected = props.selected.size > 0;
+      switch (action) {
+        case 'pasteRows':
+          if (!props.blocks.clipboard.value) return false;
+          if (selected) run('paste');
+          else paste();
+          return true;
+        case 'copyRows': if (selected) run('copy'); return selected;
+        case 'cutRows': case 'clearRows': if (selected) run('empty'); return selected;
+        default: return false;
+      }
+    }
+    if (isStepAction(action)) {
+      step(action);
       return true;
     }
     switch (action) {
       case 'markCopy': copyAndEnd(); return true;
-      case 'copyRows': void report(props.blocks.copy(mark.value!)); return true;
+      case 'copyRows': run('copy'); return true;
       case 'pasteRows': paste(); return true;
-      case 'markEmpty': case 'clearField': case 'cutRows': empty(); return true;
+      case 'markEmpty': case 'clearField': case 'cutRows': run('empty'); return true;
       case 'clearSelection': end(); void say('Mark ended'); return true;
+      case 'open': case 'clearRows': case 'ccMode': void say('In mark mode · Esc ends the mark'); return true;
+      default: return false;
     }
-    if (action === 'open' || action === 'clearRows' || action === 'ccMode' || isStepAction(action)) {
-      void say('In mark mode · Esc ends the mark');
-      return true;
-    }
-    return false;
   }
 
   /** The marked stops of a row, for its tint; a row mark takes the row number too. */
@@ -118,5 +179,5 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
     return [isWholeRows(m) ? 0 : m.firstColumn + 1, m.lastColumn + 1];
   }
 
-  return { mark, markedStops, end, stretch, key };
+  return { mark, markedStops, end, stretch, key, between, extend, run, shift };
 }

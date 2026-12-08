@@ -2,15 +2,17 @@
 import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import BasePanel from './BasePanel.vue';
 import CollapsibleSection from './CollapsibleSection.vue';
-import { ROW_COLORS } from '../constants/colors';
+import SelectionActions from './SelectionActions.vue';
+import type { BlockCommand } from '../composables/useTableMark';
 import { usePanelLayout } from '../composables/usePanelLayout';
 import { Header } from '@/core';
 
 // Props and emits first — everything else may reference them
 const props = defineProps<{
-  selectedCount: number;
-  hasCopiedRow: boolean;
-  hasCopiedRows: boolean;
+  /** The rows the actions take: the mark's, else the selected one. */
+  rowCount: number;
+  isMarked: boolean;
+  hasBlock: boolean;
   canMoveUp: boolean;
   canMoveDown: boolean;
   isLocked: boolean;
@@ -25,12 +27,9 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'expandedChange', expanded: boolean): void;
-  (e: 'cut'): void;
-  (e: 'copy'): void;
-  (e: 'paste'): void;
+  (e: 'block', command: BlockCommand): void;
   (e: 'moveUp'): void;
   (e: 'moveDown'): void;
-  (e: 'clear'): void;
   (e: 'setColor', color: string | null): void;
   (e: 'cancel'): void;
   (e: 'switchSlot', slot: 'A' | 'B'): void;
@@ -133,24 +132,9 @@ const panelTitle = computed(() => {
   if (!isExpanded.value) return 'Selection';
 
   // When expanded, show count
-  if (props.selectedCount === 0) return 'Selection';
-  if (props.selectedCount === 1) return '1 row selected';
-  return `${props.selectedCount} rows selected`;
+  if (props.rowCount === 0) return 'Selection';
+  return `${props.rowCount} row${props.rowCount === 1 ? '' : 's'} ${props.isMarked ? 'marked' : 'selected'}`;
 });
-
-// Whether we have any selection
-const hasSelection = computed(() => props.selectedCount > 0);
-
-// Whether we can paste (have clipboard content)
-const canPaste = computed(() => props.hasCopiedRow || props.hasCopiedRows);
-
-
-const showColorPicker = ref(false);
-
-function handleColorSelect(colorName: string | null): void {
-  emit('setColor', colorName);
-  showColorPicker.value = false;
-}
 
 function onExpandedChange(expanded: boolean): void {
   isExpanded.value = expanded;
@@ -248,117 +232,18 @@ function onExpandedChange(expanded: boolean): void {
 
       <!-- Actions subsection -->
       <CollapsibleSection label="Actions" storage-key="selection-actions-expanded">
-        <!-- No selection state -->
-        <div v-if="!hasSelection" class="no-selection">
-          <div class="empty-message">No rows selected</div>
-          <div class="hint">Click a row to select it</div>
-          <button
-            v-if="canPaste"
-            class="action-btn paste-available"
-            @click="$emit('paste')"
-            data-help="Paste: rows are copied; select a row to put them in there · Ctrl+V"
-          >
-            Paste Available
-          </button>
-        </div>
-
-        <!-- Has selection -->
-        <div v-else class="selection-actions">
-          <!-- Action buttons row 1: Cut, Copy, Paste -->
-          <div class="button-row">
-            <button
-              class="action-btn"
-              :disabled="isLocked"
-              @click="$emit('cut')"
-              data-help="Cut: copies the selected rows and clears them · Ctrl+X"
-            >
-              Cut
-            </button>
-            <button
-              class="action-btn"
-              @click="$emit('copy')"
-              data-help="Copy: copies the selected rows · Ctrl+C"
-            >
-              Copy
-            </button>
-            <button
-              class="action-btn"
-              @click="$emit('paste')"
-              :disabled="!canPaste || isLocked"
-              data-help="Paste: puts the copied rows in at the selected row · Ctrl+V"
-            >
-              Paste
-            </button>
-          </div>
-
-          <!-- Action buttons row 2: Move Up, Move Down -->
-          <div class="button-row">
-            <button
-              class="action-btn"
-              @click="$emit('moveUp')"
-              :disabled="!canMoveUp || isLocked"
-              data-help="Move up: moves the selected rows one row up"
-            >
-              Move Up
-            </button>
-            <button
-              class="action-btn"
-              @click="$emit('moveDown')"
-              :disabled="!canMoveDown || isLocked"
-              data-help="Move down: moves the selected rows one row down"
-            >
-              Move Down
-            </button>
-          </div>
-
-          <!-- Action buttons row 3: Color, Clear, Cancel -->
-          <div class="button-row">
-            <button
-              class="action-btn color-btn"
-              :disabled="isLocked"
-              @click="showColorPicker = !showColorPicker"
-              data-help="Color: gives the selected rows a background colour"
-            >
-              Color
-            </button>
-            <button
-              class="action-btn btn-danger"
-              :disabled="isLocked"
-              @click="$emit('clear')"
-              data-help="Clear: empties the selected rows · Delete"
-            >
-              Clear
-            </button>
-            <button
-              class="action-btn btn-cancel"
-              @click="$emit('cancel')"
-              data-help="Deselect: drops the row selection · Esc"
-            >
-              Deselect
-            </button>
-          </div>
-
-          <!-- Color picker dropdown -->
-          <div v-if="showColorPicker" class="color-picker">
-            <button
-              v-for="color in ROW_COLORS"
-              :key="color.name"
-              class="color-swatch"
-              :style="{ backgroundColor: color.value }"
-              @click="handleColorSelect(color.name)"
-              :data-help="'Color ' + color.name + ': gives the selected rows this colour'"
-              :aria-label="color.name"
-            ></button>
-            <button
-              class="color-swatch color-none"
-              @click="handleColorSelect(null)"
-              data-help="No color: takes the colour off the selected rows"
-              aria-label="No colour"
-            >
-              X
-            </button>
-          </div>
-        </div>
+        <SelectionActions
+          :row-count="rowCount"
+          :has-block="hasBlock"
+          :can-move-up="canMoveUp"
+          :can-move-down="canMoveDown"
+          :is-locked="isLocked"
+          @block="(command) => emit('block', command)"
+          @move-up="emit('moveUp')"
+          @move-down="emit('moveDown')"
+          @set-color="(color) => emit('setColor', color)"
+          @cancel="emit('cancel')"
+        />
       </CollapsibleSection>
 
       <!-- Description subsection -->
@@ -532,124 +417,6 @@ function onExpandedChange(expanded: boolean): void {
 .slot-btn--active.slot-btn--locked {
   box-shadow: 0 0 8px 2px #dc3545, inset 0 0 4px rgba(220, 53, 69, 0.3);
   border-color: #dc3545;
-}
-
-.no-selection {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: center;
-  padding: 4px 0;
-}
-
-.empty-message {
-  color: #34cc99;
-  font-weight: bold;
-  font-size: 11px;
-}
-
-.hint {
-  color: rgba(52, 204, 153, 0.6);
-  font-size: 10px;
-}
-
-.selection-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.button-row {
-  display: flex;
-  gap: 2px;
-}
-
-.action-btn {
-  flex: 1;
-  padding: 4px 6px;
-  border: 1px solid #34cc99;
-  background-color: rgba(52, 204, 153, 0.1);
-  color: #34cc99;
-  cursor: pointer;
-  font-size: 10px;
-  font-weight: bold;
-  transition: background-color 0.15s;
-  text-align: center;
-}
-
-.action-btn:hover:not(:disabled) {
-  background-color: rgba(52, 204, 153, 0.35);
-}
-
-.action-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.action-btn.btn-danger {
-  background-color: rgba(220, 53, 69, 0.15);
-  border-color: #dc3545;
-  color: #dc3545;
-}
-
-.action-btn.btn-danger:hover:not(:disabled) {
-  background-color: rgba(220, 53, 69, 0.35);
-}
-
-.action-btn.btn-cancel {
-  background-color: rgba(52, 204, 153, 0.05);
-  border-color: rgba(52, 204, 153, 0.4);
-  color: rgba(52, 204, 153, 0.6);
-}
-
-.action-btn.btn-cancel:hover:not(:disabled) {
-  background-color: rgba(52, 204, 153, 0.2);
-  color: #34cc99;
-}
-
-.action-btn.paste-available {
-  background-color: rgba(52, 204, 153, 0.2);
-  border-color: #34cc99;
-  color: #34cc99;
-  margin-top: 4px;
-}
-
-.action-btn.paste-available:hover {
-  background-color: rgba(52, 204, 153, 0.4);
-}
-
-.color-picker {
-  margin-top: 4px;
-  padding: 6px;
-  background-color: rgba(52, 204, 153, 0.1);
-  border: 1px solid #34cc99;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
-}
-
-.color-swatch {
-  width: 100%;
-  aspect-ratio: 1;
-  border: 1px solid #34cc99;
-  cursor: pointer;
-  transition: transform 0.1s ease;
-  min-height: 24px;
-}
-
-.color-swatch:hover {
-  transform: scale(1.1);
-  border-color: #F1F700;
-}
-
-.color-none {
-  background-color: #333 !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  font-weight: bold;
-  color: #34cc99;
 }
 
 .filename-row {

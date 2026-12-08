@@ -5,19 +5,19 @@
  * A set value walks on to the next field. Keys arrive from useKeyboardShortcuts through move / open / clear / step.
  * No column headers (Decision 13): the help line names the field.
  */
-import { computed, nextTick, ref, watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import {
   EMPTY_KEY,
-  cellText, type FieldName, type Row, type Version,
+  cellText, type FieldName, type Mark, type Row, type Version,
 } from '@/core';
 import MappingRowLine from './MappingRowLine.vue';
 import FieldEditor from './FieldEditor.vue';
 import { fieldAt, moveCursor, type CursorPos } from '../composables/tableCursor';
-import type { MoveAction, StepAction } from '../composables/keyTable';
-import { stepOf } from '../composables/stepKeys';
-import { switchedCcMode } from '../composables/numberEntry';
+import type { MoveAction } from '../composables/keyTable';
+import { useTableStepping } from '../composables/useTableStepping';
+import { useMarkMouse } from '../composables/useMarkMouse';
 import { extraOptions, extraControlOf, functionOptions } from '../composables/fieldChoices';
-import { clearHelpNotice, showHelpError, showHelpResult } from '../composables/useHelpLine';
+import { showHelpError, showHelpResult } from '../composables/useHelpLine';
 import type { useRowEditing } from '../composables/useRowEditing';
 import { tripletOf } from '../services/rowWords';
 import type { useBlockActions } from '../composables/useBlockActions';
@@ -43,6 +43,7 @@ const emit = defineEmits<{
   rowClick: [index: number, event: MouseEvent | KeyboardEvent];
   clearRow: [index: number];
   markStart: [];
+  markChange: [mark: Mark | null];
 }>();
 
 const root = ref<HTMLElement | null>(null);
@@ -167,14 +168,21 @@ function close(refocus: boolean): void {
   if (refocus) void focusCursor();
 }
 
-// Marking with the mouse comes with plan 0012 step 3: a click ends the mark
-function clickField(row: number, col: number): void {
+// A drag or Shift+click marks (an open editor gives way); a plain click ends a mark
+const mouse = useMarkMouse(
+  (from, to) => { open.value = null; marking.between(from, to); },
+  (to) => { open.value = null; marking.extend(to); },
+);
+
+function clickField(row: number, col: number, event: MouseEvent): void {
+  if (mouse.takes(event, { row, col })) return;
   marking.end();
   cursor.value = { row, col };
   openField(cursor.value);
 }
 
 function clickNumber(row: number, event: MouseEvent): void {
+  if (mouse.takes(event, { row, col: 0 })) return;
   marking.end();
   cursor.value = { row, col: 0 };
   emit('rowClick', row, event);
@@ -186,42 +194,29 @@ function openAtCursor(event: KeyboardEvent): void {
   else openField(cursor.value);
 }
 
-/** Shift+arrows, + and -: turns the value under the cursor; the help line follows it. */
-async function step(action: StepAction): Promise<void> {
-  const pos = cursor.value;
-  const stop = fieldAt(pos.col);
-  await focusCursor();
-  if (!stop) return showHelpResult('The row number has no value to step');
-  if (props.isLocked) return showHelpError(SLOT_LOCKED);
-  const { side, field } = stop;
-  const twoValues = cellText(side, field, tripletOf(props.rows[pos.row][side]), props.version).values.length > 1;
-  const { value, delta } = stepOf(action, twoValues);
-  if (props.editing.stepFieldValue(pos.row, side, field, value, delta)) {
-    // The command's "Done:" notice would hide the new value's help
-    clearHelpNotice();
-    return;
-  }
-  const reason = nothingToEdit(pos);
-  if (reason && reason !== LEARN_HINT) showHelpResult(reason);
-}
+const { step, switchMode } = useTableStepping({
+  props, cursor, focusCursor, write,
+  nothingToStep: (pos) => {
+    const reason = nothingToEdit(pos);
+    return reason === LEARN_HINT ? null : reason;
+  },
+});
 
-/** Ctrl/⌘+Shift+Up/Down: a MIDI CC source under the cursor, level or event (Decision 33). */
-async function switchMode(): Promise<void> {
-  const pos = cursor.value;
-  const stop = fieldAt(pos.col);
-  await focusCursor();
-  const word = stop?.field === 'extra' ? switchedCcMode(stop.side, tripletOf(props.rows[pos.row][stop.side]), props.version) : null;
-  if (word === null) return showHelpResult('Only a MIDI CC source extra has level and event');
-  if (write(pos, word)) clearHelpNotice();
-}
+// The Selection panel works on the mark; a mark that ends ends its run of steps
+watch(mark, (now) => {
+  emit('markChange', now);
+  if (!now) props.editing.endStepRun();
+});
 
-const multi = computed(() => props.selected.size > 1);
-
-defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, switchMode, markKey: marking.key, close, isEditing: () => open.value !== null });
+defineExpose({
+  move, open: openAtCursor, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
+  isEditing: () => open.value !== null,
+  runBlock: marking.run, shiftMark: marking.shift, endMark: marking.end,
+});
 </script>
 
 <template>
-  <div ref="root" class="mt-table" :class="{ 'mt-marking': mark }">
+  <div ref="root" class="mt-table" :class="{ 'mt-marking': mark }" @mousedown="mouse.down" @mouseover="mouse.over">
     <div v-for="row in rows" :key="row.index" class="mt-row" :data-row-index="row.index" :class="rowClass(row.index)">
       <MappingRowLine
         :row="row"
@@ -230,7 +225,6 @@ defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, switchMode,
         :cursor-col="cursor.row === row.index ? cursor.col : null"
         :open-col="open?.row === row.index ? open.col : null"
         :selected="selected.has(row.index)"
-        :multi-selected="multi && selected.has(row.index)"
         :warning="hasWarning(row.index)"
         :skipped-by="skippedBy(row)"
         :document="editing.currentDocument()"
@@ -238,7 +232,7 @@ defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, switchMode,
         :color="colors.get(row.index)"
         :marked="markedStops(row.index)"
         @number="(event) => clickNumber(row.index, event)"
-        @field="(col) => clickField(row.index, col)"
+        @field="(col, event) => clickField(row.index, col, event)"
       >
         <template #popup="{ col }">
           <FieldEditor

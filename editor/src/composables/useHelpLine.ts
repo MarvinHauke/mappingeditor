@@ -14,7 +14,7 @@ export function showHelpError(message: string): void {
   noticeState.value = { message, anchor: currentElement(), kind: 'error' };
 }
 
-/** Puts an action's result on the line: "Done: Clear row 0C · Ctrl+Z undoes". */
+/** Puts an action's result on the line: "Done: Clear row 0C · Ctrl/⌘+Z undoes". */
 export function showHelpResult(message: string): void {
   noticeState.value = { message, anchor: currentElement(), kind: 'result' };
 }

@@ -15,12 +15,13 @@ import {
 } from '@/core';
 import { writeMap, writeJson, toHtml, toMarkdown } from '@/core';
 import {
-  SetSourceCommand, SetDestinationCommand,
+  BatchCommand, SetSourceCommand, SetDestinationCommand,
   type SourceSnapshot, type DestinationSnapshot,
   type Command,
 } from '../commands';
 import { tripletLabels, editorOnlyFields } from './fieldChoices';
 import { tripletOf, rowTriplets, rowNumber } from '../services/rowWords';
+import type { HalfStep } from './blockStep';
 import { showHelpError } from './useHelpLine';
 
 // ---------------------------------------------------------------------------
@@ -106,9 +107,20 @@ export function useRowEditing(options: UseRowEditingOptions) {
     if (next === triplet) return false;
     stepCommand([rowIndex, side, field, value].join(':'), () => {
       // Built after the run's earlier steps are undone: stepped back to the start, there is nothing to keep
-      const start = halfOf(rowIndex, side);
-      const same = start.base === next.base && start.function === next.function && start.extra === next.extra;
-      return same ? null : halfCommand(rowIndex, side, next, `Step ${side} ${field} for row ${rowNumber(rowIndex)}`);
+      return sameTriplet(halfOf(rowIndex, side), next) ? null : halfCommand(rowIndex, side, next, `Step ${side} ${field} for row ${rowNumber(rowIndex)}`);
+    });
+    return true;
+  }
+
+  const sameTriplet = (a: Triplet, b: Triplet): boolean => a.base === b.base && a.function === b.function && a.extra === b.extra;
+
+  /** A step on many halves at once (a mark): one undo entry per run; false when none of them changes. */
+  function stepHalves(runKey: string, halves: HalfStep[], description: string): boolean {
+    if (halves.every((h) => sameTriplet(halfOf(h.row, h.side), h.next))) return false;
+    stepCommand(runKey, () => {
+      const commands = halves.filter((h) => !sameTriplet(halfOf(h.row, h.side), h.next))
+        .map((h) => halfCommand(h.row, h.side, h.next, description));
+      return commands.length ? new BatchCommand(commands, description) : null;
     });
     return true;
   }
@@ -235,6 +247,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   return {
     setFieldValue,
     stepFieldValue,
+    stepHalves,
     endStepRun,
 
     // The live, reactive mapping, never a copy: the operand editor's "read by" follows edits

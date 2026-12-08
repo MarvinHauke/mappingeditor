@@ -1,5 +1,4 @@
-import { onMounted, onUnmounted, type Ref, type ComputedRef } from 'vue';
-import type { PasteAutoAdvanceMode } from './usePanelState';
+import { onMounted, onUnmounted, type Ref } from 'vue';
 import { keyHelpOpen } from './keyHelp';
 import { createKeyMatcher, isMarkAction, isPickAction, isStepAction, type KeyAction, type MoveAction, type StepAction } from './keyTable';
 
@@ -26,11 +25,6 @@ export interface TableKeys {
 export interface UseKeyboardShortcutsOptions {
   // State refs
   selectedRowIndices: Ref<Set<number>>;
-  sortedSelectedIndices: ComputedRef<number[]>;
-  isCurrentLocked: ComputedRef<boolean>;
-  pasteAutoAdvance: Ref<PasteAutoAdvanceMode>;
-  hasCopiedRow: Ref<boolean>;
-  hasCopiedRows: Ref<boolean>;
   vimKeys: Ref<boolean>;
   table: () => TableKeys | null;
   /** A dialog is open over the table. */
@@ -40,15 +34,7 @@ export interface UseKeyboardShortcutsOptions {
   handleSlotSwitch: (slot: 'A' | 'B') => void;
   undo: () => void;
   redo: () => void;
-  copyRow: (index: number) => void;
-  copyRows: (indices: number[]) => void;
-  cutRows: (indices: number[]) => void;
-  pasteRow: (index: number) => void;
-  pasteRows: (startIndex: number) => void;
-  clearRow: (index: number) => void;
-  clearRows: (indices: number[]) => void;
   clearRowSelection: () => void;
-  advanceToNextRow: (currentRowIndex: number, keepCommentOpen?: boolean) => void;
 }
 
 /** The one keydown listener: keys are looked up in the key table and dispatched here. */
@@ -62,46 +48,6 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
   /** Enter and Tab belong to the focused control, unless the focus is on the table or nowhere. */
   const onTableOrPage = (target: HTMLElement): boolean =>
     target === document.body || target === document.documentElement || target.hasAttribute('data-stop');
-
-  function pasteSelected(indices: number[]): void {
-    if (options.hasCopiedRows.value && indices.length > 0) {
-      options.pasteRows(indices[0]);
-    } else if (options.hasCopiedRow.value && indices.length === 1) {
-      options.pasteRow(indices[0]);
-      // Auto-advance to next row after full row paste (if enabled)
-      const mode = options.pasteAutoAdvance.value;
-      if (mode === 'rows-only' || mode === 'all') options.advanceToNextRow(indices[0]);
-    }
-  }
-
-  /** The actions on the selected rows; false without a selection, so the browser keeps the key. */
-  function rowAction(action: KeyAction): boolean {
-    if (options.selectedRowIndices.value.size === 0) return false;
-    const indices = options.sortedSelectedIndices.value;
-    switch (action) {
-      case 'copyRows':
-        if (indices.length > 1) options.copyRows(indices);
-        else options.copyRow(indices[0]);
-        break;
-      case 'cutRows':
-        if (indices.length > 1) options.cutRows(indices);
-        break;
-      case 'pasteRows':
-        pasteSelected(indices);
-        break;
-      case 'clearRows':
-        if (options.isCurrentLocked.value) break;
-        if (indices.length > 1) options.clearRows(indices);
-        else options.clearRow(indices[0]);
-        break;
-      case 'clearSelection':
-        options.clearRowSelection();
-        break;
-      default:
-        return false;
-    }
-    return true;
-  }
 
   /** Runs an action; true when it took the key. */
   function dispatch(action: KeyAction, event: KeyboardEvent): boolean {
@@ -124,8 +70,12 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
     // Mark mode first: it takes keys that otherwise edit, step or act on the row selection.
     // A held mark key does its work once
     if (event.repeat && isMarkAction(action)) return true;
-    // A focused control keeps its Enter
-    if (table && movesFrom(target) && (action !== 'open' || onTableOrPage(target)) && table.markKey(action)) return true;
+    // A focused control keeps its Enter. The keys on a mark or the selected row also work after a
+    // click in a panel
+    const reaches = movesFrom(target) || ['copyRows', 'cutRows', 'pasteRows', 'clearRows', 'clearSelection'].includes(action);
+    // Text selected in a panel keeps its Ctrl/⌘+C
+    if (action === 'copyRows' && !movesFrom(target) && window.getSelection()?.toString()) return false;
+    if (table && reaches && (action !== 'open' || onTableOrPage(target)) && table.markKey(action)) return true;
 
     switch (action) {
       case 'keyHelp': keyHelpOpen.value = true; return true;
@@ -133,8 +83,14 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
       case 'slotB': options.handleSlotSwitch('B'); return true;
       case 'undo': options.undo(); return true;
       case 'redo': options.redo(); return true;
-      case 'copyRows': case 'cutRows': case 'pasteRows': case 'clearRows': case 'clearSelection':
-        return rowAction(action);
+      // Without a mark or a selected row, the browser keeps these
+      case 'copyRows': case 'cutRows': case 'pasteRows': case 'clearRows': return false;
+      // Esc without a mark: the selected row is let go
+      case 'clearSelection': {
+        const selected = options.selectedRowIndices.value.size > 0;
+        if (selected) options.clearRowSelection();
+        return selected;
+      }
       default: break;
     }
 

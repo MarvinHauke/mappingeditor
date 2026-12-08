@@ -20,7 +20,6 @@ const props = defineProps<{
   /** The column whose popup is open. */
   openCol: number | null;
   selected: boolean;
-  multiSelected: boolean;
   warning: boolean;
   /** The row whose SKIP jumps over this one (the run mark X). */
   skippedBy: number | null;
@@ -37,7 +36,7 @@ const isMarked = (col: number): boolean => !!props.marked && col >= props.marked
 
 const emit = defineEmits<{
   number: [event: MouseEvent];
-  field: [col: number];
+  field: [col: number, event: MouseEvent];
 }>();
 
 const cells = computed(() => Array.from({ length: STOPS - 1 }, (_, i) => {
@@ -64,7 +63,7 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
   <div class="mrl-line" :style="{ backgroundColor: rowColorName(color) }">
     <span
       class="mrl-stop mrl-num"
-      :class="{ 'mrl-cursor': cursorCol === 0, 'mrl-selected': selected, 'mrl-multi': multiSelected, 'mrl-warning': warning, 'mrl-marked': isMarked(0) }"
+      :class="{ 'mrl-cursor': cursorCol === 0, 'mrl-selected': selected, 'mrl-warning': warning, 'mrl-marked': isMarked(0) }"
       :data-stop="row.index + ':0'"
       :data-help="numberHelp"
       :tabindex="cursorCol === 0 ? 0 : -1"
@@ -85,7 +84,7 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
           :data-stop="row.index + ':' + c.col"
           :data-help="c.help"
           :tabindex="cursorCol === c.col ? 0 : -1"
-          @click="emit('field', c.col)"
+          @click="emit('field', c.col, $event)"
         ><template v-for="(v, i) in c.cell.values" :key="i"><span v-if="i > 0 && c.cell.divider" class="mrl-divider">|</span><span :class="{ 'mrl-inverted': v.inverted }">{{ v.text }}</span></template></span>
         <slot v-if="openCol === c.col" name="popup" :col="c.col" />
       </span>
@@ -135,14 +134,12 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
 .mrl-warning { color: var(--warn); }
 .mrl-mark { font-weight: bold; }
 .mrl-selected { background: var(--accent); color: var(--bg); }
-.mrl-multi { background: color-mix(in srgb, var(--accent) 70%, transparent); color: var(--bg); }
 
 .mrl-marked { background: var(--selection); }
 
 /* The cursor block, as on the device: inverted */
 .mrl-stop.mrl-cursor { background: var(--fg); color: var(--bg); }
-.mrl-num.mrl-cursor.mrl-selected,
-.mrl-num.mrl-cursor.mrl-multi { background: var(--fg); color: var(--bg); box-shadow: 0 0 0 2px var(--accent); }
+.mrl-num.mrl-cursor.mrl-selected { background: var(--fg); color: var(--bg); box-shadow: 0 0 0 2px var(--accent); }
 .mrl-cursor .mrl-inverted { background: var(--bg); color: var(--fg); }
 .mrl-cursor .mrl-divider { color: var(--bg); }
 </style>

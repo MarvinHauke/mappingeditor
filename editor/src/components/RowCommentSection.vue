@@ -6,8 +6,6 @@ defineProps<{
   rowIndex: number;
   sourceEmpty: boolean;
   destinationEmpty: boolean;
-  hasCopiedSource: boolean;
-  hasCopiedDestination: boolean;
   modelValue: string;
   warnings: AnalyzerWarning[];
   /** A number, or unknown (a row's value, a SETV mode) with its label and tooltip. */
@@ -22,11 +20,7 @@ defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: string];
-  'copySource': [rowIndex: number];
-  'pasteSource': [rowIndex: number];
   'clearSource': [rowIndex: number];
-  'copyDestination': [rowIndex: number];
-  'pasteDestination': [rowIndex: number];
   'clearDestination': [rowIndex: number];
   'noticeWarning': [warningId: string, warning: AnalyzerWarning];
 }>();
@@ -72,20 +66,6 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
           <span class="section-label">Source:</span>
           <button
             class="action-btn"
-            @click="emit('copySource', rowIndex)"
-            data-help="Copy source: copies this row's source"
-            aria-label="Copy source"
-            :disabled="sourceEmpty"
-          >C</button>
-          <button
-            class="action-btn"
-            @click="emit('pasteSource', rowIndex)"
-            data-help="Paste source: puts the copied source in here"
-            aria-label="Paste source"
-            :disabled="!hasCopiedSource"
-          >P</button>
-          <button
-            class="action-btn"
             @click="emit('clearSource', rowIndex)"
             data-help="Clear source: empties this row's source"
             aria-label="Clear source"
@@ -113,20 +93,6 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
       <div class="destination-section">
         <div class="section-header">
           <span class="section-label">Dest:</span>
-          <button
-            class="action-btn"
-            @click="emit('copyDestination', rowIndex)"
-            data-help="Copy destination: copies this row's destination"
-            aria-label="Copy destination"
-            :disabled="destinationEmpty"
-          >C</button>
-          <button
-            class="action-btn"
-            @click="emit('pasteDestination', rowIndex)"
-            data-help="Paste destination: puts the copied destination in here"
-            aria-label="Paste destination"
-            :disabled="!hasCopiedDestination"
-          >P</button>
           <button
             class="action-btn"
             @click="emit('clearDestination', rowIndex)"
