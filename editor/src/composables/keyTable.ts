@@ -24,7 +24,7 @@ export type StepAction =
 export const isStepAction = (action: KeyAction): action is StepAction => action.startsWith('step');
 
 /** The keys that only mark mode has (plan 0012). */
-const MARK_ACTIONS = ['mark', 'markCells', 'markRows', 'markCopy', 'markEmpty', 'blockPaste'] as const;
+const MARK_ACTIONS = ['mark', 'markCells', 'markRows', 'markCopy', 'markEmpty', 'blockPaste', 'blockInsert', 'blockDelete'] as const;
 export type MarkAction = (typeof MARK_ACTIONS)[number];
 export const isMarkAction = (action: KeyAction): action is MarkAction => (MARK_ACTIONS as readonly string[]).includes(action);
 
@@ -119,6 +119,10 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'markCopy', area: 'mark', chips: ['y'], what: 'Copy the mark and end', chords: [{ key: 'y' }], vim: true },
   { action: 'blockPaste', area: 'mark', chips: ['p'], what: 'Paste over from the cursor\'s row', chords: [{ key: 'p' }], vim: true },
   { action: 'markEmpty', area: 'mark', chips: ['x'], what: 'Empty the mark (also copies it)', chords: [{ key: 'x' }], vim: true },
+  { action: 'blockInsert', area: 'mark', chips: ['Ctrl/⌘+Shift+V'], what: 'Insert the copied rows at the cursor\'s row; rows below move down', chords: [{ key: 'v', mod: true, shift: true }] },
+  { action: 'blockInsert', area: 'mark', chips: ['P'], what: 'As Ctrl/⌘+Shift+V', chords: [{ key: 'p', shift: true }], vim: true },
+  { action: 'blockDelete', area: 'mark', chips: ['Ctrl/⌘+Shift+Backspace'], what: 'Delete the marked rows (also copies them); rows below move up', chords: [{ key: 'Backspace', mod: true, shift: true }, { key: 'Delete', mod: true, shift: true }] },
+  { action: 'blockDelete', area: 'mark', chips: ['d'], what: 'As Ctrl/⌘+Shift+Backspace', chords: [{ key: 'd' }], vim: true },
 
   { action: 'clearSelection', area: 'rows', chips: ['Esc'], what: 'End the mark, or drop the row selection', chords: [{ key: 'Escape' }] },
   { action: 'copyRows', area: 'rows', chips: ['Ctrl/⌘+C'], what: 'Copy the mark or the selected rows', chords: [{ key: 'c', mod: true }] },

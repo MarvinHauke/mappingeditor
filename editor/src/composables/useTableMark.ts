@@ -1,5 +1,5 @@
 /**
- * Mark mode of the mapping table (plan 0012 step 1): the mark's state, what the keys do with it and
+ * Mark mode of the mapping table (plan 0012 steps 1 and 2): the mark's state, what the keys do with it and
  * what the help line says. The cursor is the table's; it is the mark's moving end.
  */
 import { computed, ref, watch, type Ref } from 'vue';
@@ -63,18 +63,16 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
     void report(outcome);
   }
 
-  function paste(): void {
+  /** A change ends the mark; a locked slot refuses it and the mark stays. */
+  function change(run: () => BlockOutcome): void {
     if (props.isLocked) return void say('Slot is locked', false);
+    const outcome = run();
     end();
-    void report(props.blocks.paste(cursor.value.row));
+    void report(outcome);
   }
 
-  function empty(): void {
-    if (props.isLocked) return void say('Slot is locked', false);
-    const marked = mark.value!;
-    end();
-    void report(props.blocks.empty(marked));
-  }
+  const paste = (): void => change(() => props.blocks.paste(cursor.value.row));
+  const empty = (): void => change(() => props.blocks.empty(mark.value!));
 
   /** The keys that concern a mark; false leaves the key to the table's usual handling. */
   function key(action: KeyAction): boolean {
@@ -86,6 +84,12 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
       case 'markCells': start(false); return true;
       case 'markRows': start(true); return true;
       case 'blockPaste': paste(); return true;
+      case 'blockInsert': change(() => props.blocks.insert(cursor.value.row)); return true;
+      case 'blockDelete':
+        // Only a mark is deleted; the key is taken either way
+        if (state.value) change(() => props.blocks.remove(mark.value!));
+        else void say('Mark the rows to delete first (Shift+M)', false);
+        return true;
     }
     if (!state.value) {
       // Ctrl/⌘+V pastes the block, unless the row selection has something of its own to paste

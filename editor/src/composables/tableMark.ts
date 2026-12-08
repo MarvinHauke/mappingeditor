@@ -13,7 +13,7 @@ export interface MarkState {
 }
 
 /** The core's columns 0-5 are the cursor's stops 1-6. */
-const LAST_COLUMN = STOPS - 2;
+export const LAST_COLUMN = STOPS - 2;
 const FIELD_NAMES = ['source base', 'source function', 'source extra', 'destination base', 'destination function', 'destination extra'];
 
 export function markOf({ anchor, rows }: MarkState, cursor: CursorPos): Mark {
@@ -51,9 +51,16 @@ export function markText(m: Mark): string {
   return isWholeRows(m) ? `${count} whole ${rows}` : `${count} ${rows}, ${columnsText(m)}`;
 }
 
+/**
+ * Short, to fit a 1000px window (the `?` key help has the full list). The marked columns come last: a
+ * narrower window cuts them first, and the tint shows them anyway.
+ */
 export function markHelp(mark: Mark, vim: boolean): string {
   const keys = vim
-    ? 'y or Shift+M copies · p pastes · x or Ctrl/⌘+X empties · Esc ends'
-    : 'Shift+M copies · Ctrl/⌘+V pastes · Ctrl/⌘+X or Shift+Backspace empties · Esc ends';
-  return `Mark: ${markText(mark)} · ${keys}`;
+    ? 'y copy · p paste · P insert rows · x empty · d delete rows'
+    : 'Shift+M copy · Ctrl/⌘ with: V paste, ⇧V insert rows, X empty, ⇧⌫ delete rows';
+  const whole = isWholeRows(mark);
+  const count = mark.lastRow - mark.firstRow + 1;
+  const size = whole ? markText(mark) : `${count} row${count === 1 ? '' : 's'}`;
+  return [`Mark: ${size}`, 'Esc ends', keys, whole ? '' : columnsText(mark)].filter(Boolean).join(' · ');
 }
