@@ -198,9 +198,17 @@ first/last row or field.
     row. Stepping a mark loops the core's `stepField` over the marked fields as one undo step; no new
     core function unless a field needs one.
 
+17. **A partial mark inserts and deletes whole rows** (user, 2026-12-09): Decision 10 stays.
+
 ## Open questions
 
-None; the device checks above may change Decisions 9 and 10.
+- **Delete** (user, 2026-12-09): the user would rather Delete never moved rows up, but empty them and
+  warn, because moving destroys row references, and expects the device to behave so. The manual says
+  `SHIFT+UP+DELETE` moves the rows below up and corrects references, and the editor renumbers every
+  reference to a moved row (only one to the deleted row is left and warned, Decision 9). Options put
+  to the user: rows move up (today), never move rows (Delete = Empty + warning), move only if no row
+  reads a deleted row. Unanswered; the EDTEST check (delete row 00, look at rows 01 and 03) settles
+  what the device does.
 
 ## Steps
 
