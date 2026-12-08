@@ -16,6 +16,8 @@ import {
   choicesFor, defaultI2cAddress, packExtra, unpackExtra, convertOldI2cExtra,
   type Side, type Triplet, type Version,
 } from './lookup';
+import { fitExtra } from './fieldRules';
+import { cellText } from './cellText';
 import { EMPTY_KEY, isV303OrLater } from './mapLayout';
 
 const clamp127 = (n: number) => Math.min(127, n);
@@ -66,4 +68,75 @@ export function editPackedExtra(side: Side, triplet: Triplet, version: Version, 
       return packExtra('mccEvent', parts);
     }
   }
+}
+
+// ---------------------------------------------------------------- the boxes of a two-value editor
+
+/** One number box of the I2C or MIDI CC editor (plan 0004 step 4). */
+export interface PartBox {
+  /** The part, as editPackedExtra numbers it. */
+  part: number;
+  name: 'address' | 'port' | 'controller' | 'value';
+  /** The decimals that can be typed. */
+  min: number;
+  max: number;
+  /** The cell draws this value in hex; false for a MIDI CC level, drawn '# 21'. */
+  hex: boolean;
+  /** The current value as it would be typed; '' for an empty extra or a part out of range. */
+  text: string;
+}
+
+/** The part's current value as the device reads it, or null for an empty extra. */
+function partValue(packing: 'i2c' | 'mccEvent', extra: number, version: Version, part: number): number | null {
+  if (extra === EMPTY_KEY) return null;
+  return unpackExtra(packing, packing === 'i2c' ? convertOldI2cExtra(extra, version) ?? extra : extra)[part];
+}
+
+/**
+ * The boxes of the triplet's extra, in the order the cell draws them: I2C address and port, a MIDI
+ * CC level's controller, a MIDI CC event's controller and value. Null for any other extra
+ * (CALC/SKIP operands are picked from lists).
+ */
+export function partBoxes(side: Side, triplet: Triplet, version: Version): PartBox[] | null {
+  const c = choicesFor(side, 'extra', { base: triplet.base, function: triplet.function, version });
+  if (c.kind !== 'packed' || c.packing === 'operands') return null;
+  const packing = c.packing;
+  const event = packing === 'mccEvent' && partValue(packing, triplet.extra, version, 0) === 1;
+  const shown: [number, PartBox['name']][] = packing === 'i2c' ? [[0, 'address'], [1, 'port']]
+    : event ? [[1, 'controller'], [2, 'value']] : [[1, 'controller']];
+  return shown.map(([part, name]) => {
+    const range = c.parts[part];
+    const { min, max } = range.kind === 'range' ? range : { min: 0, max: 127 };
+    const n = partValue(packing, triplet.extra, version, part);
+    return { part, name, min, max, hex: packing === 'i2c' || event, text: n === null || n > max ? '' : String(n) };
+  });
+}
+
+/**
+ * What typing `text` (decimal) into the box of `part` stores: the extra word, and that value as the
+ * cell will draw it (the whole cell when the kept word is unknown). The value already there keeps
+ * the word as stored; any other is a real edit, so the other part gets the device's clamp
+ * (fitExtra). Throws naming the field and its range for anything else; an empty box is refused too:
+ * the app should read it as no change.
+ */
+export function typedPart(side: Side, triplet: Triplet, version: Version, part: number, text: string): { word: number; cell: string } {
+  const box = partBoxes(side, triplet, version)?.find((b) => b.part === part);
+  if (!box) throw new Error(side + ' extra of base ' + triplet.base + ' function ' + triplet.function + ': no box for part ' + part);
+  const packing = box.name === 'address' || box.name === 'port' ? 'i2c' : 'mccEvent';
+  const name = (packing === 'i2c' ? 'I2C ' : 'MIDI CC ') + box.name;
+  const typed = text.trim();
+  const range = ' (' + box.min + '-' + box.max + ')';
+  if (!/^\d+$/.test(typed)) throw new Error(name + ': "' + text + '" is not a number' + range);
+  const value = Number(typed);
+  if (value < box.min || value > box.max) {
+    // the only minimum above 0: Decision 30 of plan 0002
+    const why = value < box.min ? ': the NerdSEQ reads 00 as 31 in a mapping below 3.03' : '';
+    throw new Error(name + ': ' + typed + ' is out of range' + range + why);
+  }
+  const fitted = { ...triplet, extra: fitExtra(side, triplet, version) };
+  const written = editPackedExtra(side, fitted, version, part, value);
+  const word = partValue(packing, triplet.extra, version, part) === value ? triplet.extra : written;
+  // a kept word can be unknown as a whole: then the table draws it as one value
+  const drawn = cellText(side, 'extra', { ...triplet, extra: word }, version);
+  return { word, cell: drawn.values.find((v) => v.part === part)?.text ?? drawn.text };
 }

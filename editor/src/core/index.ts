@@ -21,7 +21,7 @@ export { halfSentence } from './sentence';
 export { copyBlock, pasteBlock, emptyBlock, PasteFitError, type Mark, type Block, type BlockResult } from './blocks';
 export { cellText, type CellText, type CellValue } from './cellText';
 export { usesOf, type Uses, type DocumentUses } from './uses';
-export { editPackedExtra } from './packedEdit';
+export { editPackedExtra, partBoxes, typedPart, type PartBox } from './packedEdit';
 export { referencesOf, moveRowReferences, type RowReferences } from './references';
 export {
   learnedExtra, rangeWord, rangeNumber, rangeLimits, fitExtra, numberBox, typedExtra,
