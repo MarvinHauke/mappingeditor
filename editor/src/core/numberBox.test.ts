@@ -51,13 +51,13 @@ describe('typedExtra', () => {
     }
   });
   it.each([
-    ['source', vari, '4096', /VAR source value: 4096 is out of range \(0-4095\)/],
-    ['source', nrpn, '10000', /NRPN source number: 10000 is out of range \(0-9999\)/],
-    ['destination', mcon, '10000', /MIDI CC NRPN: 10000 is out of range \(0-9999\)/],
-    ['source', nrpn, 'SRC', /NRPN source number: "SRC" is not a number \(0-9999\)/],
+    ['source', vari, '4096', /VAR source value: 4096 is out of range \(0–4095\)/],
+    ['source', nrpn, '10000', /NRPN source number: 10000 is out of range \(0–9999\)/],
+    ['destination', mcon, '10000', /MIDI CC NRPN: 10000 is out of range \(0–9999\)/],
+    ['source', nrpn, 'SRC', /NRPN source number: "SRC" is not a number \(0–9999\)/],
     ['source', nrpn, 'N5', /NRPN source number: "N5" is not a number/],
-    ['source', vari, '-1', /VAR source value: "-1" is not a number \(0-4095, or SRC\)/],
-    ['destination', mcon, '1.5', /MIDI CC controller or NRPN: "1.5" is not a number \(0-9999\)/],
+    ['source', vari, '-1', /VAR source value: "-1" is not a number \(0–4095, or SRC\)/],
+    ['destination', mcon, '1.5', /MIDI CC controller or NRPN: "1.5" is not a number \(0–9999\)/],
     ['source', vari, '', /not a number/],
   ] as const)('refuses %s %o "%s"', (side, t, text, message) => {
     expect(() => typed(side, t, text)).toThrow(message);

@@ -1,7 +1,7 @@
 // Builds the lookup tables from Appendix A (plan 0002, 0001 Decision 7).
 // Run from editor/: npm run gen:tables  (Node 24 runs this TypeScript file directly).
 // Reads docs/references/nerdseq_mapping_coding.md (gitignored, never commit),
-// tools/gen-tables/corrections.json and sentences.json (the editor's own wording); checks against VALUE_REFERENCE.md §10; writes
+// tools/gen-tables/corrections.json, sentences.json and scaling.json (the editor's own wording); checks against VALUE_REFERENCE.md §10; writes
 // editor/src/core/tables/generated/tables.ts and prints every disagreement.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -25,6 +25,7 @@ const VALUE_REF = join(ROOT, 'docs/references/nerdseq-json-reference-revC/VALUE_
 const OUT = join(ROOT, 'editor/src/core/tables/generated/tables.ts');
 const corrections = JSON.parse(readFileSync(join(HERE, 'corrections.json'), 'utf8'));
 const wording = JSON.parse(readFileSync(join(HERE, 'sentences.json'), 'utf8'));
+const scaling: { base: string; fn?: string; x?: string; text: string }[] = JSON.parse(readFileSync(join(HERE, 'scaling.json'), 'utf8')).rules;
 
 const problems: string[] = [];
 const key = (side: Side, base: number) => side + ':' + base;
@@ -452,6 +453,16 @@ for (const b of [...sources, ...destinations]) {
   }
 }
 
+// ---- destination scaling: a rule that names no value of its base is a typing error
+for (const rule of scaling) {
+  const b: any = destinations.find((d: any) => d.label === rule.base);
+  const lists = !b ? [] : b.extras.kind === 'perFunction' ? b.extras.groups.map((g: any) => g.extras) : [b.extras];
+  const fits = (pattern: string | undefined, entries: Entry[]) => !pattern || entries.some((e) => new RegExp(pattern).test(e.label));
+  // a range or packed extra has no listed labels to check against
+  const xFits = lists.some((l: any) => l.kind === 'range' || (l.kind === 'list' && fits(rule.x, l.entries)));
+  if (!b || !fits(rule.fn, b.functions) || (rule.x && !xFits)) problems.push('scaling.json: ' + JSON.stringify(rule) + ' matches nothing');
+}
+
 const body = (name: string, bases: unknown[]) =>
   'export const ' + name + ': TableBase[] = [\n' + bases.map((b: any) => {
     const { functions, extras, ...head } = b;
@@ -467,13 +478,19 @@ const body = (name: string, bases: unknown[]) =>
   }).join('\n') + '\n];\n';
 
 const out = '// generated, do not edit: built by tools/gen-tables (npm run gen:tables) from Appendix A of\n' +
-  '// nerdseq_mapping_coding.md (firmware v3.03), tools/gen-tables/corrections.json and sentences.json.\n' +
+  '// nerdseq_mapping_coding.md (firmware v3.03), tools/gen-tables/corrections.json, sentences.json and scaling.json.\n' +
   '/* eslint-disable */\n' +
   "import type { TableBase } from '../types.js';\n\n" +
   body('SOURCE_BASES', sources) + '\n' + body('DESTINATION_BASES', destinations) +
   "\n// The editor's own sentences (tools/gen-tables/sentences.json), by function value\n" +
   [['CALC_SENTENCES', wording.calc], ['SKIP_SENTENCES', skipSentences]].map(([name, list]) =>
-    'export const ' + name + ': string[] = [\n' + (list as string[]).map((s) => '  ' + JSON.stringify(s) + ',').join('\n') + '\n];\n').join('');
+    'export const ' + name + ': string[] = [\n' + (list as string[]).map((s) => '  ' + JSON.stringify(s) + ',').join('\n') + '\n];\n').join('') +
+  'export const HALF_SENTENCES: Record<string, string> = {\n' + Object.entries(wording.halves).filter(([k]) => k !== '_about')
+    .map(([k, s]) => '  ' + JSON.stringify(k) + ': ' + JSON.stringify(s) + ',').join('\n') + '\n};\n' +
+  'export const PORT_NAMES: string[] = ' + JSON.stringify(wording.ports) + ';\n' +
+  "// How a destination scales the row result (tools/gen-tables/scaling.json), first match wins\n" +
+  'export const SCALING_RULES: { base: string; fn?: string; x?: string; text: string }[] = [\n' +
+  scaling.map((r) => '  ' + JSON.stringify(r) + ',').join('\n') + '\n];\n';
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, out);
 

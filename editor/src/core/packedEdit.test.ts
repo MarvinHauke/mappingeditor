@@ -165,10 +165,10 @@ describe('the boxes of a two-value editor', () => {
     expect(typedPart('destination', i2c(0x31c8), V303, 0, '64').word).toBe(0x407f);
   });
   it('text that is no number in range is refused, naming the field and range', () => {
-    expect(() => typedPart('destination', i2c(0x3105), V303, 1, '128')).toThrow('I2C port: 128 is out of range (0-127)');
-    expect(() => typedPart('destination', i2c(0x3105), V303, 1, '0x10')).toThrow('I2C port: "0x10" is not a number (0-127)');
+    expect(() => typedPart('destination', i2c(0x3105), V303, 1, '128')).toThrow('I2C port: 128 is out of range (0–127)');
+    expect(() => typedPart('destination', i2c(0x3105), V303, 1, '0x10')).toThrow('I2C port: "0x10" is not a number (0–127)');
     expect(() => typedPart('source', mcc(21), V303, 1, '')).toThrow(/MIDI CC controller: "" is not a number/);
-    expect(() => typedPart('destination', i2c(0x3105), V202, 0, '0')).toThrow(/I2C address: 0 is out of range \(1-127\).*3\.03/);
+    expect(() => typedPart('destination', i2c(0x3105), V202, 0, '0')).toThrow(/I2C address: 0 is out of range \(1–127\).*3\.03/);
   });
   it('a box the extra does not have is refused', () => {
     expect(() => typedPart('source', mcc(21), V303, 2, '5')).toThrow(/no box for part 2/);

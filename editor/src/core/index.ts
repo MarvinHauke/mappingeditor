@@ -14,7 +14,7 @@ export {
   type Side, type FieldName, type Version, type Triplet, type Reference, type Entry, type PartMeaning,
   type FieldMeaning, type TripletMeaning, type RowMeaning, type Choices, type Packing,
 } from './lookup';
-export { fieldHelp } from './fieldHelp';
+export { fieldHelp, pickHelp, operandHelp, scalingOf } from './fieldHelp';
 export { setField } from './setField';
 export { stepField } from './stepField';
 export { halfSentence } from './sentence';

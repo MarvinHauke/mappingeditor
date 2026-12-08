@@ -75,6 +75,20 @@
     "Pass {B} by chance {A} of 4095"
   ],
   "skip": "Skip {N} if {A}{op}{B}",
+  "halves": {
+    "_about": "The other bases, by side:BASE (plan 0004 step 8). A [part] is left out when its value is not set; 'default' joins the long names. Checked against the photo 'Midi NRPN #1235 TRS Channel 16'.",
+    "default": "{fn}[, {x}]",
+    "source:MIDI": "Midi[ {x}] {port}",
+    "source:MCC": "Midi CC[ #{n}][ = {v}] {port}",
+    "source:NRPN": "Midi NRPN[ #{n}] {port}",
+    "source:VAR": "Pass {ref}",
+    "source:VAR:set": "Set {ref} to {n}",
+    "destination:MIDI": "Midi[ {x}] {port}",
+    "destination:MCON": "Midi {kind}[ #{n}] {port}",
+    "destination:SETV": "Set {ref}[: {x}]",
+    "destination:I2C": "{fn}[, address {a}, port {p}]"
+  },
+  "ports": ["TRS Channel", "USB Host Channel", "USB Device Channel", "Learn"],
   "calcLongNames": {
     "20": "If A < B",
     "21": "If A <= B",

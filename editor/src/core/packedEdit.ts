@@ -125,7 +125,7 @@ export function typedPart(side: Side, triplet: Triplet, version: Version, part: 
   const packing = box.name === 'address' || box.name === 'port' ? 'i2c' : 'mccEvent';
   const name = (packing === 'i2c' ? 'I2C ' : 'MIDI CC ') + box.name;
   const typed = text.trim();
-  const range = ' (' + box.min + '-' + box.max + ')';
+  const range = ' (' + box.min + '–' + box.max + ')';
   if (!/^\d+$/.test(typed)) throw new Error(name + ': "' + text + '" is not a number' + range);
   const value = Number(typed);
   if (value < box.min || value > box.max) {

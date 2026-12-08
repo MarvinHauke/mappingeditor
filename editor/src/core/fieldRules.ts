@@ -56,7 +56,7 @@ export function rangeWord(rule: RangeRule, n: RangeNumber, opts: { clamp?: boole
   let v = Math.round(n.number);
   if (!Number.isFinite(v)) throw new Error(k.name + ': ' + n.number + ' is not a number');
   if (opts.clamp) v = Math.max(0, Math.min(k.max, v));
-  else if (v !== n.number || v < 0 || v > k.max) throw new Error(k.name + ': ' + n.number + ' is out of range (0-' + k.max + ')');
+  else if (v !== n.number || v < 0 || v > k.max) throw new Error(k.name + ': ' + n.number + ' is out of range (0–' + k.max + ')');
   return v + k.offset;
 }
 
@@ -131,7 +131,7 @@ export function typedExtra(side: Side, triplet: Triplet, version: Version, text:
       : rule === 'nrpn' || parts[1] || number > box.controllerMax! ? 'nrpn' : 'controller';
     word = rangeWord(rule, { kind, number });
   } else {
-    throw new Error(BOX_NAMES[rule] + ': "' + text + '" is not a number (' + box.min + '-' + box.max + (box.takesSrc ? ', or SRC' : '') + ')');
+    throw new Error(BOX_NAMES[rule] + ': "' + text + '" is not a number (' + box.min + '–' + box.max + (box.takesSrc ? ', or SRC' : '') + ')');
   }
   return { word, cell: cellText(side, 'extra', { ...triplet, extra: word }, version).text };
 }

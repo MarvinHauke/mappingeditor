@@ -38,9 +38,67 @@ describe('halfSentence', () => {
       }
     }
   });
-  it('is null for other bases and an empty or unknown function', () => {
-    for (const t of [{ base: S.CV, function: 0, extra: 0 }, calc(999, 0, 0), { base: S.CALC, function: E, extra: E }, { base: E, function: E, extra: E }]) {
+  it('is null for an empty or unknown base or function', () => {
+    for (const t of [{ base: 999, function: 0, extra: 0 }, calc(999, 0, 0), { base: S.CALC, function: E, extra: E }, { base: E, function: E, extra: E }]) {
       expect(say('source', t)).toBeNull();
+    }
+  });
+});
+
+// Plan 0004 step 8, Decisions 43, 45: every other base. Hand patterns where long names read badly.
+describe('halfSentence: MIDI, variables and I2C', () => {
+  const t = (base: number, fn: number, extra = E): Triplet => ({ base, function: fn, extra });
+  it('MIDI NRPN as photographed, with each port', () => {
+    expect(say('source', t(S.NRPN, 15, 1235))).toBe('Midi NRPN #1235 TRS Channel 16');
+    expect(say('source', t(S.NRPN, 16, 0))).toBe('Midi NRPN #0 USB Host Channel 1');
+    expect(say('source', t(S.NRPN, 47))).toBe('Midi NRPN USB Device Channel 16');
+    expect(say('source', t(S.NRPN, 48, 5))).toBe('Midi NRPN #5 Learn');
+  });
+  it('MIDI CC source: level, and event with its value', () => {
+    expect(say('source', t(S.MCC, 0, 21))).toBe('Midi CC #21 TRS Channel 1');
+    expect(say('source', t(S.MCC, 0, packExtra('mccEvent', [1, 20, 127])))).toBe('Midi CC #20 = 127 TRS Channel 1');
+    expect(say('source', t(S.MCC, 0))).toBe('Midi CC TRS Channel 1');
+    expect(say('source', t(S.MCC, 0, 0x200))).toBe('Midi CC TRS Channel 1');
+  });
+  it('MIDI CC destination: controller or NRPN', () => {
+    expect(say('destination', t(D.MCON, 1, 64))).toBe('Midi CC #64 TRS Channel 2');
+    expect(say('destination', t(D.MCON, 32, 128 + 300))).toBe('Midi NRPN #300 USB Device Channel 1');
+    expect(say('destination', t(D.MCON, 0))).toBe('Midi CC TRS Channel 1');
+  });
+  it('MIDI notes, without saying Midi twice', () => {
+    expect(say('source', t(S.MIDI, 0, 1))).toBe('Midi Gate TRS Channel 1');
+    expect(say('source', t(S.MIDI, 0))).toBe('Midi TRS Channel 1');
+  });
+  it('variables and rows', () => {
+    expect(say('source', t(S.VAR, 0, 0))).toBe('Pass VarA');
+    expect(say('source', t(S.VAR, 0))).toBe('Pass VarA');
+    expect(say('source', t(S.VAR, 17, 101))).toBe('Set Row01 to 100');
+    expect(say('destination', t(D.SETV, 2))).toBe('Set VarC');
+  });
+  it('I2C: the command, address and port as the cell has them', () => {
+    expect(say('destination', t(D.I2C, 0, packExtra('i2c', [0x31, 1])))).toBe('I2CA SET.CV Slew, address 31, port 1');
+    expect(halfSentence('destination', t(D.I2C, 0, 5), { majorVersion: 2, minorVersion: 2 })).toBe('I2CA SET.CV Slew, address 31, port 5');
+    expect(say('destination', t(D.I2C, 0))).toBe('I2CA SET.CV Slew');
+  });
+  it('any other base: the long names of function and extra', () => {
+    expect(say('destination', t(D.DUAL, 0, 160))).toBe(describeTriplet('destination', t(D.DUAL, 0, 160), V).function.longName + ', Set Preset');
+    expect(say('source', t(S.CV, 0, 999))).toBe(describeTriplet('source', t(S.CV, 0), V).function.longName);
+  });
+  it('every base and function of both sides has one', () => {
+    for (const side of ['source', 'destination'] as Side[]) {
+      const bases = choicesFor(side, 'base', {});
+      for (const b of bases.kind === 'list' ? bases.entries : []) {
+        const fns = choicesFor(side, 'function', { base: b.value });
+        for (const f of fns.kind === 'list' ? fns.entries : []) {
+          const c = choicesFor(side, 'extra', { base: b.value, function: f.value });
+          const extra = c.kind === 'list' ? c.entries[0].value : 0;
+          for (const x of [E, extra]) {
+            const s = say(side, t(b.value, f.value, x), 3);
+            expect(s, b.label + ' ' + f.label).toBeTruthy();
+            expect(s, b.label + ' ' + f.label).not.toMatch(/[{}\[\]]|undefined|null/);
+          }
+        }
+      }
     }
   });
 });
