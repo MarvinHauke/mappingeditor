@@ -414,6 +414,11 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     new `pickHelp(side, field, triplet, version, document)` and `operandHelp(code, document)` for the
     open picker (Decision 22). Note names and the CALC result (Decision 24, stateless functions only)
     in a second commit. `X` naming its SKIP (Decision 46) is the app's, from its skip analysis.
+    As built (dc2c82f, ba48d27): `fieldHelp` and `pickHelp`/`operandHelp` take an optional row /
+    `rowName`; `calcResult(side, triplet, document)` returns "104 with start values" or null and the
+    app appends it (it also covers INC, DEC, P2NT, NT2P). Note names follow Appendix A's labels
+    (C-0 = note 0, so 60 = C-5), which corrects the "C-3" example in Decision 24. Sentences for MIDI,
+    CC, NRPN, variables and I2C are our wording; only NRPN is checked against a photo.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
