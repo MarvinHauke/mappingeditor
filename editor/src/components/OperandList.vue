@@ -7,7 +7,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { EMPTY_KEY, EMPTY_LABEL, operandOf, type OperandGroup } from '@/core';
 import { createKeyMatcher } from '../composables/keyTable';
-import { operandRows, type OperandRow } from '../composables/operandList';
+import { operandLongName, operandRows, type OperandRow } from '../composables/operandList';
 
 const props = defineProps<{
   letter: 'A' | 'B';
@@ -106,7 +106,7 @@ onMounted(scroll);
     <div class="opl-head">
       <span class="opl-letter">{{ letter }}</span>
       <span :class="{ 'opl-inverted': held?.inverted }">{{ held?.label ?? EMPTY_LABEL }}</span>
-      <span class="opl-dim">{{ held?.longName }}</span>
+      <span class="opl-dim">{{ held ? operandLongName(held.code) : '' }}</span>
     </div>
     <input
       ref="input"
