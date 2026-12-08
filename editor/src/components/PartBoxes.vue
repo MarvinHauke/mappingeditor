@@ -11,6 +11,7 @@ import { createKeyMatcher } from '../composables/keyTable';
 import { partHelp, readPart, switchedCcMode } from '../composables/numberEntry';
 import { clearHelpNotice, showHelpError } from '../composables/useHelpLine';
 import { usePressOutside } from '../composables/usePressOutside';
+import { usePopupPlacement } from '../composables/usePopupPlacement';
 
 const props = defineProps<{
   side: Side;
@@ -140,10 +141,11 @@ function onKey(event: KeyboardEvent): void {
 watch(() => Object.values(typed).join(), clearHelpNotice);
 
 usePressOutside(root, () => emit('close', false));
+// Full height: title, mode buttons, boxes and footer
+const { above } = usePopupPlacement(root, 170);
 
 onMounted(() => {
   focusBox(0);
-  root.value?.scrollIntoView({ block: 'nearest' });
 });
 </script>
 
@@ -151,7 +153,7 @@ onMounted(() => {
   <div
     ref="root"
     class="pbox-box"
-    :class="{ 'pbox-right': alignRight, 'pbox-readonly': isLocked }"
+    :class="{ 'pbox-right': alignRight, 'pbox-above': above, 'pbox-readonly': isLocked }"
     role="dialog"
     :aria-label="title"
     :data-help="help"
@@ -222,6 +224,7 @@ onMounted(() => {
   scroll-margin-top: 48px;
 }
 .pbox-right { left: auto; right: 0; }
+.pbox-above { top: auto; bottom: 100%; }
 
 .pbox-title, .pbox-locked { padding: 2px 8px; color: var(--accent); }
 .pbox-modes, .pbox-foot { display: flex; align-items: center; gap: 6px; padding: 4px 8px; }

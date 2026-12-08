@@ -11,6 +11,8 @@ import { createKeyMatcher } from '../composables/keyTable';
 import { entryHelp, foldOf, foldsOf, longNameOf, pickerOptions, pickerRows, pickerTitle, positionText, type PickerRow } from '../composables/pickerList';
 import { clearHelpNotice } from '../composables/useHelpLine';
 import { usePressOutside } from '../composables/usePressOutside';
+import { scrollWithin, usePopupPlacement } from '../composables/usePopupPlacement';
+
 const props = defineProps<{
   side: Side;
   field: FieldName;
@@ -48,11 +50,16 @@ const help = computed(() => (looked.value?.kind === 'fold'
   ? `${looked.value.fold.name}: ${looked.value.count} entries · Right or Enter opens, Left folds`
   : entryHelp(props.side, props.field, props.triplet, props.version, entry.value)));
 
-watch(typed, () => { highlighted.value = Math.max(0, rows.value.findIndex((r) => r.kind === 'entry')); });
+watch(typed, () => {
+  highlighted.value = Math.max(0, rows.value.findIndex((r) => r.kind === 'entry'));
+  void scrollToHighlight(true);
+});
 
-async function scrollToHighlight(): Promise<void> {
+/** `fromTop`: after filtering, so the headers above the first match stay in view. */
+async function scrollToHighlight(fromTop = false): Promise<void> {
   await nextTick();
-  list.value?.children[highlighted.value]?.scrollIntoView({ block: 'nearest' });
+  if (fromTop && list.value) list.value.scrollTop = 0;
+  scrollWithin(list.value, highlighted.value);
 }
 
 /** A refusal ("Slot is locked") gives way to the help of the next entry looked at. */
@@ -121,9 +128,11 @@ function onKey(event: KeyboardEvent): void {
 }
 
 usePressOutside(box, () => emit('close', false));
+// Full height: the 300px list with title, filter and footer
+const { above } = usePopupPlacement(box, 380);
+
 onMounted(async () => {
   input.value?.focus({ preventScroll: true });
-  box.value?.scrollIntoView({ block: 'nearest' });
   await scrollToHighlight();
 });
 </script>
@@ -132,7 +141,7 @@ onMounted(async () => {
   <div
     ref="box"
     class="fpick-box"
-    :class="{ 'fpick-right': alignRight }"
+    :class="{ 'fpick-right': alignRight, 'fpick-above': above }"
     role="dialog"
     :aria-label="pickerTitle(side, field)"
     :data-help="help"
@@ -201,6 +210,8 @@ onMounted(async () => {
   scroll-margin-top: 48px;
 }
 .fpick-right { left: auto; right: 0; }
+.fpick-above { top: auto; bottom: 100%; }
+
 .fpick-title { display: flex; justify-content: space-between; gap: 2ch; padding: 2px 8px; color: var(--accent); }
 .fpick-title span + span { color: var(--fg); }
 .fpick-locked { padding: 0 8px; color: var(--accent); }

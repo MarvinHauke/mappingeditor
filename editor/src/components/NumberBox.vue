@@ -10,6 +10,7 @@ import { createKeyMatcher } from '../composables/keyTable';
 import { numberHelp, readTyped } from '../composables/numberEntry';
 import { clearHelpNotice, showHelpError } from '../composables/useHelpLine';
 import { usePressOutside } from '../composables/usePressOutside';
+import { usePopupPlacement } from '../composables/usePopupPlacement';
 
 const props = defineProps<{
   side: Side;
@@ -75,11 +76,12 @@ function onKey(event: KeyboardEvent): void {
 }
 
 usePressOutside(box, () => emit('close', false));
+// Full height: title, field and footer
+const { above } = usePopupPlacement(box, 100);
 
 onMounted(() => {
   input.value?.focus({ preventScroll: true });
   input.value?.select();
-  box.value?.scrollIntoView({ block: 'nearest' });
 });
 </script>
 
@@ -87,7 +89,7 @@ onMounted(() => {
   <div
     ref="box"
     class="nbox-box"
-    :class="{ 'nbox-right': alignRight, 'nbox-readonly': isLocked }"
+    :class="{ 'nbox-right': alignRight, 'nbox-above': above, 'nbox-readonly': isLocked }"
     role="dialog"
     :aria-label="'Enter ' + side + ' extra'"
     :data-help="help"
@@ -142,6 +144,7 @@ onMounted(() => {
   scroll-margin-top: 48px;
 }
 .nbox-right { left: auto; right: 0; }
+.nbox-above { top: auto; bottom: 100%; }
 
 .nbox-title, .nbox-locked { padding: 2px 8px; color: var(--accent); }
 .nbox-field {

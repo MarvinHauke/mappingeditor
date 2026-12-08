@@ -8,6 +8,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { EMPTY_KEY, EMPTY_LABEL, operandOf, type OperandGroup } from '@/core';
 import { createKeyMatcher } from '../composables/keyTable';
 import { operandLongName, operandRows, type OperandRow } from '../composables/operandList';
+import { scrollWithin } from '../composables/usePopupPlacement';
 
 const props = defineProps<{
   letter: 'A' | 'B';
@@ -34,12 +35,17 @@ const rows = computed(() => operandRows(open.value, typed.value));
 const highlighted = ref(Math.max(0, rows.value.findIndex((r) => r.kind === 'entry' && r.code === props.code)));
 const looked = computed(() => rows.value[highlighted.value]);
 
-watch(typed, () => { highlighted.value = Math.max(0, rows.value.findIndex((r) => r.kind === 'entry')); });
+watch(typed, () => {
+  highlighted.value = Math.max(0, rows.value.findIndex((r) => r.kind === 'entry'));
+  void scroll(true);
+});
 watch(looked, (row) => emit('look', row));
 
-async function scroll(): Promise<void> {
+/** `fromTop`: after searching, so the category above the first match stays in view. */
+async function scroll(fromTop = false): Promise<void> {
   await nextTick();
-  list.value?.children[highlighted.value]?.scrollIntoView({ block: 'nearest' });
+  if (fromTop && list.value) list.value.scrollTop = 0;
+  scrollWithin(list.value, highlighted.value);
 }
 
 function highlight(index: number): void {
@@ -98,7 +104,7 @@ function focus(): void {
 
 defineExpose({ focus });
 
-onMounted(scroll);
+onMounted(() => scroll());
 </script>
 
 <template>

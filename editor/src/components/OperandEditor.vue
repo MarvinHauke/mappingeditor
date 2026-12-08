@@ -14,6 +14,7 @@ import { createKeyMatcher } from '../composables/keyTable';
 import type { OperandRow } from '../composables/operandList';
 import { clearHelpNotice, showHelpError } from '../composables/useHelpLine';
 import { usePressOutside } from '../composables/usePressOutside';
+import { usePopupPlacement } from '../composables/usePopupPlacement';
 import { rowNumber } from '../services/rowWords';
 
 const props = defineProps<{
@@ -101,10 +102,11 @@ function onKey(event: KeyboardEvent): void {
 }
 
 usePressOutside(root, () => emit('close', false));
+// Full height: the 240px lists with title, heads, sentence and footer
+const { above } = usePopupPlacement(root, 360);
 
 onMounted(() => {
   focusColumn(0);
-  root.value?.scrollIntoView({ block: 'nearest' });
 });
 </script>
 
@@ -112,7 +114,7 @@ onMounted(() => {
   <div
     ref="root"
     class="oped-box"
-    :class="{ 'oped-right': alignRight, 'oped-readonly': isLocked }"
+    :class="{ 'oped-right': alignRight, 'oped-above': above, 'oped-readonly': isLocked }"
     role="dialog"
     :aria-label="'Operands of the ' + side"
     :data-help="help"
@@ -161,6 +163,7 @@ onMounted(() => {
   scroll-margin-top: 48px;
 }
 .oped-right { left: auto; right: 0; }
+.oped-above { top: auto; bottom: 100%; }
 
 .oped-title, .oped-locked { padding: 2px 8px; color: var(--accent); }
 .oped-columns { display: flex; gap: 1px; background: var(--line); }
