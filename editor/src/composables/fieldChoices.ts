@@ -161,8 +161,8 @@ export function tripletLabels(side: Side, triplet: Triplet, version: Version): T
   };
 }
 
-/** What edits a row's extra: a MIDI learn, the packed control, the number box or the field picker's list. */
-export type ExtraControl = 'learn' | 'packed' | 'number' | 'list';
+/** What edits a row's extra: a MIDI learn, the operand lists, two boxes, the number box or the picker's list. */
+export type ExtraControl = 'learn' | 'packed' | 'parts' | 'number' | 'list';
 
 export function extraControlOf(side: Side, triplet: Triplet): ExtraControl {
   const { base } = triplet;
@@ -171,6 +171,7 @@ export function extraControlOf(side: Side, triplet: Triplet): ExtraControl {
     : base === DESTINATION_BASE.MCON;
   // The MIDI, MCC and NRPN sources' Learn function, and the editor's LRN on MCON (Decision 12)
   if (learns && triplet.function === MIDI_LEARN_FUNCTION) return 'learn';
-  if (extraChoices(side, triplet).kind === 'packed') return 'packed';
+  const choices = extraChoices(side, triplet);
+  if (choices.kind === 'packed') return choices.packing === 'operands' ? 'packed' : 'parts';
   return numberBox(side, triplet) ? 'number' : 'list';
 }

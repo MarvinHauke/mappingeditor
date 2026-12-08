@@ -15,13 +15,13 @@ import FieldEditor from './FieldEditor.vue';
 import { fieldAt, moveCursor, type CursorPos } from '../composables/tableCursor';
 import type { MoveAction, StepAction } from '../composables/keyTable';
 import { stepOf } from '../composables/stepKeys';
+import { switchedCcMode } from '../composables/numberEntry';
 import { extraOptions, extraControlOf, functionOptions } from '../composables/fieldChoices';
 import { clearHelpNotice, showHelpError, showHelpResult } from '../composables/useHelpLine';
 import type { useRowEditing } from '../composables/useRowEditing';
 import { tripletOf } from '../services/rowWords';
 import type { useBlockActions } from '../composables/useBlockActions';
 import { useTableMark } from '../composables/useTableMark';
-import { isWholeRows } from '../composables/tableMark';
 
 const props = defineProps<{
   rows: Row[];
@@ -64,14 +64,7 @@ async function focusCursor(): Promise<void> {
 }
 
 const marking = useTableMark({ props, cursor, focusCursor, started: () => emit('markStart') });
-const mark = marking.mark;
-
-/** The marked stops of a row, for its tint; a row mark takes the row number too. */
-function markedStops(row: number): [number, number] | null {
-  const m = mark.value;
-  if (!m || row < m.firstRow || row > m.lastRow) return null;
-  return [isWholeRows(m) ? 0 : m.firstColumn + 1, m.lastColumn + 1];
-}
+const { mark, markedStops } = marking;
 
 function move(action: MoveAction): boolean {
   if (marking.stretch(action)) return true;
@@ -212,9 +205,19 @@ async function step(action: StepAction): Promise<void> {
   if (reason && reason !== LEARN_HINT) showHelpResult(reason);
 }
 
+/** Ctrl/⌘+Shift+Up/Down: a MIDI CC source under the cursor, level or event (Decision 33). */
+async function switchMode(): Promise<void> {
+  const pos = cursor.value;
+  const stop = fieldAt(pos.col);
+  await focusCursor();
+  const word = stop?.field === 'extra' ? switchedCcMode(stop.side, tripletOf(props.rows[pos.row][stop.side]), props.version) : null;
+  if (word === null) return showHelpResult('Only a MIDI CC source extra has level and event');
+  if (write(pos, word)) clearHelpNotice();
+}
+
 const multi = computed(() => props.selected.size > 1);
 
-defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, markKey: marking.key, close, isEditing: () => open.value !== null });
+defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, switchMode, markKey: marking.key, close, isEditing: () => open.value !== null });
 </script>
 
 <template>

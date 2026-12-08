@@ -13,7 +13,7 @@ export type MoveAction =
 
 /** What the keys do inside an open field picker. */
 export type PickAction =
-  | 'pickUp' | 'pickDown' | 'pickPageUp' | 'pickPageDown' | 'pickSet' | 'pickAbort' | 'pickClear' | 'pickBack';
+  | 'pickUp' | 'pickDown' | 'pickPageUp' | 'pickPageDown' | 'pickSet' | 'pickAbort' | 'pickClear' | 'pickBack' | 'pickMode';
 
 export const isPickAction = (action: KeyAction): action is PickAction => action.startsWith('pick');
 
@@ -30,7 +30,7 @@ export const isMarkAction = (action: KeyAction): action is MarkAction => (MARK_A
 
 export type KeyAction =
   | MoveAction
-  | 'open' | 'clearField'
+  | 'open' | 'clearField' | 'ccMode'
   | PickAction | StepAction | MarkAction
   | 'slotA' | 'slotB' | 'undo' | 'redo'
   | 'copyRows' | 'cutRows' | 'pasteRows' | 'clearRows' | 'clearSelection';
@@ -87,6 +87,8 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'open', area: 'editing', chips: ['Enter'], what: 'Edit the field; on the row number, select the row', chords: [{ key: 'Enter' }] },
   { action: 'clearField', area: 'editing', chips: ['Shift+Backspace', 'Shift+Delete'], what: 'Clear the field and those after it; on the row number, the row', chords: [{ key: 'Backspace', shift: true }, { key: 'Delete', shift: true }] },
 
+  { action: 'ccMode', area: 'editing', chips: ['Ctrl/⌘+Shift+↑', 'Ctrl/⌘+Shift+↓'], what: 'MIDI CC source: switch between level and event', chords: [{ key: 'ArrowUp', shift: true, mod: true }, { key: 'ArrowDown', shift: true, mod: true }] },
+
   { action: 'stepUp', area: 'stepping', chips: ['Shift+↑'], what: 'Value up by 16 (two values: the first by 1)', chords: [{ key: 'ArrowUp', shift: true }] },
   { action: 'stepDown', area: 'stepping', chips: ['Shift+↓'], what: 'Value down by 16 (two values: the first by 1)', chords: [{ key: 'ArrowDown', shift: true }] },
   { action: 'stepLeft', area: 'stepping', chips: ['Shift+←'], what: 'Value down by 1 (two values: the second)', chords: [{ key: 'ArrowLeft', shift: true }] },
@@ -108,6 +110,7 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'pickSet', area: 'picker', context: 'picker', chips: ['Enter'], what: 'Set the entry and go on to the next field', chords: [{ key: 'Enter' }] },
   { action: 'pickAbort', area: 'picker', context: 'picker', chips: ['Esc'], what: 'Close, keeping the old value', chords: [{ key: 'Escape' }] },
   { action: 'pickClear', area: 'picker', context: 'picker', chips: ['Shift+Backspace', 'Shift+Delete'], what: 'Clear the field and those after it (empty filter)', chords: [{ key: 'Backspace', shift: true }, { key: 'Delete', shift: true }] },
+  { action: 'pickMode', area: 'picker', context: 'picker', chips: ['Ctrl/⌘+Shift+↑', 'Ctrl/⌘+Shift+↓'], what: 'MIDI CC source: switch between level and event', chords: [{ key: 'ArrowUp', shift: true, mod: true }, { key: 'ArrowDown', shift: true, mod: true }] },
   { action: 'pickBack', area: 'picker', context: 'picker', chips: ['Shift+Tab', '←'], what: 'Back one field (← with an empty filter)', chords: [{ key: 'Tab', shift: true }, { key: 'ArrowLeft' }] },
 
   { action: 'mark', area: 'mark', chips: ['Shift+M'], what: 'Start a mark; again: copy it and end', chords: [{ key: 'm', shift: true }] },

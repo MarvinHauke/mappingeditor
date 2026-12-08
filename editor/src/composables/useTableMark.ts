@@ -5,7 +5,7 @@
 import { computed, ref, watch, type Ref } from 'vue';
 import type { Row } from '@/core';
 import { isStepAction, type KeyAction, type MoveAction } from './keyTable';
-import { markHelp, markOf, moveMark, type MarkState } from './tableMark';
+import { isWholeRows, markHelp, markOf, moveMark, type MarkState } from './tableMark';
 import type { CursorPos } from './tableCursor';
 import type { BlockOutcome, useBlockActions } from './useBlockActions';
 import { showHelpError, showHelpResult } from './useHelpLine';
@@ -100,12 +100,19 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
       case 'markEmpty': case 'clearField': case 'cutRows': empty(); return true;
       case 'clearSelection': end(); void say('Mark ended'); return true;
     }
-    if (action === 'open' || action === 'clearRows' || isStepAction(action)) {
+    if (action === 'open' || action === 'clearRows' || action === 'ccMode' || isStepAction(action)) {
       void say('In mark mode · Esc ends the mark');
       return true;
     }
     return false;
   }
 
-  return { mark, end, stretch, key };
+  /** The marked stops of a row, for its tint; a row mark takes the row number too. */
+  function markedStops(row: number): [number, number] | null {
+    const m = mark.value;
+    if (!m || row < m.firstRow || row > m.lastRow) return null;
+    return [isWholeRows(m) ? 0 : m.firstColumn + 1, m.lastColumn + 1];
+  }
+
+  return { mark, markedStops, end, stretch, key };
 }

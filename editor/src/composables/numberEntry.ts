@@ -4,7 +4,10 @@
  * (numberBox's `hex`).
  * Plain TypeScript; what is accepted and stored is the core's (numberBox, typedExtra).
  */
-import { numberBox, typedExtra, type NumberBox, type Side, type Triplet, type Version } from '@/core';
+import {
+  editPackedExtra, fitExtra, numberBox, partBoxes, typedExtra, typedPart,
+  type NumberBox, type PartBox, type Side, type Triplet, type Version,
+} from '@/core';
 
 export interface TypedNumber {
   /** The extra word the text stores; absent for an empty or refused text. */
@@ -42,4 +45,35 @@ export function numberHelp(side: Side, triplet: Triplet, typed: TypedNumber): st
   if (typed.error) return typed.error;
   const shows = typed.ghost ? ` · the device shows ${typed.ghost}` : '';
   return `Type a decimal number ${rangeText(box)}${shows}`;
+}
+
+/** As readTyped, for one value of a two-value extra (I2C, MIDI CC source; plan 0004 step 4). */
+export function readPart(side: Side, triplet: Triplet, version: Version, box: PartBox, text: string): TypedNumber {
+  const typed = text.trim();
+  if (!typed) return { ghost: '' };
+  try {
+    const { word, cell } = typedPart(side, triplet, version, box.part, typed);
+    const hex = box.hex && Number(typed) > 9 ? 'hex ' : '';
+    return { word, ghost: typed === cell ? cell : `${typed} → ${hex}${cell}` };
+  } catch (error) {
+    return { ghost: '', error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+export function partHelp(box: PartBox, typed: TypedNumber): string {
+  if (typed.error) return typed.error;
+  const shows = typed.ghost ? ` · the device shows ${typed.ghost}` : '';
+  return `${box.name}: type a decimal number ${box.min}–${box.max}${shows}`;
+}
+
+/**
+ * A MIDI CC source's word with level and event mode switched (Decision 33); null for any other extra.
+ * Like a typed value, it starts from the extra fitted to its function.
+ */
+export function switchedCcMode(side: Side, triplet: Triplet, version: Version): number | null {
+  const boxes = partBoxes(side, triplet, version);
+  if (boxes?.[0].name !== 'controller') return null;
+  const fitted = { ...triplet, extra: fitExtra(side, triplet, version) };
+  // Part 0 is the mode; a level has the controller's box only
+  return editPackedExtra(side, fitted, version, 0, boxes.length > 1 ? 0 : 1);
 }

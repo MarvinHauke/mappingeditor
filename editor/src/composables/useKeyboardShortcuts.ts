@@ -10,6 +10,8 @@ export interface TableKeys {
   open: (event: KeyboardEvent) => void;
   /** Clears the field under the cursor, or its row on the row number (Shift+Backspace). */
   clear: () => void;
+  /** Switches a MIDI CC source under the cursor between level and event. */
+  switchMode: () => void;
   /** Turns the value under the cursor. */
   step: (action: StepAction) => void;
   /** An editing popup is open: it owns the keys. */
@@ -140,6 +142,11 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
       if (!onTableOrPage(target) || event.repeat) return false;
       if (action === 'open') table.open(event);
       else table.clear();
+      return true;
+    }
+    if (action === 'ccMode') {
+      if (!movesFrom(target) || event.repeat) return false;
+      table.switchMode();
       return true;
     }
     // A focused panel or toolbar keeps its keys (PageDown scrolls a monitor)
