@@ -11,10 +11,9 @@ _Last updated: 2026-12-08 (team restarted)._
 - **2026-12-08 (team restarted).** Done and browser-checked: 0008 step 1 Graphite (10dd273), Vim
   keys default (ad3b90a), 0004 step 3 app (1f2bddd, all 10 checks on a build of HEAD). Core done:
   0004 step 4 (1ab68ec `partBoxes`, `typedPart`), step 7 (ceb5f57 `listFolds`, Decision 56),
-  numberBox `hex` (debc553). In work: nerd-core 0004 step 8 core (Decision 57); nerd-ui 0012 step 1
-  app (screenshots with nerd-reviewer: `.scratch/nerdseq-v303/shots-0012-step1/`), then 0004 step 4
-  app, step 5 app, step 7 app; Ctrl/⌘+X in a mark (0012 Decision 14); numberEntry → numberBox `hex`.
-  Next browser list: error toast (a .map shorter than 1502 bytes). Dev server: pane `dev-server`,
+  numberBox `hex` (debc553). 0012 step 1 app (082fe75), Ctrl/⌘+X (1b661ea, Decision 14), number
+  box `hex` in the app (5f20b96): browser-checked, all pass; error toast checked. In work: nerd-core
+  0004 step 8 core (Decision 57); nerd-ui 0004 step 4 app, then step 5 app, step 7 app. Dev server: pane `dev-server`,
   port 5174; it hot-reloads while nerd-ui saves, so check keyboard flows on a build of HEAD.
 
 - **0004 field display and picker, 0012 mark mode: in work** (2026-12-07; 0004 Decisions 1–50, 9
