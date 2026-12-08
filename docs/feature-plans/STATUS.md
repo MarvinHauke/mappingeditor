@@ -131,7 +131,7 @@ _Last updated: 2026-12-08 (team restarted)._
   move warnings and the core's parser warnings say hex, whatever the setting; the import dialogs'
   Start / To / Insert at take decimal numbers while their toast and undo text follow the setting;
   four more copies of the app's formatter (LogMonitor, VariableMonitor, useStaticAnalyzer,
-  RowRefBadge, and packedExtras' hex2) go to `rowNumber`/`hexRow`; the core has four hex-row
+  RowRefBadge) go to `rowNumber`/`hexRow`; the core has four hex-row
   helpers (parsers, importMapping, mapWriter, textExport), one exported from mapLayout
   (nerd-reviewer, 0001 step 4, 0002 final review, 0010+0003 branch review).
 - [needs-triage] Two who-uses-what sources in VariableMonitor: the old useVariableUsage /
@@ -173,7 +173,7 @@ _Last updated: 2026-12-08 (team restarted)._
   condition, `/6` `%6`) decoded in useSkipAnalysis, useStaticAnalyzer and EditorApp, where the
   skip-active flag `Math.floor(fn / 6) + 1 > 0` is always true; rowWords' constantOperands /
   operandVariables wrappers to the front door.
-- [needs-triage] `'----'` literals left in the app (packedExtras.ts EMPTY_PART, VariableMonitor's
+- [needs-triage] `'----'` literals left in the app (VariableMonitor's
   `=== '----' || === 'EMPTY'`, 'EMPTY' dead): EMPTY_LABEL or test the key; fieldChoices' MCON
   controller list 0–127 from rangeLimits('mcon','controller') (0002 final review).
 - [needs-triage] importMapping.test leaves out EMPTY303, TEST303 and the device-tests files (the 3.03
