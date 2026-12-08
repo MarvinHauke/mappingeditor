@@ -50,6 +50,10 @@ _Last updated: 2026-12-08 (team restarted)._
 
 ## Small items
 
+- [needs-triage] A file longer than 1502 bytes is read with warnings, not refused (a PNG renamed
+  BAD.map opened the import dialog with 140 warnings); `parsers.ts` refuses only shorter files.
+  Refuse anything not 1502 bytes, or name the size in the warning? nerd-core, small.
+
 - [needs-info] For the user (0003 step 3): with macOS "Reduce motion" on (Accessibility → Display),
   a long help-line text stands still and ends in "…"; switching it with the page open switches the
   line. The architect could only simulate it.
