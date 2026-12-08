@@ -7,6 +7,7 @@
 import { computed } from 'vue';
 import { cellText, fieldHelp, type Row, type Version } from '@/core';
 import { fieldAt, STOPS } from '../composables/tableCursor';
+import { rowColorName } from '../composables/rowColorName';
 import { tripletOf, rowNumber } from '../services/rowWords';
 
 const props = defineProps<{
@@ -48,7 +49,7 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
 </script>
 
 <template>
-  <div class="mrl-line" :style="{ backgroundColor: color }">
+  <div class="mrl-line" :style="{ backgroundColor: rowColorName(color) }">
     <span
       class="mrl-stop mrl-num"
       :class="{ 'mrl-cursor': cursorCol === 0, 'mrl-selected': selected, 'mrl-multi': multiSelected, 'mrl-warning': warning }"
@@ -87,7 +88,7 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
   display: flex;
   align-items: center;
   column-gap: 1ch;
-  height: 22px;
+  height: var(--row-height);
   padding: 0 1ch;
   white-space: pre;
 }
@@ -97,8 +98,8 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
 /* Room above the help line and below the panel bar when the cursor scrolls into view */
 .mrl-stop {
   display: inline-block;
-  height: 22px;
-  line-height: 22px;
+  height: var(--row-height);
+  line-height: var(--row-height);
   cursor: pointer;
   outline: none;
   scroll-margin-bottom: calc(var(--help-line-space) + 8px);
@@ -106,28 +107,28 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
 }
 
 /* Fixed widths, as on the device */
-.mrl-num { width: 3ch; color: #888; }
+.mrl-num { width: 3ch; color: var(--dim); }
 .mrl-base { width: 5ch; }
 .mrl-function { width: 5ch; }
 .mrl-extra { width: 7ch; }
-.mrl-run { width: 1ch; color: #888; }
-.mrl-skipped { color: #ff4444; }
+.mrl-run { width: 1ch; color: var(--dim); }
+.mrl-skipped { color: var(--danger); }
 
-.mrl-stop:hover { background: #2c3038; }
-.mrl-empty { color: #6c757d; }
-.mrl-unknown { color: #ff9d7a; }
-.mrl-divider { color: #888; }
-.mrl-inverted { background: #d8d8d8; color: #16171a; }
+.mrl-stop:hover { background: var(--line); }
+.mrl-empty { color: var(--dim); }
+.mrl-unknown { color: var(--unknown); }
+.mrl-divider { color: var(--dim); }
+.mrl-inverted { background: var(--fg); color: var(--bg); }
 
-.mrl-warning { color: #ffc107; }
+.mrl-warning { color: var(--warn); }
 .mrl-mark { font-weight: bold; }
-.mrl-selected { background: #F1F700; color: #000; }
-.mrl-multi { background: rgba(241, 247, 0, 0.7); color: #000; }
+.mrl-selected { background: var(--accent); color: var(--bg); }
+.mrl-multi { background: color-mix(in srgb, var(--accent) 70%, transparent); color: var(--bg); }
 
 /* The cursor block, as on the device: inverted */
-.mrl-stop.mrl-cursor { background: #d8d8d8; color: #16171a; }
+.mrl-stop.mrl-cursor { background: var(--fg); color: var(--bg); }
 .mrl-num.mrl-cursor.mrl-selected,
-.mrl-num.mrl-cursor.mrl-multi { background: #fff; color: #000; box-shadow: 0 0 0 2px #F1F700; }
-.mrl-cursor .mrl-inverted { background: #16171a; color: #d8d8d8; }
-.mrl-cursor .mrl-divider { color: #16171a; }
+.mrl-num.mrl-cursor.mrl-multi { background: var(--fg); color: var(--bg); box-shadow: 0 0 0 2px var(--accent); }
+.mrl-cursor .mrl-inverted { background: var(--bg); color: var(--fg); }
+.mrl-cursor .mrl-divider { color: var(--bg); }
 </style>

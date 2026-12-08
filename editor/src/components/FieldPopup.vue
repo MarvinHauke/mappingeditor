@@ -7,7 +7,7 @@
 import { nextTick, onMounted, ref } from 'vue';
 import { usePressOutside } from '../composables/usePressOutside';
 
-defineProps<{ help: string; wide?: boolean; alignRight?: boolean }>();
+defineProps<{ help: string; wide?: boolean; alignRight?: boolean; locked?: boolean }>();
 const emit = defineEmits<{ close: [refocus: boolean]; back: [] }>();
 
 const box = ref<HTMLElement | null>(null);
@@ -47,7 +47,7 @@ onMounted(async () => {
   <div
     ref="box"
     class="fpop-box"
-    :class="{ 'fpop-wide': wide, 'fpop-right': alignRight }"
+    :class="{ 'fpop-wide': wide, 'fpop-right': alignRight, 'fpop-locked': locked }"
     tabindex="-1"
     role="dialog"
     :data-help="help"
@@ -67,11 +67,12 @@ onMounted(async () => {
   z-index: 20;
   width: 260px;
   padding: 4px;
-  background: #24272d;
-  border: 1px solid #34cc99;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+  background: var(--surface);
+  border: 1px solid var(--dim);
+  box-shadow: 0 6px 20px var(--shadow);
+  color: var(--fg);
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--text-small);
   user-select: text;
   scroll-margin-bottom: calc(var(--help-line-space) + 8px);
 }
@@ -80,4 +81,24 @@ onMounted(async () => {
 .fpop-body > * { width: 100%; }
 .fpop-wide { width: 420px; }
 .fpop-right { left: auto; right: 0; }
+
+/* The look of the controls of every extra component, in one place until steps 3-5 replace them */
+.fpop-body :deep(select),
+.fpop-body :deep(input[type='number']) {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 6px;
+  background: var(--sunken);
+  color: var(--fg);
+  border: 1px solid var(--line) !important;
+  font: inherit;
+}
+.fpop-body :deep(select:focus),
+.fpop-body :deep(input:focus) { outline: 1px solid var(--accent); }
+.fpop-body :deep(label) { margin: 0; padding-right: 8px; color: var(--dim); }
+.fpop-body :deep(input[type='checkbox']) { accent-color: var(--accent); }
+.fpop-body :deep(:disabled) { cursor: not-allowed; }
+/* A locked slot greys the whole content, labels and bars included */
+.fpop-locked .fpop-body { opacity: 0.45; }
 </style>

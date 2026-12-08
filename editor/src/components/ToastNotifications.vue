@@ -47,62 +47,55 @@ defineExpose({
 </script>
 
 <template>
-  <div class="toast-container position-fixed start-0 p-3" style="z-index: 1100; bottom: var(--help-line-space);">
+  <div class="tn-stack">
     <div
       v-for="toast in toasts"
       :key="toast.id"
-      class="toast show"
-      :class="{
-        'bg-success text-white': toast.type === 'success',
-        'bg-info text-white': toast.type === 'info',
-        'bg-warning text-dark': toast.type === 'warning',
-        'bg-danger text-white': toast.type === 'error'
-      }"
+      class="tn-toast"
+      :class="'tn-' + toast.type"
       role="alert"
       aria-live="assertive"
       aria-atomic="true"
     >
-      <div class="toast-header">
-        <strong class="me-auto">
-          <span class="toast-type-label" :class="'toast-type-' + toast.type">
-            {{ toast.type.toUpperCase() }}
-          </span>
-        </strong>
-        <button type="button" class="btn-close" @click="dismiss(toast.id)" aria-label="Close"></button>
+      <div class="tn-head">
+        <span class="tn-type">{{ toast.type.toUpperCase() }}</span>
+        <button type="button" class="tn-close" @click="dismiss(toast.id)" aria-label="Close">×</button>
       </div>
-      <div class="toast-body">
-        {{ toast.message }}
-      </div>
+      <div class="tn-body">{{ toast.message }}</div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.toast-type-label {
-  font-weight: bold;
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  padding: 2px 6px;
-  border-radius: 2px;
+.tn-stack {
+  position: fixed;
+  left: 0;
+  bottom: var(--help-line-space);
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  width: 360px;
+  max-width: 100vw;
+  pointer-events: none;
 }
-
-.toast-type-success {
-  background: #28a745;
-  color: #fff;
+.tn-toast {
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--dim);
+  box-shadow: 0 6px 20px var(--shadow);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  pointer-events: auto;
 }
-
-.toast-type-info {
-  background: #34cc99;
-  color: #000;
-}
-
-.toast-type-warning {
-  background: #ffc107;
-  color: #000;
-}
-
-.toast-type-error {
-  background: #dc3545;
-  color: #fff;
-}
+.tn-head { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 0 10px; color: var(--dim); }
+.tn-body { padding: 2px 10px 8px; overflow-wrap: anywhere; }
+.tn-close { background: none; border: 0; color: var(--dim); font: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.tn-close:hover { color: var(--fg); }
+.tn-warning { border-left-color: var(--warn); }
+.tn-warning .tn-type { color: var(--warn); }
+.tn-error { border-left-color: var(--danger); }
+.tn-error .tn-type { color: var(--danger); }
 </style>

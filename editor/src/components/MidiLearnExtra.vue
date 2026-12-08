@@ -12,7 +12,6 @@ import {
   LEARN_TIMEOUT_MS,
   type MidiInterface
 } from '../constants/midi'
-import IconButton from './IconButton.vue'
 
 const props = defineProps<{
   side: Side
@@ -134,10 +133,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="learn-container" :class="{ 'container-locked': isLocked }">
+  <div class="learn-container">
     <!-- Interface Selection -->
-    <div class="interface-select" :class="{ 'section-locked': isLocked }">
-      <select v-model="selectedInterface" class="mle-select" aria-label="MIDI interface" data-help="MIDI interface: where the learn listens (the channel it writes follows it)" :disabled="isLocked" :class="{ 'select-locked': isLocked }">
+    <div class="interface-select">
+      <select v-model="selectedInterface" class="mle-select" aria-label="MIDI interface" data-help="MIDI interface: where the learn listens (the channel it writes follows it)" :disabled="isLocked">
         <option v-for="iface in interfaces" :key="iface.value" :value="iface.value">
           {{ iface.label }}
         </option>
@@ -146,23 +145,21 @@ onUnmounted(() => {
 
     <!-- Learn Button / Status -->
     <div class="learn-controls">
-      <IconButton
+      <button
         v-if="!isLocalLearning"
+        type="button"
         @click="handleStartLearning"
-        class="learn-btn"
-        :class="{ 'has-learned': hasLearnedValue, 'btn-locked': isLocked }"
-        size="sm"
-        variant="success"
+        class="mle-btn"
         :disabled="isLocked"
         :data-help="(side === 'source' ? 'Source' : 'Destination') + ' MIDI learn: click, then send the message within 10 seconds'"
       >
         {{ hasLearnedValue ? 'Re-Learn' : 'Start Learning' }}
-      </IconButton>
+      </button>
 
       <div v-else class="learning-status">
         <span class="listening-text">Listening...</span>
         <span class="countdown">{{ learningCountdown }}s</span>
-        <IconButton @click="handleStopLearning" size="sm" variant="danger">Cancel</IconButton>
+        <button type="button" class="mle-btn" @click="handleStopLearning">Cancel</button>
       </div>
     </div>
 
@@ -186,63 +183,35 @@ onUnmounted(() => {
 .learn-container {
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 22px;
-  padding: 0 2px;
-  background-color: #34cc99;
-  color: black;
+  gap: 6px;
+  height: var(--row-height);
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
 }
 
-.mle-select {
+.mle-select,
+.mle-btn {
   height: 20px;
-  background-color: rgba(0, 0, 0, 0.1);
-  color: black;
-}
-
-.learn-controls {
-  display: flex;
-  align-items: center;
-}
-
-.learn-btn {
-  background-color: #f1f700 !important;
-  border-color: #d4da00 !important;
-  color: black;
-  font-weight: bold;
-  height: 20px;
+  padding: 0 6px;
+  background: var(--sunken);
+  color: var(--fg);
+  border: 1px solid var(--line) !important;
+  font: inherit;
   line-height: 1;
 }
+.mle-btn { cursor: pointer; }
+.mle-btn:hover:not(:disabled) { background: var(--line); }
+.mle-btn:disabled,
+.mle-select:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.learn-btn.has-learned {
-  background-color: #4ecdc4 !important;
-}
-
-.learning-status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
+.learn-controls,
+.learning-status,
+.learned-values { display: flex; align-items: center; gap: 6px; }
 
 .listening-text,
-.value-label {
-  font-weight: bold;
-}
-
-.countdown {
-  font-weight: bold;
-  color: #b00;
-}
-
-.learned-values {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.learn-error {
-  padding: 0 4px;
-  background-color: #ff4444;
-  color: white;
-  font-weight: bold;
-}
+.countdown { color: var(--accent); }
+.value-label { color: var(--dim); }
+.learn-error { color: var(--danger); }
 </style>

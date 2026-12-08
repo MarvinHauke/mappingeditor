@@ -96,14 +96,14 @@ watch(() => model.value?.keyOrValue, (newKey) => {
 </script>
 
 <template>
-    <div class="extras-container" :class="{ 'container-locked': isLocked }">
-        <div class="first" :class="{ 'input-disabled': !disableNum, 'section-locked': isLocked }" data-help="From Row/Var: takes the value from a variable or a row instead of a start value · tick it">
+    <div class="extras-container">
+        <div class="vse-first" data-help="From Row/Var: takes the value from a variable or a row instead of a start value · tick it">
             <label for="varCheck">From Row/Var:</label>
             <div>
-                <input type="checkbox" class="form-check-input" id="varCheck" ref="varCheck" @change="checkChanged" :disabled="isLocked" />
+                <input type="checkbox" id="varCheck" ref="varCheck" @change="checkChanged" :disabled="isLocked" />
             </div>
         </div>
-        <div class="second" :class="{ 'input-disabled': disableNum, 'section-locked': isLocked }">
+        <div class="vse-second">
             <!-- Editable fader mode -->
             <div v-if="!disableNum" class="fader-container" data-help="Start value: what the variable holds when the mapping starts, 0 to 4095 · drag, or type a number">
                 <div class="fader-fill" :style="{ width: toPercent(varValue) + '%' }">
@@ -149,144 +149,56 @@ watch(() => model.value?.keyOrValue, (newKey) => {
 </template>
 
 <style scoped>
-/* Note: Base .extras-container, .input-disabled are in global form-elements.css */
+.vse-first { display: flex; align-items: center; width: 50%; }
+.vse-second { display: flex; width: 50%; height: 100%; }
 
-.first {
-    display: flex;
-    flex-direction: row;
-    justify-content: left;
-    align-items: center;
-    height: 100%;
-    width: 50%;
-    background-color: var(--color-primary);
-}
-
-.first>div {
-    display: flex;
-    width: var(--extras-checkbox-size);
-    height: var(--extras-checkbox-size);
-    padding-right: var(--extras-checkbox-padding-right);
-}
-
-.first>label {
-    padding-left: var(--extras-label-padding-left);
-    height: 100%;
-    width: 15em;
-    color: var(--color-text-primary);
-}
-
-.second {
-    display: flex;
-    flex-direction: row;
-    justify-content: stretch;
-    align-items: stretch;
-    height: 100%;
-    width: 50%;
-    background-color: var(--color-primary);
-    padding: 0;
-}
-
-/* Fader container with technical hardware styling */
 .fader-container {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0px, transparent 1px, transparent 4px), #1a1a1a;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-left: 1px solid #0a0a0a;
-    border-right: 1px solid #2a2a2a;
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  overflow: hidden;
 }
 
-/* Gradient fill showing current value */
+/* The current value as a bar, its edge the handle */
 .fader-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 100%;
-    background: linear-gradient(180deg, rgba(52, 204, 153, 0.5) 0%, rgba(52, 204, 153, 0.4) 50%, rgba(52, 204, 153, 0.5) 100%);
-    transition: width 0.1s ease;
-    z-index: 0;
-    pointer-events: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: var(--selection);
+  pointer-events: none;
 }
-
-/* Position indicator handle */
-.fader-handle {
-    position: absolute;
-    right: -1px;
-    top: 0;
-    width: 2px;
-    height: 100%;
-    background: linear-gradient(180deg, #aaa 0%, #888 50%, #666 100%);
-    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.3), -1px 0 2px rgba(0, 0, 0, 0.5);
-    pointer-events: none;
-}
+.fader-handle { position: absolute; right: -1px; top: 0; width: 2px; height: 100%; background: var(--fg); }
 
 /* Invisible range slider for mouse interaction */
 .fader-slider {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: ew-resize;
-    z-index: 1;
-    margin: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 1;
 }
+.fader-slider:disabled { cursor: not-allowed; }
 
-.fader-slider:disabled {
-    cursor: not-allowed;
+/* The number over the bar; !important beats the popup's box look */
+.vse-second input.fader-input {
+  position: relative;
+  z-index: 2;
+  width: 70px;
+  background: transparent;
+  border: 0 !important;
+  text-align: center;
+  -moz-appearance: textfield;
 }
-
-/* Number input field */
-.fader-input {
-    position: relative;
-    z-index: 2;
-    width: 70px;
-    height: 70%;
-    background: transparent;
-    border: none;
-    color: #34cc99;
-    text-align: center;
-    font-size: 14px;
-    font-weight: 700;
-    font-family: 'Courier New', Courier, monospace;
-    outline: none;
-    padding: 4px 6px;
-    -moz-appearance: textfield;
-    text-shadow: 0 0 4px rgba(52, 204, 153, 0.5);
-}
-
-.fader-input:focus {
-    color: #F1F700;
-    text-shadow: 0 0 6px rgba(241, 247, 0, 0.6);
-}
-
-.fader-input:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-/* Remove number input spinners */
 .fader-input::-webkit-outer-spin-button,
-.fader-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-/* Display value in read-only mode */
-.fader-display {
-    position: relative;
-    z-index: 2;
-    color: #34cc99;
-    font-size: 14px;
-    font-weight: 700;
-    font-family: 'Courier New', Courier, monospace;
-    text-shadow: 0 0 4px rgba(52, 204, 153, 0.5);
-}
+.fader-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.fader-display { position: relative; z-index: 2; }
 </style>

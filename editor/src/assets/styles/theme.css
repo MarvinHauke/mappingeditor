@@ -1,0 +1,44 @@
+/**
+ * The theme (plan 0008): colours and a few sizes by what they are for. Components read these names
+ * and never write a colour value; a theme is another set of values. These are Graphite's.
+ */
+:root {
+  --bg: #1c1e22;
+  /* Popups, toasts, the row detail */
+  --surface: #24272d;
+  /* The help line and boxes typed into */
+  --sunken: #15171a;
+  --fg: #d8dadf;
+  --dim: #7d828c;
+  /* Borders and the ground under the pointer */
+  --line: #34373d;
+  --accent: #e8c36a;
+  --warn: #e8c36a;
+  --danger: #ff8a6a;
+  --unknown: #ff9d7a;
+  /* The highlighted entry of a list */
+  --selection: #3a4660;
+  --shadow: rgba(0, 0, 0, 0.65);
+
+  /* Row colours, in the Selection toolbar's order (constants/colors.ts) */
+  --row-1: rgba(220, 53, 69, 0.35);
+  --row-2: rgba(253, 126, 20, 0.35);
+  --row-3: rgba(255, 193, 7, 0.35);
+  --row-4: rgba(40, 167, 69, 0.35);
+  --row-5: rgba(52, 204, 153, 0.35);
+  --row-6: rgba(13, 110, 253, 0.35);
+  --row-7: rgba(111, 66, 193, 0.35);
+  --row-8: rgba(108, 117, 125, 0.35);
+
+  --font-mono: 'SFMono-Regular', Menlo, Consolas, ui-monospace, monospace;
+  --text-size: 15px;
+  --text-small: 13px;
+  --row-height: 24px;
+
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+}

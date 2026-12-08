@@ -233,7 +233,7 @@ defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, close, isEd
             @back="stepBack"
             @close="close"
           />
-          <FieldPopup v-else :help="help" wide :align-right="col > 3" @close="close" @back="stepBack">
+          <FieldPopup v-else :help="help" wide :locked="isLocked" :align-right="col > 3" @close="close" @back="stepBack">
             <FieldControl
               :row="row"
               :side="fieldAt(col)!.side"
@@ -255,9 +255,9 @@ defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, close, isEd
 
 <style scoped>
 .mt-table {
-  font-family: 'SharedTechMono', ui-monospace, Menlo, Consolas, monospace;
-  font-size: 15px;
-  color: #d8d8d8;
+  font-family: var(--font-mono);
+  font-size: var(--text-size);
+  color: var(--fg);
   user-select: none;
 }
 

@@ -190,8 +190,8 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
 <style scoped>
 .row-comment-section {
   grid-column: 1 / -1;
-  background-color: rgba(241, 247, 0, 0.1);
-  border: 2px solid #F1F700;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 4px;
   padding: 8px;
   margin-top: 4px;
@@ -218,7 +218,7 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
   gap: 0;
   margin-bottom: 8px;
   padding: 4px 6px;
-  background-color: rgba(52, 204, 153, 0.05);
+  background-color: transparent;
   border-radius: 3px;
 }
 
@@ -231,9 +231,9 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
 }
 
 .section-separator {
-  width: 2px;
+  width: 1px;
   height: 24px;
-  background-color: #F1F700;
+  background-color: var(--line);
   margin: 0 8px;
   flex-shrink: 0;
 }
@@ -247,7 +247,7 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
 
 .section-label {
   font-size: 11px;
-  color: #F1F700;
+  color: var(--fg);
   font-weight: bold;
   min-width: 50px;
 }
@@ -257,7 +257,7 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
   align-items: center;
   gap: 12px;
   flex: 1;
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 
@@ -266,35 +266,35 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
 }
 
 .value-dec {
-  color: #F1F700;
+  color: var(--fg);
   font-weight: bold;
   min-width: 50px;
 }
 
 .value-hex {
-  color: #34cc99;
+  color: var(--dim);
   min-width: 70px;
 }
 
 .value-bin {
-  color: rgba(52, 204, 153, 0.7);
+  color: var(--dim);
 }
 
 .value-bool {
-  color: #888;
+  color: var(--dim);
   font-weight: bold;
   min-width: 50px;
 }
 
 .value-bool.bool-true {
-  color: #F1F700;
+  color: var(--fg);
 }
 
 .progress-bar {
   flex: 1;
   height: 8px;
-  background-color: #000;
-  border: 1px solid #34cc99;
+  background-color: var(--sunken);
+  border: 1px solid var(--line);
   overflow: hidden;
   min-width: 80px;
   max-width: 150px;
@@ -302,7 +302,7 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
 
 .progress-fill {
   height: 100%;
-  background-color: #34cc99;
+  background-color: var(--dim);
   transition: width 0.2s ease;
 }
 
@@ -310,17 +310,15 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
   padding: 3px 8px;
   font-size: 10px;
   font-weight: bold;
-  border: 1px solid #F1F700;
-  border-radius: 3px;
-  background-color: var(--color-primary);
-  color: #F1F700;
+  border: 1px solid var(--line);
+  background-color: var(--sunken);
+  color: var(--fg);
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
 }
 
 .action-btn:hover:not(:disabled) {
-  background-color: #F1F700;
-  color: #000;
+  background-color: var(--line);
 }
 
 .action-btn:disabled {
@@ -346,18 +344,15 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
 }
 
 .warning-error {
-  background-color: rgba(220, 53, 69, 0.2);
-  border: 1px solid rgba(220, 53, 69, 0.5);
+  border: 1px solid var(--danger);
 }
 
 .warning-warning {
-  background-color: rgba(255, 193, 7, 0.2);
-  border: 1px solid rgba(255, 193, 7, 0.5);
+  border: 1px solid var(--warn);
 }
 
 .warning-info {
-  background-color: rgba(13, 202, 240, 0.15);
-  border: 1px solid rgba(13, 202, 240, 0.4);
+  border: 1px solid var(--line);
 }
 
 .warning-badge {
@@ -373,23 +368,22 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
 }
 
 .badge-error {
-  background-color: #dc3545;
-  color: #fff;
+  background-color: var(--danger);
+  color: var(--bg);
 }
 
 .badge-warning {
-  background-color: #ffc107;
-  color: #000;
+  background-color: var(--warn);
+  color: var(--bg);
 }
 
 .badge-info {
-  background-color: #0dcaf0;
-  color: #000;
+  background-color: var(--dim);
+  color: var(--bg);
 }
 
 .notice-btn {
-  border-color: #34cc99;
-  color: #34cc99;
+  color: var(--dim);
   margin-left: auto;
   flex-shrink: 0;
   font-size: 12px;
@@ -397,8 +391,7 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
 }
 
 .notice-btn:hover:not(:disabled) {
-  background-color: #34cc99;
-  color: #000;
+  color: var(--fg);
 }
 
 .warning-content {
@@ -409,21 +402,20 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
 }
 
 .warning-message {
-  color: #fff;
+  color: var(--fg);
   font-weight: 500;
 }
 
 .warning-details {
-  color: #aaa;
+  color: var(--dim);
   font-size: 10px;
 }
 
 .comment-textarea {
   width: 100%;
-  background-color: #1a1a1a;
-  border: 1px solid #F1F700;
-  border-radius: 4px;
-  color: #F1F700;
+  background-color: var(--sunken);
+  border: 1px solid var(--line);
+  color: var(--fg);
   padding: 6px;
   font-size: 12px;
   resize: vertical;
@@ -432,11 +424,10 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
 
 .comment-textarea:focus {
   outline: none;
-  border-color: #34cc99;
-  box-shadow: 0 0 4px rgba(52, 204, 153, 0.5);
+  border-color: var(--accent);
 }
 
 .comment-textarea::placeholder {
-  color: #666;
+  color: var(--dim);
 }
 </style>

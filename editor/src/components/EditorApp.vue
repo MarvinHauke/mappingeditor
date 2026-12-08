@@ -676,7 +676,7 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
 
   <header>
     <div class="pt-5">
-      <img alt="NerdSeq Logo" class="logo" src="/src/assets/images/nerdseq-logo.png" height="100" />
+      <div class="ea-logo" role="img" aria-label="NerdSeq Logo"></div>
       <h2 class="pt-3">Mapping File Editor</h2>
     </div>
   </header>
@@ -807,10 +807,10 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
   />
 
   <main>
-    <div id="docEditor" class="pt-3">
+    <div id="docEditor" class="ea-editor">
       <MappingTable
         ref="mappingTable"
-        class="pt-3"
+        class="ea-table"
         :rows="(mappingDocument.rows as MappingRow[])"
         :variables="(mappingDocument.variables as Variable[])"
         :version="mappingDocument.header"
@@ -923,8 +923,20 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
   z-index: auto;
 }
 
+/* The logo's shape in the theme's colour */
+.ea-logo {
+  width: 538px;
+  max-width: 100%;
+  aspect-ratio: 3225 / 600;
+  margin: 0;
+  background-color: var(--fg);
+  mask: url('../assets/images/nerdseq-logo.png') center / contain no-repeat;
+}
+
 h2 {
-  color: var(--color-text-yellow);
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-weight: normal;
 }
 
 /* File input label wrapping MenuButton */
@@ -951,8 +963,13 @@ h2 {
 
 /* Analyze button warning state */
 .analyze-btn.analyze-warning {
-  background-color: #ffc107 !important;
-  color: #000 !important;
+  background-color: var(--warn) !important;
+  color: var(--bg) !important;
+}
+
+.ea-editor,
+.ea-table {
+  padding-top: 1rem;
 }
 
 /* Ghost overlay for import preview */
@@ -970,8 +987,8 @@ h2 {
   pointer-events: none;
   font-size: 11px;
   font-weight: bold;
-  color: #34cc99;
-  background: rgba(5, 20, 15, 0.72);
+  color: var(--fg);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
   overflow: hidden;
   white-space: nowrap;
   z-index: 2;
@@ -979,7 +996,7 @@ h2 {
 }
 
 .ghost-src {
-  color: rgba(52, 204, 153, 0.55);
+  color: var(--dim);
   flex-shrink: 0;
   font-size: 10px;
   font-weight: normal;
@@ -989,15 +1006,13 @@ h2 {
   overflow: hidden;
   text-overflow: ellipsis;
   flex: 1;
-  text-shadow: 0 0 6px rgba(52, 204, 153, 0.4);
 }
 
 .ghost-cut-badge {
   margin-left: auto;
   padding: 1px 5px;
-  background: rgba(255, 80, 40, 0.15);
-  border: 1px solid rgba(255, 80, 40, 0.7);
-  color: rgba(255, 100, 50, 1);
+  border: 1px solid var(--danger);
+  color: var(--danger);
   font-size: 9px;
   font-weight: bold;
   flex-shrink: 0;
@@ -1006,13 +1021,11 @@ h2 {
 
 /* Import preview overlays (7.5) */
 :deep(.row--preview-insert) {
-  outline: 2px dashed rgba(52, 204, 153, 0.5);
-  background-color: rgba(52, 204, 153, 0.08) !important;
+  outline: 2px dashed var(--dim);
 }
 
 :deep(.row--preview-replace) {
-  outline: 2px dashed rgba(220, 170, 0, 0.6);
-  background-color: rgba(220, 170, 0, 0.08) !important;
+  outline: 2px dashed var(--warn);
 }
 
 .btn:hover {
@@ -1027,25 +1040,4 @@ h2 {
 #buttonReset:hover {
   background-color: var(--color-reset-hover) !important;
 }
-
-/* Locked state overlay for editor */
-.editor-locked-overlay {
-  position: relative;
-}
-
-.editor-locked-overlay::after {
-  content: 'LOCKED';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(220, 53, 69, 0.9);
-  color: #fff;
-  padding: 10px 30px;
-  font-size: 24px;
-  font-weight: bold;
-  border-radius: 4px;
-  pointer-events: none;
-}
-
 </style>

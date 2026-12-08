@@ -23,44 +23,11 @@ function numChanged(event: Event) {
 </script>
 
 <template>
-    <div class="extras-container" :class="{ 'container-locked': isLocked }">
-        <label class="form-label" :class="{ 'label-locked': isLocked }">{{ LABEL_TEXT }}</label>
-        <input type="number" class="form-control" aria-label="NRPN controller number"
+    <div class="extras-container">
+        <label>{{ LABEL_TEXT }}</label>
+        <input type="number" aria-label="NRPN controller number"
             :value="shown(modelValue.keyOrValue)" @change="numChanged"
             data-help="NRPN number: the controller the source listens for, 0 to 9999 · type a number"
-            :max="MAX_VALUE" :min="0" :disabled="isLocked" :class="{ 'input-locked': isLocked }" />
+            :max="MAX_VALUE" :min="0" :disabled="isLocked" />
     </div>
 </template>
-
-<style scoped>
-.extras-container {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: center;
-    height: 100%;
-    width: 100%;
-}
-
-.extras-container input {
-    padding: var(--form-padding-vertical) var(--form-padding-horizontal);
-    height: 100%;
-    width: 80px;
-    background-color: var(--color-primary);
-    border: none;
-    color: black;
-}
-
-.extras-container label {
-    display: flex;
-    align-items: center;
-    padding-left: var(--extras-label-padding-left);
-    height: 100%;
-    flex: 1;
-    color: var(--color-text-primary);
-    background-color: var(--color-primary);
-    white-space: nowrap;
-    font-size: 12px;
-    margin: 0;
-}
-</style>

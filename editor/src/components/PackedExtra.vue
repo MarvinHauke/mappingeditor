@@ -59,18 +59,17 @@ function onChange(event: Event, index: number): void {
 </script>
 
 <template>
-  <div class="extras-container pke-container" :class="{ 'container-locked': isLocked, 'pke-has-note': state?.note }">
+  <div class="extras-container pke-container" :class="{ 'pke-has-note': state?.note }">
     <select
       v-for="{ part, index } in shownParts"
       :key="part.name"
       :value="part.value"
       :aria-label="part.name"
-      class="pke-select form-select border-dark pt-1"
-      :class="{ 'select-empty': part.value === EMPTY_KEY, 'select-locked': isLocked }"
+      class="pke-select"
       :disabled="isLocked"
       @change="onChange($event, index)"
     >
-      <template v-for="g in groups(part.options)" :key="g.label">
+      <template v-for="(g, gi) in groups(part.options)" :key="gi">
         <optgroup v-if="g.label" :label="g.label">
           <option v-for="o in g.options" :key="o.key" :value="o.key" :disabled="o.disabled">{{ o.text }}</option>
         </optgroup>
@@ -83,19 +82,15 @@ function onChange(event: Event, index: number): void {
 </template>
 
 <style scoped>
-/* Note: .extras-container and .select-empty are in global form-elements.css */
 .pke-container {
   gap: var(--grid-gap);
 }
 
 .pke-select {
   flex: 1 1 0;
-  min-width: 0;
-  background-color: var(--color-primary);
-  color: var(--color-text-primary);
 }
 
-/* The device reads this word differently than written (operand FF, old-form I2C): see the title */
+/* The device reads this word differently than written (operand FF, old-form I2C): see the help line */
 .pke-has-note .pke-select {
   text-decoration: underline dotted;
 }

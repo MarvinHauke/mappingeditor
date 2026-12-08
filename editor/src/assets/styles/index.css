@@ -1,4 +1,5 @@
 /* Import global CSS variables and shared form element styles */
+@import './theme.css';
 @import './variables.css';
 @import './form-elements.css';
 @import './scrollbars.css';
@@ -15,7 +16,7 @@ body { padding-bottom: var(--help-line-space); }
 html,
 body {
   font-size: 12px;
-  font-family: 'ShareTecMono', monospace;
+  font-family: var(--font-mono);
 }
 
 .container {

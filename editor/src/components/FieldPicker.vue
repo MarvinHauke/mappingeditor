@@ -145,10 +145,11 @@ onMounted(async () => {
   z-index: 20;
   width: max-content;
   min-width: 46ch;
-  background: #24272d;
-  border: 1px solid #34cc99;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
-  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--dim);
+  box-shadow: 0 6px 20px var(--shadow);
+  color: var(--fg);
+  font-size: var(--text-small);
   line-height: 20px;
   text-align: left;
   white-space: nowrap;
@@ -158,24 +159,24 @@ onMounted(async () => {
 }
 .fpick-right { left: auto; right: 0; }
 
-.fpick-title { display: flex; justify-content: space-between; gap: 2ch; padding: 2px 8px; color: #34cc99; }
-.fpick-locked { padding: 0 8px; color: #ffc107; }
+.fpick-title { display: flex; justify-content: space-between; gap: 2ch; padding: 2px 8px; color: var(--accent); }
+.fpick-title span + span { color: var(--fg); }
+.fpick-locked { padding: 0 8px; color: var(--accent); }
 .fpick-filter {
   width: 100%;
   padding: 2px 8px;
-  background: #16171a;
-  color: #d8d8d8;
+  background: var(--sunken);
+  color: var(--fg);
   border: 0;
-  border-block: 1px solid #444;
+  border-block: 1px solid var(--line);
   outline: none;
   font: inherit;
 }
 .fpick-list { max-height: 300px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
 .fpick-entry { display: flex; gap: 1ch; padding: 0 8px; cursor: pointer; }
 .fpick-label { min-width: 6ch; white-space: pre; }
-.fpick-current .fpick-label { color: #34cc99; }
-.fpick-unknown { color: #ff9d7a; }
-.fpick-highlight,
-.fpick-highlight .fpick-label { background: #d8d8d8; color: #16171a; }
-.fpick-foot { padding: 2px 8px; border-top: 1px solid #444; color: #888; font-size: 11px; }
+.fpick-current .fpick-label { color: var(--accent); }
+.fpick-unknown { color: var(--unknown); }
+.fpick-highlight { background: var(--selection); }
+.fpick-foot { padding: 2px 8px; border-top: 1px solid var(--line); color: var(--dim); font-size: 12px; }
 </style>

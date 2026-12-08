@@ -5,7 +5,7 @@
  * word; the row's labels come from the lookup.
  */
 import { ref, watch } from 'vue';
-import { EMPTY_KEY, DestinationExtra, rangeWord, rangeNumber, rangeLimits } from '@/core';
+import { DestinationExtra, rangeWord, rangeNumber, rangeLimits } from '@/core';
 import type { FieldOption } from '../composables/fieldChoices';
 
 /** NRPN numbers 0-9999 (stored from word 128 on; the core's MCON range rule, Decision 29). */
@@ -49,70 +49,26 @@ function selectChanged(event: Event) {
 </script>
 
 <template>
-    <div class="extras-container" :class="{ 'container-locked': isLocked }">
-        <div class="first" :class="{ 'input-disabled': !showNrpn, 'section-locked': isLocked }" data-help="NRPN: sends an NRPN number instead of a controller · tick it">
+    <div class="extras-container">
+        <div class="mcc-first" data-help="NRPN: sends an NRPN number instead of a controller · tick it">
             <label>NRPN:</label>
             <div>
-                <input type="checkbox" class="form-check-input" :checked="showNrpn" @change="checkChanged" :disabled="isLocked" aria-label="NRPN" />
+                <input type="checkbox" :checked="showNrpn" @change="checkChanged" :disabled="isLocked" aria-label="NRPN" />
             </div>
         </div>
-        <div class="second" :class="{ 'section-locked': isLocked }">
-            <select v-if="!showNrpn" :value="modelValue.keyOrValue" class="form-select border-dark pt-1" @change="selectChanged"
-                :class="{ 'select-empty': modelValue.keyOrValue === EMPTY_KEY, 'select-locked': isLocked }"
+        <div class="mcc-second">
+            <select v-if="!showNrpn" :value="modelValue.keyOrValue" @change="selectChanged"
                 :disabled="isLocked">
                 <option v-for="extra in props.midiCcExtras" :key="extra.key" :value="extra.key">
                     {{ extra.text }}</option>
             </select>
-            <input v-else type="number" class="form-control" v-model.number="nrpnValue"
-                @change="numChanged()" :max="MAX_NRPN" :min="0" data-help="NRPN number: the controller sent, 0 to 9999 · type a number" :disabled="isLocked" :class="{ 'input-locked': isLocked }" />
+            <input v-else type="number" v-model.number="nrpnValue"
+                @change="numChanged()" :max="MAX_NRPN" :min="0" data-help="NRPN number: the controller sent, 0 to 9999 · type a number" :disabled="isLocked" />
         </div>
     </div>
 </template>
 
 <style scoped>
-/* Note: Base .extras-container, .input-disabled, .select-empty are in global form-elements.css */
-
-.first {
-    display: flex;
-    flex-direction: row;
-    justify-content: left;
-    align-items: center;
-    height: 100%;
-    width: 30%;
-    background-color: var(--color-primary);
-}
-
-.first>div {
-    display: flex;
-    width: var(--extras-checkbox-size);
-    height: var(--extras-checkbox-size);
-    padding-right: var(--extras-checkbox-padding-right);
-}
-
-.first>label {
-    padding-left: var(--extras-label-padding-left);
-    height: 100%;
-    width: 6em;
-    color: var(--color-text-primary);
-}
-
-.second {
-    display: flex;
-    flex-direction: row;
-    justify-content: right;
-    align-items: center;
-    height: 100%;
-    width: 70%;
-    background-color: var(--color-primary);
-}
-
-.second>input {
-    background-color: var(--color-primary);
-    color: black;
-}
-
-.second>select {
-  background-color: var(--color-primary);
-  color: var(--color-text-primary);
-}
+.mcc-first { display: flex; align-items: center; padding-right: 8px; }
+.mcc-second { display: flex; flex: 1; min-width: 0; height: 100%; }
 </style>

@@ -6,7 +6,6 @@
  */
 import { computed } from 'vue';
 import {
-  EMPTY_KEY,
   type Row, type Side, type SourceExtra, type DestinationExtra, type Variable, type Version,
 } from '@/core';
 import PackedExtra from './PackedExtra.vue';
@@ -53,9 +52,7 @@ function extraChanged(value: number): void {
     v-if="kind === 'list'"
     :value="triplet.extra"
     :aria-label="side + ' extra'"
-    class="form-select fc-select"
     :disabled="isLocked"
-    :class="{ 'select-empty': triplet.extra === EMPTY_KEY, 'select-locked': isLocked }"
     @change="listChanged"
   >
     <option v-for="o in options" :key="o.key" :value="o.key">{{ o.text }}</option>
@@ -98,11 +95,3 @@ function extraChanged(value: number): void {
     @update:model-value="(v) => extraChanged((v as DestinationExtra).keyOrValue)"
   />
 </template>
-
-<style scoped>
-.fc-select {
-  background-color: var(--color-primary);
-  color: var(--color-text-primary);
-  height: var(--form-height);
-}
-</style>

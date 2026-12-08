@@ -72,16 +72,16 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   padding: 0 12px;
-  background: #111;
-  border-top: 1px solid #34cc99;
-  color: #d8d8d8;
-  font-family: 'Share Tech Mono', ui-monospace, monospace;
-  font-size: 14px;
+  background: var(--sunken);
+  border-top: 1px solid var(--line);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
   white-space: nowrap;
   overflow: hidden;
 }
 /* An error (Decision 6): shows first, stays until the pointer moves to another element */
-.hl-error { color: #ff8a80; border-top-color: #dc3545; }
+.hl-error { color: var(--danger); border-top-color: var(--danger); }
 .hl-text { flex: 1; min-width: 0; overflow: hidden; }
 .hl-inner { display: inline-block; will-change: transform; }
 /* Reduce motion: no scrolling, cut with an ellipsis */
