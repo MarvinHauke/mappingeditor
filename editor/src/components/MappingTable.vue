@@ -19,6 +19,9 @@ import { extraOptions, extraControlOf, functionOptions } from '../composables/fi
 import { clearHelpNotice, showHelpError, showHelpResult } from '../composables/useHelpLine';
 import type { useRowEditing } from '../composables/useRowEditing';
 import { tripletOf } from '../services/rowWords';
+import type { useBlockActions } from '../composables/useBlockActions';
+import { useTableMark } from '../composables/useTableMark';
+import { isWholeRows } from '../composables/tableMark';
 
 const props = defineProps<{
   rows: Row[];
@@ -26,6 +29,8 @@ const props = defineProps<{
   isLocked: boolean;
   displayRowIndexAsHex: boolean;
   editing: ReturnType<typeof useRowEditing>;
+  blocks: ReturnType<typeof useBlockActions>;
+  vimKeys: boolean;
   selected: Set<number>;
   colors: Map<number, string>;
   hasWarning: (index: number) => boolean;
@@ -37,6 +42,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   rowClick: [index: number, event: MouseEvent | KeyboardEvent];
   clearRow: [index: number];
+  markStart: [];
 }>();
 
 const root = ref<HTMLElement | null>(null);
@@ -57,7 +63,18 @@ async function focusCursor(): Promise<void> {
   el?.scrollIntoView({ block: 'nearest' });
 }
 
+const marking = useTableMark({ props, cursor, focusCursor, started: () => emit('markStart') });
+const mark = marking.mark;
+
+/** The marked stops of a row, for its tint; a row mark takes the row number too. */
+function markedStops(row: number): [number, number] | null {
+  const m = mark.value;
+  if (!m || row < m.firstRow || row > m.lastRow) return null;
+  return [isWholeRows(m) ? 0 : m.firstColumn + 1, m.lastColumn + 1];
+}
+
 function move(action: MoveAction): boolean {
+  if (marking.stretch(action)) return true;
   const next = moveCursor(cursor.value, action);
   if (!next) return false;
   cursor.value = next;
@@ -157,12 +174,15 @@ function close(refocus: boolean): void {
   if (refocus) void focusCursor();
 }
 
+// Marking with the mouse comes with plan 0012 step 3: a click ends the mark
 function clickField(row: number, col: number): void {
+  marking.end();
   cursor.value = { row, col };
   openField(cursor.value);
 }
 
 function clickNumber(row: number, event: MouseEvent): void {
+  marking.end();
   cursor.value = { row, col: 0 };
   emit('rowClick', row, event);
 }
@@ -194,11 +214,11 @@ async function step(action: StepAction): Promise<void> {
 
 const multi = computed(() => props.selected.size > 1);
 
-defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, close, isEditing: () => open.value !== null });
+defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, markKey: marking.key, close, isEditing: () => open.value !== null });
 </script>
 
 <template>
-  <div ref="root" class="mt-table">
+  <div ref="root" class="mt-table" :class="{ 'mt-marking': mark }">
     <div v-for="row in rows" :key="row.index" class="mt-row" :data-row-index="row.index" :class="rowClass(row.index)">
       <MappingRowLine
         :row="row"
@@ -212,6 +232,7 @@ defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, close, isEd
         :skipped="isSkipped(row)"
         :number-help="numberHelp(row.index)"
         :color="colors.get(row.index)"
+        :marked="markedStops(row.index)"
         @number="(event) => clickNumber(row.index, event)"
         @field="(col) => clickField(row.index, col)"
       >
@@ -247,6 +268,11 @@ defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, close, isEd
   color: var(--fg);
   user-select: none;
 }
+
+/* Mark mode: the table's border changes colour, as the device's screen does */
+.mt-marking :deep(.mrl-line) { box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent); }
+.mt-marking > .mt-row:first-child :deep(.mrl-line) { box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent), inset 0 2px 0 var(--accent); }
+.mt-marking > .mt-row:last-child :deep(.mrl-line) { box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent), inset 0 -2px 0 var(--accent); }
 
 .mt-row {
   display: flex;

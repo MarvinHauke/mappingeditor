@@ -1,6 +1,6 @@
 /**
  * One import as one undo step (plan 0001, Decision 18): the mapping and its Annotations before and
- * after, put into the live mapping in place.
+ * after, put into the live mapping in place. A mark's paste and empty use it too (plan 0012).
  */
 
 import type { Command, CommandMetadata, SerializedCommand } from './Command';

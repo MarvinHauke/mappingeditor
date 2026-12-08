@@ -21,6 +21,7 @@ import MappingTable from './MappingTable.vue';
 import ToastNotifications from './ToastNotifications.vue';
 import { useMidi } from '../composables/useMidi';
 import { useClipboard } from '../composables/useClipboard';
+import { useBlockActions } from '../composables/useBlockActions';
 import { useStaticAnalyzer } from '../composables/useStaticAnalyzer';
 import { useWarningLog, type LogChildEntry } from '../composables/useWarningLog';
 import { useMappingCache, waitForCacheReady } from '../composables/useMappingCache';
@@ -278,7 +279,7 @@ const {
 });
 
 // Import into the active slot (LocalImportModal, PresetLibraryModal): one undo step
-const { slotIsEmpty, importIntoSlot, reportWarnings } = useMappingImport({
+const { slotIsEmpty, importIntoSlot, reportWarnings, target: slotTarget } = useMappingImport({
   doc,
   rowComments,
   rowColors,
@@ -288,6 +289,9 @@ const { slotIsEmpty, importIntoSlot, reportWarnings } = useMappingImport({
   showToast,
   notify: (message, type, duration) => toastNotifications.value?.show(message, type, duration),
 });
+
+// Copy, paste and empty of the table's mark (plan 0012)
+const blocks = useBlockActions(slotTarget, executeCommand);
 
 // A row's stored words for the lookup (plan 0002, step 4): the drop-downs and labels come from the core
 const sourceTriplet = (row: { source: TripletView }): Triplet => tripletOf(row.source);
@@ -816,6 +820,8 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
         :is-locked="isCurrentLocked"
         :display-row-index-as-hex="displayRowIndexAsHex"
         :editing="editing"
+        :blocks="blocks"
+        :vim-keys="vimKeys"
         :selected="selectedRowIndices"
         :colors="rowColors"
         :has-warning="rowHasWarnings"
@@ -824,6 +830,7 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
         :row-class="getRowPreviewClass"
         @row-click="handleRowClick"
         @clear-row="clearRow"
+        @mark-start="clearRowSelection"
       >
         <template #beside="{ row }">
           <MidiLearnExtra

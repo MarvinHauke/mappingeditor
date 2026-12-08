@@ -141,5 +141,5 @@ export function useMappingImport(options: UseMappingImportOptions) {
     return result;
   }
 
-  return { slotIsEmpty, importIntoSlot, reportWarnings };
+  return { slotIsEmpty, importIntoSlot, reportWarnings, target };
 }

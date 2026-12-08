@@ -23,14 +23,19 @@ export type StepAction =
 
 export const isStepAction = (action: KeyAction): action is StepAction => action.startsWith('step');
 
+/** The keys that only mark mode has (plan 0012). */
+const MARK_ACTIONS = ['mark', 'markCells', 'markRows', 'markCopy', 'markEmpty', 'blockPaste'] as const;
+export type MarkAction = (typeof MARK_ACTIONS)[number];
+export const isMarkAction = (action: KeyAction): action is MarkAction => (MARK_ACTIONS as readonly string[]).includes(action);
+
 export type KeyAction =
   | MoveAction
   | 'open' | 'clearField'
-  | PickAction | StepAction
+  | PickAction | StepAction | MarkAction
   | 'slotA' | 'slotB' | 'undo' | 'redo'
   | 'copyRows' | 'cutRows' | 'pasteRows' | 'clearRows' | 'clearSelection';
 
-export type KeyArea = 'moving' | 'editing' | 'stepping' | 'picker' | 'rows' | 'undo' | 'slots';
+export type KeyArea = 'moving' | 'editing' | 'stepping' | 'picker' | 'mark' | 'rows' | 'undo' | 'slots';
 
 /** Where a binding applies: the table and page, or inside an open field picker. */
 export type KeyContext = 'table' | 'picker';
@@ -105,10 +110,17 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'pickClear', area: 'picker', context: 'picker', chips: ['Shift+Backspace', 'Shift+Delete'], what: 'Clear the field and those after it (empty filter)', chords: [{ key: 'Backspace', shift: true }, { key: 'Delete', shift: true }] },
   { action: 'pickBack', area: 'picker', context: 'picker', chips: ['Shift+Tab', '←'], what: 'Back one field (← with an empty filter)', chords: [{ key: 'Tab', shift: true }, { key: 'ArrowLeft' }] },
 
-  { action: 'clearSelection', area: 'rows', chips: ['Esc'], what: 'Drop the row selection', chords: [{ key: 'Escape' }] },
-  { action: 'copyRows', area: 'rows', chips: ['Ctrl/⌘+C'], what: 'Copy the selected rows', chords: [{ key: 'c', mod: true }] },
+  { action: 'mark', area: 'mark', chips: ['Shift+M'], what: 'Start a mark; again: copy it and end', chords: [{ key: 'm', shift: true }] },
+  { action: 'markCells', area: 'mark', chips: ['v'], what: 'Mark fields', chords: [{ key: 'v' }], vim: true },
+  { action: 'markRows', area: 'mark', chips: ['V'], what: 'Mark whole rows', chords: [{ key: 'v', shift: true }], vim: true },
+  { action: 'markCopy', area: 'mark', chips: ['y'], what: 'Copy the mark and end', chords: [{ key: 'y' }], vim: true },
+  { action: 'blockPaste', area: 'mark', chips: ['p'], what: 'Paste over from the cursor\'s row', chords: [{ key: 'p' }], vim: true },
+  { action: 'markEmpty', area: 'mark', chips: ['x'], what: 'Empty the mark (also copies it)', chords: [{ key: 'x' }], vim: true },
+
+  { action: 'clearSelection', area: 'rows', chips: ['Esc'], what: 'End the mark, or drop the row selection', chords: [{ key: 'Escape' }] },
+  { action: 'copyRows', area: 'rows', chips: ['Ctrl/⌘+C'], what: 'Copy the mark or the selected rows', chords: [{ key: 'c', mod: true }] },
   { action: 'cutRows', area: 'rows', chips: ['Ctrl/⌘+X'], what: 'Cut the selected rows', chords: [{ key: 'x', mod: true }] },
-  { action: 'pasteRows', area: 'rows', chips: ['Ctrl/⌘+V'], what: 'Paste rows', chords: [{ key: 'v', mod: true }] },
+  { action: 'pasteRows', area: 'rows', chips: ['Ctrl/⌘+V'], what: 'Paste the copied mark or rows', chords: [{ key: 'v', mod: true }] },
   { action: 'clearRows', area: 'rows', chips: ['Delete', 'Backspace'], what: 'Clear the selected rows', chords: [{ key: 'Delete' }, { key: 'Backspace' }] },
 
   { action: 'undo', area: 'undo', chips: ['Ctrl/⌘+Z'], what: 'Undo', chords: [{ key: 'z', mod: true }] },

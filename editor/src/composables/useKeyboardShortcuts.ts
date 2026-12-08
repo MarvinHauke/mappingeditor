@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted, type Ref, type ComputedRef } from 'vue';
 import type { PasteAutoAdvanceMode } from './usePanelState';
-import { createKeyMatcher, isPickAction, isStepAction, type KeyAction, type MoveAction, type StepAction } from './keyTable';
+import { createKeyMatcher, isMarkAction, isPickAction, isStepAction, type KeyAction, type MoveAction, type StepAction } from './keyTable';
 
 /** What the keys need of the mapping table. */
 export interface TableKeys {
@@ -14,6 +14,8 @@ export interface TableKeys {
   step: (action: StepAction) => void;
   /** An editing popup is open: it owns the keys. */
   isEditing: () => boolean;
+  /** What the key does with a mark (start, copy, paste, empty); false when it is not about one. */
+  markKey: (action: KeyAction) => boolean;
   /** Closes the popup and returns to the cursor (Esc with the focus outside the popup). */
   close: (refocus: boolean) => void;
 }
@@ -116,6 +118,12 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
     // A dialog over the table keeps rows, slots and cursor as they are; undo and redo stay global
     if (options.isModalOpen() && action !== 'undo' && action !== 'redo') return false;
 
+    // Mark mode first: it takes keys that otherwise edit, step or act on the row selection.
+    // A held mark key does its work once
+    if (event.repeat && isMarkAction(action)) return true;
+    // A focused control keeps its Enter
+    if (table && movesFrom(target) && (action !== 'open' || onTableOrPage(target)) && table.markKey(action)) return true;
+
     switch (action) {
       case 'slotA': options.handleSlotSwitch('A'); return true;
       case 'slotB': options.handleSlotSwitch('B'); return true;
@@ -126,8 +134,8 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
       default: break;
     }
 
-    // The picker's keys are matched by the picker itself
-    if (!table || isPickAction(action)) return false;
+    // The picker's keys are matched by the picker itself, a mark's keys above
+    if (!table || isPickAction(action) || isMarkAction(action)) return false;
     if (action === 'open' || action === 'clearField') {
       if (!onTableOrPage(target) || event.repeat) return false;
       if (action === 'open') table.open(event);

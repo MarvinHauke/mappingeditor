@@ -26,7 +26,11 @@ const props = defineProps<{
   /** The help text of the row number. */
   numberHelp: string;
   color?: string;
+  /** The first and last marked stop of this row (plan 0012). */
+  marked?: [number, number] | null;
 }>();
+
+const isMarked = (col: number): boolean => !!props.marked && col >= props.marked[0] && col <= props.marked[1];
 
 const emit = defineEmits<{
   number: [event: MouseEvent];
@@ -52,7 +56,7 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
   <div class="mrl-line" :style="{ backgroundColor: rowColorName(color) }">
     <span
       class="mrl-stop mrl-num"
-      :class="{ 'mrl-cursor': cursorCol === 0, 'mrl-selected': selected, 'mrl-multi': multiSelected, 'mrl-warning': warning }"
+      :class="{ 'mrl-cursor': cursorCol === 0, 'mrl-selected': selected, 'mrl-multi': multiSelected, 'mrl-warning': warning, 'mrl-marked': isMarked(0) }"
       :data-stop="row.index + ':0'"
       :data-help="numberHelp"
       :tabindex="cursorCol === 0 ? 0 : -1"
@@ -69,7 +73,7 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
       <span class="mrl-slot">
         <span
           class="mrl-stop"
-          :class="['mrl-' + c.field, { 'mrl-cursor': cursorCol === c.col, 'mrl-empty': c.cell.empty, 'mrl-unknown': !c.cell.known }]"
+          :class="['mrl-' + c.field, { 'mrl-cursor': cursorCol === c.col, 'mrl-empty': c.cell.empty, 'mrl-unknown': !c.cell.known, 'mrl-marked': isMarked(c.col) }]"
           :data-stop="row.index + ':' + c.col"
           :data-help="c.help"
           :tabindex="cursorCol === c.col ? 0 : -1"
@@ -124,6 +128,8 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
 .mrl-mark { font-weight: bold; }
 .mrl-selected { background: var(--accent); color: var(--bg); }
 .mrl-multi { background: color-mix(in srgb, var(--accent) 70%, transparent); color: var(--bg); }
+
+.mrl-marked { background: var(--selection); }
 
 /* The cursor block, as on the device: inverted */
 .mrl-stop.mrl-cursor { background: var(--fg); color: var(--bg); }
