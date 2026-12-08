@@ -36,8 +36,8 @@ function createPanelState() {
       : 'all' // Default: all
   );
 
-  // Vim keys in the table (plan 0004 Decision 47): off by default
-  const vimKeys = ref(localStorage.getItem(VIM_KEYS_KEY) === 'true');
+  // Vim keys in the table (plan 0004 Decision 47): on unless turned off
+  const vimKeys = ref(localStorage.getItem(VIM_KEYS_KEY) !== 'false');
 
   // Row index display format (hex/decimal)
   const displayRowIndexAsHex = ref(false);

@@ -122,7 +122,7 @@ function getPasteAutoAdvanceLabel(): string {
 
       <CollapsibleSection label="Keys" storage-key="settings-keys-expanded">
         <div class="setting-item">
-          <label class="checkbox-label" data-help="Vim keys: h j k l move, gg and G first and last row, 0 and $ first and last field, { and } 16 rows">
+          <label class="checkbox-label" data-help="Vim keys: h j k l move, gg and G first and last row, 0 and $ first and last field, { and } 16 rows, H J K L step the value, u and U undo and redo">
             <input type="checkbox" :checked="vimKeys" @change="emit('update:vimKeys', !vimKeys)" />
             <span>Vim keys</span>
           </label>
