@@ -146,9 +146,8 @@ _Last updated: 2026-12-08 (team restarted)._
   move warnings and the core's parser warnings say hex, whatever the setting; the import dialogs'
   Start / To / Insert at take decimal numbers while their toast and undo text follow the setting;
   four more copies of the app's formatter (LogMonitor, VariableMonitor, useStaticAnalyzer,
-  RowRefBadge) go to `rowNumber`/`hexRow`; the core has four hex-row
-  helpers (parsers, importMapping, mapWriter, textExport), one exported from mapLayout
-  (nerd-reviewer, 0001 step 4, 0002 final review, 0010+0003 branch review).
+  RowRefBadge) go to `rowNumber`/`hexRow`; the core's copies are one `core/rowName.ts` since
+  5cf0fcb (nerd-reviewer, 0001 step 4, 0002 final review, 0010+0003 branch review).
 - [needs-triage] Two who-uses-what sources in VariableMonitor: the old useVariableUsage /
   buildRowReadersMap (Writers/Readers buttons, classes) and the core's usesOf (help text, 0003
   step 6). Move the panel onto usesOf and retire the old ones. The "variable in use" rule also
