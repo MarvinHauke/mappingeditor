@@ -1,7 +1,7 @@
 // Mark mode's block operations (plan 0012 step 1, Decisions 2, 5, 10).
 import { describe, it, expect } from 'vitest';
 import {
-  copyBlock, pasteBlock, emptyBlock, PasteFitError, readMap, writeMap, MappingDocument, SOURCE_BASE as S, DESTINATION_BASE as D, EMPTY_KEY as E,
+  copyBlock, pasteBlock, emptyBlock, deleteRows, PasteFitError, RowsInUseError, packExtra, readMap, writeMap, MappingDocument, SOURCE_BASE as S, DESTINATION_BASE as D, EMPTY_KEY as E,
   type Mark, type BlockResult, type MappingWithAnnotations,
 } from './index';
 
@@ -139,5 +139,122 @@ describe('a bad mark or row is refused, naming it', () => {
   });
   it('atRow', () => {
     expect(() => pasteBlock(m, copyBlock(m, mark(0)), 70, 'over')).toThrow(/atRow 70/);
+  });
+});
+
+// Plan 0012 step 2, Decisions 6, 9, 10: insert and delete move whole rows and renumber row references.
+const rowOp = (n: number) => 26 + n; // CALC operand code of row n
+const reads = (a: number, b: number) => [S.CALC, 0, packExtra('operands', [rowOp(a), rowOp(b)]), E, E, E];
+const after = (m: MappingWithAnnotations, result: BlockResult) => apply(m, result).document.rows.map(words);
+
+describe('insert', () => {
+  it('writes the block at the row and moves the rows below down, with their comments and colours', () => {
+    const m = mapping({ 0: A, 1: B, 5: A });
+    m.annotations.rowComments = { 0: 'a', 1: 'b' };
+    m.annotations.rowColors = { 5: 'red' };
+    const rows = after(m, pasteBlock(m, copyBlock(m, mark(5)), 1, 'insert'));
+    expect(rows.slice(0, 7)).toEqual([A, A, B, EMPTY, EMPTY, EMPTY, A]);
+    expect(rows).toHaveLength(70);
+    expect(m.annotations).toEqual({ rowComments: { 0: 'a', 2: 'b' }, rowColors: { 1: 'red', 6: 'red' }, globalComment: 'g' });
+    expect(m.document.rows.map((r) => r.index)).toEqual([...Array(70).keys()]);
+  });
+  it('inserts whole rows also from a mark of some fields (Decision 10), without comment', () => {
+    const m = mapping({ 0: A });
+    m.annotations.rowComments = { 0: 'a' };
+    const rows = after(m, pasteBlock(m, copyBlock(m, mark(0, 0, 1, 1)), 3, 'insert'));
+    expect(rows[3]).toEqual(A);
+    expect(m.annotations.rowComments).toEqual({ 0: 'a' });
+  });
+  it('row references of the mapping follow; the inserted rows keep theirs as copied', () => {
+    const m = mapping({ 0: reads(1, 2), 1: B, 2: B, 3: reads(2, 3) });
+    const copied = copyBlock(m, mark(3));
+    const result = pasteBlock(m, copied, 2, 'insert');
+    const rows = after(m, result);
+    expect(rows[0]).toEqual(reads(1, 3));
+    expect(rows[2]).toEqual(reads(2, 3));
+    expect(rows[4]).toEqual(reads(3, 4));
+    expect(result.warnings).toEqual([]);
+    expect(labels(m.document.rows[4])).toEqual(labels(mapping({ 4: reads(3, 4) }).document.rows[4]));
+  });
+  it('returns only the rows that change', () => {
+    const m = mapping({ 0: A, 1: B });
+    expect(pasteBlock(m, copyBlock(m, mark(0)), 1, 'insert').rows.map((r) => r.index)).toEqual([1, 2]);
+  });
+  it('moves words 6-9 with their row; an inserted row gets a new row\'s', () => {
+    const m = mapping({ 0: A, 1: B });
+    m.document.rows[0].unused1 = 5;
+    m.document.rows[1].unused1 = 6;
+    after(m, pasteBlock(m, copyBlock(m, mark(0)), 1, 'insert'));
+    expect(m.document.rows.slice(0, 3).map((r) => r.unused1)).toEqual([5, E, 6]);
+  });
+  it('is refused when rows in use would fall off the end, naming them', () => {
+    const m = mapping({ 0: A, 68: B });
+    const insert = () => pasteBlock(m, copyBlock(m, mark(0, 1)), 3, 'insert');
+    expect(insert).toThrow(RowsInUseError);
+    expect(insert).toThrow('Insert: row 44 would be pushed off the end');
+    try { insert(); } catch (e) { expect((e as RowsInUseError).rows).toEqual([68]); }
+  });
+  it('is refused when the block does not fit from the row', () => {
+    const m = mapping({ 0: A });
+    expect(() => pasteBlock(m, copyBlock(m, mark(0, 1)), 69, 'insert')).toThrow(PasteFitError);
+  });
+  it('warns about a reference to a pushed-off row and a comment lost with it', () => {
+    const m = mapping({ 0: reads(69, 1) });
+    m.annotations.rowComments = { 69: 'end' };
+    const result = pasteBlock(m, copyBlock(m, mark(1)), 5, 'insert');
+    expect(result.warnings).toEqual([
+      'Row 00 reads row 45, which was pushed off the end; check it by hand',
+      'The comment of row 45 was dropped with the row pushed off the end',
+    ]);
+    expect(words(apply(m, result).document.rows[0])).toEqual(reads(69, 1));
+    expect(m.annotations.rowComments).toEqual({});
+  });
+  it('converts an old I2C word as paste over does', () => {
+    const old = mapping({ 0: [E, E, E, D.I2C, 0, 5] }, 2);
+    const m = mapping({});
+    const result = pasteBlock(m, copyBlock(old, mark(0)), 0, 'insert');
+    expect(result.rows[0].destination.extra.keyOrValue).toBe(0x3105);
+    expect(result.warnings[0]).toMatch(/I2C extra 0005/);
+  });
+});
+
+describe('deleteRows', () => {
+  it('removes the rows and pulls the rows below up, with comments and colours; the end is empty', () => {
+    const m = mapping({ 0: A, 1: B, 2: A, 3: B, 69: A });
+    m.annotations.rowComments = { 1: 'gone', 3: 'b' };
+    m.annotations.rowColors = { 69: 'red' };
+    const rows = after(m, deleteRows(m, mark(1, 2)));
+    expect(rows.slice(0, 3)).toEqual([A, B, EMPTY]);
+    expect(rows[67]).toEqual(A);
+    expect(rows.slice(68)).toEqual([EMPTY, EMPTY]);
+    expect(rows).toHaveLength(70);
+    expect(m.annotations).toEqual({ rowComments: { 1: 'b' }, rowColors: { 67: 'red' }, globalComment: 'g' });
+  });
+  it('renumbers references to moved rows and keeps those to a deleted row, warned (Decision 9)', () => {
+    const m = mapping({ 0: reads(1, 3), 1: B, 3: B, 4: reads(1, 0) });
+    const result = deleteRows(m, mark(1));
+    const rows = after(m, result);
+    expect(rows[0]).toEqual(reads(1, 2));
+    expect(rows[3]).toEqual(reads(1, 0));
+    expect(result.warnings).toEqual([
+      'Row 00 reads row 01, which was deleted; check it by hand',
+      'Row 03 reads row 01, which was deleted; check it by hand',
+    ]);
+  });
+  it('takes every row, and does not change its input', () => {
+    const m = mapping({ 0: reads(0, 1) });
+    const result = deleteRows(m, mark(0, 69));
+    expect(result.warnings).toEqual([]);
+    expect(words(m.document.rows[0])).toEqual(reads(0, 1));
+    expect(after(m, result).every((w) => w.every((x) => x === E))).toBe(true);
+  });
+  it('deleting empty rows at the end changes nothing', () => {
+    const m = mapping({ 0: A });
+    expect(deleteRows(m, mark(60, 69)).rows).toEqual([]);
+  });
+  it('refuses a range that is not rows, naming it', () => {
+    const m = mapping({});
+    expect(() => deleteRows(m, mark(3, 70))).toThrow(/lastRow 70/);
+    expect(() => deleteRows(m, mark(4, 3))).toThrow(/firstRow \(4\)/);
   });
 });

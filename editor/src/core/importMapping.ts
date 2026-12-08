@@ -170,7 +170,7 @@ function planRenames(imported: Row[], kept: Row[], into: MappingDocument): { fro
 const renameBack = (v: number, renames: { from: number; to: number }[]) => renames.find((r) => r.to === v)?.from ?? v
 
 /** Renames variable references and moves row references of one imported row, relabelling its fields. */
-function rewriteRow(row: Row, renamed: ReadonlyMap<number, number>, rowMoves: ReadonlyMap<number, number>, header: Header): void {
+export function rewriteRow(row: Row, renamed: ReadonlyMap<number, number>, rowMoves: ReadonlyMap<number, number>, header: Header): void {
   const side = (s: 'source' | 'destination') => {
     const t = row[s]
     const triplet = { base: t.type.key, function: t.function.key, extra: t.extra.keyOrValue }
