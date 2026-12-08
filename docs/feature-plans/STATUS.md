@@ -50,6 +50,10 @@ _Last updated: 2026-12-08 (team restarted)._
 
 ## Small items
 
+- [needs-triage] Fold names in the field picker are Appendix A's line text and differ between lists
+  ("Variable A - P" / "Variable A-P", "Mapping rows 00 - 45h" / "ROW 0-69"). Normalise? (0004
+  Decision 56.)
+
 - [needs-triage] A file longer than 1502 bytes is read with warnings, not refused (a PNG renamed
   BAD.map opened the import dialog with 140 warnings); `parsers.ts` refuses only shorter files.
   Refuse anything not 1502 bytes, or name the size in the warning? nerd-core, small.

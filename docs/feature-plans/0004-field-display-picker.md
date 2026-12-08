@@ -402,6 +402,11 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     fold is named with Appendix A's line text ("TRS Midi Channel 1-16"). Lists Appendix A gives no
     ranges for (CALC 72, SKIP 96, VISU envelope/LFO 48, AUDI 23, GLOB screens 22 and functions 20)
     stay flat: scroll and type, no groups of our own. Operands keep `operandGroups`.
+    Addendum (architect, 2026-12-08): CV16 "Envelope 1" (functions 2–6) and "LFO 1" (42–46) fold
+    too (`tools/gen-tables/corrections.json`): Appendix A writes them line by line but 2–8 as ranges,
+    so this completes its own pattern rather than adding a group of ours. Fold names stay Appendix A's
+    line text, which differs between lists ("Variable A - P" / "Variable A-P"); normalising them is
+    a later question (STATUS).
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
