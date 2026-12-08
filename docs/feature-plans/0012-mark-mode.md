@@ -203,6 +203,10 @@ first/last row or field.
     more than one field, `+`/`-` and Shift+arrows step the extras only; bases and functions stay (a
     stepped base would clear its row's function and extra, Decision 51). One field under the cursor
     steps as before (0004 Decision 53).
+19. **`dd` and `yy` act on the cursor row** (user, 2026-12-09; Vim keys only): outside a mark, `dd`
+    empties the cursor's whole row and `yy` copies it, wherever the cursor is in the row. `dd` copies
+    the row first, as Ctrl/⌘+X does (Decision 14; architect). Inside a mark, `d` and `y` stay as in
+    Decision 3 (delete the marked rows; copy and end).
 
 ## Open questions
 
