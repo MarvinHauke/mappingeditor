@@ -54,6 +54,11 @@ _Last updated: 2026-12-08 (team restarted)._
 
 ## Small items
 
+- [ready-for-agent] A field picker opened near the bottom of the window runs off-screen and hides
+  the current entry (row 14's function at default scroll); since 0004 step 2, shown by step 7's
+  folds. Scroll the current entry in after layout, or open upward (nerd-ui, with an architect
+  browser check).
+
 - [needs-info] On the device (EDTEST mark check, 0012 Decision 15): after inserting or deleting rows
   inside a SKIP n / CTRL block, does the device adjust the count? Do inserted rows' own row
   references change? If not, consider a help-line warning when an insert/delete spans such a block.
