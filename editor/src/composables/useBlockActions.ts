@@ -60,7 +60,7 @@ export function useBlockActions(target: ImportTarget, executeCommand: (cmd: Comm
     if (!block) return { ok: false, message: 'Nothing copied yet' };
     const where = `${rowSpan(atRow, atRow + block.rows.length - 1)}, ${columnsText(block)}`;
     try {
-      return apply(pasteBlock(target.read(), block, atRow, 'over'), `Paste over ${where}`, `Pasted over ${where}`);
+      return apply(pasteBlock(target.read(), block, atRow, 'over', rowNumber), `Paste over ${where}`, `Pasted over ${where}`);
     } catch (error) {
       return refusal('Paste', error);
     }
@@ -73,7 +73,7 @@ export function useBlockActions(target: ImportTarget, executeCommand: (cmd: Comm
     const where = rowSpan(atRow, atRow + block.rows.length - 1);
     const whole = isWholeRows(block) ? '' : ', as whole rows';
     try {
-      return apply(pasteBlock(target.read(), block, atRow, 'insert'), `Insert ${where}`, `Inserted ${where}${whole} · rows below moved down`);
+      return apply(pasteBlock(target.read(), block, atRow, 'insert', rowNumber), `Insert ${where}`, `Inserted ${where}${whole} · rows below moved down`);
     } catch (error) {
       return refusal('Insert', error);
     }
@@ -84,7 +84,7 @@ export function useBlockActions(target: ImportTarget, executeCommand: (cmd: Comm
     copy({ ...mark, firstColumn: 0, lastColumn: LAST_COLUMN });
     const where = rowSpan(mark.firstRow, mark.lastRow);
     const whole = isWholeRows(mark) ? '' : ', whole rows';
-    return apply(deleteRows(target.read(), mark), `Delete ${where}`, `Deleted ${where}${whole} · rows below moved up`);
+    return apply(deleteRows(target.read(), mark, rowNumber), `Delete ${where}`, `Deleted ${where}${whole} · rows below moved up`);
   }
 
   /** Empty is a cut: the mark is copied first. */
