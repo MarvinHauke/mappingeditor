@@ -10,9 +10,9 @@ const typed = (side: Side, t: Triplet, text: string) => typedExtra(side, t, V, t
 
 describe('numberBox', () => {
   it('gives the decimals each number extra takes', () => {
-    expect(numberBox('source', nrpn)).toEqual({ min: 0, max: 9999, text: '' });
-    expect(numberBox('source', vari)).toEqual({ min: 0, max: 4095, takesSrc: true, text: '' });
-    expect(numberBox('destination', mcon)).toEqual({ min: 0, max: 9999, controllerMax: 127, text: '' });
+    expect(numberBox('source', nrpn)).toEqual({ min: 0, max: 9999, hex: false, text: '' });
+    expect(numberBox('source', vari)).toEqual({ min: 0, max: 4095, hex: true, takesSrc: true, text: '' });
+    expect(numberBox('destination', mcon)).toEqual({ min: 0, max: 9999, hex: false, controllerMax: 127, text: '' });
   });
   it('shows the current value as it would be typed', () => {
     expect(numberBox('source', { ...vari, extra: 0 })?.text).toBe('SRC');

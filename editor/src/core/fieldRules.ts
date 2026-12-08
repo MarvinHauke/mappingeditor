@@ -83,6 +83,8 @@ export interface NumberBox {
   controllerMax?: number;
   /** VAR source: also takes SRC. */
   takesSrc?: true;
+  /** The cell draws the number in hex (VAR source); false: in decimal. */
+  hex: boolean;
   /** The current value as it would be typed ('42', 'SRC', 'N5'); '' for an empty or unknown word. */
   text: string;
 }
@@ -105,7 +107,7 @@ export function numberBox(side: Side, triplet: Triplet): NumberBox | null {
   const controllerMax = rule === 'mcon' ? rangeLimits(rule, 'controller').max : undefined;
   const text = !n ? '' : n.kind === 'pass' ? 'SRC'
     : n.kind === 'nrpn' && controllerMax !== undefined && n.number <= controllerMax ? 'N' + n.number : String(n.number);
-  return { min, max, ...(controllerMax !== undefined ? { controllerMax } : {}), ...(rule === 'var' ? { takesSrc: true as const } : {}), text };
+  return { min, max, hex: rule === 'var', ...(controllerMax !== undefined ? { controllerMax } : {}), ...(rule === 'var' ? { takesSrc: true as const } : {}), text };
 }
 
 /**
