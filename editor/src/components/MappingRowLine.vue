@@ -5,7 +5,7 @@
  * cellText. The popup of the open cell comes in through the `popup` slot.
  */
 import { computed } from 'vue';
-import { cellText, fieldHelp, type Row, type Version } from '@/core';
+import { calcResult, cellText, fieldHelp, type MappingDocument, type Row, type Version } from '@/core';
 import { fieldAt, STOPS } from '../composables/tableCursor';
 import { rowColorName } from '../composables/rowColorName';
 import { tripletOf, rowNumber } from '../services/rowWords';
@@ -22,7 +22,10 @@ const props = defineProps<{
   selected: boolean;
   multiSelected: boolean;
   warning: boolean;
-  skipped: boolean;
+  /** The row whose SKIP jumps over this one (the run mark X). */
+  skippedBy: number | null;
+  /** The mapping, for a CALC's result from the start values. */
+  document: MappingDocument;
   /** The help text of the row number. */
   numberHelp: string;
   color?: string;
@@ -44,9 +47,14 @@ const cells = computed(() => Array.from({ length: STOPS - 1 }, (_, i) => {
   return {
     col, field,
     cell: cellText(side, field, triplet, props.version),
-    help: fieldHelp(side, field, triplet, props.version),
+    help: [fieldHelp(side, field, triplet, props.version, props.row.index), calcResult(side, triplet, props.document)].filter(Boolean).join(' · '),
   };
 }));
+
+// Decision 46: X names its SKIP
+const runHelp = computed(() => (props.skippedBy === null
+  ? 'Row status >: this row runs'
+  : `X: a SKIP in row ${(void props.displayRowIndexAsHex, rowNumber(props.skippedBy))} can skip this row`));
 
 // displayRowIndexAsHex is read so the number follows the setting
 const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.row.index)));
@@ -67,9 +75,9 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
       <span
         v-if="c.col === 4"
         class="mrl-run"
-        :class="{ 'mrl-skipped': skipped }"
-        :data-help="skipped ? 'Row status X: this row is skipped (a SKIP row above says so)' : 'Row status >: this row runs'"
-      >{{ skipped ? 'X' : '>' }}</span>
+        :class="{ 'mrl-skipped': skippedBy !== null }"
+        :data-help="runHelp"
+      >{{ skippedBy !== null ? 'X' : '>' }}</span>
       <span class="mrl-slot">
         <span
           class="mrl-stop"

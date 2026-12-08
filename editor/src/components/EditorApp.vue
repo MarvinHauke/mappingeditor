@@ -60,7 +60,7 @@ const localImportFileName = ref('');
 const localImportAnnotations = shallowRef<Annotations>({ rowComments: {}, rowColors: {}, globalComment: '' });
 
 // Skip analysis composable
-const { isRowSkipped } = useSkipAnalysis(mappingDocument);
+const { skippedBy } = useSkipAnalysis(mappingDocument);
 
 
 // Row comments storage (keyed by row index)
@@ -823,7 +823,7 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
         :selected="selectedRowIndices"
         :colors="rowColors"
         :has-warning="rowHasWarnings"
-        :is-skipped="isRowSkipped"
+        :skipped-by="skippedBy"
         :number-help="rowIndexHelp"
         :row-class="getRowPreviewClass"
         @row-click="handleRowClick"

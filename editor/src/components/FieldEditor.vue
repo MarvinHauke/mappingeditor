@@ -50,6 +50,7 @@ function partWritten(word: number): void {
     :field="field"
     :triplet="triplet"
     :version="version"
+    :document="editing.currentDocument()"
     :is-locked="isLocked"
     :align-right="alignRight"
     @set="(v) => emit('set', v)"

@@ -6,7 +6,7 @@
  * was chosen; the table sets the field and walks on. Its keys are the key table's `picker` rows.
  */
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import type { FieldName, Triplet, Version, Side } from '@/core';
+import type { FieldName, MappingDocument, Triplet, Version, Side } from '@/core';
 import { createKeyMatcher } from '../composables/keyTable';
 import { entryHelp, foldOf, foldsOf, longNameOf, pickerOptions, pickerRows, pickerTitle, positionText, type PickerRow } from '../composables/pickerList';
 import { clearHelpNotice } from '../composables/useHelpLine';
@@ -18,6 +18,7 @@ const props = defineProps<{
   field: FieldName;
   triplet: Triplet;
   version: Version;
+  document: MappingDocument;
   isLocked: boolean;
   alignRight?: boolean;
 }>();
@@ -48,7 +49,7 @@ const looked = computed<PickerRow | undefined>(() => rows.value[highlighted.valu
 const entry = computed(() => (looked.value?.kind === 'entry' ? looked.value.option : undefined));
 const help = computed(() => (looked.value?.kind === 'fold'
   ? `${looked.value.fold.name}: ${looked.value.count} entries · Right or Enter opens, Left folds`
-  : entryHelp(props.side, props.field, props.triplet, props.version, entry.value)));
+  : entryHelp(props.side, props.field, props.triplet, props.version, props.document, entry.value)));
 
 watch(typed, () => {
   highlighted.value = Math.max(0, rows.value.findIndex((r) => r.kind === 'entry'));

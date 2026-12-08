@@ -6,7 +6,7 @@
  */
 import { computed, nextTick, onMounted, ref } from 'vue';
 import {
-  EMPTY_KEY, editPackedExtra, fitExtra, halfSentence, operandHelp, unpackExtra,
+  EMPTY_KEY, calcResult, editPackedExtra, fitExtra, halfSentence, operandHelp, unpackExtra,
   type MappingDocument, type Side, type Triplet, type Version,
 } from '@/core';
 import OperandList from './OperandList.vue';
@@ -40,7 +40,8 @@ const LETTERS = ['A', 'B'] as const;
 const root = ref<HTMLElement | null>(null);
 const columns = ref<InstanceType<typeof OperandList>[]>([]);
 const codes = computed(() => (props.triplet.extra === EMPTY_KEY ? [EMPTY_KEY, EMPTY_KEY] : unpackExtra('operands', props.triplet.extra)));
-const sentence = computed(() => halfSentence(props.side, props.triplet, props.version, props.row) ?? '');
+const sentence = computed(() => [halfSentence(props.side, props.triplet, props.version, props.row), calcResult(props.side, props.triplet, props.document)]
+  .filter(Boolean).join(' · '));
 
 const looked = ref<OperandRow | undefined>();
 const help = computed(() => {

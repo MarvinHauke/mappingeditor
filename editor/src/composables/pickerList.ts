@@ -2,7 +2,11 @@
  * What the field picker lists and says (plan 0004 steps 2, 3 and 7): its title, the entries a typed
  * filter leaves, the folds of a long list, the position the device shows ("3/15") and the help text of an entry. Plain TypeScript.
  */
-import { EMPTY_KEY, fieldHelp, listFolds, setField, type FieldName, type ListFold, type Side, type Triplet, type Version } from '@/core';
+import {
+  EMPTY_KEY, listFolds, pickHelp, setField,
+  type FieldName, type ListFold, type MappingDocument, type Side, type Triplet, type Version,
+} from '@/core';
+import { rowNumber } from '../services/rowWords';
 import { baseOptions, extraOptions, functionOptions, type FieldOption } from './fieldChoices';
 
 const OPTIONS: Record<FieldName, typeof baseOptions> = { base: baseOptions, function: functionOptions, extra: extraOptions };
@@ -73,9 +77,9 @@ const CLEARS: Record<FieldName, string> = { base: 'base, function and extra', fu
 /** A long name that is only the label spaced differently (`IF<=` / `IF <=`) is not shown twice, as on the help line. */
 export const longNameOf = (o: FieldOption): string => (plain(o.description) === plain(o.abbr) ? '' : o.description);
 
-/** The help line's text for the highlighted entry: the field as it would read with it. */
-export function entryHelp(side: Side, field: FieldName, triplet: Triplet, version: Version, entry: FieldOption | undefined): string {
+/** The help line's text for the highlighted entry: what the list can't say (core pickHelp, Decision 22). */
+export function entryHelp(side: Side, field: FieldName, triplet: Triplet, version: Version, document: MappingDocument, entry: FieldOption | undefined): string {
   if (!entry) return 'No entry matches · Backspace takes a letter back';
   if (entry.key === EMPTY_KEY) return `---- · clears the ${side} ${CLEARS[field]}`;
-  return fieldHelp(side, field, setField(side, field, triplet, entry.key), version);
+  return pickHelp(side, field, setField(side, field, triplet, entry.key), version, document, rowNumber);
 }

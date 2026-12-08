@@ -34,7 +34,7 @@ const props = defineProps<{
   selected: Set<number>;
   colors: Map<number, string>;
   hasWarning: (index: number) => boolean;
-  isSkipped: (row: Row) => boolean;
+  skippedBy: (row: Row) => number | null;
   numberHelp: (index: number) => string;
   rowClass: (index: number) => string | null;
 }>();
@@ -232,7 +232,8 @@ defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, switchMode,
         :selected="selected.has(row.index)"
         :multi-selected="multi && selected.has(row.index)"
         :warning="hasWarning(row.index)"
-        :skipped="isSkipped(row)"
+        :skipped-by="skippedBy(row)"
+        :document="editing.currentDocument()"
         :number-help="numberHelp(row.index)"
         :color="colors.get(row.index)"
         :marked="markedStops(row.index)"

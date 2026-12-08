@@ -87,65 +87,29 @@ function analyzeSkipDestCondition(row: RowLike): boolean | null {
   return evaluateCondition(val1, val2, condition);
 }
 
+/** How many rows after it a SKIP half jumps over, when its condition can be told to hold now. */
+function skipsNow(row: RowLike, side: 'source' | 'destination'): number {
+  const half = row[side];
+  const skip = side === 'source' ? SOURCE_BASE.SKIP : DESTINATION_BASE.SKIP;
+  if (half.type.key !== skip || half.function.key === EMPTY_KEY) return 0;
+  const holds = side === 'source' ? analyzeSkipSourceCondition(row) : analyzeSkipDestCondition(row);
+  // The function is skip count - 1, times 6, plus the condition
+  return holds === true ? Math.floor(half.function.key / 6) + 1 : 0;
+}
+
 export function useSkipAnalysis(mappingDocument: Ref<MappingDocumentLike>) {
-
-  function isRowSkipped(row: RowLike): boolean {
-    // Check if this row will be skipped by a previous row's Skip command
-    const currentIndex = row.index;
-
-    // Check all previous rows
-    for (let i = 0; i < currentIndex; i++) {
-      const prevRow = mappingDocument.value.rows[i];
-
-      // Check Skip source
-      if (prevRow.source.type.key === SOURCE_BASE.SKIP) {
-        const functionKey = prevRow.source.function.key;
-        if (functionKey !== EMPTY_KEY) {
-          const skipCount = Math.floor(functionKey / 6) + 1;
-
-          // Check if this row falls within the skip range
-          if (skipCount > 0 && currentIndex > i && currentIndex <= i + skipCount) {
-            // Analyze the skip condition
-            const willSkip = analyzeSkipSourceCondition(prevRow);
-
-            // Only show X if skip is DEFINITELY TRUE (not false, not indeterminate)
-            // Show > for always false or indeterminate (variables, row refs)
-            if (willSkip === true) {
-              return true;
-            }
-          }
-        }
-      }
-
-      // Check Skip destination
-      // Skip DESTINATION function encoding: skip_count (1-16) * 6 + condition (0-5)
-      // Decode skip count: Math.floor(functionKey / 6) + 1 (SAME AS SOURCE)
-      if (prevRow.destination.type.key === DESTINATION_BASE.SKIP) {
-        const functionKey = prevRow.destination.function.key;
-        if (functionKey !== EMPTY_KEY) {
-          const skipCount = Math.floor(functionKey / 6) + 1;
-
-          // Check if this row falls within the skip range
-          if (skipCount > 0 && currentIndex > i && currentIndex <= i + skipCount) {
-            // Analyze the skip condition
-            const willSkip = analyzeSkipDestCondition(prevRow);
-
-            // Only show X if skip is DEFINITELY TRUE (not false, not indeterminate)
-            // Show > for always false or indeterminate (variables, row refs)
-            if (willSkip === true) {
-              return true;
-            }
-          }
-        }
-      }
+  /**
+   * The row whose SKIP surely jumps over this one, or null: only a condition on two constants can be
+   * decided here; one on variables or rows is left to run.
+   */
+  function skippedBy(row: RowLike): number | null {
+    for (let i = 0; i < row.index; i++) {
+      const above = mappingDocument.value.rows[i];
+      const count = Math.max(skipsNow(above, 'source'), skipsNow(above, 'destination'));
+      if (row.index <= i + count) return i;
     }
-
-    return false;
+    return null;
   }
 
-  return {
-    isRowSkipped,
-    analyzeSkipSourceCondition,
-    analyzeSkipDestCondition,
-  };
+  return { skippedBy };
 }
