@@ -4,9 +4,14 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-07 (0004 and 0012 specified)._
+_Last updated: 2026-12-08 (team restarted)._
 
 ## In work
+
+- **Team restarted 2026-12-08.** nerd-ui (resumed): finish the uncommitted 0008 step 1 (and 0004
+  step 3/4 app parts in the same tree), then 0004 step 3 app, 0012 step 1 app, 0004 step 5 app.
+  nerd-core (fresh): 0004 step 4 core; then steps 7 and 8 core on the architect's go.
+  Dev server: pane `dev-server`, port 5174.
 
 - **0004 field display and picker, 0012 mark mode: in work** (2026-12-07; 0004 Decisions 1–50, 9
   steps; 0012 Decisions 1–12, 4 steps). Step 1 (cells and cursor): core committed (3e3a27b), app
