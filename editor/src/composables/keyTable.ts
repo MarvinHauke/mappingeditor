@@ -119,7 +119,7 @@ export const KEY_TABLE: readonly KeyBinding[] = [
 
   { action: 'clearSelection', area: 'rows', chips: ['Esc'], what: 'End the mark, or drop the row selection', chords: [{ key: 'Escape' }] },
   { action: 'copyRows', area: 'rows', chips: ['Ctrl/⌘+C'], what: 'Copy the mark or the selected rows', chords: [{ key: 'c', mod: true }] },
-  { action: 'cutRows', area: 'rows', chips: ['Ctrl/⌘+X'], what: 'Cut the selected rows', chords: [{ key: 'x', mod: true }] },
+  { action: 'cutRows', area: 'rows', chips: ['Ctrl/⌘+X'], what: 'Cut the mark or the selected rows', chords: [{ key: 'x', mod: true }] },
   { action: 'pasteRows', area: 'rows', chips: ['Ctrl/⌘+V'], what: 'Paste the copied mark or rows', chords: [{ key: 'v', mod: true }] },
   { action: 'clearRows', area: 'rows', chips: ['Delete', 'Backspace'], what: 'Clear the selected rows', chords: [{ key: 'Delete' }, { key: 'Backspace' }] },
 

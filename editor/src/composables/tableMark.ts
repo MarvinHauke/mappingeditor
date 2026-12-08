@@ -53,7 +53,7 @@ export function markText(m: Mark): string {
 
 export function markHelp(mark: Mark, vim: boolean): string {
   const keys = vim
-    ? 'y or Shift+M copies · p pastes · x or Shift+Backspace empties · Esc ends'
-    : 'Shift+M copies · Ctrl/⌘+V pastes · Shift+Backspace empties · Esc ends';
+    ? 'y or Shift+M copies · p pastes · x or Ctrl/⌘+X empties · Esc ends'
+    : 'Shift+M copies · Ctrl/⌘+V pastes · Ctrl/⌘+X or Shift+Backspace empties · Esc ends';
   return `Mark: ${markText(mark)} · ${keys}`;
 }

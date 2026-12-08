@@ -97,10 +97,10 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
       case 'markCopy': copyAndEnd(); return true;
       case 'copyRows': void report(props.blocks.copy(mark.value!)); return true;
       case 'pasteRows': paste(); return true;
-      case 'markEmpty': case 'clearField': empty(); return true;
+      case 'markEmpty': case 'clearField': case 'cutRows': empty(); return true;
       case 'clearSelection': end(); void say('Mark ended'); return true;
     }
-    if (action === 'open' || action === 'cutRows' || action === 'clearRows' || isStepAction(action)) {
+    if (action === 'open' || action === 'clearRows' || isStepAction(action)) {
       void say('In mark mode · Esc ends the mark');
       return true;
     }
