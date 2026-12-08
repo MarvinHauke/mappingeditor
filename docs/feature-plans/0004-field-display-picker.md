@@ -258,6 +258,10 @@ User, 2026-12-07, round 4 (Q19, Q20):
     Constants); the category holding the current value is open; Right/Enter on a category opens it,
     Left closes it. Typing searches all categories and shows the matching entries unfolded. Rows keep
     "value + long name"; the keyboard path stays as in the prototype.
+    Addendum (architect, 2026-12-08, step 5 review): a row entry's code stays the device's hex
+    (`0A`); its long name follows Settings → Row Index Format ("row 10" in decimal), as the help line's
+    "read by row …" does; sentences keep "Row0A" (Decision 55). A locked slot leaves the operand lists
+    browsable (not dimmed); only Clear and picks are refused.
 22. **The help line in an open field picker says what the list can't** (Q20): the entry's effect
     text from XOR and, for a destination, how the value is scaled (guide §11); for an operand variable
     who reads and writes it; for an operand row what that row does; for a constant both forms
