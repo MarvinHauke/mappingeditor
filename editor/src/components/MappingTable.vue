@@ -239,16 +239,14 @@ defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, switchMode,
         @number="(event) => clickNumber(row.index, event)"
         @field="(col) => clickField(row.index, col)"
       >
-        <template #popup="{ col, help }">
+        <template #popup="{ col }">
           <FieldEditor
             :row="row"
             :side="fieldAt(col)!.side"
             :field="fieldAt(col)!.field"
             :version="version"
             :is-locked="isLocked"
-            :display-row-index-as-hex="displayRowIndexAsHex"
             :editing="editing"
-            :help="help"
             :align-right="col > 3"
             @set="setAndWalk"
             @clear="clearAndClose"

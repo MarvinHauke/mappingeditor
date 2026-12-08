@@ -79,7 +79,7 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
           :tabindex="cursorCol === c.col ? 0 : -1"
           @click="emit('field', c.col)"
         ><template v-for="(v, i) in c.cell.values" :key="i"><span v-if="i > 0 && c.cell.divider" class="mrl-divider">|</span><span :class="{ 'mrl-inverted': v.inverted }">{{ v.text }}</span></template></span>
-        <slot v-if="openCol === c.col" name="popup" :col="c.col" :help="c.help" />
+        <slot v-if="openCol === c.col" name="popup" :col="c.col" />
       </span>
     </template>
     <slot />

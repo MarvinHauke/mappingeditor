@@ -74,7 +74,7 @@ function extraList(side: Side, triplet: Triplet, version: Version, choices: Choi
       if (choices.max - choices.min + 1 > MAX_RANGE_OPTIONS) return [];
       return described(side, triplet, version, Array.from({ length: choices.max - choices.min + 1 }, (_, i) => choices.min + i));
     case 'packed':
-      // Edited part by part (packedExtras.ts, PackedExtra.vue)
+      // Edited part by part (the operand editor, the two boxes)
       return [];
     default:
       return [];
@@ -161,8 +161,8 @@ export function tripletLabels(side: Side, triplet: Triplet, version: Version): T
   };
 }
 
-/** What edits a row's extra: a MIDI learn, the operand lists, two boxes, the number box or the picker's list. */
-export type ExtraControl = 'learn' | 'packed' | 'parts' | 'number' | 'list';
+/** What edits a row's extra: a MIDI learn, the operand editor, two boxes, the number box or the picker's list. */
+export type ExtraControl = 'learn' | 'operands' | 'parts' | 'number' | 'list';
 
 export function extraControlOf(side: Side, triplet: Triplet): ExtraControl {
   const { base } = triplet;
@@ -172,6 +172,6 @@ export function extraControlOf(side: Side, triplet: Triplet): ExtraControl {
   // The MIDI, MCC and NRPN sources' Learn function, and the editor's LRN on MCON (Decision 12)
   if (learns && triplet.function === MIDI_LEARN_FUNCTION) return 'learn';
   const choices = extraChoices(side, triplet);
-  if (choices.kind === 'packed') return choices.packing === 'operands' ? 'packed' : 'parts';
+  if (choices.kind === 'packed') return choices.packing === 'operands' ? 'operands' : 'parts';
   return numberBox(side, triplet) ? 'number' : 'list';
 }

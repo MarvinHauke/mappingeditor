@@ -1,24 +1,23 @@
 /**
- * Composable for row field editing: setting a field, the extra controls'
- * handlers with debounced undo coalescing, plus document download helpers.
+ * Composable for row field editing: setting and stepping a field, what a MIDI learn writes, plus
+ * document download helpers.
  *
  * Extracted from EditorApp.vue to keep the main component focused on orchestration.
  */
 
-import { ref, type Ref } from 'vue';
+import type { Ref } from 'vue';
 import {
   type Triplet, type Version, type Side, type FieldName,
   EMPTY_KEY, setField, stepField,
 } from '@/core';
 import {
-  MappingDocument, Row as MappingRow, SourceExtra, DestinationExtra,
+  MappingDocument, Row as MappingRow,
 } from '@/core';
 import { writeMap, writeJson, toHtml, toMarkdown } from '@/core';
 import {
   SetSourceCommand, SetDestinationCommand,
   type SourceSnapshot, type DestinationSnapshot,
   type Command,
-  captureSourceSnapshot, captureDestinationSnapshot,
 } from '../commands';
 import { tripletLabels, editorOnlyFields } from './fieldChoices';
 import { tripletOf, rowTriplets, rowNumber } from '../services/rowWords';
@@ -42,8 +41,6 @@ export interface UseRowEditingOptions {
   doc: () => MappingDocument;
   /** Execute a command through the undo/redo history. */
   executeCommand: (cmd: Command) => unknown;
-  /** Push an already-applied command into undo history without executing it. */
-  pushCommand: (cmd: Command) => unknown;
   /** One step of a run: a run on one field is one undo entry. */
   stepCommand: (runKey: string, build: () => Command | null) => unknown;
   endStepRun: () => void;
@@ -66,7 +63,6 @@ export function useRowEditing(options: UseRowEditingOptions) {
     mappingDocument,
     doc,
     executeCommand,
-    pushCommand,
     stepCommand,
     endStepRun,
     rowComments,
@@ -138,57 +134,6 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   // -------------------------------------------------------------------------
-  // Source: debounced extra update from PackedExtra
-  // -------------------------------------------------------------------------
-
-  const pendingSourceExtra = ref<{
-    rowIndex: number;
-    oldSnapshot: SourceSnapshot;
-    timer: ReturnType<typeof setTimeout>;
-  } | null>(null);
-
-  /**
-   * Handle source extra update from extra components (PackedExtra): the new
-   * extra word, labelled here by the lookup.
-   * Debounced: changes in quick succession make one undo entry.
-   */
-  function handleSourceExtraUpdate(rowIndex: number, value: number): void {
-    const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
-    if (!row) return;
-
-    // Capture old state, or reuse from a pending change for the same row
-    let oldSnap: SourceSnapshot;
-    if (pendingSourceExtra.value && pendingSourceExtra.value.rowIndex === rowIndex) {
-      oldSnap = pendingSourceExtra.value.oldSnapshot;
-      clearTimeout(pendingSourceExtra.value.timer);
-    } else {
-      oldSnap = captureSourceSnapshot(row);
-    }
-
-    // Apply immediately for responsive UI
-    // Labelled by the lookup, as a loaded row is (plan 0002, step 5)
-    const labels = tripletLabels('source', { ...sourceTriplet(rowIndex), extra: value }, version());
-    row.source.extra = new SourceExtra(value, labels.extraAbbr, labels.extraDesc);
-
-    // Commit to undo history after 400 ms of inactivity
-    const timer = setTimeout(() => {
-      const finalSnapshot: SourceSnapshot = captureSourceSnapshot(row);
-      // Skip if the value did not actually change
-      if (oldSnap.extraKey === finalSnapshot.extraKey) {
-        pendingSourceExtra.value = null;
-        return;
-      }
-      // Build command with correct old→new snapshots (already applied, so use pushCommand)
-      const cmd = new SetSourceCommand(rowIndex, finalSnapshot, doc());
-      (cmd as any).oldSnapshot = oldSnap;
-      pushCommand(cmd);
-      pendingSourceExtra.value = null;
-    }, 400);
-
-    pendingSourceExtra.value = { rowIndex, oldSnapshot: oldSnap, timer };
-  }
-
-  // -------------------------------------------------------------------------
   // Destination: labels and MIDI learn
   // -------------------------------------------------------------------------
 
@@ -206,56 +151,6 @@ export function useRowEditing(options: UseRowEditingOptions) {
     const { base } = destinationTriplet(rowIndex);
     executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot({ base, ...learned }), doc(),
       `Learn MIDI for destination of row ${rowNumber(rowIndex)}`));
-  }
-
-  // -------------------------------------------------------------------------
-  // Destination: debounced extra update from PackedExtra
-  // -------------------------------------------------------------------------
-
-  const pendingDestExtra = ref<{
-    rowIndex: number;
-    oldSnapshot: DestinationSnapshot;
-    timer: ReturnType<typeof setTimeout>;
-  } | null>(null);
-
-  /**
-   * Handle destination extra update from extra components (PackedExtra): the
-   * new extra word, labelled here by the lookup.
-   * Debounced: changes in quick succession make one undo entry.
-   */
-  function handleDestExtraUpdate(rowIndex: number, value: number): void {
-    const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
-    if (!row) return;
-
-    // Capture old state, or reuse from a pending change for the same row
-    let oldSnap: DestinationSnapshot;
-    if (pendingDestExtra.value && pendingDestExtra.value.rowIndex === rowIndex) {
-      oldSnap = pendingDestExtra.value.oldSnapshot;
-      clearTimeout(pendingDestExtra.value.timer);
-    } else {
-      oldSnap = captureDestinationSnapshot(row);
-    }
-
-    // Apply immediately for responsive UI
-    const labels = tripletLabels('destination', { ...destinationTriplet(rowIndex), extra: value }, version());
-    row.destination.extra = new DestinationExtra(value, labels.extraAbbr, labels.extraDesc);
-
-    // Commit to undo history after 400 ms of inactivity
-    const timer = setTimeout(() => {
-      const finalSnapshot: DestinationSnapshot = captureDestinationSnapshot(row);
-      // Skip if the value did not actually change
-      if (oldSnap.extraKey === finalSnapshot.extraKey) {
-        pendingDestExtra.value = null;
-        return;
-      }
-      // Build command with correct old→new snapshots (already applied, so use pushCommand)
-      const cmd = new SetDestinationCommand(rowIndex, finalSnapshot, doc());
-      (cmd as any).oldSnapshot = oldSnap;
-      pushCommand(cmd);
-      pendingDestExtra.value = null;
-    }, 400);
-
-    pendingDestExtra.value = { rowIndex, oldSnapshot: oldSnap, timer };
   }
 
   // -------------------------------------------------------------------------
@@ -342,12 +237,13 @@ export function useRowEditing(options: UseRowEditingOptions) {
     stepFieldValue,
     endStepRun,
 
+    // The live, reactive mapping, never a copy: the operand editor's "read by" follows edits
+    currentDocument: doc,
+
     // Source handlers
-    handleSourceExtraUpdate,
     applySourceLearn,
 
     // Destination handlers
-    handleDestExtraUpdate,
     applyDestinationLearn,
 
     // Download helpers
