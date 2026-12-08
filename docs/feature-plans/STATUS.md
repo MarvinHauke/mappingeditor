@@ -4,41 +4,22 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-08 (team restarted)._
+_Last updated: 2026-12-08 (0004 done)._
 
 ## In work
 
-- **2026-12-08 (team restarted).** Done and browser-checked: 0008 step 1 Graphite (10dd273), Vim
-  keys default (ad3b90a), 0004 step 3 app (1f2bddd, all 10 checks on a build of HEAD). Core done:
-  0004 step 4 (1ab68ec `partBoxes`, `typedPart`), step 7 (ceb5f57 `listFolds`, Decision 56),
-  numberBox `hex` (debc553). 0012 step 1 app (082fe75), Ctrl/⌘+X (1b661ea, Decision 14), number
-  box `hex` in the app (5f20b96): browser-checked, all pass; error toast checked. 0004 step 4 app
-  (0e8009d, d440eab): checked, all pass. 0004 step 8 core done (dc2c82f, ba48d27). In work: nerd-ui
-  0004 step 9 (? key help, clean-up), then 0012 step 3 (mouse, stepping a mark, the mark replaces
-  the row selection); nerd-core: insert/delete warnings name rows per Row Index Format. 0012 step 4
-  waits for the user's device checks. Done and checked:
-  0004 step 5 app (8ead7ea), row long names per setting (2238d9f, Decision 21 addendum).
-  0004 step 7 app (4f5a177) checked; editors open above their cell near the window bottom and
-  the highlight scrolls in after typing (495690b) checked. 0004 step 8 app (40762ce) checked. 0012 step 2 app (f365cb3) checked, mark help fits at 1000px. 0012 step 2 core done
-  (69c99a5: insert, `deleteRows`, annotations move in the core; Decision 15). nerd-core stopped
-  (nothing specified for it: 0005, 0006, 0009, 0011 need writing and a grill first). Dev server: pane `dev-server`,
-  port 5174; it hot-reloads while nerd-ui saves, so check keyboard flows on a build of HEAD.
+- **2026-12-08.** Plan 0004 is done: step 9 (`?` key help, unused components removed) in 3a3ebab,
+  all checks passed (shots in `.scratch/nerdseq-v303/shots-0004-step9/`). In work: nerd-ui 0012 step 3
+  (mouse, stepping a mark, the mark replaces the row selection; Decision 16). 0012 step 4 waits for the
+  user's device checks (EDTEST.md). nerd-core stopped (nothing specified for it: 0005, 0006, 0009, 0011
+  need writing and a grill first). Dev server: pane `dev-server`, port 5174; it hot-reloads while
+  nerd-ui saves, so check keyboard flows on a build of HEAD.
 
-- **0004 field display and picker, 0012 mark mode: in work** (2026-12-07; 0004 Decisions 1–50, 9
-  steps; 0012 Decisions 1–12, 4 steps). Step 1 (cells and cursor): core committed (3e3a27b), app
-  committed 539b4b1, CLAUDE.md updated. Step 2 (field picker): done, core 7096adf, app 01300bb. Step 6 (stepping): done, core 7ec3a6e, app 013f887, undo fix 632aa4d (browser-checked on a build). Step 3 core 0f8c486; step 5 core with nerd-core. 0012 step 1 core 85da409. nerd-ui: 0008 step 1 (Graphite). 0012 step 1 (mark, copy, paste over, empty): core part with nerd-core. Design answered (Q42–Q45, plan 0008: Graphite default, xor.eu dark/light themes, green style and Bootstrap out); 0008 step 1 next for nerd-ui. Q41 (vitest for plain-TS app logic) still open.
-  Notes for later steps: step 8, `fieldHelp` uses `cellText(...).text` (help line says `VA64`,
-  `31|01`; the cells `VA|64`, `3101`); the import-preview ghost still draws old text and its
-  outline spans the page width (redraw as device cells); an open Logs panel covers the top rows'
-  destination half (0005); step 5, the CALC/SKIP comparison long names repeat the label (`IF <` reads "IF <") and should read as the device's sentence ("If A < B", Decision 45). Prototype done (8 passes); handover note
+- **0004 field display and picker: done (2026-12-08); 0012 mark mode: steps 1–2 done, 3 in work.**
+  Left over from 0004, not yet checked as fixed: the import-preview ghost may still draw old text with
+  an outline across the page width (redraw as device cells); an open Logs panel covers the top rows'
+  destination half (0005). Q41 (vitest for plain-TS app logic) still open. Prototype handover note:
   `.scratch/nerdseq-v303/prototype-0004/NOTES.md`.
-  Prototype up (nerd-ui, 2026-12-07): `.scratch/nerdseq-v303/prototype-0004/`, own Vite on
-  http://localhost:5175/ (restart: `cd editor && node_modules/.bin/vite --config
-  ../.scratch/nerdseq-v303/prototype-0004/vite.config.mjs`). Architect-checked, no console errors.
-  Core gaps found
-  (for the steps): effect sentences with Y/Z (guide §4), run mark `>`/`X`, operand group names,
-  next/previous value for stepping, picker-entry help wording, list ranges from Appendix A for
-  folding, destination scaling (§11), the two halves of a packed cell.
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 10 (plan 0005, layout) once 0004 is built; ticket 09 closed 2026-12-07.
 - **0003 help line: built (2026-12-06).** All nine steps browser-checked; user checks below
@@ -58,8 +39,8 @@ _Last updated: 2026-12-08 (team restarted)._
 
 ## Small items
 
-- [ready-for-agent] Insert/delete warnings under DEC: the core takes `rowName` (18196be); nerd-ui
-  passes `rowNumber` in useBlockActions.ts (4 calls), then an architect browser check.
+- [ready-for-human] Insert/delete warnings under DEC: core 18196be, app 521b91c; the architect's
+  browser check (a deleted row read from row ≥ 10 named in decimal) after 0012 step 3.
 - [idea] The device's SHIFT+UP+DELETE deletes the cursor row without a mark; the editor deletes
   only a mark (0012) and hints "Mark the rows to delete first". Revisit if users miss it.
 

@@ -105,15 +105,14 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **MidiMonitor.vue**: MIDI message monitoring and live trace.
 - **VariableMonitor.vue**: Variable A-P display with values.
 - **LogMonitor.vue**: Centralized log and validation message display.
-- **HelpLine.vue**: the help line at the bottom (plan 0003); elements speak through `data-help`, no `title` tooltips.
+- **HelpLine.vue**: the help line at the bottom (plan 0003); elements speak through `data-help`, no `title` tooltips; its `?` button opens the key help.
 
 #### UI Components
 
-- **MenuButton.vue**: Unified button component with variants (primary, secondary, download).
+- **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
 - **SelectionToolbar.vue**: Multi-row operations toolbar (copy, paste, clear, move, color).
 - **RowCommentSection.vue**: Expanded row details, warnings, and comments.
-- **RowActionButtons.vue**: Per-row copy/paste/clear buttons.
 
 #### Source/Destination Extra Components
 
@@ -129,6 +128,7 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **useStaticAnalyzer.ts**: Logic validation and warning generation (unused vars, read-before-write, conflicts).
 - **useWarningLog.ts**: Centralized warning log management.
 - **keyTable.ts**: the one key table: the handlers dispatch from it, the `?` key help reads it (Vim keys only with the setting).
+- **keyHelp.ts**: the key help's sections and lines from the key table. Plain TypeScript.
 - **operandList.ts**: what an operand column lists (categories, folding, search) over the core's `operandGroups`. Plain TypeScript.
 - **pickerList.ts**: what the field picker lists and says (title, filtered entries, position, entry help). Plain TypeScript.
 - **numberEntry.ts**: what the number box says about what was typed (ghost text, refusal); stores through the core's `numberBox`, `typedExtra`. Plain TypeScript.

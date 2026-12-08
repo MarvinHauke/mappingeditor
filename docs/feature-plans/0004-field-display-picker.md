@@ -1,7 +1,7 @@
 # 0004 — Mapping fields as the device draws them; the field picker
 
-_Stage: grilled and specified (2026-12-07: 6 grilling rounds, an 8-pass prototype, `/to-spec`); steps
-next (`/to-tickets`). Wayfinder ticket 09._
+_Stage: done (2026-12-08): all 9 steps built, reviewed and browser-checked; the last is 3a3ebab.
+Wayfinder ticket 09._
 _Owner: nerd-core (cell text, sentences, stepping, groups), nerd-ui (the table, the field picker,
 keys) · Depends on: 0002 (tables, field rules), 0003 (help
 line)_

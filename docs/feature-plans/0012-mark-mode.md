@@ -187,6 +187,17 @@ first/last row or field.
     different rows afterwards. Only absolute row references are renumbered (Decision 6). If the device
     adjusts either, we follow it; a warning for a spanning SKIP/CTRL block may come later (STATUS).
 
+16. **What gives way in step 3** (architect, 2026-12-08, nerd-ui's questions): a plain click on a row
+    number still selects the row and opens its detail with the comment (the only way to the comment);
+    Shift+click on a second row number makes a row mark; Ctrl-click goes (Decision 2). The Selection
+    panel's actions work on the mark, else on the one selected row: Copy, Paste, Colour, Deselect
+    stay; Cut and Clear become "Empty"; "Insert" and "Delete" are added for mouse users. Move Up /
+    Move Down stay, on the marked or selected rows. The row detail's Copy/Paste Source and
+    Destination buttons go (mark the fields, then Copy/Paste). Settings → Paste auto-advance goes
+    with the old paste. MIDI learn auto-advance and the Log panel's jump to a row still select the
+    row. Stepping a mark loops the core's `stepField` over the marked fields as one undo step; no new
+    core function unless a field needs one.
+
 ## Open questions
 
 None; the device checks above may change Decisions 9 and 10.
