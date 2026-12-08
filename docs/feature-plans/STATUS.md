@@ -56,6 +56,12 @@ _Last updated: 2026-12-08 (team restarted)._
 
 ## Small items
 
+- [ready-for-agent] The core's insert/delete warnings name rows in hex under DEC ("Deleted row 11
+  · Row 0B reads row 0B …"): give them a `rowName` parameter like `pickHelp` (nerd-core, small;
+  0012 step 2 check).
+- [idea] The device's SHIFT+UP+DELETE deletes the cursor row without a mark; the editor deletes
+  only a mark (0012) and hints "Mark the rows to delete first". Revisit if users miss it.
+
 - [needs-triage] Every base in the field picker gives the help line "no description from XOR"
   (`pickHelp` falls back when there is no effect text and never repeats the name), while the list
   shows a short text beside each base. Correct per Decision 57 but reads odd; maybe say what
