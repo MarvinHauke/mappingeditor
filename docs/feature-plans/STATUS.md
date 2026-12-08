@@ -10,7 +10,10 @@ _Last updated: 2026-12-08 (team restarted)._
 
 - **Team restarted 2026-12-08.** nerd-ui (resumed): finish the uncommitted 0008 step 1 (and 0004
   step 3/4 app parts in the same tree), then 0004 step 3 app, 0012 step 1 app, 0004 step 5 app.
-  nerd-core (fresh): 0004 step 4 core; then steps 7 and 8 core on the architect's go.
+  nerd-core (fresh): 0004 step 4 core done (1ab68ec: `partBoxes`, `typedPart`); now step 7 core
+  (folding), then step 8 core on the architect's go. 0008 step 1: browser-checked except the
+  locked-slot popup (not greyed, sent to nerd-ui) and the error toast; shots for the reviewer in
+  `.scratch/nerdseq-v303/shots-0008-step1/`. Vim keys default (ad3b90a) checked.
   Dev server: pane `dev-server`, port 5174.
 
 - **0004 field display and picker, 0012 mark mode: in work** (2026-12-07; 0004 Decisions 1–50, 9
