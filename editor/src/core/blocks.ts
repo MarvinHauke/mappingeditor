@@ -6,7 +6,8 @@ import {
 } from './documentModel';
 import { copyRow, convertOldI2c, rewriteRow, isRowInUse, type MappingWithAnnotations } from './importMapping';
 import { referencesOf } from './references';
-import { describeTriplet, type Side, type FieldName, type Triplet, type Version } from './lookup';
+import { describeTriplet, tripletOf, type Side, type FieldName, type Triplet, type Version } from './lookup';
+import { SIDES, FIELDS, COLUMN_COUNT, columnOf } from './columns';
 import { setField } from './setField';
 import { EMPTY_LABEL } from './bases';
 import { hexRow, type RowName } from './rowName';
@@ -36,10 +37,6 @@ export interface BlockResult {
   annotations: Annotations;
   warnings: string[];
 }
-
-const SIDES: Side[] = ['source', 'destination'];
-const FIELDS: FieldName[] = ['base', 'function', 'extra'];
-const COLUMNS = SIDES.length * FIELDS.length;
 
 /** A paste that would run past the last row; the numbers too, for an app that words its own message. */
 export class PasteFitError extends Error {
@@ -84,16 +81,16 @@ export function pasteBlock(
     const index = atRow + n;
     // words 6-9 stay the landing row's: a paste is an edit, not a file load
     const row = copyRow(mapping.document.rows[index], index);
-    for (const [s, side] of SIDES.entries()) {
-      const next = tripletOf(mapping.document.rows[index], side);
-      FIELDS.forEach((field, f) => {
-        const column = s * FIELDS.length + f;
-        if (column >= block.firstColumn && column <= block.lastColumn) next[field] = tripletOf(copied.row, side)[field];
+    for (const side of SIDES) {
+      const next = tripletOf(mapping.document.rows[index][side]);
+      FIELDS.forEach((field) => {
+        const column = columnOf(side, field);
+        if (column >= block.firstColumn && column <= block.lastColumn) next[field] = tripletOf(copied.row[side])[field];
       });
       setSide(row, side, mapping.document.rows[index], next, mapping.document.header);
     }
     // a pasted destination extra is read under the base it lands under
-    if (block.lastColumn === COLUMNS - 1) {
+    if (block.lastColumn === COLUMN_COUNT - 1) {
       const warning = convertOldI2c(row, block.version, mapping.document.header, rowName);
       if (warning) warnings.push(warning);
     }
@@ -119,7 +116,7 @@ function insert(mapping: MappingWithAnnotations, block: Block, atRow: number, ro
     // a new row's words 6-9: a paste is an edit, not a file load
     const row = new Row(atRow + n);
     const empty = new Row(atRow + n);
-    for (const side of SIDES) setSide(row, side, empty, tripletOf(copied.row, side), mapping.document.header);
+    for (const side of SIDES) setSide(row, side, empty, tripletOf(copied.row[side]), mapping.document.header);
     const warning = convertOldI2c(row, block.version, mapping.document.header, rowName);
     if (warning) warnings.push(warning);
     return { row, comment: copied.comment, color: copied.color };
@@ -137,7 +134,7 @@ function insert(mapping: MappingWithAnnotations, block: Block, atRow: number, ro
 export function deleteRows(
   mapping: MappingWithAnnotations, mark: Pick<Mark, 'firstRow' | 'lastRow'>, rowName: RowName = hexRow,
 ): BlockResult {
-  checkMark({ firstRow: mark.firstRow, lastRow: mark.lastRow, firstColumn: 0, lastColumn: COLUMNS - 1 });
+  checkMark({ firstRow: mark.firstRow, lastRow: mark.lastRow, firstColumn: 0, lastColumn: COLUMN_COUNT - 1 });
   const kept = [...Array(ROW_COUNT).keys()].filter((i) => i < mark.firstRow || i > mark.lastRow);
   const empty = Array.from({ length: ROW_COUNT - kept.length }, (_, n): Slot => ({ row: new Row(kept.length + n) }));
   return rearrange(mapping, [...kept, ...empty], 'deleted', rowName);
@@ -190,9 +187,9 @@ export function emptyBlock(mapping: MappingWithAnnotations, mark: Mark): BlockRe
   for (let index = mark.firstRow; index <= mark.lastRow; index++) {
     const old = mapping.document.rows[index];
     const row = copyRow(old, index);
-    for (const [s, side] of SIDES.entries()) {
-      const f = FIELDS.findIndex((_, f) => s * FIELDS.length + f >= mark.firstColumn && s * FIELDS.length + f <= mark.lastColumn);
-      if (f >= 0) setSide(row, side, old, setField(side, FIELDS[f], tripletOf(old, side), EMPTY_KEY), mapping.document.header);
+    for (const side of SIDES) {
+      const first = FIELDS.find((f) => columnOf(side, f) >= mark.firstColumn && columnOf(side, f) <= mark.lastColumn);
+      if (first) setSide(row, side, old, setField(side, first, tripletOf(old[side]), EMPTY_KEY), mapping.document.header);
     }
     edit.put(row, isWholeRows(mark) ? {} : undefined);
   }
@@ -220,15 +217,12 @@ function editor(mapping: MappingWithAnnotations) {
   };
 }
 
-const tripletOf = (row: Row, side: Side): Triplet =>
-  ({ base: row[side].type.key, function: row[side].function.key, extra: row[side].extra.keyOrValue });
-
-const allWords = (row: Row) => [...SIDES.flatMap((s) => Object.values(tripletOf(row, s))), row.unused1, row.unused2, row.unused3, row.unused4];
+const allWords = (row: Row) => [...SIDES.flatMap((s) => Object.values(tripletOf(row[s]))), row.unused1, row.unused2, row.unused3, row.unused4];
 const sameWords = (a: Row, b: Row) => allWords(a).every((w, i) => w === allWords(b)[i]);
 
 /** Puts the words into one side of `row`, labelled for this mapping; unchanged words keep the old objects. */
 function setSide(row: Row, side: Side, old: Row, next: Triplet, version: Version): void {
-  const before = tripletOf(old, side);
+  const before = tripletOf(old[side]);
   const same = FIELDS.every((f) => next[f] === before[f]);
   const meaning = describeTriplet(side, next, version);
   const label = (f: FieldName): [number, string, string] => [next[f], meaning[f].label, meaning[f].empty ? EMPTY_LABEL : meaning[f].longName];
@@ -241,7 +235,7 @@ function setSide(row: Row, side: Side, old: Row, next: Triplet, version: Version
   }
 }
 
-const isWholeRows = (m: { firstColumn: number; lastColumn: number }) => m.firstColumn === 0 && m.lastColumn === COLUMNS - 1;
+const isWholeRows = (m: { firstColumn: number; lastColumn: number }) => m.firstColumn === 0 && m.lastColumn === COLUMN_COUNT - 1;
 
 function checkRow(field: string, value: number): void {
   if (!Number.isInteger(value) || value < 0 || value >= ROW_COUNT) throw new Error(`Mark: ${field} ${value} is not a row (0-${ROW_COUNT - 1})`);
@@ -252,7 +246,7 @@ function checkMark(mark: Mark): void {
   checkRow('lastRow', mark.lastRow);
   for (const field of ['firstColumn', 'lastColumn'] as const) {
     const value = mark[field];
-    if (!Number.isInteger(value) || value < 0 || value >= COLUMNS) throw new Error(`Mark: ${field} ${value} is not a column (0-${COLUMNS - 1})`);
+    if (!Number.isInteger(value) || value < 0 || value >= COLUMN_COUNT) throw new Error(`Mark: ${field} ${value} is not a column (0-${COLUMN_COUNT - 1})`);
   }
   if (mark.firstRow > mark.lastRow) throw new Error(`Mark: firstRow (${mark.firstRow}) is after lastRow (${mark.lastRow})`);
   if (mark.firstColumn > mark.lastColumn) throw new Error(`Mark: firstColumn (${mark.firstColumn}) is after lastColumn (${mark.lastColumn})`);

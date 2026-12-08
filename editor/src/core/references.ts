@@ -5,7 +5,7 @@
 // The same in every firmware version, so none takes one. references.test.ts checks this list
 // against every value the generated tables mark with a reference, and the operands against operandOf.
 
-import type { Side, Triplet } from './lookup.js'
+import { tripletOf, type Side, type Triplet, type TripletWordsView } from './lookup.js'
 import { ROW_COUNT, VARIABLE_COUNT, EMPTY_KEY } from './mapLayout.js'
 import { SOURCE_BASE, DESTINATION_BASE } from './bases.js'
 
@@ -14,13 +14,6 @@ export interface RowReferences {
   variables: number[]
   /** Rows referred to, 0-69, sorted, no repeats. */
   rows: number[]
-}
-
-/** One side of a row as the reference rules read it: a Row, or any object of that shape. */
-interface TripletWords {
-  type: { key: number }
-  function: { key: number }
-  extra: { keyOrValue: number }
 }
 
 /**
@@ -60,8 +53,6 @@ function mapCodes(f: ReferenceField, value: number, fn: (code: number) => number
   return ((fn((value >> 8) - f.first) + f.first) << 8) | (fn((value & 0xff) - f.first) + f.first)
 }
 
-const tripletOf = (w: TripletWords): Triplet => ({ base: w.type.key, function: w.function.key, extra: w.extra.keyOrValue })
-
 /** The reference codes of one side (0-15 variables A-P, 16-85 rows 0-69), in field order; none for a field that holds no reference. */
 export function referenceCodes(side: Side, t: Triplet): number[] {
   const codes: number[] = []
@@ -72,7 +63,7 @@ export function referenceCodes(side: Side, t: Triplet): number[] {
 }
 
 /** The variables and rows a row refers to. Takes a Row or any object of its shape. */
-export function referencesOf(row: { source: TripletWords; destination: TripletWords }): RowReferences {
+export function referencesOf(row: { source: TripletWordsView; destination: TripletWordsView }): RowReferences {
   const variables = new Set<number>()
   const rows = new Set<number>()
   for (const side of ['source', 'destination'] as const) {

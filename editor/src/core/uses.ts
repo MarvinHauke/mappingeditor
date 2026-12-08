@@ -2,6 +2,7 @@
 // built on the reference list in references.ts. Row numbers are 0-69, sorted, no repeats.
 
 import type { MappingDocument } from './documentModel.js'
+import { tripletOf } from './lookup.js'
 import { referenceCodes } from './references.js'
 import { isRowInUse } from './importMapping.js'
 import { SOURCE_BASE, DESTINATION_BASE } from './bases.js'
@@ -36,8 +37,8 @@ export function usesOf(document: MappingDocument): DocumentUses {
   document.rows.forEach((row, n) => {
     if (!isRowInUse(row)) return
     add(writes, VARIABLE_COUNT + n, n)
-    const s = { base: row.source.type.key, function: row.source.function.key, extra: row.source.extra.keyOrValue }
-    const d = { base: row.destination.type.key, function: row.destination.function.key, extra: row.destination.extra.keyOrValue }
+    const s = tripletOf(row.source)
+    const d = tripletOf(row.destination)
     const setsValue = s.base === SOURCE_BASE.VAR && s.extra !== 0 && s.extra !== EMPTY_KEY
     for (const code of referenceCodes('source', s)) {
       add(reads, code, n)

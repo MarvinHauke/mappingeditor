@@ -200,6 +200,17 @@ export function operandOf(code: number): Operand {
   return op('constant', n, 'constants', hex(n, 2), 'constant ' + n, { inverted: true });
 }
 
+/** One side of a row as the model holds it, or any object of that shape (e.g. a Vue-unwrapped half). */
+export interface TripletWordsView {
+  type: { key: number };
+  function: { key: number };
+  extra: { keyOrValue: number };
+}
+
+/** A half's three stored words. */
+export const tripletOf = (half: TripletWordsView): Triplet =>
+  ({ base: half.type.key, function: half.function.key, extra: half.extra.keyOrValue });
+
 /** The two operands of a CALC / SKIP extra; null for the empty field. */
 export function operandPair(extra: number): [Operand, Operand] | null {
   if (extra === EMPTY) return null;

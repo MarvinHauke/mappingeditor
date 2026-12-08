@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { readMap, editPackedExtra, partBoxes, typedPart, choicesFor, EMPTY_KEY, type Side, type Triplet, type Version } from './index';
+import { readMap, editPackedExtra, partBoxes, typedPart, choicesFor, tripletOf, EMPTY_KEY, type Side, type Triplet, type Version } from './index';
 
 // Plan 0002 step 5, Decisions 5, 8, 13, 16, 27, 28: one part of a packed extra edited, the word the device writes.
 const EXAMPLES = fileURLToPath(new URL('../../../examples/', import.meta.url));
@@ -12,8 +12,6 @@ const CALC = 10, MCC = 6, I2C_DST = 6;
 const load = (name: string) => readMap(new Uint8Array(readFileSync(EXAMPLES + name))).document;
 // The old I2C form (Decision 16): high byte 00 in a file below 3.03
 const oldFormI2c = (extra: number, v: Version) => extra !== EMPTY_KEY && extra >> 8 === 0 && v.majorVersion * 100 + v.minorVersion < 303;
-const tripletOf = (t: { type: { key: number }; function: { key: number }; extra: { keyOrValue: number } }): Triplet =>
-  ({ base: t.type.key, function: t.function.key, extra: t.extra.keyOrValue });
 
 describe('operands (Decision 13)', () => {
   const calc = (extra: number): Triplet => ({ base: CALC, function: 0, extra });

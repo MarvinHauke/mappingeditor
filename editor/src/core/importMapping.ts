@@ -7,7 +7,7 @@ import { EMPTY_LABEL } from './bases.js'
 import type { Annotations } from './annotations.js'
 import { referencesOf, moveRowReferences, renameVariableReferences } from './references.js'
 import { ROW_COUNT, VARIABLE_COUNT, EMPTY_KEY, isV303OrLater } from './mapLayout.js'
-import { describeTriplet, convertOldI2cExtra, type Version } from './lookup.js'
+import { describeTriplet, convertOldI2cExtra, tripletOf, type Version, type TripletWordsView } from './lookup.js'
 import { hexRow, type RowName } from './rowName.js'
 
 /** A mapping (what a .MAP holds) together with its Annotations. */
@@ -122,13 +122,6 @@ export function importMapping(into: MappingWithAnnotations, from: MappingWithAnn
   }
 }
 
-/** One side of a row as isRowInUse reads it: the triplet's three words. */
-export interface TripletWordsView {
-  type: { key: number }
-  function: { key: number }
-  extra: { keyOrValue: number }
-}
-
 /** What isRowInUse reads of a row (words 0-5): a Row, or any object of that shape (e.g. a Vue-unwrapped row). */
 export interface RowWordsView {
   source: TripletWordsView
@@ -171,8 +164,7 @@ const renameBack = (v: number, renames: { from: number; to: number }[]) => renam
 /** Renames variable references and moves row references of one imported row, relabelling its fields. */
 export function rewriteRow(row: Row, renamed: ReadonlyMap<number, number>, rowMoves: ReadonlyMap<number, number>, header: Header): void {
   const side = (s: 'source' | 'destination') => {
-    const t = row[s]
-    const triplet = { base: t.type.key, function: t.function.key, extra: t.extra.keyOrValue }
+    const triplet = tripletOf(row[s])
     const next = moveRowReferences(s, renameVariableReferences(s, triplet, renamed), rowMoves)
     if (next.function === triplet.function && next.extra === triplet.extra) return null
     return { triplet: next, meaning: describeTriplet(s, next, header) }

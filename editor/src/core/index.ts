@@ -8,8 +8,10 @@ export type { MapReadResult } from './parsers';
 export type { Annotations } from './annotations';
 export { writeMap } from './mapWriter';
 export { ROW_COUNT, EMPTY_KEY } from './mapLayout';
-export type { RowName } from './rowName';
+export { hexRow, type RowName } from './rowName';
+export { columnOf, fieldOfColumn } from './columns';
 export {
+  tripletOf, type TripletWordsView,
   describeRow, describeTriplet, choicesFor, packExtra, unpackExtra, defaultI2cAddress, operandOf, operandGroups,
   type Operand, type OperandKind, type OperandGroup, type RangeRule, listFolds, type ListFold,
   type Side, type FieldName, type Version, type Triplet, type Reference, type Entry, type PartMeaning,
@@ -36,7 +38,7 @@ export { toHtml, toMarkdown } from './textExport';
 export {
   importMapping, isEmptyMapping, isRowInUse,
   type MappingWithAnnotations, type ImportChoice, type ImportResult,
-  type RowWordsView, type TripletWordsView,
+  type RowWordsView,
 } from './importMapping';
 
 /**

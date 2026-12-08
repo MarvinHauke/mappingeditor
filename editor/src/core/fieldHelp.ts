@@ -5,7 +5,7 @@
 import { SCALING_RULES } from './tables/generated/tables.js';
 import { EMPTY_KEY } from './mapLayout.js';
 import { SOURCE_BASE, DESTINATION_BASE } from './bases.js';
-import { describeTriplet, operandOf, type Side, type FieldName, type Triplet, type Version, type FieldMeaning, type Reference } from './lookup.js';
+import { describeTriplet, operandOf, tripletOf, type Side, type FieldName, type Triplet, type Version, type FieldMeaning, type Reference } from './lookup.js';
 import { halfSentence } from './sentence.js';
 import { usesOf } from './uses.js';
 import { isRowInUse } from './importMapping.js';
@@ -85,7 +85,7 @@ function referenceHelp(ref: Reference, document: MappingDocument, rowName: RowNa
   if (!isRowInUse(row)) return 'the row is empty';
   const half = (side: Side) => {
     const h = row[side];
-    return halfSentence(side, { base: h.type.key, function: h.function.key, extra: h.extra.keyOrValue }, document.header, ref.index);
+    return halfSentence(side, tripletOf(h), document.header, ref.index);
   };
   return [half('source'), half('destination')].filter(Boolean).join(' → ') || 'no sentence for this row';
 }
