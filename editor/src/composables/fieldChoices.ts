@@ -1,14 +1,14 @@
 /**
- * The table's drop-down choices and the labels a picked value gets, both from the core's lookup
+ * The table's choices and the labels a picked value gets, both from the core's lookup
  * (plan 0002, step 4; Decisions 18 and 24). Plain TypeScript, no Vue: the template asks it per row.
  *
- * An option keeps the shape the extra components took (key, abbr, description: the device's label
+ * An option holds (key, abbr, description: the device's label
  * and its long name) and adds its text "LABEL  long name" (Decision 26). A value a row holds that the tables don't offer (an
  * unknown value, `F?9`) is added to its list, so the field shows it instead of going blank.
  */
 
 import {
-  choicesFor, describeTriplet, EMPTY_KEY, EMPTY_LABEL, MIDI_LEARN_FUNCTION, SOURCE_BASE, DESTINATION_BASE,
+  choicesFor, describeTriplet, numberBox, EMPTY_KEY, EMPTY_LABEL, MIDI_LEARN_FUNCTION, SOURCE_BASE, DESTINATION_BASE,
   type Choices, type Entry, type FieldName, type Side, type Triplet, type Version,
 } from '@/core';
 
@@ -32,10 +32,8 @@ export interface TripletLabels {
 }
 
 
-/** Ranges above this size get no drop-down (NRPN 0-9999, VAR 0-4096, MCON 0-10127 have their own editors). */
+/** Ranges above this size get no list (NRPN 0-9999, VAR 0-4096, MCON 0-10127 have the number box). */
 const MAX_RANGE_OPTIONS = 256;
-/** MIDI controllers 0-127. */
-const BYTE_VALUES = Array.from({ length: 128 }, (_, i) => i);
 
 /** Between label and long name; non-breaking, since an option's text collapses plain spaces. */
 const SEPARATOR = '\u00a0\u00a0';
@@ -132,13 +130,6 @@ export function extraOptions(side: Side, triplet: Triplet, version: Version): Fi
   return withCurrent(list, side, 'extra', triplet, version);
 }
 
-/** MIDI controllers 0-127 for the MIDI CC destination's list (its NRPN numbers have an input). */
-export function controllerOptions(triplet: Triplet, version: Version): FieldOption[] {
-  const list = cached('mcon|' + triplet.base + '|' + triplet.function,
-    () => [EMPTY_OPTION, ...described('destination', triplet, version, BYTE_VALUES)]);
-  return withCurrent(list, 'destination', 'extra', triplet, version);
-}
-
 /** A row field holding a value the device doesn't have (Decision 12: the MIDI CC destination's LRN). */
 export interface EditorOnlyField { rowIndex: number; side: Side; label: string }
 
@@ -170,8 +161,8 @@ export function tripletLabels(side: Side, triplet: Triplet, version: Version): T
   };
 }
 
-/** What edits a row's extra today: a MIDI learn, one of the extra components, or a plain list. */
-export type ExtraControl = 'learn' | 'packed' | 'nrpn' | 'var' | 'mcon' | 'dual' | 'list';
+/** What edits a row's extra: a MIDI learn, the packed control, the number box or the field picker's list. */
+export type ExtraControl = 'learn' | 'packed' | 'number' | 'list';
 
 export function extraControlOf(side: Side, triplet: Triplet): ExtraControl {
   const { base } = triplet;
@@ -181,6 +172,5 @@ export function extraControlOf(side: Side, triplet: Triplet): ExtraControl {
   // The MIDI, MCC and NRPN sources' Learn function, and the editor's LRN on MCON (Decision 12)
   if (learns && triplet.function === MIDI_LEARN_FUNCTION) return 'learn';
   if (extraChoices(side, triplet).kind === 'packed') return 'packed';
-  if (side === 'source') return base === SOURCE_BASE.NRPN ? 'nrpn' : base === SOURCE_BASE.VAR ? 'var' : 'list';
-  return base === DESTINATION_BASE.MCON ? 'mcon' : base === DESTINATION_BASE.DUAL ? 'dual' : 'list';
+  return numberBox(side, triplet) ? 'number' : 'list';
 }

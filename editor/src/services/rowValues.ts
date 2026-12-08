@@ -1,5 +1,5 @@
 /**
- * The values the row detail and the VAR fader show for a row (plan 0002 step 5c): what a VAR source
+ * The values the row detail shows for a row (plan 0002 step 5c): what a VAR source
  * or a SETV destination refers to comes from the core (referencesOf), the VAR extra from its range
  * rule (rangeNumber), the SETV mode from the lookup's description. A row's value is known only while
  * the mapping runs (the simulator, plan 0007), so a row reference reads as unknown.

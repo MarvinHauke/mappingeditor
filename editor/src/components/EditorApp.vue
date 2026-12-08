@@ -812,7 +812,6 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
         ref="mappingTable"
         class="ea-table"
         :rows="(mappingDocument.rows as MappingRow[])"
-        :variables="(mappingDocument.variables as Variable[])"
         :version="mappingDocument.header"
         :is-locked="isCurrentLocked"
         :display-row-index-as-hex="displayRowIndexAsHex"

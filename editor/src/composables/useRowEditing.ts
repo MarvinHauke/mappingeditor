@@ -118,7 +118,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   // -------------------------------------------------------------------------
-  // Source: extra selection (select drop-down)
+  // Source: labels and MIDI learn
   // -------------------------------------------------------------------------
 
   /** The row's source with one field changed, labelled by the lookup (plan 0002, step 4). */
@@ -130,12 +130,6 @@ export function useRowEditing(options: UseRowEditingOptions) {
     return tripletOf((mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow).source);
   }
 
-  function sourceExtraSelectionChanged(event: Event, rowIndex: number): void {
-    const extra = parseInt((event.target as HTMLSelectElement).value);
-    executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot({ ...sourceTriplet(rowIndex), extra }), doc(),
-      `Set source extra for row ${rowNumber(rowIndex)}`));
-  }
-
   /** A MIDI learn's result (core learnedExtra): function and extra in one undo step. */
   function applySourceLearn(rowIndex: number, learned: { function: number; extra: number }): void {
     const { base } = sourceTriplet(rowIndex);
@@ -144,7 +138,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   // -------------------------------------------------------------------------
-  // Source: debounced extra update from extra components (faders, etc.)
+  // Source: debounced extra update from PackedExtra
   // -------------------------------------------------------------------------
 
   const pendingSourceExtra = ref<{
@@ -154,15 +148,15 @@ export function useRowEditing(options: UseRowEditingOptions) {
   } | null>(null);
 
   /**
-   * Handle source extra update from extra components (PackedExtra, NrpnSourceExtra …): the new
+   * Handle source extra update from extra components (PackedExtra): the new
    * extra word, labelled here by the lookup.
-   * Uses debounce to coalesce rapid fader drags into a single undo entry.
+   * Debounced: changes in quick succession make one undo entry.
    */
   function handleSourceExtraUpdate(rowIndex: number, value: number): void {
     const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
     if (!row) return;
 
-    // Capture old state, or reuse from an existing pending drag for the same row
+    // Capture old state, or reuse from a pending change for the same row
     let oldSnap: SourceSnapshot;
     if (pendingSourceExtra.value && pendingSourceExtra.value.rowIndex === rowIndex) {
       oldSnap = pendingSourceExtra.value.oldSnapshot;
@@ -195,7 +189,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   // -------------------------------------------------------------------------
-  // Destination: extra selection (select drop-down)
+  // Destination: labels and MIDI learn
   // -------------------------------------------------------------------------
 
   /** The row's destination with one field changed, labelled by the lookup (plan 0002, step 4). */
@@ -207,12 +201,6 @@ export function useRowEditing(options: UseRowEditingOptions) {
     return tripletOf((mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow).destination);
   }
 
-  function destinationExtraSelectionChanged(event: Event, rowIndex: number): void {
-    const extra = parseInt((event.target as HTMLSelectElement).value);
-    executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot({ ...destinationTriplet(rowIndex), extra }), doc(),
-      `Set destination extra for row ${rowNumber(rowIndex)}`));
-  }
-
   /** A MIDI learn's result (core learnedExtra): function and extra in one undo step. */
   function applyDestinationLearn(rowIndex: number, learned: { function: number; extra: number }): void {
     const { base } = destinationTriplet(rowIndex);
@@ -221,7 +209,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   // -------------------------------------------------------------------------
-  // Destination: debounced extra update from extra components (faders, etc.)
+  // Destination: debounced extra update from PackedExtra
   // -------------------------------------------------------------------------
 
   const pendingDestExtra = ref<{
@@ -231,15 +219,15 @@ export function useRowEditing(options: UseRowEditingOptions) {
   } | null>(null);
 
   /**
-   * Handle destination extra update from extra components (PackedExtra, MidiCcDestinationExtra …): the
+   * Handle destination extra update from extra components (PackedExtra): the
    * new extra word, labelled here by the lookup.
-   * Uses debounce to coalesce rapid fader drags into a single undo entry.
+   * Debounced: changes in quick succession make one undo entry.
    */
   function handleDestExtraUpdate(rowIndex: number, value: number): void {
     const row = mappingDocument.value.rows.find((x: MappingRow) => x.index === rowIndex) as MappingRow;
     if (!row) return;
 
-    // Capture old state, or reuse from an existing pending drag for the same row
+    // Capture old state, or reuse from a pending change for the same row
     let oldSnap: DestinationSnapshot;
     if (pendingDestExtra.value && pendingDestExtra.value.rowIndex === rowIndex) {
       oldSnap = pendingDestExtra.value.oldSnapshot;
@@ -355,12 +343,10 @@ export function useRowEditing(options: UseRowEditingOptions) {
     endStepRun,
 
     // Source handlers
-    sourceExtraSelectionChanged,
     handleSourceExtraUpdate,
     applySourceLearn,
 
     // Destination handlers
-    destinationExtraSelectionChanged,
     handleDestExtraUpdate,
     applyDestinationLearn,
 

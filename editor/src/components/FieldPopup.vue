@@ -82,7 +82,7 @@ onMounted(async () => {
 .fpop-wide { width: 420px; }
 .fpop-right { left: auto; right: 0; }
 
-/* The look of the controls of every extra component, in one place until steps 3-5 replace them */
+/* The look of the packed extra's controls, until steps 4 and 5 replace them */
 .fpop-body :deep(select),
 .fpop-body :deep(input[type='number']) {
   width: 100%;

@@ -1,19 +1,19 @@
 <script setup lang="ts">
 /**
- * The field picker for a base or a function (plan 0004 step 2), modelled on the device's Mapping
+ * The field picker for a base, a function or a list extra (plan 0004 steps 2 and 3), modelled on the device's Mapping
  * Selector: title and position, "LABEL  long name" per entry, typing filters. It only reports what
  * was chosen; the table sets the field and walks on. Its keys are the key table's `picker` rows.
  */
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import type { Triplet, Version, Side } from '@/core';
+import type { FieldName, Triplet, Version, Side } from '@/core';
 import { createKeyMatcher } from '../composables/keyTable';
-import { entryHelp, filterOptions, longNameOf, pickerOptions, pickerTitle, positionText, type PickerField } from '../composables/pickerList';
+import { entryHelp, filterOptions, longNameOf, pickerOptions, pickerTitle, positionText } from '../composables/pickerList';
 import { clearHelpNotice } from '../composables/useHelpLine';
 import { usePressOutside } from '../composables/usePressOutside';
 
 const props = defineProps<{
   side: Side;
-  field: PickerField;
+  field: FieldName;
   triplet: Triplet;
   version: Version;
   isLocked: boolean;

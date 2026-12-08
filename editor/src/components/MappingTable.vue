@@ -1,23 +1,20 @@
 <script setup lang="ts">
 /**
  * The mapping table (plan 0004 step 1): the 70 rows as the device draws them, the cursor over their
- * fields, and what edits one: the field picker for base and function, a popup for the extra (step 2).
- * A set entry walks on to the next field. Keys arrive from useKeyboardShortcuts through move / open / clear / step.
+ * fields, and what edits one (FieldEditor: field picker, number box or popup).
+ * A set value walks on to the next field. Keys arrive from useKeyboardShortcuts through move / open / clear / step.
  * No column headers (Decision 13): the help line names the field.
  */
 import { computed, nextTick, ref, watch } from 'vue';
 import {
   EMPTY_KEY,
-  cellText, type FieldName, type Row, type Variable, type Version,
+  cellText, type FieldName, type Row, type Version,
 } from '@/core';
 import MappingRowLine from './MappingRowLine.vue';
-import FieldPopup from './FieldPopup.vue';
-import FieldControl from './FieldControl.vue';
-import FieldPicker from './FieldPicker.vue';
+import FieldEditor from './FieldEditor.vue';
 import { fieldAt, moveCursor, type CursorPos } from '../composables/tableCursor';
 import type { MoveAction, StepAction } from '../composables/keyTable';
 import { stepOf } from '../composables/stepKeys';
-import type { PickerField } from '../composables/pickerList';
 import { extraOptions, extraControlOf, functionOptions } from '../composables/fieldChoices';
 import { clearHelpNotice, showHelpError, showHelpResult } from '../composables/useHelpLine';
 import type { useRowEditing } from '../composables/useRowEditing';
@@ -25,7 +22,6 @@ import { tripletOf } from '../services/rowWords';
 
 const props = defineProps<{
   rows: Row[];
-  variables: Variable[];
   version: Version;
   isLocked: boolean;
   displayRowIndexAsHex: boolean;
@@ -90,8 +86,7 @@ function nothingToEdit({ row, col }: CursorPos): string | null {
   }
   const control = extraControlOf(side, triplet);
   if (control === 'learn') return LEARN_HINT;
-  // The extra components other than DUAL's list have something to edit without options
-  if ((control !== 'list' && control !== 'dual') || extraOptions(side, triplet, props.version).length > 1) return null;
+  if (control !== 'list' || extraOptions(side, triplet, props.version).length > 1) return null;
   const name = cellText(side, triplet.function === EMPTY_KEY ? 'base' : 'function', triplet, props.version).text;
   return `${name} has no extra`;
 }
@@ -125,17 +120,18 @@ function write({ row, col }: CursorPos, value: number): boolean {
 
 const NEXT_FIELD: Record<FieldName, FieldName | null> = { base: 'function', function: 'extra', extra: null };
 
-/** The picker's entry was set: on to the next field of the half; `----` leaves nothing to pick there. */
+/** A value was set: on to the next field of the half (`----` leaves nothing to pick there); the extra ends it. */
 function setAndWalk(value: number): void {
   const pos = open.value;
   if (!pos || !write(pos, value)) return;
-  const next = NEXT_FIELD[fieldAt(pos.col)!.field]!;
+  const next = NEXT_FIELD[fieldAt(pos.col)!.field];
+  if (!next) return close(true);
   cursor.value = { row: pos.row, col: pos.col + 1 };
   if (value === EMPTY_KEY) void endWalk(cursor.value, `---- has no ${next}`);
   else openField(cursor.value);
 }
 
-/** Shift+Backspace in the picker: clears and closes. */
+/** Clear in the picker or number box: clears and closes. */
 function clearAndClose(): void {
   if (open.value && write(open.value, EMPTY_KEY)) close(true);
 }
@@ -220,30 +216,21 @@ defineExpose({ move, open: openAtCursor, clear: clearAtCursor, step, close, isEd
         @field="(col) => clickField(row.index, col)"
       >
         <template #popup="{ col, help }">
-          <FieldPicker
-            v-if="fieldAt(col)!.field !== 'extra'"
+          <FieldEditor
+            :row="row"
             :side="fieldAt(col)!.side"
-            :field="(fieldAt(col)!.field as PickerField)"
-            :triplet="tripletOf(row[fieldAt(col)!.side])"
+            :field="fieldAt(col)!.field"
             :version="version"
             :is-locked="isLocked"
+            :display-row-index-as-hex="displayRowIndexAsHex"
+            :editing="editing"
+            :help="help"
             :align-right="col > 3"
             @set="setAndWalk"
             @clear="clearAndClose"
             @back="stepBack"
             @close="close"
           />
-          <FieldPopup v-else :help="help" wide :locked="isLocked" :align-right="col > 3" @close="close" @back="stepBack">
-            <FieldControl
-              :row="row"
-              :side="fieldAt(col)!.side"
-              :version="version"
-              :variables="variables"
-              :is-locked="isLocked"
-              :display-row-index-as-hex="displayRowIndexAsHex"
-              :editing="editing"
-            />
-          </FieldPopup>
         </template>
         <div class="mt-beside"><slot name="beside" :row="row" /></div>
         <slot name="overlay" :row="row" />
