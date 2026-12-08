@@ -8,13 +8,14 @@ _Last updated: 2026-12-08 (team restarted)._
 
 ## In work
 
-- **Team restarted 2026-12-08.** nerd-ui (resumed): finish the uncommitted 0008 step 1 (and 0004
-  step 3/4 app parts in the same tree), then 0004 step 3 app, 0012 step 1 app, 0004 step 5 app.
-  nerd-core (fresh): 0004 step 4 core done (1ab68ec: `partBoxes`, `typedPart`); now step 7 core
-  (folding), then step 8 core on the architect's go. 0008 step 1: browser-checked except the
-  locked-slot popup (not greyed, sent to nerd-ui) and the error toast; shots for the reviewer in
-  `.scratch/nerdseq-v303/shots-0008-step1/`. Vim keys default (ad3b90a) checked.
-  Dev server: pane `dev-server`, port 5174.
+- **2026-12-08 (team restarted).** Done and browser-checked: 0008 step 1 Graphite (10dd273), Vim
+  keys default (ad3b90a), 0004 step 3 app (1f2bddd, all 10 checks on a build of HEAD). Core done:
+  0004 step 4 (1ab68ec `partBoxes`, `typedPart`), step 7 (ceb5f57 `listFolds`, Decision 56),
+  numberBox `hex` (debc553). In work: nerd-core 0004 step 8 core (Decision 57); nerd-ui 0012 step 1
+  app (screenshots with nerd-reviewer: `.scratch/nerdseq-v303/shots-0012-step1/`), then 0004 step 4
+  app, step 5 app, step 7 app; Ctrl/⌘+X in a mark (0012 Decision 14); numberEntry → numberBox `hex`.
+  Next browser list: error toast (a .map shorter than 1502 bytes). Dev server: pane `dev-server`,
+  port 5174; it hot-reloads while nerd-ui saves, so check keyboard flows on a build of HEAD.
 
 - **0004 field display and picker, 0012 mark mode: in work** (2026-12-07; 0004 Decisions 1–50, 9
   steps; 0012 Decisions 1–12, 4 steps). Step 1 (cells and cursor): core committed (3e3a27b), app
