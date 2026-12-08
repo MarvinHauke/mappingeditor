@@ -1,6 +1,6 @@
 /**
  * The editor's one key table (plan 0004 Decision 31): the handlers dispatch from it, and the `?` key
- * help (step 9) will read it. Plain TypeScript, no Vue.
+ * help reads it (composables/keyHelp.ts). Plain TypeScript, no Vue.
  *
  * Letters are read from the key value plus shiftKey; characters like `{` `$` are taken as typed,
  * whatever Shift or Option the keyboard layout needs for them (German Mac: `{` is Option+8).
@@ -13,7 +13,8 @@ export type MoveAction =
 
 /** What the keys do inside an open field picker. */
 export type PickAction =
-  | 'pickUp' | 'pickDown' | 'pickPageUp' | 'pickPageDown' | 'pickSet' | 'pickAbort' | 'pickClear' | 'pickBack' | 'pickMode';
+  | 'pickUp' | 'pickDown' | 'pickPageUp' | 'pickPageDown' | 'pickSet' | 'pickAbort' | 'pickClear' | 'pickBack' | 'pickMode'
+  | 'pickFold' | 'pickColumn';
 
 export const isPickAction = (action: KeyAction): action is PickAction => action.startsWith('pick');
 
@@ -32,10 +33,10 @@ export type KeyAction =
   | MoveAction
   | 'open' | 'clearField' | 'ccMode'
   | PickAction | StepAction | MarkAction
-  | 'slotA' | 'slotB' | 'undo' | 'redo'
+  | 'slotA' | 'slotB' | 'undo' | 'redo' | 'keyHelp'
   | 'copyRows' | 'cutRows' | 'pasteRows' | 'clearRows' | 'clearSelection';
 
-export type KeyArea = 'moving' | 'editing' | 'stepping' | 'picker' | 'mark' | 'rows' | 'undo' | 'slots';
+export type KeyArea = 'moving' | 'editing' | 'stepping' | 'picker' | 'mark' | 'rows' | 'undo' | 'slots' | 'help';
 
 /** Where a binding applies: the table and page, or inside an open field picker. */
 export type KeyContext = 'table' | 'picker';
@@ -113,6 +114,10 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'pickMode', area: 'picker', context: 'picker', chips: ['Ctrl/⌘+Shift+↑', 'Ctrl/⌘+Shift+↓'], what: 'MIDI CC source: switch between level and event', chords: [{ key: 'ArrowUp', shift: true, mod: true }, { key: 'ArrowDown', shift: true, mod: true }] },
   { action: 'pickBack', area: 'picker', context: 'picker', chips: ['Shift+Tab', '←'], what: 'Back one field (← with an empty filter)', chords: [{ key: 'Tab', shift: true }, { key: 'ArrowLeft' }] },
 
+  // Listed for the key help only (no chords): the picker and the operand editor handle these themselves
+  { action: 'pickFold', area: 'picker', context: 'picker', chips: ['→', '←'], what: 'Long lists: open and fold a range', chords: [] },
+  { action: 'pickColumn', area: 'picker', context: 'picker', chips: ['Tab'], what: 'Operand editor: switch between A and B', chords: [] },
+
   { action: 'mark', area: 'mark', chips: ['Shift+M'], what: 'Start a mark; again: copy it and end', chords: [{ key: 'm', shift: true }] },
   { action: 'markCells', area: 'mark', chips: ['v'], what: 'Mark fields', chords: [{ key: 'v' }], vim: true },
   { action: 'markRows', area: 'mark', chips: ['V'], what: 'Mark whole rows', chords: [{ key: 'v', shift: true }], vim: true },
@@ -126,7 +131,7 @@ export const KEY_TABLE: readonly KeyBinding[] = [
 
   { action: 'clearSelection', area: 'rows', chips: ['Esc'], what: 'End the mark, or drop the row selection', chords: [{ key: 'Escape' }] },
   { action: 'copyRows', area: 'rows', chips: ['Ctrl/⌘+C'], what: 'Copy the mark or the selected rows', chords: [{ key: 'c', mod: true }] },
-  { action: 'cutRows', area: 'rows', chips: ['Ctrl/⌘+X'], what: 'Cut the mark or the selected rows', chords: [{ key: 'x', mod: true }] },
+  { action: 'cutRows', area: 'rows', chips: ['Ctrl/⌘+X'], what: 'Empty the mark or the selected rows (also copies them)', chords: [{ key: 'x', mod: true }] },
   { action: 'pasteRows', area: 'rows', chips: ['Ctrl/⌘+V'], what: 'Paste the copied mark or rows', chords: [{ key: 'v', mod: true }] },
   { action: 'clearRows', area: 'rows', chips: ['Delete', 'Backspace'], what: 'Clear the selected rows', chords: [{ key: 'Delete' }, { key: 'Backspace' }] },
 
@@ -137,6 +142,8 @@ export const KEY_TABLE: readonly KeyBinding[] = [
 
   { action: 'slotA', area: 'slots', chips: ['1'], what: 'Slot 1 (again: lock)', chords: [{ key: '1' }] },
   { action: 'slotB', area: 'slots', chips: ['2'], what: 'Slot 2 (again: lock)', chords: [{ key: '2' }] },
+
+  { action: 'keyHelp', area: 'help', chips: ['?'], what: 'This list', chords: [{ key: '?' }] },
 ];
 
 /** What matching needs of a KeyboardEvent. */

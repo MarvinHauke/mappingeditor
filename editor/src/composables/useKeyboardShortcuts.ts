@@ -1,5 +1,6 @@
 import { onMounted, onUnmounted, type Ref, type ComputedRef } from 'vue';
 import type { PasteAutoAdvanceMode } from './usePanelState';
+import { keyHelpOpen } from './keyHelp';
 import { createKeyMatcher, isMarkAction, isPickAction, isStepAction, type KeyAction, type MoveAction, type StepAction } from './keyTable';
 
 /** What the keys need of the mapping table. */
@@ -127,6 +128,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
     if (table && movesFrom(target) && (action !== 'open' || onTableOrPage(target)) && table.markKey(action)) return true;
 
     switch (action) {
+      case 'keyHelp': keyHelpOpen.value = true; return true;
       case 'slotA': options.handleSlotSwitch('A'); return true;
       case 'slotB': options.handleSlotSwitch('B'); return true;
       case 'undo': options.undo(); return true;

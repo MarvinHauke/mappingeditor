@@ -30,6 +30,7 @@ import { useVariableUsage } from '../composables/useVariableUsage';
 import { useHelpLine, showHelpResult } from '../composables/useHelpLine';
 import { idleLine, usesText } from '../composables/helpLine';
 import HelpLine from './HelpLine.vue';
+import { keyHelpOpen } from '../composables/keyHelp';
 import { useSkipAnalysis } from '../composables/useSkipAnalysis';
 import { useRowSelection } from '../composables/useRowSelection';
 import { usePanelState } from '../composables/usePanelState';
@@ -554,7 +555,7 @@ useKeyboardShortcuts({
   hasCopiedRows,
   vimKeys,
   table: () => mappingTable.value,
-  isModalOpen: () => showPresetLibraryModal.value || showLocalImportModal.value,
+  isModalOpen: () => showPresetLibraryModal.value || showLocalImportModal.value || keyHelpOpen.value,
   handleSlotSwitch,
   undo,
   redo,
@@ -674,7 +675,7 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
   <!-- Toast Notifications -->
   <ToastNotifications ref="toastNotifications" />
 
-  <HelpLine :text="helpLineText" :serial="helpSerial" :error="helpIsError" />
+  <HelpLine :text="helpLineText" :serial="helpSerial" :error="helpIsError" :vim-keys="vimKeys" />
 
   <header>
     <div class="pt-5">
@@ -941,17 +942,6 @@ h2 {
   color: var(--dim);
   font-family: var(--font-mono);
   font-weight: normal;
-}
-
-/* File input label wrapping MenuButton */
-#fileInputLabel {
-  display: inline-block;
-  cursor: pointer;
-}
-
-#fileInputLabel :deep(.menu-btn):hover {
-  background-color: var(--color-hover) !important;
-  color: var(--color-text-primary) !important;
 }
 
 /* Download container styles */

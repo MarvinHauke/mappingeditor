@@ -6,8 +6,10 @@
  * when the element changes (`serial`). With "Reduce motion" on, it is cut with "…" instead.
  */
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import KeyHelp from './KeyHelp.vue';
+import { keyHelpOpen } from '../composables/keyHelp';
 
-const props = defineProps<{ text: string; serial: number; error?: boolean }>();
+const props = defineProps<{ text: string; serial: number; error?: boolean; vimKeys: boolean }>();
 
 const HOLD_MS = 1000;
 const SPEED_PX_PER_S = 40;
@@ -51,6 +53,8 @@ onBeforeUnmount(() => {
   media?.removeEventListener('change', onMedia);
   window.removeEventListener('resize', onResize);
 });
+
+const openKeys = (): void => { keyHelpOpen.value = true; };
 </script>
 
 <template>
@@ -58,7 +62,10 @@ onBeforeUnmount(() => {
     <div ref="box" class="hl-text" :class="{ 'hl-cut': reduceMotion }">
       <span ref="inner" class="hl-inner">{{ text }}</span>
     </div>
+    <!-- mousedown.prevent: the cursor keeps the focus -->
+    <button type="button" class="hl-keys" aria-label="Key help" data-help="Key help: all keys (?)" @mousedown.prevent @click="openKeys">?</button>
   </div>
+  <KeyHelp v-if="keyHelpOpen" :vim-keys="vimKeys" />
 </template>
 
 <style>
@@ -84,6 +91,8 @@ onBeforeUnmount(() => {
 .hl-error { color: var(--danger); border-top-color: var(--danger); }
 .hl-text { flex: 1; min-width: 0; overflow: hidden; }
 .hl-inner { display: inline-block; will-change: transform; }
+.hl-keys { margin-left: 12px; padding: 0 8px; background: transparent; border: 1px solid var(--line); color: var(--dim); font: inherit; line-height: 1.4; cursor: pointer; }
+.hl-keys:hover, .hl-keys:focus-visible { border-color: var(--accent); color: var(--fg); }
 /* Reduce motion: no scrolling, cut with an ellipsis */
 .hl-cut { text-overflow: ellipsis; }
 .hl-cut .hl-inner { display: inline; }
