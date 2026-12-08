@@ -51,6 +51,10 @@ _Last updated: 2026-12-08 (team restarted)._
 
 ## Small items
 
+- [needs-info] On the device (EDTEST mark check, 0012 Decision 15): after inserting or deleting rows
+  inside a SKIP n / CTRL block, does the device adjust the count? Do inserted rows' own row
+  references change? If not, consider a help-line warning when an insert/delete spans such a block.
+
 - [needs-triage] After a mark paste puts function/extra words under another base (F?/E?, or SKIP
   reading MCC words differently), the help line could add "N fields read differently under this
   base" (reviewer's idea, 0012 Decision 13). Decide after the EDTEST mark check on the device.

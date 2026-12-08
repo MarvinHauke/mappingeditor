@@ -180,6 +180,12 @@ row, rows below move up; `SHIFT+DOWN+DELETE` inserts an empty row; the device ha
 first/last row or field.
 14. **Ctrl/⌘+X empties a mark** (architect, 2026-12-08, nerd-ui's question): the desktop cut key does
     what Shift+Backspace does (copy the marked fields, then empty them, one undo step).
+15. **Insert and delete leave relative counts and copied references alone** (architect, 2026-12-08,
+    from the step 2 review; to be confirmed by the EDTEST mark check): inserted rows keep their own
+    row references as copied, as paste over does (Decision 13); relative row counts (SKIP n rows,
+    CTRL/XSHT blocks) are not adjusted by an insert or delete, so a block that spans the change covers
+    different rows afterwards. Only absolute row references are renumbered (Decision 6). If the device
+    adjusts either, we follow it; a warning for a spanning SKIP/CTRL block may come later (STATUS).
 
 ## Open questions
 
