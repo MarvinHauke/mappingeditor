@@ -251,6 +251,23 @@ function expand(raw: RawLine, base: RawBase): Entry[] {
   return [];
 }
 
+// ---------------------------------------------------------------- folds (plan 0004, Decision 56)
+
+/** A range line this long becomes a fold of the field picker. */
+const FOLD_MIN = 4;
+
+/** Appendix A's line text, without the label span before it and the remarks after it. */
+function foldName(raw: RawLine): string {
+  return helpOf(raw).longName.replace(/^\.\.\[[^\]]*\]/, '').split(/\s*\(|\. /)[0].trim();
+}
+
+function foldsOf(lines: RawLine[], side: Side, base: number, field: 'function' | 'extra') {
+  const fromLines = lines.filter((l) => l.hi - l.lo + 1 >= FOLD_MIN).map((l) => ({ name: foldName(l), first: l.lo, last: l.hi }));
+  const added = corrections.folds.filter((f: { side: Side; base: number; field: string }) =>
+    f.side === side && f.base === base && f.field === field).map(({ name, first, last }: { name: string; first: number; last: number }) => ({ name, first, last }));
+  return [...fromLines, ...added].sort((a, b) => a.first - b.first);
+}
+
 function skipFunctions(base: RawBase): Entry[] {
   const conditions = base.functions;
   if (conditions.length !== 6) problems.push(base.side + ' SKIP: expected 6 condition lines, found ' + conditions.length);
@@ -274,6 +291,10 @@ function build(raw: RawBase, descriptions: Map<string, string>) {
   const omit = corrections.omitExtras.filter((o: { side: Side; base: number }) => o.side === raw.side && o.base === raw.value);
   const omitted = (l: RawLine) => omit.some((o: { from: number; to: number }) => l.lo >= o.from && l.hi <= o.to);
   const listOf = (lines: RawLine[]) => lines.filter((l) => !omitted(l)).flatMap((l) => expand(l, raw));
+  const listExtras = (lines: RawLine[]) => {
+    const folds = foldsOf(lines.filter((l) => !omitted(l)), raw.side, raw.value, 'extra');
+    return { kind: 'list', entries: listOf(lines), ...(folds.length ? { folds } : {}) };
+  };
 
   let extras: unknown;
   const rule = corrections.extrasRules[k];
@@ -284,13 +305,13 @@ function build(raw: RawBase, descriptions: Map<string, string>) {
   } else if (raw.groups.length === 0 || raw.noExtras || raw.groups.every((g) => g.none && g.lines.length === 0)) {
     extras = { kind: 'none' };
   } else if (raw.groups.length === 1 && raw.groups[0].functions === 'all') {
-    extras = { kind: 'list', entries: listOf(raw.groups[0].lines) };
+    extras = listExtras(raw.groups[0].lines);
   } else {
     extras = { kind: 'perFunction', groups: raw.groups.filter((g) => g.functions !== 'all').map((g) => {
       const out: Record<string, unknown> = { functions: g.functions };
       const note = joinNotes(g.notes);
       if (note) out.note = note;
-      out.extras = g.lines.length ? { kind: 'list', entries: listOf(g.lines) } : { kind: 'none' };
+      out.extras = g.lines.length ? listExtras(g.lines) : { kind: 'none' };
       return out;
     }) };
     if (raw.groups.some((g) => g.functions === 'all' && g.lines.length)) problems.push(k + ': extras outside any function group');
@@ -304,6 +325,9 @@ function build(raw: RawBase, descriptions: Map<string, string>) {
   if (!descriptions.has(k)) problems.push(k + ': no base description in VALUE_REFERENCE');
   const fNote = joinNotes(raw.functionNotes);
   const eNote = joinNotes([...raw.extrasNotes, ...(raw.groups.length === 1 ? raw.groups[0].notes : [])]);
+  // SKIP's functions are built from its six conditions, not from range lines
+  const fFolds = raw.label === 'SKIP' ? [] : foldsOf(raw.functions, raw.side, raw.value, 'function');
+  if (fFolds.length) out.functionFolds = fFolds;
   if (fNote) out.functionsNote = fNote;
   if (eNote) out.extrasNote = eNote;
   out.functions = functions;
@@ -433,7 +457,7 @@ const body = (name: string, bases: unknown[]) =>
     const { functions, extras, ...head } = b;
     const list = (entries: Entry[]) => '[\n' + entries.map((e) => '      ' + JSON.stringify(e) + ',').join('\n') + '\n    ]';
     const ext = (x: any, indent: string): string => {
-      if (x.kind === 'list') return '{ kind: "list", entries: ' + list(x.entries) + ' }';
+      if (x.kind === 'list') return '{ kind: "list", entries: ' + list(x.entries) + (x.folds ? ', folds: ' + JSON.stringify(x.folds) : '') + ' }';
       if (x.kind === 'range') return '{ kind: "range", min: ' + x.min + ', max: ' + x.max + ', rule: "' + x.rule + '", entries: ' + list(x.entries) + ' }';
       if (x.kind === 'perFunction') return '{ kind: "perFunction", groups: [\n' + x.groups.map((g: any) =>
         indent + '  { functions: ' + JSON.stringify(g.functions) + (g.note ? ', note: ' + JSON.stringify(g.note) : '') + ', extras: ' + ext(g.extras, indent + '  ') + ' },').join('\n') + '\n' + indent + '] }';

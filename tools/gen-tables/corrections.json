@@ -38,6 +38,26 @@
       "why": "typo, as Appendix A writes it for AUTM and ENV"
     }
   ],
+  "folds": [
+    {
+      "side": "destination",
+      "base": 11,
+      "field": "function",
+      "first": 2,
+      "last": 6,
+      "name": "Envelope 1",
+      "why": "Appendix A writes envelope 1 as five lines and envelopes 2-8 as one range each"
+    },
+    {
+      "side": "destination",
+      "base": 11,
+      "field": "function",
+      "first": 42,
+      "last": 46,
+      "name": "LFO 1",
+      "why": "as Envelope 1: five lines, LFOs 2-8 one range each"
+    }
+  ],
   "omitExtras": [
     {
       "side": "destination",

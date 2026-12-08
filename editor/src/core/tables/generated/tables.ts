@@ -32,7 +32,7 @@ export const SOURCE_BASES: TableBase[] = [
     ] },
   },
   {
-    ...{"value":1,"label":"TRIG","longName":"Trigger and gate outputs","extrasNote":"The 6 local trigger outputs are read straight from the hardware pin. The Trigger16 and Dualchord outputs cannot be read back over NSA, so 6..77 are a best effort mirror of what was last sent to that output: a gate on/off/toggle (including a binary or all-off command) is held until the next one, and any other trigger type reads 1 exactly once and is then cleared by the read. Outputs driven by the expander itself (Trigger16 Triggers Galore, Triggers Square 8) are not mirrored. The Audio gates 78..81 read 1 while that sample voice is gated (note held) and 0 otherwise. Like the envelopes' Audio gate source, a retriggered note reads 0 for one tick, so every new note is a separate rising edge."},
+    ...{"value":1,"label":"TRIG","longName":"Trigger and gate outputs","functionFolds":[{"name":"Trigger Outputs 1-6","first":0,"last":5},{"name":"Trigger16 NSA1 1-16","first":6,"last":21},{"name":"Trigger16 NSA2 1-16","first":22,"last":37},{"name":"Trigger16 NSA3 1-16","first":38,"last":53},{"name":"Trigger16 NSA4 1-16","first":54,"last":69},{"name":"Gate of Audio 1-4","first":78,"last":81}],"extrasNote":"The 6 local trigger outputs are read straight from the hardware pin. The Trigger16 and Dualchord outputs cannot be read back over NSA, so 6..77 are a best effort mirror of what was last sent to that output: a gate on/off/toggle (including a binary or all-off command) is held until the next one, and any other trigger type reads 1 exactly once and is then cleared by the read. Outputs driven by the expander itself (Trigger16 Triggers Galore, Triggers Square 8) are not mirrored. The Audio gates 78..81 read 1 while that sample voice is gated (note held) and 0 otherwise. Like the envelopes' Audio gate source, a retriggered note reads 0 for one tick, so every new note is a separate rising edge."},
     functions: [
       {"value":0,"label":"TR 1","longName":"Trigger Outputs 1"},
       {"value":1,"label":"TR 2","longName":"Trigger Outputs 2"},
@@ -120,7 +120,7 @@ export const SOURCE_BASES: TableBase[] = [
     extras: {"kind":"none"},
   },
   {
-    ...{"value":2,"label":"TRCK","longName":"A track's playback state"},
+    ...{"value":2,"label":"TRCK","longName":"A track's playback state","functionFolds":[{"name":"Tracks 1-8","first":0,"last":7}]},
     functions: [
       {"value":0,"label":"TRK1","longName":"Tracks 1"},
       {"value":1,"label":"TRK2","longName":"Tracks 2"},
@@ -152,10 +152,10 @@ export const SOURCE_BASES: TableBase[] = [
       {"value":17,"label":"NOT7","longName":"Track active note column7"},
       {"value":18,"label":"NOT8","longName":"Track active note column8"},
       {"value":19,"label":"SROW","longName":"Track current Sequencer row"},
-    ] },
+    ], folds: [{"name":"Probability 0-7","first":0,"last":7}] },
   },
   {
-    ...{"value":3,"label":"AUTM","longName":"An automator slot's output"},
+    ...{"value":3,"label":"AUTM","longName":"An automator slot's output","functionFolds":[{"name":"Slot 0-7","first":0,"last":7}]},
     functions: [
       {"value":0,"label":"SLT0","longName":"Slot 0"},
       {"value":1,"label":"SLT1","longName":"Slot 1"},
@@ -169,7 +169,7 @@ export const SOURCE_BASES: TableBase[] = [
     extras: {"kind":"none"},
   },
   {
-    ...{"value":4,"label":"ENV","longName":"An envelope's output","extrasNote":"The parameters 3-8 are the 0-254 values of the Envelope screen, scaled to 0-FFF (the reverse of the ENV destination's scaling). 0xFFFF is read as VAL, and a project or .MAP file that has it is filled in with VAL on load or import."},
+    ...{"value":4,"label":"ENV","longName":"An envelope's output","functionFolds":[{"name":"Envelope 1-8","first":0,"last":7}],"extrasNote":"The parameters 3-8 are the 0-254 values of the Envelope screen, scaled to 0-FFF (the reverse of the ENV destination's scaling). 0xFFFF is read as VAL, and a project or .MAP file that has it is filled in with VAL on load or import."},
     functions: [
       {"value":0,"label":"#  1","longName":"Envelope 1"},
       {"value":1,"label":"#  2","longName":"Envelope 2"},
@@ -193,7 +193,7 @@ export const SOURCE_BASES: TableBase[] = [
     ] },
   },
   {
-    ...{"value":5,"label":"MIDI","longName":"Incoming MIDI note events","extrasNote":"(The editor allows the extra to be increased up to 4096, but only 0..365 have a defined meaning. A writer should stay within 0..365.)"},
+    ...{"value":5,"label":"MIDI","longName":"Incoming MIDI note events","functionFolds":[{"name":"TRS Midi Channel 1-16","first":0,"last":15},{"name":"USB Host Channel 1-16","first":16,"last":31},{"name":"USB Device Channel 1-16","first":32,"last":47}],"extrasNote":"(The editor allows the extra to be increased up to 4096, but only 0..365 have a defined meaning. A writer should stay within 0..365.)"},
     functions: [
       {"value":0,"label":"TC 1","longName":"TRS Midi Channel 1"},
       {"value":1,"label":"TC 2","longName":"TRS Midi Channel 2"},
@@ -612,10 +612,10 @@ export const SOURCE_BASES: TableBase[] = [
       {"value":363,"label":"A-9A","longName":"Selected Midi Note 117 Aftertouch"},
       {"value":364,"label":"A#9A","longName":"Selected Midi Note 118 Aftertouch"},
       {"value":365,"label":"B-9A","longName":"Selected Midi Note 119 Aftertouch"},
-    ] },
+    ], folds: [{"name":"Selected Midi Note 0-119 On/Off","first":6,"last":125},{"name":"Selected Midi Note 0-119 Velocity","first":126,"last":245},{"name":"Selected Midi Note 0-119 Aftertouch","first":246,"last":365}] },
   },
   {
-    ...{"value":6,"label":"MCC","longName":"Incoming MIDI CC","extrasNote":"The extra is read in two ways: 0x8000 | (cc << 8) | value Event Bit 15 set marks event mode. Bits 8..14 are the controller number 0-127 and bits 0..7 are the value 0-127. The row pulses once (value 1) for every arriving message of exactly that controller and that value, and forces its destination to execute, so the same message twice fires twice. Other values of the same controller do nothing. The cell is drawn as two 2 digit halves with a divider, [200C] being controller 32 value 12. A Midi learn (FUNCTION 48) follows the extra that is already in the cell: an empty or a level extra learns a level row (channel + controller number), while an extra that is already in event mode stays in event mode and learns the controller number *and* the value of the received message. 0xFFFF is an empty extra and behaves as level, controller 0. In the editor a level cell is stepped through the controller numbers with a small in/decrement, and a large increment switches it over to event mode on that same controller (value 0). An event cell is edited on two axes: a large in/decrement walks the controller number, a small one walks the value, and stepping the value below 0 puts the cell back into level mode."},
+    ...{"value":6,"label":"MCC","longName":"Incoming MIDI CC","functionFolds":[{"name":"TRS Midi Channel 1-16","first":0,"last":15},{"name":"USB Host Channel 1-16","first":16,"last":31},{"name":"USB Device Channel 1-16","first":32,"last":47}],"extrasNote":"The extra is read in two ways: 0x8000 | (cc << 8) | value Event Bit 15 set marks event mode. Bits 8..14 are the controller number 0-127 and bits 0..7 are the value 0-127. The row pulses once (value 1) for every arriving message of exactly that controller and that value, and forces its destination to execute, so the same message twice fires twice. Other values of the same controller do nothing. The cell is drawn as two 2 digit halves with a divider, [200C] being controller 32 value 12. A Midi learn (FUNCTION 48) follows the extra that is already in the cell: an empty or a level extra learns a level row (channel + controller number), while an extra that is already in event mode stays in event mode and learns the controller number *and* the value of the received message. 0xFFFF is an empty extra and behaves as level, controller 0. In the editor a level cell is stepped through the controller numbers with a small in/decrement, and a large increment switches it over to event mode on that same controller (value 0). An event cell is edited on two axes: a large in/decrement walks the controller number, a small one walks the value, and stepping the value below 0 puts the cell back into level mode."},
     functions: [
       {"value":0,"label":"TC 1","longName":"TRS Midi Channel 1"},
       {"value":1,"label":"TC 2","longName":"TRS Midi Channel 2"},
@@ -670,7 +670,7 @@ export const SOURCE_BASES: TableBase[] = [
     extras: {"kind":"packed","packing":"mccEvent"},
   },
   {
-    ...{"value":7,"label":"NRPN","longName":"Incoming MIDI NRPN"},
+    ...{"value":7,"label":"NRPN","longName":"Incoming MIDI NRPN","functionFolds":[{"name":"TRS Midi Channel 1-16","first":0,"last":15},{"name":"USB Host Channel 1-16","first":16,"last":31},{"name":"USB Device Channel 1-16","first":32,"last":47}]},
     functions: [
       {"value":0,"label":"TC 1","longName":"TRS Midi Channel 1"},
       {"value":1,"label":"TC 2","longName":"TRS Midi Channel 2"},
@@ -861,10 +861,10 @@ export const SOURCE_BASES: TableBase[] = [
       {"value":125,"label":"#125","longName":"Portnumber 125"},
       {"value":126,"label":"#126","longName":"Portnumber 126"},
       {"value":127,"label":"#127","longName":"Portnumber 127"},
-    ] },
+    ], folds: [{"name":"Portnumber","first":0,"last":127}] },
   },
   {
-    ...{"value":9,"label":"VAR","longName":"A variable or a row value"},
+    ...{"value":9,"label":"VAR","longName":"A variable or a row value","functionFolds":[{"name":"Variable A - P","first":0,"last":15},{"name":"Mapping rows 00 - 45h","first":16,"last":85}]},
     functions: [
       {"value":0,"label":"#  A","longName":"Variable A","reference":{"kind":"variable","index":0}},
       {"value":1,"label":"#  B","longName":"Variable B","reference":{"kind":"variable","index":1}},
@@ -1182,7 +1182,7 @@ export const SOURCE_BASES: TableBase[] = [
       {"value":13,"label":"NEXT","longName":"Keyboard extra key >> (next)"},
       {"value":14,"label":"PREV","longName":"Keyboard extra key << (previous)"},
       {"value":15,"label":"STOP","longName":"Keyboard extra key Stop"},
-    ] } },
+    ], folds: [{"name":"Keyboard numpad numbers","first":0,"last":9}] } },
       { functions: [1], extras: { kind: "list", entries: [
       {"value":0,"label":"A","longName":"Sega Gamepad:A"},
       {"value":1,"label":"B","longName":"Sega Gamepad:B"},
@@ -1305,7 +1305,7 @@ export const SOURCE_BASES: TableBase[] = [
       {"value":83,"label":"RW43","longName":"Step size from mapping row 43","reference":{"kind":"row","index":67}},
       {"value":84,"label":"RW44","longName":"Step size from mapping row 44","reference":{"kind":"row","index":68}},
       {"value":85,"label":"RW45","longName":"Step size from mapping row 45","reference":{"kind":"row","index":69}},
-    ] } },
+    ], folds: [{"name":"Step size from variable A..P","first":0,"last":15},{"name":"Step size from mapping row 00..45","first":16,"last":85}] } },
     ] },
   },
   {
@@ -1387,7 +1387,7 @@ export const SOURCE_BASES: TableBase[] = [
       {"value":67,"label":"67RW","longName":"Amount of mapping rows 67"},
       {"value":68,"label":"68RW","longName":"Amount of mapping rows 68"},
       {"value":69,"label":"69RW","longName":"Amount of mapping rows 69"},
-    ] },
+    ], folds: [{"name":"Amount of mapping rows","first":0,"last":69}] },
   },
 ];
 
@@ -1475,7 +1475,7 @@ export const DESTINATION_BASES: TableBase[] = [
       {"value":73,"label":"4-14","longName":"CV16 NSA4 14"},
       {"value":74,"label":"4-15","longName":"CV16 NSA4 15"},
       {"value":75,"label":"4-16","longName":"CV16 NSA4 16"},
-    ] },
+    ], folds: [{"name":"Local CV 1..6","first":0,"last":5},{"name":"Local MOD 1..6","first":6,"last":11},{"name":"CV16 NSA1 Output 1-16","first":12,"last":27},{"name":"CV16 NSA2 1-16","first":28,"last":43},{"name":"CV16 NSA3 1-16","first":44,"last":59},{"name":"CV16 NSA4 1-16","first":60,"last":75}] },
   },
   {
     ...{"value":1,"label":"TRIG","longName":"Fire a trigger or gate"},
@@ -1685,10 +1685,10 @@ export const DESTINATION_BASES: TableBase[] = [
       {"value":195,"label":"M814","longName":"Track 8 drum-matrix cell 14","help":"Track 1-8 drum-matrix cell 1-16 (flat index = 70 + track*16 + cell; fires that track's own Trigger16 output or I2C drum-matrix cell, whichever the track type is - Gate holds it, Trigger/Trigger Value/their Always variants pulse it since the I2C matrix has no held-value concept; no-op on any other track type)"},
       {"value":196,"label":"M815","longName":"Track 8 drum-matrix cell 15","help":"Track 1-8 drum-matrix cell 1-16 (flat index = 70 + track*16 + cell; fires that track's own Trigger16 output or I2C drum-matrix cell, whichever the track type is - Gate holds it, Trigger/Trigger Value/their Always variants pulse it since the I2C matrix has no held-value concept; no-op on any other track type)"},
       {"value":197,"label":"M816","longName":"Track 8 drum-matrix cell 16","help":"Track 1-8 drum-matrix cell 1-16 (flat index = 70 + track*16 + cell; fires that track's own Trigger16 output or I2C drum-matrix cell, whichever the track type is - Gate holds it, Trigger/Trigger Value/their Always variants pulse it since the I2C matrix has no held-value concept; no-op on any other track type)"},
-    ] },
+    ], folds: [{"name":"Local Trigger 1..6","first":0,"last":5},{"name":"Trigger16 NSA1 1-16","first":6,"last":21},{"name":"Trigger16 NSA2 1-16","first":22,"last":37},{"name":"Trigger16 NSA3 1-16","first":38,"last":53},{"name":"Trigger16 NSA4 1-16","first":54,"last":69},{"name":"Track 1-8 drum-matrix cell 1-16","first":70,"last":197}] },
   },
   {
-    ...{"value":2,"label":"TRCK","longName":"Control a track's playback","extrasNote":"Remark: values 192..225 are handled by the player but are NOT reachable from the UI (the editor clamps the extra at 191). They are listed here for completeness:"},
+    ...{"value":2,"label":"TRCK","longName":"Control a track's playback","functionFolds":[{"name":"Tracks 1-8","first":0,"last":7},{"name":"Track selected by variable 0..15","first":9,"last":24},{"name":"Track selected by row result 0-69","first":25,"last":94}],"extrasNote":"Remark: values 192..225 are handled by the player but are NOT reachable from the UI (the editor clamps the extra at 191). They are listed here for completeness:"},
     functions: [
       {"value":0,"label":"TRK1","longName":"Tracks 1"},
       {"value":1,"label":"TRK2","longName":"Tracks 2"},
@@ -1979,10 +1979,10 @@ export const DESTINATION_BASES: TableBase[] = [
       {"value":189,"label":"PNC6","longName":"Note at Play Position, note column 6","help":"Note at Play Position, note column 1-8. Writes into the row the track's playhead is on, in the pattern it is playing (nothing while the track is stopped). Fires on the 0->>0 change of this row; the note comes from the row ABOVE: note = 120 * value / 4095 (snapped to the scale when scale-for-edit is on), value 0 removes the note. No-op on mapping row 00 and on columns the track type does not have: CV/Gate 1, MIDI 1-4, CV16 / I2C 1-6, Dualchord 1-8 (1-4 set trigger 1, 5-8 trigger 2). The note is only written, not played - it sounds the next time the playhead reaches that row."},
       {"value":190,"label":"PNC7","longName":"Note at Play Position, note column 7","help":"Note at Play Position, note column 1-8. Writes into the row the track's playhead is on, in the pattern it is playing (nothing while the track is stopped). Fires on the 0->>0 change of this row; the note comes from the row ABOVE: note = 120 * value / 4095 (snapped to the scale when scale-for-edit is on), value 0 removes the note. No-op on mapping row 00 and on columns the track type does not have: CV/Gate 1, MIDI 1-4, CV16 / I2C 1-6, Dualchord 1-8 (1-4 set trigger 1, 5-8 trigger 2). The note is only written, not played - it sounds the next time the playhead reaches that row."},
       {"value":191,"label":"PNC8","longName":"Note at Play Position, note column 8","help":"Note at Play Position, note column 1-8. Writes into the row the track's playhead is on, in the pattern it is playing (nothing while the track is stopped). Fires on the 0->>0 change of this row; the note comes from the row ABOVE: note = 120 * value / 4095 (snapped to the scale when scale-for-edit is on), value 0 removes the note. No-op on mapping row 00 and on columns the track type does not have: CV/Gate 1, MIDI 1-4, CV16 / I2C 1-6, Dualchord 1-8 (1-4 set trigger 1, 5-8 trigger 2). The note is only written, not played - it sounds the next time the playhead reaches that row."},
-    ] },
+    ], folds: [{"name":"Drummatrix Euclidean","first":38,"last":53},{"name":"Note at Pattern Step 0-63","first":56,"last":119},{"name":"Value at Cursor Column Step 0-63","first":120,"last":183},{"name":"Note at Play Position, note column 1-8","first":184,"last":191}] },
   },
   {
-    ...{"value":3,"label":"AUTM","longName":"Control an automator slot","extrasNote":"Depends on what type the slot is. Currently only LFO integrated LFO:"},
+    ...{"value":3,"label":"AUTM","longName":"Control an automator slot","functionFolds":[{"name":"Selected Automator Slot","first":0,"last":7},{"name":"Automator slot selected by variables 0..15","first":8,"last":23},{"name":"Automator slot selected by row result 0-69","first":24,"last":93}],"extrasNote":"Depends on what type the slot is. Currently only LFO integrated LFO:"},
     functions: [
       {"value":0,"label":"SLT0","longName":"Selected Automator Slot 0"},
       {"value":1,"label":"SLT1","longName":"Selected Automator Slot 1"},
@@ -2093,7 +2093,7 @@ export const DESTINATION_BASES: TableBase[] = [
     ] },
   },
   {
-    ...{"value":4,"label":"ENV","longName":"Control an envelope"},
+    ...{"value":4,"label":"ENV","longName":"Control an envelope","functionFolds":[{"name":"Envelope 1-8","first":0,"last":7},{"name":"Envelope selected by variables 0..15","first":8,"last":23},{"name":"Envelope selected by row result 0-69","first":24,"last":93}]},
     functions: [
       {"value":0,"label":"#  1","longName":"Envelope 1"},
       {"value":1,"label":"#  2","longName":"Envelope 2"},
@@ -2203,7 +2203,7 @@ export const DESTINATION_BASES: TableBase[] = [
     ] },
   },
   {
-    ...{"value":5,"label":"MCON","longName":"Send a MIDI CC out"},
+    ...{"value":5,"label":"MCON","longName":"Send a MIDI CC out","functionFolds":[{"name":"TRS/DIN Channel 1-16","first":0,"last":15},{"name":"USB Host Channel 1-16","first":16,"last":31},{"name":"USB Device Channel 1-16","first":32,"last":47}]},
     functions: [
       {"value":0,"label":"TC 1","longName":"TRS/DIN Channel 1"},
       {"value":1,"label":"TC 2","longName":"TRS/DIN Channel 2"},
@@ -2276,7 +2276,7 @@ export const DESTINATION_BASES: TableBase[] = [
     extras: {"kind":"packed","packing":"i2c"},
   },
   {
-    ...{"value":7,"label":"AUDI","longName":"Control the audio engine"},
+    ...{"value":7,"label":"AUDI","longName":"Control the audio engine","functionFolds":[{"name":"Audio Part/Channel/Operator 1-4","first":0,"last":3},{"name":"Sampleslot 0-11","first":4,"last":15}]},
     functions: [
       {"value":0,"label":"CHN1","longName":"Audio Part/Channel/Operator 1"},
       {"value":1,"label":"CHN2","longName":"Audio Part/Channel/Operator 2"},
@@ -2329,7 +2329,7 @@ export const DESTINATION_BASES: TableBase[] = [
     ] },
   },
   {
-    ...{"value":8,"label":"SETV","longName":"Write into a variable","extrasNote":"(all four step the target once per edge, not once per execution:)"},
+    ...{"value":8,"label":"SETV","longName":"Write into a variable","functionFolds":[{"name":"Variable A-P","first":0,"last":15},{"name":"ROW 0-69","first":16,"last":85}],"extrasNote":"(all four step the target once per edge, not once per execution:)"},
     functions: [
       {"value":0,"label":"V  A","longName":"Variable A","reference":{"kind":"variable","index":0}},
       {"value":1,"label":"V  B","longName":"Variable B","reference":{"kind":"variable","index":1}},
@@ -2428,7 +2428,7 @@ export const DESTINATION_BASES: TableBase[] = [
     ] },
   },
   {
-    ...{"value":9,"label":"RNDM","longName":"Set a random range"},
+    ...{"value":9,"label":"RNDM","longName":"Set a random range","functionFolds":[{"name":"Selected Range 0-15","first":0,"last":15}]},
     functions: [
       {"value":0,"label":"RG 0","longName":"Selected Range 0"},
       {"value":1,"label":"RG 1","longName":"Selected Range 1"},
@@ -2583,11 +2583,11 @@ export const DESTINATION_BASES: TableBase[] = [
       {"value":50,"label":"COLS","longName":"Fill Columns"},
       {"value":51,"label":"REM%","longName":"Remove %"},
       {"value":52,"label":"PLEN","longName":"New Pattern Length"},
-    ] } },
+    ], folds: [{"name":"Fill track 1-8","first":0,"last":7},{"name":"Fill track 1-8 with the Magic settings","first":9,"last":16}] } },
     ] },
   },
   {
-    ...{"value":11,"label":"CV16","longName":"Control the CV16 expander","functionsNote":"Envelopes: 5 entries per envelope, starting at 2 (Envelope N base = 2 + (N-1)*5) LFOs: 5 entries per LFO, starting at 42 (LFO N base = 42 + (N-1)*5)"},
+    ...{"value":11,"label":"CV16","longName":"Control the CV16 expander","functionFolds":[{"name":"Envelope 1","first":2,"last":6},{"name":"Envelope 2","first":7,"last":11},{"name":"Envelope 3","first":12,"last":16},{"name":"Envelope 4","first":17,"last":21},{"name":"Envelope 5","first":22,"last":26},{"name":"Envelope 6","first":27,"last":31},{"name":"Envelope 7","first":32,"last":36},{"name":"Envelope 8","first":37,"last":41},{"name":"LFO 1","first":42,"last":46},{"name":"LFO 2","first":47,"last":51},{"name":"LFO 3","first":52,"last":56},{"name":"LFO 4","first":57,"last":61},{"name":"LFO 5","first":62,"last":66},{"name":"LFO 6","first":67,"last":71},{"name":"LFO 7","first":72,"last":76},{"name":"LFO 8","first":77,"last":81}],"functionsNote":"Envelopes: 5 entries per envelope, starting at 2 (Envelope N base = 2 + (N-1)*5) LFOs: 5 entries per LFO, starting at 42 (LFO N base = 42 + (N-1)*5)"},
     functions: [
       {"value":0,"label":"GLCV","longName":"Glide Speed"},
       {"value":1,"label":"GLCR","longName":"Glide Resolution"},
@@ -2738,10 +2738,10 @@ export const DESTINATION_BASES: TableBase[] = [
       {"value":61,"label":"4-14","longName":"NSA4 CV 14"},
       {"value":62,"label":"4-15","longName":"NSA4 CV 15"},
       {"value":63,"label":"4-16","longName":"NSA4 CV 16"},
-    ] },
+    ], folds: [{"name":"NSA1 CV 1-16","first":0,"last":15},{"name":"NSA2 CV 1-16","first":16,"last":31},{"name":"NSA3 CV 1-16","first":32,"last":47},{"name":"NSA4 CV 1-16","first":48,"last":63}] },
   },
   {
-    ...{"value":12,"label":"TABL","longName":"Start and control a table"},
+    ...{"value":12,"label":"TABL","longName":"Start and control a table","functionFolds":[{"name":"Selected Table 0-31","first":0,"last":31},{"name":"Running table on track 1-8","first":32,"last":39}]},
     functions: [
       {"value":0,"label":"TB00","longName":"Selected Table 0"},
       {"value":1,"label":"TB01","longName":"Selected Table 1"},
@@ -2803,10 +2803,10 @@ export const DESTINATION_BASES: TableBase[] = [
       {"value":14,"label":"STT7","longName":"Start the table on track 7"},
       {"value":15,"label":"STT8","longName":"Start the table on track 8"},
       {"value":16,"label":"STOP","longName":"Stop Table"},
-    ] },
+    ], folds: [{"name":"Start the table on track 1-8","first":8,"last":15}] },
   },
   {
-    ...{"value":13,"label":"MIDI","longName":"Send MIDI notes and CC"},
+    ...{"value":13,"label":"MIDI","longName":"Send MIDI notes and CC","functionFolds":[{"name":"TRS/DIN Channel 1-16","first":0,"last":15},{"name":"USB Host Channel 1-16","first":16,"last":31},{"name":"USB Device Channel 1-16","first":32,"last":47}]},
     functions: [
       {"value":0,"label":"TC 1","longName":"TRS/DIN Channel 1"},
       {"value":1,"label":"TC 2","longName":"TRS/DIN Channel 2"},
@@ -2868,7 +2868,7 @@ export const DESTINATION_BASES: TableBase[] = [
     ] },
   },
   {
-    ...{"value":14,"label":"DUAL","longName":"Control the Dualchord","extrasNote":"Extras 24 and up map onto the Dualchord knob destinations (knob = extra - 23):"},
+    ...{"value":14,"label":"DUAL","longName":"Control the Dualchord","functionFolds":[{"name":"Select the NSA of the dualchord","first":0,"last":3}],"extrasNote":"Extras 24 and up map onto the Dualchord knob destinations (knob = extra - 23):"},
     functions: [
       {"value":0,"label":"NSA1","longName":"Select the NSA of the dualchord 1"},
       {"value":1,"label":"NSA2","longName":"Select the NSA of the dualchord 2"},
@@ -3037,7 +3037,7 @@ export const DESTINATION_BASES: TableBase[] = [
       {"value":158,"label":"FDRV","longName":"Wavefolder Drive"},
       {"value":159,"label":"FBIA","longName":"Wavefolder Bias"},
       {"value":160,"label":"PSET","longName":"Set Preset"},
-    ] },
+    ], folds: [{"name":"Note for column/wave 1-8","first":0,"last":7},{"name":"Pitch for column/wave 1-8","first":8,"last":15},{"name":"Waveform OnOff for column/wave 1-8","first":16,"last":23},{"name":"LFO 1-8 Speed","first":24,"last":31},{"name":"LFO 1-8 Amplitude","first":32,"last":39},{"name":"LFO 1-8 Offset","first":40,"last":47},{"name":"LFO 1-8 Phase","first":48,"last":55},{"name":"Waveform 1-8 Pulse Width Modulation","first":57,"last":64},{"name":"Waveform 1-8 Detune","first":67,"last":74},{"name":"Waveform 1-8 Morph","first":119,"last":126},{"name":"Waveform 1-8 Glide","first":129,"last":136},{"name":"Waveform 1-8 Velocity","first":139,"last":146}] },
   },
   {
     ...{"value":15,"label":"SKIP","longName":"Skip rows on a condition","functionsNote":"First 2 digits is the amount of rows to skip 01-16 and 2nd 2 digits is the condition to skip (Skip X Rows if A > B for example) The function value is encoded as ((rows-1) * 6) + condition, so 0..95:","extrasNote":"16 bit word is split in 2 bytes where the MSB is the first operand and the LSB is the 2nd operand Value definition of an operand: (first 2 digits is value A and 2nd 2 digits is value B) [=0=3] or [=2VB] or [2CVA] or [VCVA] or [VB=9] or [00] etc... 9 TH [TH] Threshold (Set threshold in Nerd Menu) 10-25 VA..VP [V(A-P)]Variables A-P 26-95 00..69 [(00-45h)]Rows 0 - 69"},
@@ -3172,7 +3172,7 @@ export const DESTINATION_BASES: TableBase[] = [
       {"value":17,"label":"CSH7","longName":"Cue shader 7"},
       {"value":18,"label":"CSH8","longName":"Cue shader 8"},
       {"value":19,"label":"SHCU","longName":"Cue shader (shader selection by value)"},
-    ] } },
+    ], folds: [{"name":"Start shader 1-8 now","first":1,"last":8},{"name":"Cue shader 1-8","first":11,"last":18}] } },
       { functions: [1], extras: { kind: "list", entries: [
       {"value":0,"label":"POSX","longName":"Shader position X"},
       {"value":1,"label":"POSY","longName":"Shader position Y"},
@@ -3196,7 +3196,7 @@ export const DESTINATION_BASES: TableBase[] = [
       {"value":13,"label":"MD14","longName":"Modulators 14"},
       {"value":14,"label":"MD15","longName":"Modulators 15"},
       {"value":15,"label":"MD16","longName":"Modulators 16"},
-    ] } },
+    ], folds: [{"name":"Modulators 1-16","first":0,"last":15}] } },
       { functions: [3], extras: { kind: "list", entries: [
       {"value":0,"label":"E1GT","longName":"Shader Envelope 1 Gate"},
       {"value":1,"label":"E1FI","longName":"Shader Envelope 1 Fire"},
@@ -3377,7 +3377,7 @@ export const DESTINATION_BASES: TableBase[] = [
       {"value":67,"label":"67RW","longName":"Amount of mapping rows 67"},
       {"value":68,"label":"68RW","longName":"Amount of mapping rows 68"},
       {"value":69,"label":"69RW","longName":"Amount of mapping rows 69"},
-    ] },
+    ], folds: [{"name":"Amount of mapping rows","first":0,"last":69}] },
   },
   {
     ...{"value":18,"label":"CALC","longName":"A second calc on the row","functionsNote":"A second calculation on the same row, running the very same function set as the CALC source. It is a computation and not an output: the result becomes the row's own value, which is what other rows read through a row operand and what this row compares against on the next execution. A row that also has to reach a real destination still needs a following row to forward the value, exactly as chaining two CALC rows does. Two things behave differently from every other destination: - the row is always executed, also when the source value did not change, because the second operand can change on its own and a filter on the source alone would miss it; - an operand that points at the row itself reads the result of that row's source stage from the same execution, which is how the two stages of one row are chained together. A row with an empty source and a CALC destination feeds its own previous result back in, which makes it a one row accumulator. FORC has nothing left to force at this point of the row and does nothing here, it belongs on the source. MONO and EVRY take a counter of their own, separate from the one the same row's source stage would take, out of the same pool of 16. A and B are the only two operands a row has, so an operation that needs a third input takes it from the row it is chained to. On a source CALC that is the row above, with row 00 wrapping to row 69. On a destination CALC it is the row's own source value, which has already been computed by the time the destination stage runs. RNGE and every operation from 57 upwards work this way; the status line names the chained row for each of them. MONO, EVRY and CDIV each need a counter. There are 16 counters, handed out to the rows that ask for one and never given back until the mapping or the project is (re)loaded; a 17th such row simply outputs 0.","extrasNote":"16 bit word is split in 2 bytes where the MSB is the first operand and the LSB is the 2nd operand Value definition of an operand: (first 2 digits is value A and 2nd 2 digits is value B) [=0=3] or [=2VB] or [2CVA] or [VCVA] or [VB=9] or [00] etc... 9 TH [TH] Threshold (Set threshold in Nerd Menu) 10-25 VA..VP [V(A-P)]Variables A-P 26-95 00..69 [(00-45h)]Rows 0 - 69"},

@@ -22,9 +22,16 @@ export interface TableEntry {
 export type RangeRule = 'nrpn' | 'var' | 'mcon';
 export type Packing = 'operands' | 'i2c' | 'mccEvent';
 
+/** A run of a list that Appendix A writes as one range line: its first and last value. */
+export interface TableFold {
+  name: string;
+  first: number;
+  last: number;
+}
+
 export type TableExtras =
   | { kind: 'none' }
-  | { kind: 'list'; entries: TableEntry[] }
+  | { kind: 'list'; entries: TableEntry[]; folds?: TableFold[] }
   /** Functions not named in any group have no extra. */
   | { kind: 'perFunction'; groups: { functions: number[]; note?: string; extras: TableExtras }[] }
   /** min..max described by a rule; `entries` are the values Appendix A lists by name (VAR 0 = SRC). */
@@ -41,5 +48,6 @@ export interface TableBase {
   /** Appendix A's notes on the extras. */
   extrasNote?: string;
   functions: TableEntry[];
+  functionFolds?: TableFold[];
   extras: TableExtras;
 }

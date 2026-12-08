@@ -2,7 +2,7 @@
 // what does a row mean, and which values may a field take. Plain data in and out.
 
 import { SOURCE_BASES, DESTINATION_BASES } from './tables/generated/tables.js';
-import type { TableBase, TableEntry, TableExtras, Packing, RangeRule } from './tables/types.js';
+import type { TableBase, TableEntry, TableExtras, TableFold, Packing, RangeRule } from './tables/types.js';
 export type { RangeRule } from './tables/types.js';
 import { isV303OrLater, EMPTY_KEY as EMPTY } from './mapLayout.js';
 import { EMPTY_LABEL } from './bases.js';
@@ -343,6 +343,26 @@ export function choicesFor(side: Side, field: FieldName, context: { base?: numbe
     }
     default: return { kind: 'none' };
   }
+}
+
+/** A run of a long list that the field picker shows as one entry to open: its first and last value. */
+export type ListFold = TableFold;
+
+/**
+ * How a long list folds, by Appendix A's ranges (plan 0004, Decisions 23, 56): the folds of the list
+ * `choicesFor` gives for the same field, in list order; entries outside every fold stay loose. Null
+ * for a flat list: no longer than the Destination base list, without ranges, one range over the
+ * whole list, or no list at all.
+ */
+export function listFolds(side: Side, field: FieldName, context: { base?: number; function?: number }): ListFold[] | null {
+  const base = context.base === undefined ? undefined : baseOf(side, context.base);
+  if (!base || field === 'base') return null;
+  const x = field === 'extra' ? extrasOf(base, context.function ?? EMPTY) : null;
+  const list = x === null ? { entries: base.functions, folds: base.functionFolds } : x.kind === 'list' ? x : null;
+  if (!list?.folds || list.entries.length <= tables.destination.length) return null;
+  const [first, ...more] = list.folds;
+  if (!more.length && first.first === list.entries[0].value && first.last === list.entries[list.entries.length - 1].value) return null;
+  return list.folds.map((f) => ({ ...f }));
 }
 
 const copy = (e: TableEntry): Entry => ({ ...e });
