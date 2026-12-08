@@ -258,3 +258,33 @@ describe('deleteRows', () => {
     expect(() => deleteRows(m, mark(4, 3))).toThrow(/firstRow \(4\)/);
   });
 });
+
+// STATUS "Small items": the app words rows in its Row Index Format.
+describe('rowName words every row number in the messages', () => {
+  const dec = (n: number) => `#${n}`;
+  it('deleteRows', () => {
+    const m = mapping({ 11: reads(10, 10), 10: B });
+    expect(deleteRows(m, mark(10), dec).warnings).toEqual([
+      'Row #10 reads row #10, which was deleted; check it by hand',
+    ]);
+  });
+  it('insert: a pushed-off reference and comment', () => {
+    const m = mapping({ 0: reads(69, 1) });
+    m.annotations.rowComments = { 69: 'end' };
+    expect(pasteBlock(m, copyBlock(m, mark(1)), 5, 'insert', dec).warnings).toEqual([
+      'Row #0 reads row #69, which was pushed off the end; check it by hand',
+      'The comment of row #69 was dropped with the row pushed off the end',
+    ]);
+  });
+  it.each(['over', 'insert'] as const)('the I2C conversion of paste %s, its values left in hex', (mode) => {
+    const old = mapping({ 0: [E, E, E, D.I2C, 0, 0x0005] }, 0);
+    expect(pasteBlock(mapping({}), copyBlock(old, mark(0)), 11, mode, dec).warnings).toEqual([
+      expect.stringContaining('Row #11: I2C extra 0005 → 3105'),
+    ]);
+  });
+  it('the refusals', () => {
+    const m = mapping({ 0: A, 68: B });
+    expect(() => pasteBlock(m, copyBlock(m, mark(0, 1)), 3, 'insert', dec)).toThrow('Insert: row #68 would be pushed off the end');
+    expect(() => pasteBlock(m, copyBlock(m, mark(0, 1)), 69, 'over', dec)).toThrow('Paste: 1 of 2 rows do not fit from row #69 (the last row is #69)');
+  });
+});

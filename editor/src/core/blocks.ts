@@ -40,10 +40,14 @@ const SIDES: Side[] = ['source', 'destination'];
 const FIELDS: FieldName[] = ['base', 'function', 'extra'];
 const COLUMNS = SIDES.length * FIELDS.length;
 
-/** A paste that would run past the last row; the numbers, so the app can word them in its row format. */
+/** How a message names a row; the app passes its Row Index Format, the default is the device's hex. */
+type RowName = (row: number) => string;
+const hexRow: RowName = (n) => n.toString(16).toUpperCase().padStart(2, '0');
+
+/** A paste that would run past the last row; the numbers too, for an app that words its own message. */
 export class PasteFitError extends Error {
-  constructor(readonly atRow: number, readonly rowCount: number, readonly overflow: number) {
-    super(`Paste: ${overflow} of ${rowCount} rows do not fit from row ${hex(atRow)} (the last row is ${hex(ROW_COUNT - 1)})`);
+  constructor(readonly atRow: number, readonly rowCount: number, readonly overflow: number, rowName: RowName = hexRow) {
+    super(`Paste: ${overflow} of ${rowCount} rows do not fit from row ${rowName(atRow)} (the last row is ${rowName(ROW_COUNT - 1)})`);
     this.name = 'PasteFitError';
   }
 }
@@ -66,13 +70,16 @@ export function copyBlock(mapping: MappingWithAnnotations, mark: Mark): Block {
  * puts whole rows in (all six fields, also from a mark of some; plan 0012, Decision 10) and moves the
  * rows below down, row references following. The pasted rows' own values and references are written as
  * copied. Throws PasteFitError when the block would run past the last row (69, 45 in hex), and
- * RowsInUseError when an insert would push rows in use off the end.
+ * RowsInUseError when an insert would push rows in use off the end. `rowName` words row numbers in
+ * the warnings and errors (hex by default).
  */
-export function pasteBlock(mapping: MappingWithAnnotations, block: Block, atRow: number, mode: 'over' | 'insert'): BlockResult {
+export function pasteBlock(
+  mapping: MappingWithAnnotations, block: Block, atRow: number, mode: 'over' | 'insert', rowName: RowName = hexRow,
+): BlockResult {
   checkRow('atRow', atRow);
   const over = atRow + block.rows.length - ROW_COUNT;
-  if (over > 0) throw new PasteFitError(atRow, block.rows.length, over);
-  if (mode === 'insert') return insert(mapping, block, atRow);
+  if (over > 0) throw new PasteFitError(atRow, block.rows.length, over, rowName);
+  if (mode === 'insert') return insert(mapping, block, atRow, rowName);
   const whole = isWholeRows(block);
   const warnings: string[] = [];
   const edit = editor(mapping);
@@ -90,7 +97,7 @@ export function pasteBlock(mapping: MappingWithAnnotations, block: Block, atRow:
     }
     // a pasted destination extra is read under the base it lands under
     if (block.lastColumn === COLUMNS - 1) {
-      const warning = convertOldI2c(row, block.version, mapping.document.header);
+      const warning = convertOldI2c(row, block.version, mapping.document.header, rowName);
       if (warning) warnings.push(warning);
     }
     edit.put(row, whole ? { comment: copied.comment, color: copied.color } : undefined);
@@ -98,43 +105,45 @@ export function pasteBlock(mapping: MappingWithAnnotations, block: Block, atRow:
   return { ...edit.result(), warnings };
 }
 
-/** An insert that would push rows in use off the end; the numbers, for the app's row format. */
+/** An insert that would push rows in use off the end; the numbers too, as PasteFitError has. */
 export class RowsInUseError extends Error {
-  constructor(readonly atRow: number, readonly rowCount: number, readonly rows: number[]) {
-    super(`Insert: ${rows.length > 1 ? 'rows' : 'row'} ${rows.map(hex).join(', ')} would be pushed off the end`);
+  constructor(readonly atRow: number, readonly rowCount: number, readonly rows: number[], rowName: RowName = hexRow) {
+    super(`Insert: ${rows.length > 1 ? 'rows' : 'row'} ${rows.map((n) => rowName(n)).join(', ')} would be pushed off the end`);
     this.name = 'RowsInUseError';
   }
 }
 
-function insert(mapping: MappingWithAnnotations, block: Block, atRow: number): BlockResult {
+function insert(mapping: MappingWithAnnotations, block: Block, atRow: number, rowName: RowName): BlockResult {
   const count = block.rows.length;
   const used = mapping.document.rows.slice(ROW_COUNT - count).flatMap((row, n) => (isRowInUse(row) ? [ROW_COUNT - count + n] : []));
-  if (used.length) throw new RowsInUseError(atRow, count, used);
+  if (used.length) throw new RowsInUseError(atRow, count, used, rowName);
   const warnings: string[] = [];
   const pasted = block.rows.map((copied, n): Slot => {
     // a new row's words 6-9: a paste is an edit, not a file load
     const row = new Row(atRow + n);
     const empty = new Row(atRow + n);
     for (const side of SIDES) setSide(row, side, empty, tripletOf(copied.row, side), mapping.document.header);
-    const warning = convertOldI2c(row, block.version, mapping.document.header);
+    const warning = convertOldI2c(row, block.version, mapping.document.header, rowName);
     if (warning) warnings.push(warning);
     return { row, comment: copied.comment, color: copied.color };
   });
   const old = [...Array(ROW_COUNT - count).keys()];
-  const result = rearrange(mapping, [...old.slice(0, atRow), ...pasted, ...old.slice(atRow)], 'pushed off the end');
+  const result = rearrange(mapping, [...old.slice(0, atRow), ...pasted, ...old.slice(atRow)], 'pushed off the end', rowName);
   return { ...result, warnings: [...warnings, ...result.warnings] };
 }
 
 /**
  * Removes the marked rows (whole rows, whatever columns the mark has) and moves the rows below up;
  * row references follow. A reference to a deleted row keeps its number and is warned about (plan
- * 0012, Decision 9).
+ * 0012, Decision 9). `rowName` words row numbers in the warnings (hex by default).
  */
-export function deleteRows(mapping: MappingWithAnnotations, mark: Pick<Mark, 'firstRow' | 'lastRow'>): BlockResult {
+export function deleteRows(
+  mapping: MappingWithAnnotations, mark: Pick<Mark, 'firstRow' | 'lastRow'>, rowName: RowName = hexRow,
+): BlockResult {
   checkMark({ firstRow: mark.firstRow, lastRow: mark.lastRow, firstColumn: 0, lastColumn: COLUMNS - 1 });
   const kept = [...Array(ROW_COUNT).keys()].filter((i) => i < mark.firstRow || i > mark.lastRow);
   const empty = Array.from({ length: ROW_COUNT - kept.length }, (_, n): Slot => ({ row: new Row(kept.length + n) }));
-  return rearrange(mapping, [...kept, ...empty], 'deleted');
+  return rearrange(mapping, [...kept, ...empty], 'deleted', rowName);
 }
 
 /** What a row position holds after a move: an old row (its index), or a new one. */
@@ -144,7 +153,7 @@ type Slot = number | { row: Row; comment?: string; color?: string };
  * The mapping with its rows laid out as `slots` says: moved rows keep all ten words, comment and
  * colour, and every reference to a moved row follows it. `lost` words the warnings about rows left out.
  */
-function rearrange(mapping: MappingWithAnnotations, slots: Slot[], lost: string): BlockResult {
+function rearrange(mapping: MappingWithAnnotations, slots: Slot[], lost: string, rowName: RowName): BlockResult {
   const { rows, header } = mapping.document;
   const { rowComments, rowColors } = mapping.annotations;
   const moves = new Map<number, number>();
@@ -157,7 +166,7 @@ function rearrange(mapping: MappingWithAnnotations, slots: Slot[], lost: string)
       return;
     }
     for (const target of referencesOf(rows[slot]).rows) {
-      if (!moves.has(target)) warnings.push(`Row ${hex(index)} reads row ${hex(target)}, which was ${lost}; check it by hand`);
+      if (!moves.has(target)) warnings.push(`Row ${rowName(index)} reads row ${rowName(target)}, which was ${lost}; check it by hand`);
     }
     const row = copyRow(rows[slot], index);
     rewriteRow(row, new Map(), moves, header);
@@ -168,7 +177,7 @@ function rearrange(mapping: MappingWithAnnotations, slots: Slot[], lost: string)
     rows.forEach((_, i) => {
       if (moves.has(i)) return;
       const what = [rowComments[i] !== undefined && 'comment', rowColors[i] !== undefined && 'colour'].filter(Boolean).join(' and ');
-      if (what) warnings.push(`The ${what} of row ${hex(i)} was dropped with the row pushed off the end`);
+      if (what) warnings.push(`The ${what} of row ${rowName(i)} was dropped with the row pushed off the end`);
     });
   }
   return { ...edit.result(), warnings };
@@ -236,7 +245,6 @@ function setSide(row: Row, side: Side, old: Row, next: Triplet, version: Version
 }
 
 const isWholeRows = (m: { firstColumn: number; lastColumn: number }) => m.firstColumn === 0 && m.lastColumn === COLUMNS - 1;
-const hex = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
 
 function checkRow(field: string, value: number): void {
   if (!Number.isInteger(value) || value < 0 || value >= ROW_COUNT) throw new Error(`Mark: ${field} ${value} is not a row (0-${ROW_COUNT - 1})`);
