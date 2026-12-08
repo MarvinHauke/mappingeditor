@@ -125,7 +125,8 @@ list can't say (effect, scaling, who uses a variable, what a row does).
     device steps it (first or second value of an extra, by 1 or 16, ranges clamped, list order).
   - setting a field returns the new triplet with the device's rule (a changed base clears function
     and extra; picking the same value changes nothing).
-  - `choicesFor` entries carry their Appendix A range group (name, first, last); the operand groups
+  - `listFolds(side, field, context)` gives a list's Appendix A range groups (name, first, last), or
+    null for a flat list; `choicesFor` stays as it is (Decision 56); the operand groups
     are named Variables / Rows / Nerd menu / Constants; the threshold operand gets a help text.
   - `fieldHelp` starts with the half's sentence; destinations add their scaling (guide §11, a new
     generated column), notes add their names.
@@ -151,7 +152,7 @@ list can't say (effect, scaling, who uses a variable, what a row does).
   cell text / sentence / next value / choices out. Cases: each packed kind (CALC, SKIP, MIDI CC level
   and event, I2C), an inverted constant, an empty and an unknown value, NRPN without `#`, stepping
   at both ends of a range and over SRC for VAR, a base change clearing, range groups present for every
-  list longer than 19, sentences for the photographed rows ("Add VarA + 100", "Skip 2 rows if
+  list longer than 19 that Appendix A gives ranges for (Decision 56), sentences for the photographed rows ("Add VarA + 100", "Skip 2 rows if
   Row01<=1", "Midi NRPN #1235 TRS Channel 16"). Prior art: `lookup.test.ts`, `fieldHelp.test.ts`.
 - The app (cells, picker, editors, keys, `?`, locked slot) is checked in the browser by the architect
   after each step, from the prototype's click lists.
@@ -394,6 +395,13 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     ("Scale RW0C to 61 key 0", field guide), a destination CALC names its chained value "SRC" (guide
     §4.2); DIV. reads "by (B * 0.1)", RNGE "Scale C into A..B"; MIN/MAX get
     long names that say more than the label.
+56. **Folds: `listFolds`, Appendix A's ranges only** (user, 2026-12-08, nerd-core's proposal): a new
+    core export `listFolds(side, field, context)` → `[{ name, first, last }]` or null (flat list);
+    `choicesFor` is unchanged. It applies the "longer than the Destination base list" rule itself;
+    entries outside every fold stay loose, in list order. Only ranges of 4 or more entries fold; a
+    fold is named with Appendix A's line text ("TRS Midi Channel 1-16"). Lists Appendix A gives no
+    ranges for (CALC 72, SKIP 96, VISU envelope/LFO 48, AUDI 23, GLOB screens 22 and functions 20)
+    stay flat: scroll and type, no groups of our own. Operands keep `operandGroups`.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
