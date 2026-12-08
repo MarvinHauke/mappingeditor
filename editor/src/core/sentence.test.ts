@@ -69,11 +69,16 @@ describe('halfSentence: MIDI, variables and I2C', () => {
     expect(say('source', t(S.MIDI, 0, 1))).toBe('Midi Gate TRS Channel 1');
     expect(say('source', t(S.MIDI, 0))).toBe('Midi TRS Channel 1');
   });
+  it('a selected note says its name', () => {
+    expect(say('source', t(S.MIDI, 0, 6 + 60))).toBe('Midi Note 60 (C-5) On/Off TRS Channel 1');
+    expect(say('source', t(S.MIDI, 0, 126 + 4))).toBe('Midi Note 4 (E-0) Velocity TRS Channel 1');
+  });
   it('variables and rows', () => {
     expect(say('source', t(S.VAR, 0, 0))).toBe('Pass VarA');
     expect(say('source', t(S.VAR, 0))).toBe('Pass VarA');
     expect(say('source', t(S.VAR, 17, 101))).toBe('Set Row01 to 100');
     expect(say('destination', t(D.SETV, 2))).toBe('Set VarC');
+    expect(say('destination', t(D.SETV, 2, 0))).toBe('Set VarC'); // SRC: the row's value, nothing to add
   });
   it('I2C: the command, address and port as the cell has them', () => {
     expect(say('destination', t(D.I2C, 0, packExtra('i2c', [0x31, 1])))).toBe('I2CA SET.CV Slew, address 31, port 1');

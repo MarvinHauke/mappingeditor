@@ -59,6 +59,12 @@ function filled(side: Side, triplet: Triplet, meaning: TripletMeaning): string {
     x: extra?.longName.replace(/^Midi /, '') ?? '',
     port: portName(triplet.function),
   };
+  if (side === 'source' && triplet.base === SOURCE_BASE.MIDI && extra) {
+    // a selected note's label is its name and a group letter: 'C-5N'
+    names.x = names.x.replace(/^Selected Midi Note (\d+)/, (_, n: string) => 'Note ' + n + ' (' + extra.label.slice(0, -1) + ')');
+  }
+  // SRC passes the row's own value on: the sentence says that already
+  if (side === 'destination' && triplet.base === DESTINATION_BASE.SETV && extra?.label === 'SRC') names.x = '';
   const ref = meaning.function.reference;
   if (ref) names.ref = ref.kind === 'variable' ? 'Var' + String.fromCharCode(65 + ref.index) : 'Row' + hex2(ref.index);
 

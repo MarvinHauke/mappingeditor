@@ -1,6 +1,6 @@
 // The help line in an open field picker (plan 0004 step 8, Decisions 22, 57): what the list can't say.
 import { describe, it, expect } from 'vitest';
-import { readMap, writeMap, MappingDocument, pickHelp, operandHelp, packExtra, describeTriplet, SOURCE_BASE as S, DESTINATION_BASE as D, EMPTY_KEY as E } from './index';
+import { readMap, writeMap, MappingDocument, pickHelp, operandHelp, packExtra, SOURCE_BASE as S, DESTINATION_BASE as D, EMPTY_KEY as E } from './index';
 
 const V = { majorVersion: 3, minorVersion: 3 };
 const t = (base: number, fn = E, extra = E) => ({ base, function: fn, extra });
@@ -38,7 +38,7 @@ describe('operandHelp', () => {
   });
   it('a row: what it does', () => {
     expect(operandHelp(26, doc)).toBe('Add VarA + 4');
-    expect(operandHelp(27, doc)).toBe('Set VarA: ' + describeTriplet('destination', t(D.SETV, 0, 0), V).extra.longName);
+    expect(operandHelp(27, doc)).toBe('Set VarA');
     expect(operandHelp(28, doc)).toBe('the row is empty');
   });
   it('a constant in both forms, and the threshold', () => {

@@ -18,6 +18,7 @@ export { fieldHelp, pickHelp, operandHelp, scalingOf } from './fieldHelp';
 export { setField } from './setField';
 export { stepField } from './stepField';
 export { halfSentence } from './sentence';
+export { calcResult } from './calcResult';
 export { copyBlock, pasteBlock, emptyBlock, PasteFitError, type Mark, type Block, type BlockResult } from './blocks';
 export { cellText, type CellText, type CellValue } from './cellText';
 export { usesOf, type Uses, type DocumentUses } from './uses';
