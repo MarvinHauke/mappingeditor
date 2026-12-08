@@ -14,8 +14,10 @@ _Last updated: 2026-12-08 (team restarted)._
   numberBox `hex` (debc553). 0012 step 1 app (082fe75), Ctrl/⌘+X (1b661ea, Decision 14), number
   box `hex` in the app (5f20b96): browser-checked, all pass; error toast checked. 0004 step 4 app
   (0e8009d, d440eab): checked, all pass. 0004 step 8 core done (dc2c82f, ba48d27). In work: nerd-ui
-  0004 step 7 app (with the reviewer), then step 8 app, then 0012 step 2 app. Done and checked:
-  0004 step 5 app (8ead7ea), row long names per setting (2238d9f, Decision 21 addendum). 0012 step 2 core done
+  0004 step 8 app, then 0012 step 2 app. Done and checked:
+  0004 step 5 app (8ead7ea), row long names per setting (2238d9f, Decision 21 addendum).
+  0004 step 7 app (4f5a177) checked; editors open above their cell near the window bottom and
+  the highlight scrolls in after typing (495690b) checked. 0012 step 2 core done
   (69c99a5: insert, `deleteRows`, annotations move in the core; Decision 15). nerd-core stopped
   (nothing specified for it: 0005, 0006, 0009, 0011 need writing and a grill first). Dev server: pane `dev-server`,
   port 5174; it hot-reloads while nerd-ui saves, so check keyboard flows on a build of HEAD.
@@ -53,11 +55,6 @@ _Last updated: 2026-12-08 (team restarted)._
   2026-12-05), not in `dev` or `marvin`. Keep or drop: the user's call.
 
 ## Small items
-
-- [ready-for-agent] A field picker opened near the bottom of the window runs off-screen and hides
-  the current entry (row 14's function at default scroll); since 0004 step 2, shown by step 7's
-  folds. Scroll the current entry in after layout, or open upward (nerd-ui, with an architect
-  browser check).
 
 - [needs-info] On the device (EDTEST mark check, 0012 Decision 15): after inserting or deleting rows
   inside a SKIP n / CTRL block, does the device adjust the count? Do inserted rows' own row
