@@ -37,6 +37,33 @@ _Last updated: 2026-12-08 (0004 done)._
 - **Local `main`** has the unpushed `1c87238` (title commit of the old XOR PR #6, closed
   2026-12-05), not in `dev` or `marvin`. Keep or drop: the user's call.
 
+## Branch review fix round (2026-12-09)
+
+From nerd-reviewer's branch review and the `/code-review` (Standards, Spec) of origin/dev..dev. The
+user chose a fix round before grilling 0005.
+
+- **nerd-core, first:**
+  - C1 `skipOf(triplet)` (rows, condition, operands; `skipHolds` for the constants-only rule) from the
+    core, so the app stops decoding SKIP (EditorApp.vue:794, useSkipAnalysis.ts).
+  - C2 export `hexRow` and one `tripletOf` (now in blocks.ts, references.ts, rowWords.ts, a test) and
+    one column ↔ (side, field) mapping (blocks.ts `COLUMNS`, blockStep, tableCursor, tableMark).
+  - C3 `importMapping`'s "not imported" warning takes `rowName`, as the block warnings do.
+- **nerd-ui, after C1–C3:** use them: useSkipAnalysis and RowCommentSection on `skipOf`; rowWords
+  re-exports `hexRow`/`tripletOf`; RowRefBadge, LogMonitor, VariableMonitor, useStaticAnalyzer's
+  `formatRowIndex` → `rowNumber`; the column helpers; `rowNumber` into `importMapping`.
+- **nerd-ui, now:** `clearSelection`/`endSelection` → `endMark` (glossary); Vim `x`/`y` on a selected
+  row like Ctrl/⌘+X/C (Decision 16); 0012 Decision 18 (a mark steps only extras); SelectionActions
+  and SelectionToolbar colours to theme names (0008 Decision 5); one `doc()` instead of 8
+  `MappingDocument` casts; `selectedRowIndices` → one `ref<number | null>`; form-elements.css:135
+  dead rules; `isLearn(row, side)`; `Side` instead of `'source' | 'destination'`.
+- **Waits for the user:** does a six-field mark count as a row mark (comments and colours go along,
+  Empty drops them)? Architect recommends: only a row mark does. Plan 0012 Delete question.
+- **Kept, decided by the architect:** PasteRow/Source/DestinationCommand stay so saved undo histories
+  still replay; drop them with a history format version later.
+- **Later:** EditorApp.vue (957 lines) and SelectionToolbar.vue (534) over ui.md's ~300: split with
+  plan 0005 (layout). [needs-triage] JSON → .MAP turns the filename's zero padding into spaces
+  (OLDV22, OLDV30; header bytes 25–27); older than this branch; a format question for the user.
+
 ## Small items
 
 - [idea] The device's SHIFT+UP+DELETE deletes the cursor row without a mark; the editor deletes

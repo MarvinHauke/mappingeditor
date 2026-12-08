@@ -199,6 +199,10 @@ first/last row or field.
     core function unless a field needs one.
 
 17. **A partial mark inserts and deletes whole rows** (user, 2026-12-09): Decision 10 stays.
+18. **Stepping a mark steps only its extras** (user, 2026-12-09, from the branch review): in a mark of
+    more than one field, `+`/`-` and Shift+arrows step the extras only; bases and functions stay (a
+    stepped base would clear its row's function and extra, Decision 51). One field under the cursor
+    steps as before (0004 Decision 53).
 
 ## Open questions
 
