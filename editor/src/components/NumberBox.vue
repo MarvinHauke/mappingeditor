@@ -87,7 +87,7 @@ onMounted(() => {
   <div
     ref="box"
     class="nbox-box"
-    :class="{ 'nbox-right': alignRight }"
+    :class="{ 'nbox-right': alignRight, 'nbox-readonly': isLocked }"
     role="dialog"
     :aria-label="'Enter ' + side + ' extra'"
     :data-help="help"
@@ -159,4 +159,6 @@ onMounted(() => {
 .nbox-btn { padding: 0 8px; background: transparent; color: var(--fg); border: 1px solid var(--line); font: inherit; cursor: pointer; }
 .nbox-btn:hover, .nbox-btn:focus-visible { border-color: var(--accent); }
 .nbox-keys { margin-left: auto; padding-left: 1ch; font-size: 12px; }
+/* A locked slot greys what could change it, as the popup does */
+.nbox-readonly :is(.nbox-field, .nbox-foot) { opacity: 0.45; }
 </style>

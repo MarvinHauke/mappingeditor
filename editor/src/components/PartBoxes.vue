@@ -151,7 +151,7 @@ onMounted(() => {
   <div
     ref="root"
     class="pbox-box"
-    :class="{ 'pbox-right': alignRight }"
+    :class="{ 'pbox-right': alignRight, 'pbox-readonly': isLocked }"
     role="dialog"
     :aria-label="title"
     :data-help="help"
@@ -236,4 +236,7 @@ onMounted(() => {
 .pbox-btn { padding: 0 8px; background: transparent; color: var(--fg); border: 1px solid var(--line); font: inherit; cursor: pointer; }
 .pbox-btn:hover, .pbox-btn:focus-visible { border-color: var(--accent); }
 .pbox-on { background: var(--selection); border-color: var(--accent); }
-.pbox-keys { margin-left: auto; padding-left: 1ch; font-size: 12px; }</style>
+.pbox-keys { margin-left: auto; padding-left: 1ch; font-size: 12px; }
+/* A locked slot greys what could change it, as the popup does */
+.pbox-readonly :is(.pbox-modes, .pbox-fields, .pbox-foot) { opacity: 0.45; }
+</style>
