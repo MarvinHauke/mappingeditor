@@ -58,9 +58,8 @@ _Last updated: 2026-12-08 (team restarted)._
 
 ## Small items
 
-- [ready-for-agent] The core's insert/delete warnings name rows in hex under DEC ("Deleted row 11
-  · Row 0B reads row 0B …"): give them a `rowName` parameter like `pickHelp` (nerd-core, small;
-  0012 step 2 check).
+- [ready-for-agent] Insert/delete warnings under DEC: the core takes `rowName` (18196be); nerd-ui
+  passes `rowNumber` in useBlockActions.ts (4 calls), then an architect browser check.
 - [idea] The device's SHIFT+UP+DELETE deletes the cursor row without a mark; the editor deletes
   only a mark (0012) and hints "Mark the rows to delete first". Revisit if users miss it.
 
