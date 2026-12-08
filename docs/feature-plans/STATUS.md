@@ -12,8 +12,9 @@ _Last updated: 2026-12-08 (team restarted)._
   keys default (ad3b90a), 0004 step 3 app (1f2bddd, all 10 checks on a build of HEAD). Core done:
   0004 step 4 (1ab68ec `partBoxes`, `typedPart`), step 7 (ceb5f57 `listFolds`, Decision 56),
   numberBox `hex` (debc553). 0012 step 1 app (082fe75), Ctrl/⌘+X (1b661ea, Decision 14), number
-  box `hex` in the app (5f20b96): browser-checked, all pass; error toast checked. In work: nerd-core
-  0004 step 8 core (Decision 57); nerd-ui 0004 step 4 app, then step 5 app, step 7 app. Dev server: pane `dev-server`,
+  box `hex` in the app (5f20b96): browser-checked, all pass; error toast checked. 0004 step 4 app
+  (0e8009d, d440eab): checked, all pass. 0004 step 8 core done (dc2c82f, ba48d27). In work: nerd-ui
+  0004 step 5 app, then step 7 app, step 8 app; nerd-core 0012 step 2 core (insert/delete rows). Dev server: pane `dev-server`,
   port 5174; it hot-reloads while nerd-ui saves, so check keyboard flows on a build of HEAD.
 
 - **0004 field display and picker, 0012 mark mode: in work** (2026-12-07; 0004 Decisions 1–50, 9
