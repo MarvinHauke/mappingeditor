@@ -407,6 +407,13 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     so this completes its own pattern rather than adding a group of ours. Fold names stay Appendix A's
     line text, which differs between lists ("Variable A - P" / "Variable A-P"); normalising them is
     a later question (STATUS).
+57. **Step 8 core interface** (architect, 2026-12-08, nerd-core's proposal, within Decision 44's
+    list): `fieldHelp` reads "<half sentence> · <effect> [· scaling] [· note]" (Decision 43; parts
+    without text are left out; an empty or unknown field reads as before), with an optional `row` to
+    name a chained row; new `scalingOf(triplet)` (guide §11, our wording in a generator file);
+    new `pickHelp(side, field, triplet, version, document)` and `operandHelp(code, document)` for the
+    open picker (Decision 22). Note names and the CALC result (Decision 24, stateless functions only)
+    in a second commit. `X` naming its SKIP (Decision 46) is the app's, from its skip analysis.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 

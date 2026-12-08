@@ -132,7 +132,7 @@ User, 2026-12-07, grilling (0004 round 6, Q23–Q29):
    | `SHIFT+MARK` again: copy, end | Shift+M | `y` |
    | `SHIFT+COPY` paste over | Ctrl/⌘+V | `p` |
    | `SHIFT+DOWN+COPY` insert | Ctrl/⌘+Shift+V | `P` |
-   | `SHIFT+DELETE` empty (cut) | Shift+Backspace | `x` |
+   | `SHIFT+DELETE` empty (cut) | Shift+Backspace, Ctrl/⌘+X | `x` |
    | `SHIFT+UP+DELETE` delete, rows move up (cut) | Ctrl/⌘+Shift+Backspace | `d` |
    | — | Esc ends without copying | Esc |
 
@@ -178,6 +178,8 @@ Manual facts (architect, 2026-12-07, https://xor.eu/manual §28 and the local ma
 "will clear the current field (and the additional parameter fields)"; `SHIFT+UP+DELETE` deletes the
 row, rows below move up; `SHIFT+DOWN+DELETE` inserts an empty row; the device has no keys for the
 first/last row or field.
+14. **Ctrl/⌘+X empties a mark** (architect, 2026-12-08, nerd-ui's question): the desktop cut key does
+    what Shift+Backspace does (copy the marked fields, then empty them, one undo step).
 
 ## Open questions
 
