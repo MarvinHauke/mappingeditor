@@ -8,14 +8,14 @@ _Last updated: 2026-12-08 (0004 done)._
 
 ## In work
 
-- **2026-12-08.** Plan 0004 is done: step 9 (`?` key help, unused components removed) in 3a3ebab,
-  all checks passed (shots in `.scratch/nerdseq-v303/shots-0004-step9/`). In work: nerd-ui 0012 step 3
-  (mouse, stepping a mark, the mark replaces the row selection; Decision 16). 0012 step 4 waits for the
-  user's device checks (EDTEST.md). nerd-core stopped (nothing specified for it: 0005, 0006, 0009, 0011
-  need writing and a grill first). Dev server: pane `dev-server`, port 5174; it hot-reloads while
-  nerd-ui saves, so check keyboard flows on a build of HEAD.
+- **2026-12-08.** Plan 0004 is done (last step 3a3ebab). 0012 step 3 (mouse marking, stepping a mark,
+  the mark replaces the row selection, Decision 16) committed d48b83f, browser-checked, all pass
+  (shots `.scratch/nerdseq-v303/shots-0012-step3/`). 0012 step 4 waits for the user's device checks
+  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Next needs the user: `/grill-with-docs`
+  on plan 0005 (layout); 0005, 0006, 0009, 0011 are unwritten. Before a PR: nerd-reviewer reviews
+  the whole `dev` branch. Dev server: pane `dev-server`, port 5174.
 
-- **0004 field display and picker: done (2026-12-08); 0012 mark mode: steps 1–2 done, 3 in work.**
+- **0004 field display and picker: done (2026-12-08); 0012 mark mode: steps 1–3 done, 4 waits for the device.**
   Left over from 0004, not yet checked as fixed: the import-preview ghost may still draw old text with
   an outline across the page width (redraw as device cells); an open Logs panel covers the top rows'
   destination half (0005). Q41 (vitest for plain-TS app logic) still open. Prototype handover note:
@@ -39,8 +39,6 @@ _Last updated: 2026-12-08 (0004 done)._
 
 ## Small items
 
-- [ready-for-human] Insert/delete warnings under DEC: core 18196be, app 521b91c; the architect's
-  browser check (a deleted row read from row ≥ 10 named in decimal) after 0012 step 3.
 - [idea] The device's SHIFT+UP+DELETE deletes the cursor row without a mark; the editor deletes
   only a mark (0012) and hints "Mark the rows to delete first". Revisit if users miss it.
 
@@ -128,7 +126,7 @@ _Last updated: 2026-12-08 (0004 done)._
   Start / To / Insert at take decimal numbers while their toast and undo text follow the setting;
   four more copies of the app's formatter (LogMonitor, VariableMonitor, useStaticAnalyzer,
   RowRefBadge) go to `rowNumber`/`hexRow`; the core's copies are one `core/rowName.ts` since
-  5cf0fcb (nerd-reviewer, 0001 step 4, 0002 final review, 0010+0003 branch review).
+  5cf0fcb, and the mark's block warnings follow the setting since 521b91c (nerd-reviewer, 0001 step 4, 0002 final review, 0010+0003 branch review).
 - [needs-triage] Two who-uses-what sources in VariableMonitor: the old useVariableUsage /
   buildRowReadersMap (Writers/Readers buttons, classes) and the core's usesOf (help text, 0003
   step 6). Move the panel onto usesOf and retire the old ones. The "variable in use" rule also

@@ -21,7 +21,7 @@ Stages: **draft** → **grilled** → **decided** (spec + steps) → **in work**
 | 0009 | Our JSON on XOR's project-JSON names (user, 2026-12-04, 0001 Decision 17) | not written; after 0001 | nerd-core |
 | 0010 | [Block import merges variables](0010-variable-merge.md) | built | nerd-core, nerd-ui |
 | 0011 | Partial mapping files (v3.03; 0001 Decision 19) | not written | nerd-core, nerd-ui |
-| [0012](0012-mark-mode.md) | Mark mode: mark, copy, paste, insert, delete as on the NerdSEQ | in work (step 3) | nerd-ui, nerd-core |
+| [0012](0012-mark-mode.md) | Mark mode: mark, copy, paste, insert, delete as on the NerdSEQ | steps 1–3 built; step 4 waits for the device checks | nerd-ui, nerd-core |
 | 0008 | [Themes: the prototype look, xor.eu, Bootstrap out](0008-style-consolidation.md) | decided; step 1 beside 0004 | nerd-ui |
 
 The numbers are reserved by the wayfinder map `.scratch/nerdseq-v303/map.md` (charted 2026-12-02);

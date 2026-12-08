@@ -111,7 +111,8 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
-- **SelectionToolbar.vue**: Multi-row operations toolbar (copy, paste, clear, move, color).
+- **SelectionToolbar.vue**: the Selection panel: slots, file, actions, description.
+- **SelectionActions.vue**: its actions on the mark, else on the selected row (plan 0012 Decision 16); the table's block actions do the work.
 - **RowCommentSection.vue**: Expanded row details, warnings, and comments.
 
 #### Source/Destination Extra Components
@@ -122,7 +123,10 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 ### Composables (`editor/src/composables/`)
 
-- **useClipboard.ts**: Row/source/destination copy-paste operations.
+- **useRowActions.ts**: row changes outside mark mode: clearing a row or a half, moving rows (undo commands).
+- **useMarkMouse.ts**: marking with the mouse: drag, Shift+click, on cells or row numbers (plan 0012 Decision 4).
+- **useTableStepping.ts**: the step keys on the cursor's value, the MIDI CC level/event switch (plan 0004 step 6).
+- **blockStep.ts**: one step on every marked value through the core's `stepField`; empty and unknown stay. Plain TypeScript.
 - **useMappingCache.ts**: A/B slot caching with IndexedDB persistence and lock state.
 - **useMidi.ts**: Web MIDI API integration, NRPN assembly, learn mode (10s timeout).
 - **useStaticAnalyzer.ts**: Logic validation and warning generation (unused vars, read-before-write, conflicts).
@@ -192,19 +196,15 @@ Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any
 - Warning count badge in header toolbar.
 - See `useStaticAnalyzer.ts` and `useWarningLog.ts`.
 
-### Multi-Selection & Row Operations
+### Mark, selection and row operations (plan 0012)
 
-- **Shift+Click**: Range selection.
-- **Ctrl/Cmd+Click**: Toggle individual rows.
-- **SelectionToolbar**: Batch operations (copy, paste, clear, move up/down, color assignment).
-- **Row Colors**: 8 background color options for visual grouping.
-
-### Copy/Paste System
-
-- Row-level: Copy entire mapping (source + destination).
-- Source-level: Copy only source parameters.
-- Destination-level: Copy only destination parameters.
-- See `useClipboard.ts` for implementation details.
+- **The mark** is a rectangle of fields or whole rows: Shift+M (Vim `v`/`V`), a drag, or Shift+click;
+  copy, paste over, insert, empty, delete rows and stepping work on it (`useTableMark`,
+  `useBlockActions`). There is no Ctrl-click selection.
+- **Selected row**: a click on a row number selects one row; again opens its detail and comment.
+- **Selection panel actions** (SelectionActions.vue) work on the mark, else on the selected row:
+  Copy, Paste, Insert, Empty, Delete, Move Up/Down, Colour (8 background colours), Deselect.
+- A locked slot allows marking and copying; changes are refused.
 
 ## Tech Stack
 
