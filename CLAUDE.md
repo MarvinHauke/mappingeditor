@@ -93,9 +93,8 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 - **MappingTable.vue**: the 70 rows as the device draws them, the cursor and the popup that edits a field. No column headers: the help line names the field.
 - **MappingRowLine.vue**: one row: number, source base/function/extra, run mark, destination base/function/extra; cell texts from the core's `cellText`.
-- **FieldPopup.vue**: the popup at a cell; takes the focus, closes on Esc, Enter or a press outside.
 - **FieldPicker.vue**: the field picker for base and function (the device's Mapping Selector): title and position, `----` first, typing filters, the walk base → function → extra.
-- **FieldEditor.vue**: what opens at a cell: the field picker for base, function and a list extra, the number box for a number extra, PartBoxes for I2C and MIDI CC, the old two-part control for CALC/SKIP (until 0004 step 5).
+- **FieldEditor.vue**: what opens at a cell: the field picker for base, function and a list extra, the number box for a number extra, PartBoxes for I2C and MIDI CC, the operand editor for CALC/SKIP.
 - **NumberBox.vue**: the decimal number box of a number extra, with the ghost "64 → hex 40" (plan 0004 step 3).
 - **PartBoxes.vue**: the two-value editor for I2C (address + port) and MIDI CC source (Level/Event, controller + value), side by side, Clear (plan 0004 step 4; core `partBoxes`, `typedPart`).
 
@@ -118,7 +117,8 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 #### Source/Destination Extra Components
 
-- **PackedExtra.vue**: packed extras: CALC/SKIP operands, I2C address + port, MIDI CC source level/event.
+- **OperandEditor.vue**: the CALC/SKIP operand editor: columns A and B, the half's sentence under them; each pick written at once (plan 0004 step 5).
+- **OperandList.vue**: one column of it: operands by category (Variables, Rows, Nerd menu, Constants), folded but the current one; typing searches all.
 - **MidiLearnExtra.vue**: MIDI learn mode UI.
 
 ### Composables (`editor/src/composables/`)
@@ -129,6 +129,7 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **useStaticAnalyzer.ts**: Logic validation and warning generation (unused vars, read-before-write, conflicts).
 - **useWarningLog.ts**: Centralized warning log management.
 - **keyTable.ts**: the one key table: the handlers dispatch from it, the `?` key help reads it (Vim keys only with the setting).
+- **operandList.ts**: what an operand column lists (categories, folding, search) over the core's `operandGroups`. Plain TypeScript.
 - **pickerList.ts**: what the field picker lists and says (title, filtered entries, position, entry help). Plain TypeScript.
 - **numberEntry.ts**: what the number box says about what was typed (ghost text, refusal); stores through the core's `numberBox`, `typedExtra`. Plain TypeScript.
 - **rowColorName.ts**: a row's stored colour as the theme's `--row-n`.
