@@ -2,15 +2,14 @@
 // editor's own (tools/gen-tables/sentences.json).
 
 import { CALC_SENTENCES, SKIP_SENTENCES, HALF_SENTENCES, PORT_NAMES } from './tables/generated/tables.js';
-import { describeTriplet, operandOf, unpackExtra, type Side, type Triplet, type Version, type TripletMeaning } from './lookup';
+import { describeTriplet, operandPair, unpackExtra, type Side, type Triplet, type Version, type TripletMeaning, type Operand } from './lookup';
 import { rangeNumber } from './fieldRules';
 import { SOURCE_BASE, DESTINATION_BASE } from './bases';
-import { EMPTY_KEY, ROW_COUNT } from './mapLayout';
+import { ROW_COUNT } from './mapLayout';
 import { hexRow } from './rowName';
 
 /** An operand as the device's sentence names it. */
-function operandName(code: number): string {
-  const o = operandOf(code);
+function operandName(o: Operand): string {
   if (o.kind === 'variable') return 'Var' + String.fromCharCode(65 + o.value!);
   if (o.kind === 'row') return 'Row' + hexRow(o.value!);
   // the device's short name for the threshold is not known yet
@@ -41,7 +40,7 @@ export function halfSentence(side: Side, triplet: Triplet, version: Version, row
   if (!patterns) return filled(side, triplet, meaning);
   const pattern = patterns[triplet.function];
   if (!pattern) return null;
-  const [a, b] = triplet.extra === EMPTY_KEY ? ['A', 'B'] : unpackExtra('operands', triplet.extra).map(operandName);
+  const [a, b] = operandPair(triplet.extra)?.map(operandName) ?? ['A', 'B'];
   const names: Record<string, string> = { A: a, B: b, C: chained(side, row) };
   return pattern.replace(/\{([ABC])\}/g, (_, key: string) => names[key]);
 }

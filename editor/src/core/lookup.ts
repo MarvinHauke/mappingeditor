@@ -200,6 +200,13 @@ export function operandOf(code: number): Operand {
   return op('constant', n, 'constants', hex(n, 2), 'constant ' + n, { inverted: true });
 }
 
+/** The two operands of a CALC / SKIP extra; null for the empty field. */
+export function operandPair(extra: number): [Operand, Operand] | null {
+  if (extra === EMPTY) return null;
+  const [a, b] = unpackExtra('operands', extra);
+  return [operandOf(a), operandOf(b)];
+}
+
 function operand(code: number, which: 'A' | 'B'): PartMeaning {
   const o = operandOf(code);
   return { value: code, label: o.label, longName: 'Operand ' + which + ': ' + o.longName,
