@@ -14,7 +14,9 @@ _Last updated: 2026-12-08 (team restarted)._
   numberBox `hex` (debc553). 0012 step 1 app (082fe75), Ctrl/⌘+X (1b661ea, Decision 14), number
   box `hex` in the app (5f20b96): browser-checked, all pass; error toast checked. 0004 step 4 app
   (0e8009d, d440eab): checked, all pass. 0004 step 8 core done (dc2c82f, ba48d27). In work: nerd-ui
-  0004 step 5 app, then step 7 app, step 8 app; nerd-core 0012 step 2 core (insert/delete rows). Dev server: pane `dev-server`,
+  0004 step 5 app, then step 7 app, step 8 app, then 0012 step 2 app. 0012 step 2 core done
+  (69c99a5: insert, `deleteRows`, annotations move in the core; Decision 15). nerd-core stopped
+  (nothing specified for it: 0005, 0006, 0009, 0011 need writing and a grill first). Dev server: pane `dev-server`,
   port 5174; it hot-reloads while nerd-ui saves, so check keyboard flows on a build of HEAD.
 
 - **0004 field display and picker, 0012 mark mode: in work** (2026-12-07; 0004 Decisions 1–50, 9
