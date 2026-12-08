@@ -95,8 +95,9 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **MappingRowLine.vue**: one row: number, source base/function/extra, run mark, destination base/function/extra; cell texts from the core's `cellText`.
 - **FieldPopup.vue**: the popup at a cell; takes the focus, closes on Esc, Enter or a press outside.
 - **FieldPicker.vue**: the field picker for base and function (the device's Mapping Selector): title and position, `----` first, typing filters, the walk base → function → extra.
-- **FieldEditor.vue**: what opens at a cell: the field picker for base, function and a list extra, the number box for a number extra, the old two-part control for a packed extra (until 0004 steps 4–5).
+- **FieldEditor.vue**: what opens at a cell: the field picker for base, function and a list extra, the number box for a number extra, PartBoxes for I2C and MIDI CC, the old two-part control for CALC/SKIP (until 0004 step 5).
 - **NumberBox.vue**: the decimal number box of a number extra, with the ghost "64 → hex 40" (plan 0004 step 3).
+- **PartBoxes.vue**: the two-value editor for I2C (address + port) and MIDI CC source (Level/Event, controller + value), side by side, Clear (plan 0004 step 4; core `partBoxes`, `typedPart`).
 
 #### Panel Components (BasePanel-based)
 
