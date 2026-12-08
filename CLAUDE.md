@@ -131,6 +131,9 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **pickerList.ts**: what the field picker lists and says (title, filtered entries, position, entry help). Plain TypeScript.
 - **numberEntry.ts**: what the number box says about what was typed (ghost text, refusal); stores through the core's `numberBox`, `typedExtra`. Plain TypeScript.
 - **rowColorName.ts**: a row's stored colour as the theme's `--row-n`.
+- **tableMark.ts**: the mark (plan 0012): what a rectangle of fields or whole rows covers, where a move takes its end, how it is said. Plain TypeScript.
+- **useTableMark.ts**: mark mode in the table: the mark's state, its keys, its help-line text; the cursor is the mark's moving end.
+- **useBlockActions.ts**: copy, paste over and empty of a mark through the core's `copyBlock` / `pasteBlock` / `emptyBlock`; one undo step each; the copied block stays across slots.
 - **usePressOutside.ts**: closes a popup on a press outside it.
 - **tableCursor.ts**: where a cursor move lands (one stop per field plus the row number). Plain TypeScript.
 - **useHelpLine.ts** / **helpLine.ts**: what the help line shows (mouse > focus > idle; notices: `showHelpError`, `showHelpResult`) and its texts (idle line, who reads/writes).
