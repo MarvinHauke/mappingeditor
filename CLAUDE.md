@@ -86,6 +86,7 @@ It moved in step by step (plan 0001, "Steps").
 - **core/fieldHelp.ts** / **core/uses.ts**: `fieldHelp(side, field, triplet, version, row?)`, the help-line text of a mapping field: the half's sentence, then the field's effect (plan 0004 Decision 43); `pickHelp` and `operandHelp`, the help line in an open picker (Decision 22); `scalingOf`, how a destination maps the value (guide §11); `usesOf(document)`, who reads and writes each variable and row (plan 0003).
 
 - **core/listeningRows.ts**: `listeningRows(document, msg)`, the rows whose source half reacts to a MIDI message (type, channel, number; the port is not matched; plan 0006 Decision 4).
+- **core/noteName.ts**: `noteName(note)`, a MIDI note as the device writes it (36 = `C-3`; null above 119).
 
 ### UI Components (`editor/src/components/`)
 
@@ -113,7 +114,7 @@ It moved in step by step (plan 0001, "Steps").
 
 - **PanelFrame.vue**: the frame of the Log and Connections panels (title line and body, theme colours).
 - **GhostOverlay.vue**: the import preview's ghost rows over the table. **ImportDialogs.vue**: the local file and preset library dialogs together.
-- **MidiMonitor.vue**: the Connections tab (on by default): MIDI message monitoring and live trace.
+- **MidiMonitor.vue**: the Connections tab (on by default): the MIDI monitor, one line per message (input, channel, type, number) whose value changes in place, an input drop-down, status line, filters, Clear (plan 0006); its lines from **monitorLines.ts** (plain TS).
 - **VariablesPanel.vue**: variables A–P in the right column, tabs Values (one line per variable as on the device: T/F, decimal, hex, a thin bar) and Uses (WRITES and READS columns of row badges, the analyzer's `!`; pointing at one lights its rows in the table); two columns, then one line, when height is short (plan 0005 step 3); what it shows comes from **variableView.ts** (plain TS). A click on a value opens **VariableBox.vue**, the start value's number box (0–4095, one undo step; **variableEntry.ts**, plain TS).
 - **LogMonitor.vue**: the LOG panel: one list of log entries and the active slot's edits (filter toggle E; undone edits dim and struck through), Undo / Redo in its heading, filter toggles, badges; **LogEntries.vue** draws the list; what it says from **logView.ts** / **historyView.ts** (plain TS).
 - **HelpLine.vue**: the help line at the bottom (plan 0003); elements speak through `data-help`, no `title` tooltips; its `?` button opens the key help.
