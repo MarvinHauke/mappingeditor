@@ -7,6 +7,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { DocumentUses } from '@/core';
 import RowRefBadge from './RowRefBadge.vue';
 import VariableBox from './VariableBox.vue';
+import ValueRow from './ValueRow.vue';
 import type { VariableUsageInfo } from '../composables/useVariableUsage';
 import { variableHelp } from '../composables/helpLine';
 import type { VariablesForm } from '../composables/layoutRule';
@@ -15,7 +16,7 @@ import { showHelpError } from '../composables/useHelpLine';
 import { dimRows, lightRows } from '../composables/useRowLight';
 import { lockedText } from '../composables/slotLock';
 import {
-  UNKNOWN_VALUE_HELP, binaryHelp, foldedSummary, usedRows, usesLine, valueLine, variableFinding, variableNumber, type ShowMode,
+  UNKNOWN_VALUE_HELP, binaryHelp, foldedSummary, usedRows, usesLine, deviceLine, variableFinding, variableNumber, type ShowMode,
 } from '../composables/variableView';
 
 const props = defineProps<{
@@ -53,7 +54,7 @@ const items = computed(() => props.variables.map((variable, i) => {
   return {
     index: i,
     letter: String.fromCharCode(65 + i),
-    line: valueLine(number),
+    line: deviceLine(number),
     // As many row badges as one line of its column holds
     uses: usesLine(use, props.form === 'full' ? 2 : 1),
     lit: usedRows(use),
@@ -123,9 +124,9 @@ onBeforeUnmount(() => {
 <template>
   <section ref="root" class="vp-panel" aria-label="Variables">
     <div class="vp-title">
-      <span>Variables</span>
+      <span class="vp-heading">Variables</span>
       <button
-        type="button" class="vp-button" :class="{ 'vp-warns': warningCount > 0, 'vp-errors': errorCount > 0 }"
+        type="button" class="vp-flat" :class="{ 'vp-warns': warningCount > 0, 'vp-errors': errorCount > 0 }"
         data-help="Analyze: checks the mapping for unused variables, reads before writes and conflicts"
         @click="emit('analyze')"
       >Analyze<span v-if="warningCount > 0">&nbsp;{{ warningCount }}</span></button>
@@ -141,7 +142,7 @@ onBeforeUnmount(() => {
 
     <div v-if="form !== 'line' || unfolded" :class="{ 'vp-over': form === 'line' }">
       <div class="vp-choices">
-        <button v-for="m in MODES" :key="m.id" type="button" class="vp-button" :class="{ 'vp-on': show === m.id }" :aria-pressed="show === m.id" :data-help="m.help" @click="show = m.id">{{ m.label }}</button>
+        <button v-for="m in MODES" :key="m.id" type="button" class="vp-tab" :class="{ 'vp-on': show === m.id }" :aria-pressed="show === m.id" :data-help="m.help" @click="show = m.id">{{ m.label }}</button>
       </div>
       <div class="vp-grid" :class="form === 'full' ? 'vp-one' : 'vp-two'">
         <div
@@ -153,10 +154,7 @@ onBeforeUnmount(() => {
             v-if="show === 'values'" type="button" class="vp-value" :class="{ 'vp-unknown': item.outOfRange }" :data-variable="item.index"
             :aria-label="'Edit start value of variable ' + item.letter" @click.stop="openBox(item.index, $event)"
           >
-            <span class="vp-flag">{{ item.line.flag }}</span>
-            <span class="vp-dec">{{ item.line.decimal }}</span>
-            <span class="vp-hex">{{ item.line.hex }}</span>
-            <span class="vp-bar"><span :style="{ width: item.line.fill * 100 + '%' }"></span></span>
+            <ValueRow :flag="item.line.flag" :text="item.line.decimal" :hex="item.line.hex" :fill="item.line.fill" />
           </button>
           <template v-else>
             <template v-if="item.uses.writes.rows.length">
@@ -189,14 +187,17 @@ onBeforeUnmount(() => {
 /* Heights as the layout rule counts them: title 24, the line of choices 24, a variable 20 */
 .vp-title { display: flex; justify-content: space-between; align-items: center; height: 24px; color: var(--dim); }
 .vp-choices { display: flex; gap: 2px; height: 24px; align-items: center; }
-.vp-choices .vp-button { flex: 1; }
+/* The head as the Log's: small dim capitals, tabs as plain words (amber when open), flat buttons */
+.vp-heading { font-size: var(--text-tiny); letter-spacing: 0.08em; text-transform: uppercase; }
+.vp-tab, .vp-flat { height: 20px; padding: 0 8px; background: transparent; border: 0; color: var(--dim); font: inherit; line-height: 20px; cursor: pointer; }
+.vp-tab:hover, .vp-tab:focus-visible, .vp-flat:hover, .vp-flat:focus-visible { background: var(--line); color: var(--fg); }
+.vp-tab.vp-on { color: var(--accent); background: transparent; }
+.vp-flat { color: var(--accent); }
 
 .vp-button { height: 20px; padding: 0 8px; background: transparent; border: 1px solid var(--line); color: var(--fg); font: inherit; line-height: 18px; cursor: pointer; }
 .vp-button:hover:not(:disabled) { background: var(--line); }
-.vp-button:disabled { opacity: 0.4; cursor: default; }
-.vp-on { background: var(--selection); border-color: var(--accent); }
-.vp-warns { border-color: var(--warn); color: var(--warn); }
-.vp-errors { border-color: var(--danger); color: var(--danger); }
+.vp-warns { color: var(--warn); }
+.vp-errors { color: var(--danger); }
 
 .vp-line { display: flex; width: 100%; gap: 8px; }
 .vp-summary { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
@@ -213,10 +214,5 @@ onBeforeUnmount(() => {
 /* One line as the device draws it: T/F, decimal, hex, a thin bar for 0 to 4095 */
 .vp-value { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 2px; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; }
 .vp-value:hover, .vp-value:focus-visible { background: var(--line); }
-.vp-flag { width: 1ch; }
-.vp-dec { width: 4ch; text-align: right; }
-.vp-hex { width: 3ch; color: var(--dim); }
-.vp-bar { flex: 1; min-width: 8px; height: 4px; background: var(--sunken); }
-.vp-bar span { display: block; height: 100%; background: var(--accent); }
-.vp-unknown, .vp-unknown .vp-hex { color: var(--unknown); }
+.vp-unknown, .vp-unknown :deep(.vr-hex) { color: var(--unknown); }
 </style>

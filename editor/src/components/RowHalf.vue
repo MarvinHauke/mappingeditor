@@ -3,6 +3,7 @@
 import type { FieldName } from '@/core';
 import { onBeforeUnmount, ref, watch } from 'vue';
 import ClearButton from './ClearButton.vue';
+import ValueRow from './ValueRow.vue';
 import { askAgain } from '../composables/askAgain';
 import { showHelpResult } from '../composables/useHelpLine';
 import type { FieldLine, ValueLine } from '../composables/selectionView';
@@ -54,8 +55,7 @@ onBeforeUnmount(() => ask.cancel());
       <span class="rh-name">{{ line.name }}</span><span class="rh-short">{{ line.short }}</span><span class="rh-long">{{ line.long }}</span>
     </button>
     <div v-if="value" class="rh-value" :data-help="value.help ?? title + ' value: what the row holds without running'">
-      <span class="rh-text">{{ value.text }}</span>
-      <span v-if="value.percent !== null" class="rh-bar"><span :style="{ width: value.percent + '%' }"></span></span>
+      <ValueRow :flag="value.flag" :text="value.text" :hex="value.hex" :fill="value.fill" />
     </div>
   </div>
 </template>
@@ -69,8 +69,5 @@ onBeforeUnmount(() => ask.cancel());
 .rh-name { color: var(--dim); }
 .rh-short { white-space: pre; font-size: var(--text-small); }
 .rh-long { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.rh-value { padding: 2px 4px; color: var(--dim); font-size: var(--text-small); }
-.rh-text { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.rh-bar { display: block; height: 3px; margin-top: 2px; background: var(--sunken); }
-.rh-bar span { display: block; height: 100%; background: var(--accent); }
+.rh-value { display: flex; padding: 2px 4px; font-size: var(--text-small); }
 </style>

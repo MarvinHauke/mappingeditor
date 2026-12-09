@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { binaryHelp, foldedSummary, valueLine, variableNumber, usesLine, usedRows, variableFinding, type VariableUse } from './variableView';
+import { binaryHelp, foldedSummary, deviceLine, variableNumber, usesLine, usedRows, variableFinding, type VariableUse } from './variableView';
 
 const use = (more: Partial<VariableUse>): VariableUse =>
   ({ isWritten: false, lastWriteValue: null, writtenByRows: [], readByRows: [], ...more });
@@ -19,19 +19,19 @@ describe('a variable\'s value', () => {
 
 describe('the value line', () => {
   it('is T, decimal, hex and a bar, as the device draws it', () => {
-    const line = valueLine(2747);
+    const line = deviceLine(2747);
     expect(line).toMatchObject({ flag: 'T', decimal: '2747', hex: 'ABB' });
     expect(line.fill).toBeCloseTo(2747 / 4095);
   });
   it('is F with an empty bar at 0, hex padded to three digits', () => {
-    expect(valueLine(0)).toEqual({ flag: 'F', decimal: '0', hex: '000', fill: 0 });
+    expect(deviceLine(0)).toEqual({ flag: 'F', decimal: '0', hex: '000', fill: 0 });
   });
   it('fills the bar at 4095 and never past it', () => {
-    expect(valueLine(4095).fill).toBe(1);
-    expect(valueLine(5000).fill).toBe(1);
+    expect(deviceLine(4095).fill).toBe(1);
+    expect(deviceLine(5000).fill).toBe(1);
   });
   it('is ? without a bar when only a run would tell', () => {
-    expect(valueLine(null)).toEqual({ flag: '?', decimal: '?', hex: '', fill: 0 });
+    expect(deviceLine(null)).toEqual({ decimal: '?', fill: null });
   });
   it('has its binary in the help line', () => {
     expect(binaryHelp(100)).toBe('binary 000001100100 · true');

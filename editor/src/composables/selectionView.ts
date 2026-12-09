@@ -2,6 +2,7 @@
  * What the Selection panel says about a row (plan 0005 step 4): which row it shows, the six fields
  * with their long names, and a half's value. Plain TypeScript.
  */
+import { binaryHelp, deviceLine } from './variableView';
 import { cellText, describeTriplet, fieldHelp, EMPTY_KEY, type FieldName, type Mark, type Side, type Triplet, type Version } from '@/core';
 
 /** The mark if there is one, else the selected row, else the cursor's (Decision 15). */
@@ -53,30 +54,40 @@ export function fieldLines(side: Side, triplet: Triplet, version: Version, row: 
 export type Value = { kind: 'value'; value: number } | { kind: 'unknown'; label: string; title: string };
 
 export interface ValueLine {
+  /** T or F beside a number (ValueRow); none for a SKIP's answer. */
+  flag?: string;
   text: string;
+  hex?: string;
   /** How far up the 12-bit range, for the thin bar; null where no number is known: no bar. */
-  percent: number | null;
+  fill: number | null;
   help?: string;
 }
 
-const bar = (n: number): number => Math.min(100, Math.round((n / 4095) * 100));
-
 const SKIP_UNKNOWN = "?: whether it skips isn't known here; only a condition on two constants is";
+
+/** A number as the Variables panel draws it: T/F, decimal, hex, bar; its binary goes to the help line. */
+function numberLine(n: number, help?: string): ValueLine {
+  const line = deviceLine(n);
+  return {
+    flag: line.flag, text: line.decimal, hex: line.hex, fill: line.fill,
+    help: [help, binaryHelp(n)].filter(Boolean).join(' · ') || undefined,
+  };
+}
 
 /**
  * Only what is known (plan 0005 Decision 28, plan 0008 Decision 8): a SKIP half's answer, a CALC's
- * result from the start values (the core's calcResult), a VAR or SETV value as "100 · 0x064 ·
- * 0b000001100100 · TRUE". Nothing otherwise (null): an empty half, a live value, a mode label.
+ * result from the start values (the core's calcResult), a VAR or SETV value, drawn like a variable's
+ * (`T  100  064  ▬▬▬`). Nothing otherwise (null): an empty half, a live value, a mode label.
  */
 export function valueLine(value: Value | null, skip: 'TRUE' | 'FALSE' | '?' | null, halfEmpty: boolean, calc: string | null = null): ValueLine | null {
   if (halfEmpty) return null;
-  if (skip) return { text: skip, percent: null, help: skip === '?' ? SKIP_UNKNOWN : "SKIP: whether its condition holds" };
-  if (calc) return { text: calc, percent: bar(parseInt(calc, 10)), help: 'CALC: its result while the variables hold their start values' };
+  if (skip) return { text: skip, fill: null, help: skip === '?' ? SKIP_UNKNOWN : "SKIP: whether its condition holds" };
+  if (calc) {
+    const n = parseInt(calc, 10);
+    const help = 'CALC: ' + calc;
+    return Number.isNaN(n) ? { text: calc, fill: null, help } : numberLine(n, help);
+  }
   if (!value || (value.kind === 'value' && value.value === EMPTY_KEY)) return null;
-  if (value.kind === 'unknown') return { text: value.label, percent: null, help: value.title };
-  const n = value.value;
-  return {
-    text: [n, '0x' + n.toString(16).toUpperCase().padStart(3, '0'), '0b' + n.toString(2).padStart(12, '0'), n > 0 ? 'TRUE' : 'FALSE'].join(' · '),
-    percent: bar(n),
-  };
+  if (value.kind === 'unknown') return { text: value.label, fill: null, help: value.title };
+  return numberLine(value.value);
 }

@@ -42,16 +42,18 @@ describe('the fields of a half', () => {
 });
 
 describe('a half\'s value', () => {
-  it('shows a known value as decimal, hex, bits and truth', () => {
-    expect(valueLine({ kind: 'value', value: 100 }, null, false)).toEqual({ text: '100 · 0x064 · 0b000001100100 · TRUE', percent: 2 });
-    expect(valueLine({ kind: 'value', value: 0 }, null, false)?.text).toMatch(/FALSE$/);
+  it('is drawn like a variable: flag, decimal, hex, bar; binary in the help', () => {
+    const line = valueLine({ kind: 'value', value: 100 }, null, false);
+    expect(line).toMatchObject({ flag: 'T', text: '100', hex: '064', help: 'binary 000001100100 · true' });
+    expect(line?.fill).toBeCloseTo(100 / 4095);
+    expect(valueLine({ kind: 'value', value: 0 }, null, false)).toMatchObject({ flag: 'F', text: '0', hex: '000', fill: 0 });
   });
-  it('is a SKIP\'s answer', () => {
-    expect(valueLine(null, '?', false)?.text).toBe('?');
-    expect(valueLine(null, 'TRUE', false)?.text).toBe('TRUE');
+  it('is a SKIP\'s answer, without flag or bar', () => {
+    expect(valueLine(null, '?', false)).toMatchObject({ text: '?', fill: null });
+    expect(valueLine(null, 'TRUE', false)).toEqual({ text: 'TRUE', fill: null, help: 'SKIP: whether its condition holds' });
   });
-  it('is a CALC\'s result with start values', () => {
-    expect(valueLine(null, null, false, '104 with start values')).toMatchObject({ text: '104 with start values', percent: 3 });
+  it('is a CALC\'s result with start values, drawn as a number, the words in the help', () => {
+    expect(valueLine(null, null, false, '104 with start values')).toMatchObject({ flag: 'T', text: '104', hex: '068', help: expect.stringContaining('104 with start values') });
   });
   it('is nothing, a live value, where only a run would tell', () => {
     expect(valueLine(null, null, false)).toBeNull();
@@ -61,9 +63,6 @@ describe('a half\'s value', () => {
     expect(valueLine({ kind: 'value', value: 3 }, null, true)).toBeNull();
   });
   it('says why a value is unknown, without a bar', () => {
-    expect(valueLine({ kind: 'unknown', label: '?', title: 'only while running' }, null, false)).toEqual({ text: '?', percent: null, help: 'only while running' });
-  });
-  it('has no bar for a SKIP answer', () => {
-    expect(valueLine(null, 'TRUE', false)?.percent).toBeNull();
+    expect(valueLine({ kind: 'unknown', label: '?', title: 'only while running' }, null, false)).toEqual({ text: '?', fill: null, help: 'only while running' });
   });
 });

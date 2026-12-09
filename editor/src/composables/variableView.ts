@@ -19,13 +19,14 @@ export const UNKNOWN_VALUE_HELP = 'Value depends on live data and cannot be told
 
 
 /** One variable's value line as the device draws it: `T  2747  ABB  ▬▬▬`. */
-export interface ValueLine {
-  /** T when not 0, F when 0, ? when only a run would tell. */
-  flag: 'T' | 'F' | '?';
+export interface DeviceLine {
+  /** T when not 0, F when 0; none for an unknown value. */
+  flag?: 'T' | 'F';
   decimal: string;
-  hex: string;
-  /** The bar's length, 0 to 1. */
-  fill: number;
+  /** None for an unknown value. */
+  hex?: string;
+  /** The bar's length, 0 to 1; null: no bar. */
+  fill: number | null;
 }
 
 /** A written variable shows what is written (null when only a run would tell); else its start value. */
@@ -33,8 +34,8 @@ export function variableNumber(use: VariableUse | undefined, start: number): num
   return use?.isWritten ? use.lastWriteValue : start;
 }
 
-export function valueLine(value: number | null): ValueLine {
-  if (value === null) return { flag: '?', decimal: '?', hex: '', fill: 0 };
+export function deviceLine(value: number | null): DeviceLine {
+  if (value === null) return { decimal: '?', fill: null };
   return {
     flag: value === 0 ? 'F' : 'T',
     decimal: String(value),

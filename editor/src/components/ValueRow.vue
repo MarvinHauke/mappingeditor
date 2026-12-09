@@ -1,0 +1,33 @@
+<script setup lang="ts">
+/**
+ * A value as the device draws it, the one look for every value (plan 0008 Decision 8): T/F, decimal,
+ * hex, a thin bar for 0 to 4095. The Variables panel and the Selection panel both draw it; a text
+ * without a number (a SKIP's TRUE) has no flag, hex or bar.
+ */
+defineProps<{
+  flag?: string;
+  text: string;
+  hex?: string;
+  /** The bar's length, 0 to 1; null: no bar. */
+  fill?: number | null;
+}>();
+</script>
+
+<template>
+  <span class="vr-row">
+    <span v-if="flag" class="vr-flag">{{ flag }}</span>
+    <span :class="hex === undefined ? 'vr-text' : 'vr-dec'">{{ text }}</span>
+    <span v-if="hex !== undefined" class="vr-hex">{{ hex }}</span>
+    <span v-if="fill != null" class="vr-bar"><span :style="{ width: fill * 100 + '%' }"></span></span>
+  </span>
+</template>
+
+<style scoped>
+.vr-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.vr-flag { width: 1ch; }
+.vr-dec { width: 4ch; text-align: right; }
+.vr-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vr-hex { width: 3ch; color: var(--dim); }
+.vr-bar { flex: 1; min-width: 8px; height: 4px; background: var(--sunken); }
+.vr-bar span { display: block; height: 100%; background: var(--accent); }
+</style>
