@@ -74,8 +74,8 @@ user chose a fix round before grilling 0005.
 - **No push or PR until the new UI (plan 0005) is done** (user, 2026-12-09).
 - **Kept, decided by the architect:** PasteRow/Source/DestinationCommand stay so saved undo histories
   still replay; drop them with a history format version later.
-- **Later:** EditorApp.vue (957 lines) and SelectionToolbar.vue (534) over ui.md's ~300: split with
-  plan 0005 (layout). [needs-triage] JSON → .MAP turns the filename's zero padding into spaces
+- EditorApp and SelectionToolbar split: done with plan 0005 step 9 (074a407).
+- [needs-triage] JSON → .MAP turns the filename's zero padding into spaces
   (OLDV22, OLDV30; header bytes 25–27); older than this branch; a format question for the user.
 
 ## Small items
@@ -229,10 +229,16 @@ Items a reserved plan will settle name it.
 
 **Analyzer, monitors, references**
 
+- [ready-for-agent] LogMonitor (13 places) and MidiMonitor still hard-code #34cc99 / #F1F700; the new
+  PanelFrame uses the theme. Plan 0008 (theme). nerd-ui.
+- [needs-triage] Two open tabs on one slot overwrite each other's work (each saves its whole
+  document); a "slot changed elsewhere" notice (storage / BroadcastChannel) would show it.
+
 - [needs-info] Slot 1 lost row 00 (2026-12-09/10): the Log showed slot switches 2 → 1 at 03:41,
   then "[Slot 1] Clear source of row 0" at 03:42:59; later the destination was empty too. Not the
   architect's checks, not nerd-ui (no browser). Asked the user; restore if it wasn't them.
-  Likely lead: the open dev tab ran half-updated code during nerd-ui's edits (console, 12:53:
+  Branch review (2026-12-10): the Log line can only come from the X on the panel's Source title (one
+  click, no confirm); now asks twice (0005 Decision 33). Earlier lead: the open dev tab ran half-updated code during nerd-ui's edits (console, 12:53:
   "deserializeToDocument is not a function", "scheduleCacheSave is not a function" in an HMR'd
   EditorApp). Rule for checks: reload the tab after a builder commits; don't keep a slot you care
   about open in the dev tab while builders edit.

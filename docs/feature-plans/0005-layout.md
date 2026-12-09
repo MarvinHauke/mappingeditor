@@ -202,6 +202,13 @@ the left column, then the right, to a strip that opens as a drawer.
 31. Connections is on by default; the browser asks for MIDI when that tab first opens (architect,
     2026-12-09).
 
+32. **How the Selection panel fits, as built** (architect, 2026-12-10, from the branch review): the
+    fit is measured, not set by a fixed height; first the spacing tightens (colour on one line, no
+    "Actions" heading, compact rows), then Warnings, Values, Comment fold, only as many as needed.
+    Amends Decision 22's "below about 690 px".
+33. **The X on a half asks for a second press** (architect, 2026-12-10, branch review must-fix): one
+    click cleared a half, and after a reload it could not be undone.
+
 ## Open questions
 
 None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-0005/`, shots in
