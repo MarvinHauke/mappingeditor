@@ -129,7 +129,7 @@ It moved in step by step (plan 0001, "Steps").
 
 - **OperandEditor.vue**: the CALC/SKIP operand editor: columns A and B, the half's sentence under them; each pick written at once (plan 0004 step 5).
 - **OperandList.vue**: one column of it: operands by category (Variables, Rows, Nerd menu, Constants), folded but the current one; typing searches all.
-- **MidiLearnExtra.vue**: MIDI learn mode UI.
+- **LearnSection.vue**: MIDI learn in the Selection panel: interface, Start Learning, "Row 0D listening · n s" (plan 0005 step 6); the learn itself is **useMidiLearn.ts**, its texts **learnView.ts** (plain TS). A learn stays with its row when the cursor moves.
 
 ### Composables (`editor/src/composables/`)
 
@@ -167,7 +167,7 @@ It moved in step by step (plan 0001, "Steps").
 ### Services (`editor/src/services/`)
 
 - **rowReferenceService.ts**: Handles row reference tracking and analysis.
-- **rowValues.ts**: the values the row detail shows (VAR, SETV) from the core's references.
+- **rowValues.ts**: the VAR and SETV values the Selection panel shows, from the core's references.
 - **rowWords.ts**: `rowNumber` formats a row as Settings → Row Index Format says (`setRowNumberFormat`); `hexRow` for the device's own numbering.
 
 ### Constants (`editor/src/constants/`)
