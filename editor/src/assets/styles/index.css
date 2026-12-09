@@ -4,6 +4,7 @@
 @import './form-elements.css';
 @import './scrollbars.css';
 @import './filter-buttons.css';
+@import './controls.css';
 
 @font-face {
   font-family: 'SharedTechMono';
@@ -14,7 +15,7 @@ body { padding-bottom: var(--help-line-space); }
 
 html,
 body {
-  font-size: 12px;
+  font-size: var(--text-small);
   font-family: var(--font-mono);
 }
 

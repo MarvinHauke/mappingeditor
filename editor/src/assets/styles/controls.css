@@ -1,0 +1,40 @@
+/* The app's small controls (plan 0008 step 2): flat buttons, boxes typed into, checkboxes, read from the theme. */
+
+.ui-btn {
+  padding: 3px 8px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+.ui-btn:hover:not(:disabled), .ui-btn:focus-visible { background: var(--line); }
+.ui-btn:disabled { opacity: 0.4; cursor: default; }
+/* The slim form, inside popups and lines of text */
+.ui-btn-slim { padding: 0 8px; font-size: inherit; }
+/* The button that does the dialog's job */
+.ui-btn-primary { border-color: var(--accent); color: var(--accent); }
+.ui-btn-primary:hover:not(:disabled), .ui-btn-primary:focus-visible { background: var(--selection); }
+
+.ui-input {
+  padding: 2px 4px;
+  background: var(--sunken);
+  /* !important until Bootstrap and its input rule are out (plan 0008 step 2, last area) */
+  border: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-small);
+}
+.ui-input:focus { outline: 1px solid var(--accent); outline-offset: 0; }
+.ui-input::placeholder { color: var(--dim); }
+select.ui-input { height: auto; }
+
+.ui-check { display: flex; align-items: center; gap: 6px; color: var(--fg); font-size: var(--text-small); cursor: pointer; }
+.ui-check input { accent-color: var(--accent); }
+
+/* The one close ×: dialogs, key help, toasts */
+.ui-close { flex: none; padding: 0 4px; background: transparent; border: 0; color: var(--dim); font: inherit; font-size: var(--text-size); line-height: 1; cursor: pointer; }
+.ui-close:hover, .ui-close:focus-visible { color: var(--danger); }
