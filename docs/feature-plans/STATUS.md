@@ -56,12 +56,14 @@ user chose a fix round before grilling 0005.
   show `----` and no TRUE/FALSE (older than the branch; nerd-reviewer, 2026-12-09). nerd-ui. With it,
   the "?" help wording: "?: depends on values while the mapping runs; only two constants are known
   here" (reviewer's proposal).
-- [ready-for-agent] **Bug (user, 2026-12-09):** after a MIDI learn with a real device the function
-  stays `LRN`; it should become the learned port and channel (`TC1`, `HC1`, …). The core's
-  `learnedExtra` returns function = channel + port offset, and `applySource/DestinationLearn` write it,
-  so the loss is between MidiLearnExtra's result and the cell (or the cell is not redrawn). nerd-ui,
-  with `diagnosing-bugs`; a test on the learn path with a faked message. Row 37 in slot 2
-  (`MIDI LRN ----`) is probably the user's learn test.
+- **Bug fixed (user, 2026-12-09): after a MIDI learn the function stayed `LRN`.** nerd-ui d73f35f,
+  browser-checked with a fake MIDI input (learn → TC1 / HC2 / TC3, undo, auto-advance ignores the
+  note off, a second learn ends the first one's countdown, timeout text). Three causes, unknown
+  which one the user hit: only the MIDI Monitor opened the inputs (a learn now turns MIDI on), the
+  last learned message was refused forever, an earlier countdown ended a later learn. Not checked:
+  the MCON destination learn (no such row in EDTEST).
+  - [needs-triage] A row with both halves on LRN auto-starts only the destination.
+  - [needs-triage] An MCC source learn of CC 6/38/98/99 is read as NRPN and not taken.
 - **Later:** rowWords `operandsOf` repeats the core's `operandPair` (not exported).
 - **Waits for the user:** does a six-field mark count as a row mark (comments and colours go along,
   Empty drops them)? Architect recommends: only a row mark does. Plan 0012 Delete question.
