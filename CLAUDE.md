@@ -102,14 +102,15 @@ It moved in step by step (plan 0001, "Steps").
 
 #### Frame and header (plan 0005)
 
-- **AppShell.vue**: the frame: header, left side column, the table in its own scroll area, right side column, help line; sizes from `layoutRule.ts`.
+- **AppShell.vue**: the frame: header, left side column, the table in its own scroll area, right side column, help line; sizes from `layoutRule.ts` (column states and widths, Variables form).
+- **LeftColumn.vue**: the left side column: tabs Selection | Connections | Debug (reserved), Pin, the resizable split (**useLeftColumn.ts**, **leftTabs.ts**). **FoldTitle.vue**: a folded section's title line; a click opens it. **useFitSteps.ts**: folds and compacts the Selection panel by measured height so it never scrolls unpinned (plan 0005 Decision 22).
 - **AppHeader.vue**: logo, mapping name, description preview (opens the full text), SlotSwitch, FileMenu, SettingsMenu.
 - **SlotSwitch.vue**: slots 1 / 2 and Lock. **HeaderMenu.vue**: the header's keyboard-driven menu; **FileMenu.vue** (open, preset library, the saves, Reset slot) and **SettingsMenu.vue** (row numbers, keys, auto-advance, panels, file info) use it.
 
 #### Panel Components (BasePanel-based)
 
 - **BasePanel.vue**: Unified foldable panel container with consistent styling and animations.
-- **MidiMonitor.vue**: MIDI message monitoring and live trace.
+- **MidiMonitor.vue**: the Connections tab (on by default): MIDI message monitoring and live trace.
 - **VariablesPanel.vue**: variables A–P (values, writers, readers; DEC/HEX/BIN/BOOL) in the right column; two columns, then one line, when height is short (plan 0005 step 3); what it shows comes from **variableView.ts** (plain TS).
 - **LogMonitor.vue**: Centralized log and validation message display.
 - **HelpLine.vue**: the help line at the bottom (plan 0003); elements speak through `data-help`, no `title` tooltips; its `?` button opens the key help.
@@ -137,7 +138,7 @@ It moved in step by step (plan 0001, "Steps").
 - **useMarkMouse.ts**: marking with the mouse: drag, Shift+click, on cells or row numbers (plan 0012 Decision 4).
 - **useTableStepping.ts**: the step keys on the cursor's value, the MIDI CC level/event switch (plan 0004 step 6).
 - **blockStep.ts**: one step on a mark's extras through the core's `stepField` (bases and functions stay, plan 0012 Decision 18); empty and unknown stay. Plain TypeScript.
-- **useMappingCache.ts**: A/B slot caching with IndexedDB persistence and lock state.
+- **useMappingCache.ts**: A/B slot caching with IndexedDB persistence and lock state; a slot is saved 1 s after the last change, and a waiting save runs on page hide (**pendingSave.ts**).
 - **useMidi.ts**: Web MIDI API integration, NRPN assembly, learn mode (10s timeout).
 - **useStaticAnalyzer.ts**: Logic validation and warning generation (unused vars, read-before-write, conflicts).
 - **useWarningLog.ts**: Centralized warning log management.
