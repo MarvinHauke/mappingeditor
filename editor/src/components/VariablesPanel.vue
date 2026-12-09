@@ -12,9 +12,10 @@ import { variableHelp } from '../composables/helpLine';
 import type { VariablesForm } from '../composables/layoutRule';
 import { OUT_OF_RANGE_HELP, isOutOfRange } from '../composables/variableEntry';
 import { showHelpError } from '../composables/useHelpLine';
+import { dimRows, lightRows } from '../composables/useRowLight';
 import { lockedText } from '../composables/slotLock';
 import {
-  UNKNOWN_VALUE_HELP, binaryHelp, foldedSummary, valueLine, variableNumber, variableRows, type ShowMode,
+  UNKNOWN_VALUE_HELP, binaryHelp, foldedSummary, usedRows, usesLine, valueLine, variableFinding, variableNumber, type ShowMode,
 } from '../composables/variableView';
 
 const props = defineProps<{
@@ -33,8 +34,7 @@ const emit = defineEmits<{ scrollToRow: [rowIndex: number]; analyze: []; setValu
 
 const MODES: { id: ShowMode; label: string; help: string }[] = [
   { id: 'values', label: 'Values', help: 'Values: what each variable holds, as far as the rows tell without running' },
-  { id: 'writers', label: 'Writers', help: 'Writers: the rows that write each variable' },
-  { id: 'readers', label: 'Readers', help: 'Readers: the rows that read each variable' },
+  { id: 'uses', label: 'Uses', help: 'Uses: the rows that write and read each variable · pointing at one lights its rows in the table' },
 ];
 
 function stored<T extends string>(key: string, allowed: { id: T }[]) {
@@ -55,7 +55,9 @@ const items = computed(() => props.variables.map((variable, i) => {
     letter: String.fromCharCode(65 + i),
     line: valueLine(number),
     // As many row badges as one line of its column holds
-    ...variableRows(use, show.value, props.form === 'full' ? 6 : 2),
+    uses: usesLine(use, props.form === 'full' ? 2 : 1),
+    lit: usedRows(use),
+    finding: variableFinding(use),
     used: use?.isUsed ?? false,
     // A start value read from a file above 4095: kept as read, drawn as unknown until a new one is typed
     outOfRange: !use?.isWritten && isOutOfRange(variable.value),
@@ -66,6 +68,7 @@ const items = computed(() => props.variables.map((variable, i) => {
       !use?.isWritten && isOutOfRange(variable.value) ? OUT_OF_RANGE_HELP : '',
       'click edits the start value',
     ].filter(Boolean).join(' · '),
+    findingHelp: variableFinding(use) && `Variable ${String.fromCharCode(65 + i)} is ${variableFinding(use)}`,
   };
 }));
 const summary = computed(() => foldedSummary(props.variables.map((v, i) => variableNumber(props.variableUsage[i], v.value))));
@@ -93,6 +96,9 @@ function storeValue(value: number): void {
 // The folded form's unfolding: Esc, a press outside or a taller window closes it
 const unfolded = ref(false);
 watch(() => props.form, () => { unfolded.value = false; });
+// The lit rows go with the pointer, and with the list they belong to
+watch([show, unfolded, () => props.form], dimRows);
+onBeforeUnmount(dimRows);
 const root = ref<HTMLElement | null>(null);
 const pressed = (event: PointerEvent): void => {
   if (unfolded.value && !root.value?.contains(event.target as Node)) unfolded.value = false;
@@ -138,7 +144,10 @@ onBeforeUnmount(() => {
         <button v-for="m in MODES" :key="m.id" type="button" class="vp-button" :class="{ 'vp-on': show === m.id }" :aria-pressed="show === m.id" :data-help="m.help" @click="show = m.id">{{ m.label }}</button>
       </div>
       <div class="vp-grid" :class="form === 'full' ? 'vp-one' : 'vp-two'">
-        <div v-for="item in items" :key="item.letter" class="vp-variable" :class="{ 'vp-unused': !item.used }" :data-help="item.help">
+        <div
+          v-for="item in items" :key="item.letter" class="vp-variable" :class="{ 'vp-unused': !item.used }" :data-help="item.help"
+          @pointerenter="lightRows(item.lit)" @pointerleave="dimRows" @focusin="lightRows(item.lit)" @focusout="dimRows"
+        >
           <b>{{ item.letter }}</b>
           <button
             v-if="show === 'values'" type="button" class="vp-value" :class="{ 'vp-unknown': item.outOfRange }" :data-variable="item.index"
@@ -149,11 +158,21 @@ onBeforeUnmount(() => {
             <span class="vp-hex">{{ item.line.hex }}</span>
             <span class="vp-bar"><span :style="{ width: item.line.fill * 100 + '%' }"></span></span>
           </button>
-          <template v-else-if="item.rows.length">
-            <RowRefBadge v-for="row in item.rows" :key="row" :row-index="row" @click="emit('scrollToRow', $event)" />
-            <span v-if="item.more">+{{ item.more }}</span>
+          <template v-else>
+            <template v-if="item.uses.writes.rows.length">
+              <span class="vp-label" data-help="writes: the rows that write this variable">{{ form === 'full' ? 'writes' : 'w' }}</span>
+              <RowRefBadge v-for="row in item.uses.writes.rows" :key="row" :row-index="row" @click="emit('scrollToRow', $event)" />
+              <span v-if="item.uses.writes.more">+{{ item.uses.writes.more }}</span>
+            </template>
+            <span v-if="item.uses.writes.rows.length && item.uses.reads.rows.length" class="vp-label">·</span>
+            <template v-if="item.uses.reads.rows.length">
+              <span class="vp-label" data-help="reads: the rows that read this variable">{{ form === 'full' ? 'reads' : 'r' }}</span>
+              <RowRefBadge v-for="row in item.uses.reads.rows" :key="row" :row-index="row" @click="emit('scrollToRow', $event)" />
+              <span v-if="item.uses.reads.more">+{{ item.uses.reads.more }}</span>
+            </template>
+            <span v-if="!item.uses.writes.rows.length && !item.uses.reads.rows.length">—</span>
+            <span v-if="item.finding" class="vp-finding" :data-help="item.findingHelp">!</span>
           </template>
-          <span v-else>—</span>
         </div>
       </div>
     </div>
@@ -189,6 +208,8 @@ onBeforeUnmount(() => {
 .vp-variable { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
 .vp-variable b { width: 2ch; }
 .vp-unused { color: var(--dim); }
+.vp-label { color: var(--dim); }
+.vp-finding { margin-left: auto; color: var(--warn); }
 /* One line as the device draws it: T/F, decimal, hex, a thin bar for 0 to 4095 */
 .vp-value { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 2px; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; }
 .vp-value:hover, .vp-value:focus-visible { background: var(--line); }

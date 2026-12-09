@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { binaryHelp, foldedSummary, valueLine, variableNumber, variableRows, type VariableUse } from './variableView';
+import { binaryHelp, foldedSummary, valueLine, variableNumber, usesLine, usedRows, variableFinding, type VariableUse } from './variableView';
 
 const use = (more: Partial<VariableUse>): VariableUse =>
   ({ isWritten: false, lastWriteValue: null, writtenByRows: [], readByRows: [], ...more });
@@ -40,14 +40,36 @@ describe('the value line', () => {
   });
 });
 
-describe('writers and readers', () => {
+describe('the Uses line', () => {
   const rows = use({ writtenByRows: [1], readByRows: [2, 3, 4, 5] });
-  it('lists the asked ones', () => {
-    expect(variableRows(rows, 'writers', 6)).toEqual({ rows: [1], more: 0 });
-    expect(variableRows(rows, 'readers', 6)).toEqual({ rows: [2, 3, 4, 5], more: 0 });
+  it('lists writes and reads', () => {
+    expect(usesLine(rows, 6)).toEqual({ writes: { rows: [1], more: 0 }, reads: { rows: [2, 3, 4, 5], more: 0 } });
   });
   it('counts those that do not fit the line', () => {
-    expect(variableRows(rows, 'readers', 2)).toEqual({ rows: [2, 3], more: 2 });
+    expect(usesLine(rows, 2).reads).toEqual({ rows: [2, 3], more: 2 });
+  });
+  it('has no rows for an unused variable', () => {
+    expect(usesLine(undefined, 2)).toEqual({ writes: { rows: [], more: 0 }, reads: { rows: [], more: 0 } });
+  });
+});
+
+describe('the finding', () => {
+  it('is read but never written', () => {
+    expect(variableFinding(use({ readByRows: [2] }))).toMatch(/^read but never written/);
+  });
+  it('is written but never read', () => {
+    expect(variableFinding(use({ writtenByRows: [2] }))).toBe('set but never read by a row');
+  });
+  it('is none when both, or neither', () => {
+    expect(variableFinding(use({ writtenByRows: [1], readByRows: [2] }))).toBeNull();
+    expect(variableFinding(undefined)).toBeNull();
+  });
+});
+
+describe('the rows a variable lights', () => {
+  it('are the writers and readers, once each, in order', () => {
+    expect(usedRows(use({ writtenByRows: [5, 1], readByRows: [5, 2] }))).toEqual([1, 2, 5]);
+    expect(usedRows(undefined)).toEqual([]);
   });
 });
 

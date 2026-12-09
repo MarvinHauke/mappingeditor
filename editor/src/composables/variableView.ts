@@ -5,7 +5,7 @@
  */
 import { VARIABLE_MAX, hex3 } from './variableEntry';
 
-export type ShowMode = 'values' | 'writers' | 'readers';
+export type ShowMode = 'values' | 'uses';
 
 export interface VariableUse {
   isWritten: boolean;
@@ -49,10 +49,32 @@ export function binaryHelp(value: number | null): string {
   return `binary ${value.toString(2).padStart(12, '0')} · ${value === 0 ? 'false' : 'true'}`;
 }
 
-/** The writing or reading rows that fit one line of `room` badges, and how many don't. */
-export function variableRows(use: VariableUse | undefined, show: ShowMode, room: number): { rows: number[]; more: number } {
-  const all = (show === 'writers' ? use?.writtenByRows : show === 'readers' ? use?.readByRows : undefined) ?? [];
-  return { rows: all.slice(0, room), more: Math.max(0, all.length - room) };
+/** What one variable's Uses line shows: the rows that write it and the rows that read it, as many as fit. */
+export interface UsesLine {
+  writes: { rows: number[]; more: number };
+  reads: { rows: number[]; more: number };
+}
+
+const fit = (all: number[], room: number): { rows: number[]; more: number } =>
+  ({ rows: all.slice(0, room), more: Math.max(0, all.length - room) });
+
+/** `room` row badges for each of writes and reads, and how many don't fit. */
+export function usesLine(use: VariableUse | undefined, room: number): UsesLine {
+  return { writes: fit(use?.writtenByRows ?? [], room), reads: fit(use?.readByRows ?? [], room) };
+}
+
+/** The analyzer's finding on a variable, for the `!`: read but never written, written but never read. */
+export function variableFinding(use: VariableUse | undefined): string | null {
+  const reads = use?.readByRows.length ?? 0;
+  const writes = use?.writtenByRows.length ?? 0;
+  if (reads > 0 && writes === 0) return 'read but never written by a row: it keeps its start value';
+  if (writes > 0 && reads === 0) return 'set but never read by a row';
+  return null;
+}
+
+/** Every row that reads or writes it: the rows the table lights while the pointer is on the variable. */
+export function usedRows(use: VariableUse | undefined): number[] {
+  return Array.from(new Set((use?.writtenByRows ?? []).concat(use?.readByRows ?? []))).sort((a, b) => a - b);
 }
 
 /** The folded panel's one line: the variables that don't read 0, as "A 5". */

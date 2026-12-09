@@ -7,6 +7,7 @@
 import { computed } from 'vue';
 import { calcResult, cellText, fieldHelp, type MappingDocument, type Row, type Version } from '@/core';
 import { fieldAt, STOPS } from '../composables/tableCursor';
+import { litRows } from '../composables/useRowLight';
 import { rowColorName } from '../composables/rowColorName';
 import { tripletOf, rowNumber } from '../services/rowWords';
 
@@ -56,6 +57,8 @@ const runHelp = computed(() => (props.skippedBy === null
   : `X: a SKIP in row ${(void props.displayRowIndexAsHex, rowNumber(props.skippedBy))} can skip this row`));
 
 // displayRowIndexAsHex is read so the number follows the setting
+// A variable pointed at in the Variables panel lights the numbers of the rows it uses
+const lit = computed(() => litRows.value.has(props.row.index));
 const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.row.index)));
 </script>
 
@@ -63,7 +66,7 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
   <div class="mrl-line" :style="{ backgroundColor: rowColorName(color) }">
     <span
       class="mrl-stop mrl-num"
-      :class="{ 'mrl-cursor': cursorCol === 0, 'mrl-selected': selected, 'mrl-warning': warning, 'mrl-marked': isMarked(0) }"
+      :class="{ 'mrl-cursor': cursorCol === 0, 'mrl-selected': selected, 'mrl-warning': warning, 'mrl-marked': isMarked(0), 'mrl-lit': lit }"
       :data-stop="row.index + ':0'"
       :data-help="numberHelp"
       :tabindex="cursorCol === 0 ? 0 : -1"
@@ -118,6 +121,8 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
 
 /* Fixed widths, as on the device */
 .mrl-num { width: 3ch; color: var(--dim); }
+/* One class, before the warning, selected and marked rules, so those keep their colours */
+.mrl-lit { background: color-mix(in srgb, var(--accent) 30%, transparent); }
 .mrl-base { width: 5ch; }
 .mrl-function { width: 5ch; }
 .mrl-extra { width: 7ch; }
