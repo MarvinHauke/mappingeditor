@@ -1,0 +1,53 @@
+# 0015 — History and Problems: a simpler Log
+
+_Stage: decided (user, 2026-12-10). Built before the PR._
+_Owner: nerd-ui · Depends on: 0005, 0008 (replaces 0008 Decision 11's filters)_
+
+## Problem
+
+The LOG panel mixes the user's edit history with analyzer copies, system messages, echoed toasts and
+command failures, behind nine filter toggles (three level dots, A R S C, N, E). Most of it is for
+debugging; the user needs the history and the problems of the mapping.
+
+## Design
+
+- **HISTORY** (was LOG): the active slot's edits, Undo / Redo in its heading, undone steps dim and
+  struck through (as 0008 Decision 11), plus **notices**: only what needs the user (an import with
+  warnings, a file that could not be read, MIDI access denied, an undo or redo that failed).
+- **PROBLEMS**: the analyzer's result as a live list, re-run after each change; the right column's
+  lower panel has tabs **History | Problems** with a count on Problems ("Problems 7"); a click on a
+  problem jumps to its row; the Selection panel keeps the row's warnings.
+- **No filter toggles**: ↓ (download) and × (clear notices; never the edit history) stay.
+- **Debug**: everything else is written at debug level with time and source (slot restore and
+  switch, toasts, MIDI setup, history checks, analyzer runs); it is in the ↓ download (the file to
+  read when something went wrong) and, as plain lines, in the left column's Debug tab.
+
+## Decisions
+
+1. **LOG becomes HISTORY, with notices** (user, 2026-12-10, Q1): as in Design. Info messages
+   ("Auto-restored", "Switched to slot 2", toast echoes) leave it.
+2. **Problems as a live list** (user, 2026-12-10, Q2): the analyzer runs after each change (debounced);
+   History | Problems tabs with a count; click jumps; the Analyze button and "noticed" go.
+3. **No filter toggles** (user, 2026-12-10, Q3): the level dots and A R S C N E go; × clears notices
+   only.
+4. **Debug kept, hidden** (user, 2026-12-10, Q4): debug level for the rest; ↓ download holds all; the
+   left column's Debug tab (reserved in 0005, plan 0007 later) shows the lines live.
+5. **A plan of its own** (user, 2026-12-10, Q5); it replaces 0008 Decision 11's filter row and its
+   toggle E, and 0008 Decision 13 (kept filters) for the Log.
+
+## Steps
+
+1. **History with notices** — nerd-ui · blocked by: none · LOG → HISTORY; notices only for what needs
+   the user; toasts and system info to debug; the filter row's toggles go, ↓ and × stay (× clears
+   notices); the kept filters of 0008 Decision 13 are dropped for the Log (the MIDI monitor keeps its
+   own). Browser list.
+2. **Problems tab** — nerd-ui · blocked by: 1 · History | Problems tabs with count; the analyzer runs
+   after each change (debounced), its result replaces the list; click jumps to the row; Analyze
+   button and noticed bookkeeping removed; Variables' `!` and the Selection warnings read the same
+   result. Browser list.
+3. **Debug tab** — nerd-ui · blocked by: 1 · the left column's Debug tab lists the debug lines (time,
+   source, text), newest last; the ↓ download holds history, notices and debug lines. Browser list.
+
+## Out of scope
+
+The simulator and debugger of 0007 (the Debug tab only shows log lines for now); new analyzer rules.

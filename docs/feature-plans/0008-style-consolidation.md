@@ -111,6 +111,9 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     size; the dots sit centred in theirs. The MIDI monitor's toggles follow the same size. Done: 713ac7b,
     checked (all 20×20; Warning, S, E off survive a reload).
 
+14. **Log replaced by History and Problems** (user, 2026-12-10): plan 0015 replaces Decision 11's
+    filter row and toggle E and Decision 13 for the Log.
+
 ## Steps
 
 1. **Graphite on the names; the table and its popups** — nerd-ui · blocked by: none · the named
