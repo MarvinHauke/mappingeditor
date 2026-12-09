@@ -1,4 +1,4 @@
-// Mark mode's block operations (plan 0012, Decisions 2, 5, 10; 0004 Decision 51). Plain data in and
+// Mark mode's block operations (plan 0012, Decisions 2, 5, 10, 20, 21; 0004 Decision 51). Plain data in and
 // out: the inputs are never changed. A block keeps its columns; only the row it lands on is chosen.
 
 import {
@@ -122,32 +122,40 @@ function insert(mapping: MappingWithAnnotations, block: Block, atRow: number, ro
     return { row, comment: copied.comment, color: copied.color };
   });
   const old = [...Array(ROW_COUNT - count).keys()];
-  const result = rearrange(mapping, [...old.slice(0, atRow), ...pasted, ...old.slice(atRow)], 'pushed off the end', rowName);
+  const result = rearrange(mapping, [...old.slice(0, atRow), ...pasted, ...old.slice(atRow)], rowName);
   return { ...result, warnings: [...warnings, ...result.warnings] };
 }
 
 /**
- * Removes the marked rows (whole rows, whatever columns the mark has) and moves the rows below up;
- * row references follow. A reference to a deleted row keeps its number and is warned about (plan
- * 0012, Decision 9). `rowName` words row numbers in the warnings (hex by default).
+ * Empties the marked rows (whole rows, whatever columns the mark has): all ten words, comment and
+ * colour. No row moves and no reference changes; every other row that reads a deleted row is warned
+ * about (plan 0012, Decision 21). `rowName` words row numbers in the warnings (hex by default).
  */
 export function deleteRows(
   mapping: MappingWithAnnotations, mark: Pick<Mark, 'firstRow' | 'lastRow'>, rowName: RowName = hexRow,
 ): BlockResult {
   checkMark({ firstRow: mark.firstRow, lastRow: mark.lastRow, firstColumn: 0, lastColumn: COLUMN_COUNT - 1 });
-  const kept = [...Array(ROW_COUNT).keys()].filter((i) => i < mark.firstRow || i > mark.lastRow);
-  const empty = Array.from({ length: ROW_COUNT - kept.length }, (_, n): Slot => ({ row: new Row(kept.length + n) }));
-  return rearrange(mapping, [...kept, ...empty], 'deleted', rowName);
+  const deleted = (index: number) => index >= mark.firstRow && index <= mark.lastRow;
+  const warnings: string[] = [];
+  const edit = editor(mapping);
+  mapping.document.rows.forEach((row, index) => {
+    if (deleted(index)) edit.put(new Row(index), {});
+    else for (const target of referencesOf(row).rows.filter(deleted)) warnings.push(lostReference(index, target, 'deleted', rowName));
+  });
+  return { ...edit.result(), warnings };
 }
+
+const lostReference = (row: number, target: number, lost: string, rowName: RowName) =>
+  `Row ${rowName(row)} reads row ${rowName(target)}, which was ${lost}; check it by hand`;
 
 /** What a row position holds after a move: an old row (its index), or a new one. */
 type Slot = number | { row: Row; comment?: string; color?: string };
 
 /**
  * The mapping with its rows laid out as `slots` says: moved rows keep all ten words, comment and
- * colour, and every reference to a moved row follows it. `lost` words the warnings about rows left out.
+ * colour, and every reference to a moved row follows it. A row left out was pushed off the end.
  */
-function rearrange(mapping: MappingWithAnnotations, slots: Slot[], lost: string, rowName: RowName): BlockResult {
+function rearrange(mapping: MappingWithAnnotations, slots: Slot[], rowName: RowName): BlockResult {
   const { rows, header } = mapping.document;
   const { rowComments, rowColors } = mapping.annotations;
   const moves = new Map<number, number>();
@@ -160,20 +168,18 @@ function rearrange(mapping: MappingWithAnnotations, slots: Slot[], lost: string,
       return;
     }
     for (const target of referencesOf(rows[slot]).rows) {
-      if (!moves.has(target)) warnings.push(`Row ${rowName(index)} reads row ${rowName(target)}, which was ${lost}; check it by hand`);
+      if (!moves.has(target)) warnings.push(lostReference(index, target, 'pushed off the end', rowName));
     }
     const row = copyRow(rows[slot], index);
     rewriteRow(row, new Map(), moves, header);
     edit.put(row, { comment: rowComments[slot], color: rowColors[slot] });
   });
   // a pushed-off row is not in use, but may hold a comment or colour
-  if (lost !== 'deleted') {
-    rows.forEach((_, i) => {
-      if (moves.has(i)) return;
-      const what = [rowComments[i] !== undefined && 'comment', rowColors[i] !== undefined && 'colour'].filter(Boolean).join(' and ');
-      if (what) warnings.push(`The ${what} of row ${rowName(i)} was dropped with the row pushed off the end`);
-    });
-  }
+  rows.forEach((_, i) => {
+    if (moves.has(i)) return;
+    const what = [rowComments[i] !== undefined && 'comment', rowColors[i] !== undefined && 'colour'].filter(Boolean).join(' and ');
+    if (what) warnings.push(`The ${what} of row ${rowName(i)} was dropped with the row pushed off the end`);
+  });
   return { ...edit.result(), warnings };
 }
 

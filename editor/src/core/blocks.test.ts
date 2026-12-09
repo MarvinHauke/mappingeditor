@@ -128,6 +128,27 @@ describe('empty', () => {
   });
 });
 
+// Plan 0012 Decision 20: the device does not tell a six-field mark from a row mark.
+describe('a mark over all six fields takes comments and colours', () => {
+  const sixFields: Mark = { firstRow: 0, lastRow: 1, firstColumn: 0, lastColumn: 5 };
+  const annotated = () => {
+    const m = mapping({ 0: A, 1: B });
+    m.annotations.rowComments = { 0: 'a', 1: 'b' };
+    m.annotations.rowColors = { 1: 'red' };
+    return m;
+  };
+  it('on copy and paste over', () => {
+    const m = annotated();
+    const result = pasteBlock(m, copyBlock(m, sixFields), 4, 'over');
+    expect(result.annotations.rowComments).toEqual({ 0: 'a', 1: 'b', 4: 'a', 5: 'b' });
+    expect(result.annotations.rowColors).toEqual({ 1: 'red', 5: 'red' });
+  });
+  it('on empty', () => {
+    const m = annotated();
+    expect(emptyBlock(m, sixFields).annotations).toEqual({ rowComments: {}, rowColors: {}, globalComment: 'g' });
+  });
+});
+
 describe('a bad mark or row is refused, naming it', () => {
   const m = mapping({});
   it.each([
@@ -142,7 +163,7 @@ describe('a bad mark or row is refused, naming it', () => {
   });
 });
 
-// Plan 0012 step 2, Decisions 6, 9, 10: insert and delete move whole rows and renumber row references.
+// Plan 0012 step 2, Decisions 6, 10: insert moves whole rows and renumbers row references.
 const rowOp = (n: number) => 26 + n; // CALC operand code of row n
 const reads = (a: number, b: number) => [S.CALC, 0, packExtra('operands', [rowOp(a), rowOp(b)]), E, E, E];
 const after = (m: MappingWithAnnotations, result: BlockResult) => apply(m, result).document.rows.map(words);
@@ -218,28 +239,39 @@ describe('insert', () => {
   });
 });
 
+// Plan 0012 Decision 21: delete empties the marked rows; no row moves and no reference changes.
 describe('deleteRows', () => {
-  it('removes the rows and pulls the rows below up, with comments and colours; the end is empty', () => {
+  it('empties the marked rows, all ten words, comment and colour; the other rows stay where they are', () => {
     const m = mapping({ 0: A, 1: B, 2: A, 3: B, 69: A });
+    m.document.rows[1].unused4 = 7;
     m.annotations.rowComments = { 1: 'gone', 3: 'b' };
-    m.annotations.rowColors = { 69: 'red' };
-    const rows = after(m, deleteRows(m, mark(1, 2)));
-    expect(rows.slice(0, 3)).toEqual([A, B, EMPTY]);
-    expect(rows[67]).toEqual(A);
-    expect(rows.slice(68)).toEqual([EMPTY, EMPTY]);
-    expect(rows).toHaveLength(70);
-    expect(m.annotations).toEqual({ rowComments: { 1: 'b' }, rowColors: { 67: 'red' }, globalComment: 'g' });
-  });
-  it('renumbers references to moved rows and keeps those to a deleted row, warned (Decision 9)', () => {
-    const m = mapping({ 0: reads(1, 3), 1: B, 3: B, 4: reads(1, 0) });
-    const result = deleteRows(m, mark(1));
+    m.annotations.rowColors = { 2: 'red', 69: 'red' };
+    const result = deleteRows(m, mark(1, 2));
+    expect(result.rows.map((r) => r.index)).toEqual([1, 2]);
+    expect(result.rows[0].unused4).toBe(new MappingDocument().rows[1].unused4);
     const rows = after(m, result);
-    expect(rows[0]).toEqual(reads(1, 2));
-    expect(rows[3]).toEqual(reads(1, 0));
+    expect(rows.slice(0, 4)).toEqual([A, EMPTY, EMPTY, B]);
+    expect(rows[69]).toEqual(A);
+    expect(m.annotations).toEqual({ rowComments: { 3: 'b' }, rowColors: { 69: 'red' }, globalComment: 'g' });
+  });
+  it('changes no reference and warns for every row that reads a deleted row, above or below', () => {
+    const m = mapping({ 0: reads(1, 3), 1: reads(2, 2), 2: B, 3: B, 4: reads(1, 2) });
+    const result = deleteRows(m, mark(1, 2));
+    const rows = after(m, result);
+    expect(rows[0]).toEqual(reads(1, 3));
+    expect(rows[4]).toEqual(reads(1, 2));
     expect(result.warnings).toEqual([
       'Row 00 reads row 01, which was deleted; check it by hand',
-      'Row 03 reads row 01, which was deleted; check it by hand',
+      'Row 04 reads row 01, which was deleted; check it by hand',
+      'Row 04 reads row 02, which was deleted; check it by hand',
     ]);
+  });
+  it('a row holding only a comment is in the result', () => {
+    const m = mapping({});
+    m.annotations.rowComments = { 5: 'note' };
+    const result = deleteRows(m, mark(5));
+    expect(result.rows.map((r) => r.index)).toEqual([5]);
+    expect(result.annotations.rowComments).toEqual({});
   });
   it('takes every row, and does not change its input', () => {
     const m = mapping({ 0: reads(0, 1) });
@@ -248,7 +280,7 @@ describe('deleteRows', () => {
     expect(words(m.document.rows[0])).toEqual(reads(0, 1));
     expect(after(m, result).every((w) => w.every((x) => x === E))).toBe(true);
   });
-  it('deleting empty rows at the end changes nothing', () => {
+  it('deleting empty rows changes nothing', () => {
     const m = mapping({ 0: A });
     expect(deleteRows(m, mark(60, 69)).rows).toEqual([]);
   });
@@ -265,7 +297,7 @@ describe('rowName words every row number in the messages', () => {
   it('deleteRows', () => {
     const m = mapping({ 11: reads(10, 10), 10: B });
     expect(deleteRows(m, mark(10), dec).warnings).toEqual([
-      'Row #10 reads row #10, which was deleted; check it by hand',
+      'Row #11 reads row #10, which was deleted; check it by hand',
     ]);
   });
   it('insert: a pushed-off reference and comment', () => {
