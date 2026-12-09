@@ -106,7 +106,7 @@ It moved in step by step (plan 0001, "Steps").
 #### Frame and header (plan 0005)
 
 - **AppShell.vue**: the frame: header, left side column, the table in its own scroll area, right side column, help line; in narrow windows a column folds to a strip that opens as a drawer (Esc, a click outside close it); sizes from `layoutRule.ts` (column states and widths, Variables form).
-- **LeftColumn.vue**: the left side column: tabs Selection | Connections | Debug (reserved), Pin, the resizable split (**useLeftColumn.ts**, **leftTabs.ts**). **FoldTitle.vue**: a folded section's title line; a click opens it. **useFitSteps.ts**: folds and compacts the Selection panel by measured height so it never scrolls unpinned (plan 0005 Decision 22).
+- **LeftColumn.vue**: the left side column: tabs Selection | Connections, and Debug (**DebugLines.vue**: the debug lines, time · source · text; plan 0015; 0007 may grow it), Pin, the resizable split (**useLeftColumn.ts**, **leftTabs.ts**). **FoldTitle.vue**: a folded section's title line; a click opens it. **useFitSteps.ts**: folds and compacts the Selection panel by measured height so it never scrolls unpinned (plan 0005 Decision 22).
 - **AppHeader.vue**: logo, mapping name, description preview (opens the full text), SlotSwitch, FileMenu, SettingsMenu.
 - **SlotSwitch.vue**: slots 1 / 2 and Lock. **HeaderMenu.vue**: the header's keyboard-driven menu; **FileMenu.vue** (open, preset library, the saves, Reset slot) and **SettingsMenu.vue** (row numbers, keys, auto-advance, panels, file info) use it.
 
@@ -117,7 +117,7 @@ It moved in step by step (plan 0001, "Steps").
 - **ImportPanel.vue**: the Import panel in the left column (plan 0014): File | Presets, "Replace slot N" (one undo step, saved at once), "Add rows instead…" with **ImportRangeForm.vue** (range, insert at, annotations); **useImportPanel.ts** its state, **importStart.ts** where added rows start (first free row, else row 0; plain TS).
 - **MidiMonitor.vue**: the Connections tab (on by default): the MIDI monitor, one line per message (input, channel, type, number) whose value changes in place, an input drop-down, status line, filters, Clear (plan 0006); its lines from **monitorLines.ts** (plain TS).
 - **VariablesPanel.vue**: variables A–P in the right column, tabs Values (one line per variable as on the device: T/F, decimal, hex, a thin bar) and Uses (WRITES and READS columns of row badges, the analyzer's `!`; pointing at one lights its rows in the table); two columns, then one line, when height is short (plan 0005 step 3); what it shows comes from **variableView.ts** (plain TS). A click on a value opens **VariableBox.vue**, the start value's number box (0–4095, one undo step; **variableEntry.ts**, plain TS).
-- **LogMonitor.vue**: the LOG panel: one list of log entries and the active slot's edits (filter toggle E; undone edits dim and struck through), Undo / Redo in its heading, filter toggles, badges; **LogEntries.vue** draws the list; what it says from **logView.ts** / **historyView.ts** (plain TS).
+- **LogMonitor.vue**: the right column's lower panel, tabs **History | Problems n** (plan 0015). History: the active slot's edits (undone ones dim and struck through) and notices (only what needs the user), Undo / Redo in its heading, ↓ download (history, notices, debug lines) and × (clears notices); no filters; **LogEntries.vue** draws it, row sets above 8 as range badges (**rowRanges.ts**); texts from **logView.ts** / **historyView.ts** (plain TS). **ProblemsList.vue**: the analyzer's current result, a click jumps to the row.
 - **HelpLine.vue**: the help line at the bottom (plan 0003); elements speak through `data-help`, no `title` tooltips; its `?` button opens the key help.
 
 #### UI Components
@@ -148,7 +148,7 @@ It moved in step by step (plan 0001, "Steps").
 - **useMappingCache.ts**: A/B slot caching with IndexedDB persistence and lock state; a slot is saved 1 s after the last change, and a waiting save runs on page hide (**pendingSave.ts**).
 - **useMidi.ts**: Web MIDI API integration, learn mode (10s timeout); NRPN assembly in **nrpnAssembler.ts** (plain TS: CC 6/38/98/99 outside an NRPN stay CCs; CC 38 adds the fine value).
 - **useStaticAnalyzer.ts**: Logic validation and warning generation (unused vars, read-before-write, conflicts).
-- **useWarningLog.ts**: Centralized warning log management.
+- **useWarningLog.ts**: the log: notices (info / warning / error, shown in History) and debug lines (Debug tab and the download only); toasts, slot restores and the like are debug lines.
 - **keyTable.ts**: the one key table: the handlers dispatch from it, the `?` key help reads it (Vim keys only with the setting).
 - **keyHelp.ts**: the key help's sections and lines from the key table. Plain TypeScript.
 - **operandList.ts**: what an operand column lists (categories, folding, search) over the core's `operandGroups`. Plain TypeScript.
@@ -167,7 +167,7 @@ It moved in step by step (plan 0001, "Steps").
 - **useRowSelection.ts**: the one selected row.
 - **useActionHistory.ts**: per-slot undo/redo over the `commands/`, kept in IndexedDB and loaded back on reload and slot switch (park/activate); a stored history carries a `stateKey` of the slot it belongs to and is dropped with a Log line when it doesn't match. **historyStore.ts**: storing and rebuilding a history. Plain TS.
 - **useDocumentSerialization.ts** (saving; the auto-save watches, the page-hide flush, restoring a slot) / **useMappingImport.ts** / **useImportRange.ts** / **usePresetImport.ts**: saving, importing (Replace or Add rows), the Import panel's row range, the preset library.
-- **usePanelState.ts**: which panels show. **useSidePanels.ts**: the side columns' wiring. **useSelectionTarget.ts**: what the Selection panel and its actions act on (mark, selected row, cursor row). **useAnalysisLog.ts**: the analyzer's run and its Log entries. **useImportPreview.ts**: the ghost rows of an import.
+- **usePanelState.ts**: which panels show. **useSidePanels.ts**: the side columns' wiring. **useSelectionTarget.ts**: what the Selection panel and its actions act on (mark, selected row, cursor row). **useAnalysisRun.ts**: runs the analyzer 300 ms after each change; its result feeds Problems and the Selection panel's warnings. **useImportPreview.ts**: the ghost rows of an import.
 - **useVariableUsage.ts**: reads and writes per variable for the Variables panel (a candidate to fold into the core's `usesOf`).
 - **tableCursor.ts**: where a cursor move lands (one stop per field plus the row number). Plain TypeScript.
 - **focusZones.ts**: the three step sizes of moving (plan 0004 Decision 58): the table's groups (row number, source, destination; each half remembers its field) and the screen's areas. Plain TypeScript. **useAreaFocus.ts**: Ctrl/⌘+←/→ and F6 between the areas (`data-area`), each returning to its last focused item.
@@ -220,10 +220,10 @@ Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any
 
 ### Static Logic Analyzer
 
-- Automated analysis on load/save.
+- Runs by itself after each change (300 ms, `useAnalysisRun.ts`); the result is the Problems tab's list, not log entries (plan 0015).
 - Warning types: Variable Read Before Write, Destination Conflicts, Unused Variables.
-- Warning count badge on the Logs panel's header.
-- See `useStaticAnalyzer.ts` and `useWarningLog.ts`.
+- The count is on the Problems tab ("Problems 7"); the Variables `!` comes from the core's `usesOf` instead (plan 0015 Decision 7).
+- See `useStaticAnalyzer.ts` and `useAnalysisRun.ts`.
 
 ### Mark, selection and row operations (plan 0012)
 
