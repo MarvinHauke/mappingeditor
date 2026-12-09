@@ -264,8 +264,9 @@ Items a reserved plan will settle name it.
 
 - Imports overhaul and the MIDI monitor lines: decided (user, 2026-12-09), plans 0014 and 0006.
 
-- [ready-for-agent] useMidi does not parse poly aftertouch (0xA0) or program change (0xC0) yet, so
-  the monitor cannot show them and `listeningRows` never gets them (nerd-core, 2026-12-09). nerd-ui.
+- Done (68d0332, checked with a fake input): the monitor shows poly aftertouch ("Poly 60 C-5", under
+  A) and program change ("Program", its own toggle G). [needs-info] Device check: is PGMC's program
+  number 0-based, as the editor assumes?
 - [needs-triage] NRPN values are 7-bit: useMidi emits the NRPN on Data Entry MSB (CC 6) and drops a
   following LSB (CC 38), so 06 10 + 26 05 reads 16, not 2053 (found 2026-12-09, older than 0006). What
   does the NerdSEQ read: 7 or 14 bits? Appendix A / device check first.
