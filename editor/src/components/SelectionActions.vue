@@ -12,6 +12,10 @@ defineProps<{
   canMoveUp: boolean;
   canMoveDown: boolean;
   isLocked: boolean;
+  /** "Clear row 4", "Clear rows 4–7", "Clear fields". */
+  clearLabel: string;
+  /** The mark covers only some fields: Clear leaves comment and colour. */
+  clearsFields: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -30,8 +34,7 @@ const emit = defineEmits<{
       <button class="action-btn" :disabled="!hasBlock || isLocked" data-help="Insert: puts the copied rows in at the first of these rows; rows below move down · Ctrl/⌘+Shift+V" @click="emit('block', 'insert')">Insert</button>
     </div>
     <div class="button-row">
-      <button class="action-btn sa-danger" :disabled="isLocked" data-help="Empty: empties these rows or the marked fields, and copies them · Ctrl/⌘+X" @click="emit('block', 'empty')">Empty</button>
-      <button class="action-btn sa-danger" :disabled="isLocked" data-help="Delete: empties these rows whole, and copies them; no row moves · Ctrl/⌘+Shift+Backspace with a mark or selected row" @click="emit('block', 'delete')">Delete</button>
+      <button class="action-btn sa-danger" :disabled="isLocked" :data-help="clearLabel + ': empties ' + (clearsFields ? 'the marked fields' : 'these rows whole, with comment and colour') + ', and copies them; no row moves · x, Delete, Ctrl/⌘+X'" @click="emit('block', 'clear')">{{ clearLabel }}</button>
     </div>
     <div class="button-row">
       <button class="action-btn" :disabled="!canMoveUp || isLocked" data-help="Move up: moves these rows one row up" @click="emit('moveUp')">Move Up</button>
@@ -47,7 +50,7 @@ const emit = defineEmits<{
 .selection-actions { display: flex; flex-direction: column; gap: 2px; }
 .button-row { display: flex; gap: 2px; }
 
-/* Flat: no frame, a grey fill on hover; Empty and Delete in red text */
+/* Flat: no frame, a grey fill on hover; Clear in red text */
 .action-btn {
   flex: 1;
   padding: 4px 6px;

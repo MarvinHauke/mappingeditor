@@ -20,6 +20,15 @@ export function markScope(mark: Mark, rowName: (row: number) => string, size: st
   return `${rows} (${size})`;
 }
 
+/** The Clear button's words: it names what it clears ("Clear row 4", "Clear rows 4–7", "Clear fields"). */
+/** `fields`: the mark covers only some fields of its rows. */
+export function clearLabel(mark: Mark | null, fields: boolean, shownRows: number[], rowName: (row: number) => string): string {
+  if (mark && fields) return 'Clear fields';
+  const first = mark ? mark.firstRow : shownRows[0];
+  const last = mark ? mark.lastRow : shownRows[shownRows.length - 1];
+  return first === last ? `Clear row ${rowName(first)}` : `Clear rows ${rowName(first)}–${rowName(last)}`;
+}
+
 /** What the Selection panel gives up for height, one step after the other: first the spacing, then the sections (Decision 22). */
 export interface SelectionFit { warnings: boolean; values: boolean; comment: boolean; compact: boolean }
 export const FIT_STEPS = 4;

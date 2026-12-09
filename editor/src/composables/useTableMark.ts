@@ -11,7 +11,7 @@ import { steppedHalves } from './blockStep';
 import type { useRowEditing } from './useRowEditing';
 import type { CursorPos } from './tableCursor';
 
-export type BlockCommand = 'copy' | 'paste' | 'insert' | 'empty' | 'delete';
+export type BlockCommand = 'copy' | 'paste' | 'insert' | 'clear';
 import type { BlockOutcome, useBlockActions } from './useBlockActions';
 import { showHelpError, showHelpResult } from './useHelpLine';
 import { lockedText } from './slotLock';
@@ -109,8 +109,7 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
     const on = target() ?? wholeRow(cursor.value.row);
     if (command === 'copy') return void report(props.blocks.copy(on));
     if (command === 'paste') return paste(on.firstRow);
-    change(() => (command === 'insert' ? props.blocks.insert(on.firstRow)
-      : command === 'empty' ? props.blocks.empty(on) : props.blocks.remove(on)));
+    change(() => (command === 'insert' ? props.blocks.insert(on.firstRow) : props.blocks.clear(on)));
   }
 
   /** `+`, `-` and Shift+arrows on a mark (blockStep says which values): one undo entry; the mark stays. */
@@ -146,8 +145,8 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
       case 'blockInsert': change(() => props.blocks.insert(cursor.value.row)); return true;
       case 'blockDelete':
         // The key is taken either way, so the browser doesn't get it
-        if (target()) run('delete');
-        else void say('Mark the rows to delete first (Shift+M)', false);
+        if (target()) run('clear');
+        else void say('Mark or select the rows to clear first (Shift+M)', false);
         return true;
     }
     if (!state.value) {
@@ -160,12 +159,12 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
           return true;
         // Ctrl/⌘+C and X fall back to the cursor row, as the panel's buttons do (plan 0005 Decision 27)
         case 'copyRows': run('copy'); return true;
-        case 'cutRows': run('empty'); return true;
+        case 'cutRows': run('clear'); return true;
         case 'markCopy': if (selected) run('copy'); return selected;
-        case 'clearRows': case 'markEmpty': if (selected) run('empty'); return selected;
+        case 'clearRows': case 'markEmpty': if (selected) run('clear'); return selected;
         // `yy` and `dd`: the cursor's row, whatever is selected (Decision 19)
         case 'rowCopy': void report(props.blocks.copy(wholeRow(cursor.value.row))); return true;
-        case 'rowEmpty': change(() => props.blocks.empty(wholeRow(cursor.value.row))); return true;
+        case 'rowEmpty': change(() => props.blocks.clear(wholeRow(cursor.value.row))); return true;
         default: return false;
       }
     }
@@ -177,9 +176,9 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
       case 'markCopy': copyAndEnd(); return true;
       case 'copyRows': run('copy'); return true;
       case 'pasteRows': paste(); return true;
-      case 'markEmpty': case 'clearField': case 'cutRows': run('empty'); return true;
+      case 'markEmpty': case 'clearField': case 'cutRows': case 'clearRows': run('clear'); return true;
       case 'endMark': end(); void say('Mark ended'); return true;
-      case 'open': case 'clearRows': case 'ccMode': void say('In mark mode · Esc ends the mark'); return true;
+      case 'open': case 'ccMode': void say('In mark mode · Esc ends the mark'); return true;
       default: return false;
     }
   }

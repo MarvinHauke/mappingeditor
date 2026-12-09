@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { EMPTY_KEY, SOURCE_BASE } from '@/core';
-import { FIT_STEPS, fieldLines, fitAt, markScope, shownBy, valueLine } from './selectionView';
+import { FIT_STEPS, clearLabel, fieldLines, fitAt, markScope, shownBy, valueLine } from './selectionView';
 
 const mark = { firstRow: 2, lastRow: 4, firstColumn: 0, lastColumn: 2 };
 const version = { majorVersion: 3, minorVersion: 3 };
@@ -64,5 +64,15 @@ describe('a half\'s value', () => {
   });
   it('says why a value is unknown, without a bar', () => {
     expect(valueLine({ kind: 'unknown', label: '?', title: 'only while running' }, null, false)).toEqual({ text: '?', fill: null, help: 'only while running' });
+  });
+});
+
+describe('the Clear button', () => {
+  const name = (row: number): string => row.toString(16).toUpperCase().padStart(2, '0');
+  it('names what it clears', () => {
+    expect(clearLabel(null, false, [4], name)).toBe('Clear row 04');
+    expect(clearLabel(null, false, [4, 5, 6, 7], name)).toBe('Clear rows 04–07');
+    expect(clearLabel({ firstRow: 4, lastRow: 7, firstColumn: 0, lastColumn: 5 }, false, [4, 5, 6, 7], name)).toBe('Clear rows 04–07');
+    expect(clearLabel({ firstRow: 4, lastRow: 7, firstColumn: 1, lastColumn: 2 }, true, [4, 5, 6, 7], name)).toBe('Clear fields');
   });
 });

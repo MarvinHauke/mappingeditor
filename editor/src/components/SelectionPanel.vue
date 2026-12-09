@@ -15,8 +15,8 @@ import FoldTitle from './FoldTitle.vue';
 import { useFitSteps } from '../composables/useFitSteps';
 import { extraControlOf } from '../composables/fieldChoices';
 import type { MidiLearn } from '../composables/useMidiLearn';
-import { FIT_STEPS, fieldLines, fitAt, markScope, valueLine, type SelectionFit, type Shown } from '../composables/selectionView';
-import { markText } from '../composables/tableMark';
+import { FIT_STEPS, clearLabel, fieldLines, fitAt, markScope, valueLine, type SelectionFit, type Shown } from '../composables/selectionView';
+import { isWholeRows, markText } from '../composables/tableMark';
 import type { BlockCommand } from '../composables/useTableMark';
 import type { AnalyzerWarning } from '../composables/useStaticAnalyzer';
 import { sourceShownValue, destinationShownValue, skipShownValue } from '../services/rowValues';
@@ -60,6 +60,11 @@ const emit = defineEmits<{
 const title = computed(() => {
   void props.displayRowIndexAsHex;
   return props.mark ? 'Mark' : 'Row ' + rowNumber(props.row.index);
+});
+const clearsFields = computed(() => props.mark !== null && !isWholeRows(props.mark));
+const clearText = computed(() => {
+  void props.displayRowIndexAsHex;
+  return clearLabel(props.mark, clearsFields.value, props.shown.rows, rowNumber);
 });
 const scope = computed(() => {
   void props.displayRowIndexAsHex;
@@ -143,6 +148,7 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
       :can-move-up="canMoveUp"
       :can-move-down="canMoveDown"
       :is-locked="isLocked"
+      :clear-label="clearText" :clears-fields="clearsFields"
       @block="(command) => emit('block', command)"
       @move-up="emit('move', -1)"
       @move-down="emit('move', 1)"

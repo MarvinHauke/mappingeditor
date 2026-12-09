@@ -63,8 +63,8 @@ export function markText(m: Mark): string {
  */
 export function markHelp(mark: Mark, vim: boolean): string {
   const keys = vim
-    ? 'y copy · p paste · P insert rows · x empty · d delete rows'
-    : 'Shift+M copy · Ctrl/⌘ with: V paste, ⇧V insert rows, X empty, ⇧⌫ delete rows';
+    ? 'y copy · p paste · P insert rows · x clear'
+    : 'Shift+M copy · ⌫ clear · Ctrl/⌘ with: V paste, ⇧V insert rows, X clear';
   const whole = isWholeRows(mark);
   const count = mark.lastRow - mark.firstRow + 1;
   const size = whole ? markText(mark) : `${count} row${count === 1 ? '' : 's'}`;

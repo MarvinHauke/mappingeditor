@@ -1,5 +1,5 @@
 /**
- * Copy, paste (over or inserting), empty and delete of a mark (plan 0012 steps 1 and 2), through the
+ * Copy, paste (over or inserting) and clear of a mark (plan 0012 steps 1 and 2, Decision 23), through the
  * core's block operations. A change is one undo step; what happened comes back as the help line's words. The copied block stays
  * across slots.
  */
@@ -10,7 +10,7 @@ import {
 } from '@/core';
 import { copyMapping, ImportMappingCommand, type ImportTarget } from '../commands';
 import type { Command, CommandResult } from '../commands/Command';
-import { columnsText, isWholeRows, LAST_COLUMN, markText } from './tableMark';
+import { columnsText, isWholeRows, markText } from './tableMark';
 import { useWarningLog } from './useWarningLog';
 import { rowNumber } from '../services/rowWords';
 
@@ -79,20 +79,20 @@ export function useBlockActions(target: ImportTarget, executeCommand: (cmd: Comm
     }
   }
 
-  /** Delete is a cut of whole rows, whatever fields the mark has; no row moves (Decisions 10, 21). */
-  function remove(mark: Mark): BlockOutcome {
-    copy({ ...mark, firstColumn: 0, lastColumn: LAST_COLUMN });
-    const where = rowSpan(mark.firstRow, mark.lastRow);
-    const whole = isWholeRows(mark) ? '' : ', whole rows';
-    return apply(deleteRows(target.read(), mark, rowNumber), `Delete ${where}`, `Deleted ${where}${whole} · no row moved`);
-  }
-
-  /** Empty is a cut: the mark is copied first. */
-  function empty(mark: Mark): BlockOutcome {
+  /**
+   * Clear is a cut (the mark is copied first). Whole rows lose their comment and colour and warn for
+   * every row that reads them (the core's deleteRows); fields empty as clearing them does (emptyBlock).
+   * No row moves (Decisions 21, 23).
+   */
+  function clear(mark: Mark): BlockOutcome {
     copy(mark);
-    const where = `${rowSpan(mark.firstRow, mark.lastRow)}, ${columnsText(mark)}`;
-    return apply(emptyBlock(target.read(), mark), `Empty ${where}`, `Emptied ${where}`);
+    const rows = rowSpan(mark.firstRow, mark.lastRow);
+    if (isWholeRows(mark)) {
+      return apply(deleteRows(target.read(), mark, rowNumber), `Clear ${rows}`, `Cleared ${rows} · no row moved`);
+    }
+    const where = `${rows}, ${columnsText(mark)}`;
+    return apply(emptyBlock(target.read(), mark), `Clear ${where}`, `Cleared ${where}`);
   }
 
-  return { clipboard, copy, paste, insert, empty, remove };
+  return { clipboard, copy, paste, insert, clear };
 }
