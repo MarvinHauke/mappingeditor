@@ -15,7 +15,7 @@ Stages: **draft** → **grilled** → **decided** (spec + steps) → **in work**
 | 0002 | [v3.03 parity: lookup tables generated from Appendix A](0002-v303-parity.md) | built | nerd-core, nerd-ui |
 | 0003 | [Help line](0003-help-line.md) | built | nerd-ui |
 | [0004](0004-field-display-picker.md) | Mapping fields as the device draws them; the field picker | done (2026-12-08) | nerd-core, nerd-ui |
-| 0005 | Layout: side columns and floating panels | not written (ticket 10) | nerd-ui |
+| 0005 | Layout: header, side columns, the table in the middle | grilling (round 2) | nerd-ui |
 | 0006 | Connections and the MIDI monitor | not written (ticket 11) | nerd-core, nerd-ui |
 | 0007 | [Simulation and debugger](0007-simulation-debugger.md) `[idea: not device-related]` | draft stub | nerd-core, nerd-ui |
 | 0009 | Our JSON on XOR's project-JSON names (user, 2026-12-04, 0001 Decision 17) | not written; after 0001 | nerd-core |

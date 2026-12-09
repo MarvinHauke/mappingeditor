@@ -110,6 +110,16 @@ What the help line shows when nothing is under the pointer or in focus: a short 
 mapping.
 _Avoid_: default text, placeholder
 
+**Header**:
+The one line at the top of the editor: logo, mapping name and description, slot switch, File and
+Settings menus (plan 0005).
+_Avoid_: toolbar, title bar
+
+**Side column**:
+A column of panels beside the mapping table. It pushes the table aside and never covers a mapping
+field; its panels are grouped as tabs (plan 0005).
+_Avoid_: sidebar, drawer, floating panel
+
 **Assign**:
 Giving a mapping row a received MIDI message as its source (channel, type and number).
 _Avoid_: map, learn (reserved for the NerdSEQ's own MIDI Learn interface)

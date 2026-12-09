@@ -11,8 +11,8 @@ _Last updated: 2026-12-08 (0004 done)._
 - **2026-12-08.** Plan 0004 is done (last step 3a3ebab). 0012 step 3 (mouse marking, stepping a mark,
   the mark replaces the row selection, Decision 16) committed d48b83f, browser-checked, all pass
   (shots `.scratch/nerdseq-v303/shots-0012-step3/`). 0012 step 4 waits for the user's device checks
-  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Next needs the user: `/grill-with-docs`
-  on plan 0005 (layout); 0005, 0006, 0009, 0011 are unwritten. Before a PR: nerd-reviewer reviews
+  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) written 2026-12-09, grilling round 2 open, then a prototype;
+  0006, 0009, 0011 are unwritten. Before a PR: nerd-reviewer reviews
   the whole `dev` branch. Dev server: pane `dev-server`, port 5174.
 
 - **0004 field display and picker: done (2026-12-08); 0012 mark mode: steps 1–3 done, 4 waits for the device.**
@@ -56,6 +56,12 @@ user chose a fix round before grilling 0005.
   show `----` and no TRUE/FALSE (older than the branch; nerd-reviewer, 2026-12-09). nerd-ui. With it,
   the "?" help wording: "?: depends on values while the mapping runs; only two constants are known
   here" (reviewer's proposal).
+- [ready-for-agent] **Bug (user, 2026-12-09):** after a MIDI learn with a real device the function
+  stays `LRN`; it should become the learned port and channel (`TC1`, `HC1`, …). The core's
+  `learnedExtra` returns function = channel + port offset, and `applySource/DestinationLearn` write it,
+  so the loss is between MidiLearnExtra's result and the cell (or the cell is not redrawn). nerd-ui,
+  with `diagnosing-bugs`; a test on the learn path with a faked message. Row 37 in slot 2
+  (`MIDI LRN ----`) is probably the user's learn test.
 - **Later:** rowWords `operandsOf` repeats the core's `operandPair` (not exported).
 - **Waits for the user:** does a six-field mark count as a row mark (comments and colours go along,
   Empty drops them)? Architect recommends: only a row mark does. Plan 0012 Delete question.
