@@ -234,30 +234,21 @@ Items a reserved plan will settle name it.
 - [needs-triage] Two open tabs on one slot overwrite each other's work (each saves its whole
   document); a "slot changed elsewhere" notice (storage / BroadcastChannel) would show it.
 
-- [needs-info] Slot 1 lost row 00 (2026-12-09/10): the Log showed slot switches 2 → 1 at 03:41,
-  then "[Slot 1] Clear source of row 0" at 03:42:59; later the destination was empty too. Not the
-  architect's checks, not nerd-ui (no browser). Asked the user; restore if it wasn't them.
-  Branch review (2026-12-10): the Log line can only come from the X on the panel's Source title (one
-  click, no confirm); now asks twice (0005 Decision 33; 5eb42c1, checked). Fix round also 3e0c8df, 7fd81f5 (locked empty
-  slot shows empty; an unreadable slot keeps its bytes), checked except the two slot cases; Decision 34 3ddf9a8 (the
-  unreadable slot held like a locked one; a normal lock still says "Slot is locked", checked). Earlier lead: the open dev tab ran half-updated code during nerd-ui's edits (console, 12:53:
-  "deserializeToDocument is not a function", "scheduleCacheSave is not a function" in an HMR'd
-  EditorApp). Rule for checks: reload the tab after a builder commits; don't keep a slot you care
-  about open in the dev tab while builders edit.
-
+- Slot 1 lost row 00 (2026-12-09/10): closed. Cause: the one-click X on the Source title (now asks
+  twice, 0005 Decision 33). Not restored: slot 1 is a working copy; `examples/EDTEST.MAP` is intact (user).
 - Fixed (nerd-ui adc96ac, 2026-12-09): a reload or tab close within 1 s of the last change lost it
   (the slot is saved 1 s after the last change); a waiting save now runs on page hide. A second open
   tab of the app (the architect's test frames) also writes the same slot.
-- Plan 0008 step 2 (finish the new look) with nerd-ui, answers in Decision 7. The 0005 prototype runs
-  again for reference: http://localhost:5176/?w=1440&h=900 (pane `prototype-0005`; how in
+- Plan 0008 step 2 done (bb11d44 … f85485a, Bootstrap out, checked 2026-12-10). The 0005 prototype
+  still runs for reference: http://localhost:5176/?w=1440&h=900 (pane `prototype-0005`; how in
   `.scratch/nerdseq-v303/prototype-0005/NOTES.md`).
+- [ready-for-agent] Next for nerd-ui: edit the variables' start values in the Variables panel
+  (user, 2026-12-10): click a value → the number box (decimal, hex ghost, steps), 0–4095, one undo
+  step, a locked slot refuses; a value above 4095 read from a file is kept and shown as unknown.
 - Undo comes back after a reload: done, e9a9190 (user, 2026-12-10), browser-checked: three edits,
   reload, redo/undo all three, table identical. Not run: imports, slot switching, stale marker.
 - [ready-for-agent] The History list names a colour as "rgba(220, 53, 69, 0.35)"; say "red". With
   0008 step 2.
-- [needs-triage] The variables' start values (stored in the .MAP) cannot be edited anywhere; they
-  could not before plan 0005 either (nerd-ui, 2026-12-09). VariablesPanel is the place. For the user.
-
 - [needs-triage] Warnings with several references fold out (old 1.2).
 - [needs-triage] References: count per row/variable, click to jump from the Row and Variable monitors
   (old "search for references"; `RowRefBadge` covers part of it).

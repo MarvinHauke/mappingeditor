@@ -1,6 +1,6 @@
 # 0008 — Themes: the prototype look, xor.eu, Bootstrap out
 
-_Stage: in work: step 1 done; step 2 next (2026-12-10, after 0005)._
+_Stage: in work: steps 1, 2 and 4 done (2026-12-10); step 3 (theme setting, xor.eu themes) open._
 _Owner: nerd-ui · Depends on: 0004 step 1 (done); step 2 goes with 0005_
 
 ## Problem
@@ -65,10 +65,13 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
    has no green left, contrast readable, every 0004 popup in the new look.
 2. **Panels, header and dialogs** — nerd-ui · blocked by: 1, 0005 · the panels, Selection toolbar,
    Settings, monitors, import and preset dialogs on the names, their Bootstrap classes removed.
+   Done: bb11d44, e737360, 4dcfa0a, cbdaca5, 7a3f017, f85485a (with step 4), browser-checked
+   2026-12-10 (shots `.scratch/nerdseq-v303/shots-0008-step2/`).
 3. **Theme setting and the xor.eu themes** — nerd-ui · blocked by: 1 · Settings → Theme (kept across
    reloads); xor.eu dark and light with values measured from the site; the help line names the theme.
 4. **Bootstrap out** — nerd-ui · blocked by: 2, 3 · remove Bootstrap and the Lux theme; no class or
-   colour left over; `docs/STYLING_GUIDE.md` rewritten to the names, or deleted.
+   colour left over; `docs/STYLING_GUIDE.md` rewritten to the names, or deleted. Done with step 2
+   (f85485a: Lux link, global !important rules and old variable files out); the guide deleted.
 
 ## Out of scope
 

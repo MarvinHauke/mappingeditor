@@ -22,7 +22,7 @@ Stages: **draft** → **grilled** → **decided** (spec + steps) → **in work**
 | 0010 | [Block import merges variables](0010-variable-merge.md) | built | nerd-core, nerd-ui |
 | 0011 | Partial mapping files (v3.03; 0001 Decision 19) | not written | nerd-core, nerd-ui |
 | [0012](0012-mark-mode.md) | Mark mode: mark, copy, paste, insert, delete as on the NerdSEQ | steps 1–3 built; step 4 waits for the device checks | nerd-ui, nerd-core |
-| 0008 | [Themes: the prototype look, xor.eu, Bootstrap out](0008-style-consolidation.md) | in work: step 1 done, step 2 next (finish the new look) | nerd-ui |
+| 0008 | [Themes: the prototype look, xor.eu, Bootstrap out](0008-style-consolidation.md) | in work: steps 1, 2, 4 done; step 3 (themes) open | nerd-ui |
 
 The numbers are reserved by the wayfinder map `.scratch/nerdseq-v303/map.md` (charted 2026-12-02);
 each plan is written when its ticket resolves. 0007 and 0008 are stubs from the old FEATURE_PLAN and
