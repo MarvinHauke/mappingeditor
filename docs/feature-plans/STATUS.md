@@ -49,8 +49,9 @@ user chose a fix round before grilling 0005.
     one column ↔ (side, field) mapping (blocks.ts `COLUMNS`, blockStep, tableCursor, tableMark).
   - C3 `importMapping`'s "not imported" warning takes `rowName`, as the block warnings do.
 - **nerd-ui: done** (6e6c857, 0590609 with 0012 Decision 19 `dd`/`yy`, 04b80db), browser-checked
-  (A–I, K pass; shots `.scratch/nerdseq-v303/shots-fix-round/`). In work: the active slot button's
-  label vanishes on hover; the row detail shows `skipHolds` (TRUE / FALSE / "?").
+  (A–I, K pass; shots `.scratch/nerdseq-v303/shots-fix-round/`). Then 1baef17 (active slot label on
+  hover, locked slot closes the colour picker, the row detail shows `skipHolds` TRUE / FALSE / "?"),
+  checked.
 - **Later:** rowWords `operandsOf` repeats the core's `operandPair` (not exported).
 - **Waits for the user:** does a six-field mark count as a row mark (comments and colours go along,
   Empty drops them)? Architect recommends: only a row mark does. Plan 0012 Delete question.
