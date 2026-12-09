@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: grilling (rounds 1–2 answered 2026-12-09; prototype in work (nerd-ui, port 5176), then the final round)._
+_Stage: grilled (2026-12-09, three rounds and a prototype); next `/to-spec`._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -85,9 +85,28 @@ Logs, Variables, Settings on the right).
     value and readers, the help line says who reads a row; live row values belong to Debug (plan
     0007) (user, 2026-12-09, round 2 Q5b).
 
+21. A **pinned tab takes the height it needs**, not a fixed half. The split between the pinned tab and
+    the tabs below is **resizable** (a handle, as between the old Variables and Rows sections), and
+    there both parts may scroll: the one exception to Decision 11 (user, 2026-12-09, final round Q1).
+22. When the Selection panel lacks height (pinned below another tab, or a short window, below about
+    690 px), its sections fold to their title line in this order: Warnings, Values, Comment; the six
+    fields and the actions never fold. Unpinned, it never scrolls (user, 2026-12-09, final round Q1,
+    Q2). Prototype finding: Selection needs about 580 px, a pinned half gave 375.
+23. The left column folds when the three columns no longer fit side by side (about 1050 px with the
+    table's 430 px), not at a fixed 1200 px; replaces the width in Decision 19 (user, 2026-12-09,
+    final round Q3).
+24. Pinning only in the left column; the right column has no tabs (Variables above Log, both always
+    shown) (user, 2026-12-09, final round Q4).
+25. **Use the space**: in wide windows the side columns grow, up to a limit, so long names are not
+    cut; spacing in general more generous than the prototype, which looked cramped (user,
+    2026-12-09, final round Q5). A larger table text size is an idea for STATUS.
+26. In a narrow layout the table is centred in the space between the columns (architect,
+    2026-12-09, from the prototype: at 1100 px it sat at the left).
+
 ## Open questions
 
-None before the prototype. The final round settles what the prototype shows.
+None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-0005/`, shots in
+`.scratch/nerdseq-v303/shots-0005-prototype/`) is the picture for `/to-spec`.
 
 ## Steps
 
