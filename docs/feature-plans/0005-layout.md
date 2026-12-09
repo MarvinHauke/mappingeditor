@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: in work (2026-12-09): steps 1–5 of 9 done; step 6 with nerd-ui._
+_Stage: in work (2026-12-09): steps 1–6 of 9 done; step 7 with nerd-ui._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -232,6 +232,8 @@ Written by `/to-tickets` (2026-12-09), approved by the user. Owner nerd-ui throu
    Done: a4adb2d, browser-checked 2026-12-09 (shots `.scratch/nerdseq-v303/shots-0005-step5/`).
 6. **MIDI learn in the Selection panel** — blocked by: 4 · the learn controls move from beside the
    table; a learn stays with its row when the cursor moves, the panel says which row listens.
+   Done: 100c7ac (Decisions 27–28: d486e68), browser-checked 2026-12-09 with a fake MIDI input
+   (shots `.scratch/nerdseq-v303/shots-0005-step6/`).
 7. **Left tabs and pin** — blocked by: 4 · tabs Selection | Connections | Debug (reserved, plan 0007);
    pin with a resizable split whose parts may scroll; the Selection panel folds Warnings, Values,
    Comment when height is short (Decisions 12, 13, 21, 22, 24).
