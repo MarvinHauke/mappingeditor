@@ -1,6 +1,6 @@
 # 0014 — Import: replace first, a panel at the side
 
-_Stage: decided. Built before the PR, after 0006._
+_Stage: built (2026-12-09)._
 _Owner: nerd-ui (nerd-core for the save and comment fixes if needed) · Depends on: 0005, 0010_
 
 ## Problem
@@ -41,7 +41,11 @@ an import can lose it, and a `.MAP` keeps the previous mapping's global comment.
    Esc closes. Sent back: the preview draws the old ghost text over the current rows instead of the
    incoming rows as the table draws them; a refused Replace looks enabled and does not say why.
 2. **Add rows instead…** — nerd-ui · blocked by: 1 · the folded options, ghost rows, start at row 0
-   when the block does not fit; the old dialogs removed.
+   when the block does not fit; the old dialogs removed. Done: 13b5bef (with step 1's two fixes),
+   checked: the preview draws the incoming rows in place, readable; Add rows from preset ONE starts
+   at row 0 with "Rows 0–8 will be overwritten", ghosts only there; one Undo restores; locked:
+   Replace greyed, help "Slot is locked · Replace is refused". Not checked: files from disk (user).
+   Open: the form's row numbers are decimal, not Row Index Format (STATUS).
 
 ## Out of scope
 

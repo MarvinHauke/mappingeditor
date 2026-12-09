@@ -134,9 +134,7 @@ user chose a fix round before grilling 0005.
   arriving another way (JSON `filename`, local import) isn't limited and shows whole until a reload
   cuts it. Idea (nerd-reviewer): one core helper `fitFileName(name)` used by the field and the
   loaders, once the allowed characters are known.
-- [needs-triage] Opening a `.MAP` through the import dialog keeps the previous global comment, even
-  with "Global comment" ticked (`EditorApp.vue:610` takes it only when the file has one). Settle
-  with step 4's import questions.
+- Done (plan 0014, 13b5bef): a `.MAP` Replace drops the old global comment.
 - [needs-triage] `useFileHandling.readFile` is never called (files open only through the import
   dialog), so its JSON branch, nerd-core's "a JSON load replaces comments" included, is dead code.
   Delete in 0001 step 4.
@@ -272,13 +270,11 @@ Items a reserved plan will settle name it.
   following LSB (CC 38), so 06 10 + 26 05 reads 16, not 2053 (found 2026-12-09, older than 0006). What
   does the NerdSEQ read: 7 or 14 bits? Appendix A / device check first.
 
-- [ready-for-agent] The import dialog appends by default ("Insert at" = first empty row), so a
-  file that doesn't fit after the existing rows can't be imported until "Insert at" is set to 0 by
-  hand (user, 2026-12-04: there is no row after 69). Improvement: when the selected rows don't fit,
-  start at row 0, or offer "replace the whole mapping"; say why "Import Block" can't run. nerd-ui.
+- Done (plan 0014, 13b5bef): Add rows starts at row 0 when the block doesn't fit; an import is saved
+  at once, so a reload right after keeps it.
 
-- [needs-triage] Reloading within about a second of an import loses the import: the slot is saved
-  to the browser a moment later. Closing the tab right after an import would lose it too.
+- [ready-for-agent] The Import panel's row numbers (start, to, insert at) are decimal; show them in
+  Row Index Format like the rest (nerd-ui, 2026-12-09). nerd-ui.
 
 **Undo and presets**
 
