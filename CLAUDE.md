@@ -89,7 +89,7 @@ It moved in step by step (plan 0001, "Steps").
 
 #### Main Application
 
-- **EditorApp.vue**: Main component (~940 lines; over ui.md's ~300, to be split with plan 0005): file I/O, row management, panel coordination; the grid is in MappingTable.
+- **EditorApp.vue**: the main component (~310 lines, wiring only): composes the composables and the shell template; the grid is in MappingTable.
 
 #### Mapping table (plan 0004)
 
@@ -107,9 +107,10 @@ It moved in step by step (plan 0001, "Steps").
 - **AppHeader.vue**: logo, mapping name, description preview (opens the full text), SlotSwitch, FileMenu, SettingsMenu.
 - **SlotSwitch.vue**: slots 1 / 2 and Lock. **HeaderMenu.vue**: the header's keyboard-driven menu; **FileMenu.vue** (open, preset library, the saves, Reset slot) and **SettingsMenu.vue** (row numbers, keys, auto-advance, panels, file info) use it.
 
-#### Panel Components (BasePanel-based)
+#### Panels
 
-- **BasePanel.vue**: Unified foldable panel container with consistent styling and animations.
+- **PanelFrame.vue**: the frame of the Log and Connections panels (title line and body, theme colours).
+- **GhostOverlay.vue**: the import preview's ghost rows over the table. **ImportDialogs.vue**: the local file and preset library dialogs together.
 - **MidiMonitor.vue**: the Connections tab (on by default): MIDI message monitoring and live trace.
 - **VariablesPanel.vue**: variables A–P (values, writers, readers; DEC/HEX/BIN/BOOL) in the right column; two columns, then one line, when height is short (plan 0005 step 3); what it shows comes from **variableView.ts** (plain TS).
 - **LogMonitor.vue**: Centralized log and validation message display.
@@ -159,8 +160,8 @@ It moved in step by step (plan 0001, "Steps").
 - **useRowEditing.ts**: setting and stepping a field, what a MIDI learn writes, download helpers.
 - **useRowSelection.ts**: the one selected row.
 - **useActionHistory.ts**: per-slot undo/redo over the `commands/`, kept in IndexedDB.
-- **useDocumentSerialization.ts** / **useMappingImport.ts** / **useImportRange.ts** / **usePresetImport.ts**: saving, importing (whole file or block), the import dialogs' row range, the preset library.
-- **usePanelState.ts** / **usePanelLayout.ts** / **useResize.ts**: which panels show and are open, where they sit, resizable heights.
+- **useDocumentSerialization.ts** (saving; the auto-save watches, the page-hide flush, restoring a slot) / **useMappingImport.ts** / **useImportRange.ts** / **usePresetImport.ts**: saving, importing (whole file or block), the import dialogs' row range, the preset library.
+- **usePanelState.ts**: which panels show. **useSidePanels.ts**: the side columns' wiring. **useSelectionTarget.ts**: what the Selection panel and its actions act on (mark, selected row, cursor row). **useAnalysisLog.ts**: the analyzer's run and its Log entries. **useImportPreview.ts**: the ghost rows of an import.
 - **useVariableUsage.ts**: reads and writes per variable for the Variables panel (a candidate to fold into the core's `usesOf`).
 - **tableCursor.ts**: where a cursor move lands (one stop per field plus the row number). Plain TypeScript.
 - **useHelpLine.ts** / **helpLine.ts**: what the help line shows (mouse > focus > idle; notices: `showHelpError`, `showHelpResult`) and its texts (idle line, who reads/writes).
