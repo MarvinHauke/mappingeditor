@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useMidi, type ParsedMidiMessage } from '../composables/useMidi'
 import PanelFrame from './PanelFrame.vue'
 import ClearButton from './ClearButton.vue'
+import { toggleHelp } from '../composables/logView'
 
 const { isSupported, isEnabled, messageHistory, lastMessage, enableMidi, clearHistory: clearHistoryComposable } = useMidi()
 
@@ -51,16 +52,25 @@ function formatMessage(msg: ParsedMidiMessage): string {
   }
 }
 
+/** The theme colour a message type is drawn in (its dot, its left edge). */
 function getMessageColor(type: string): string {
   const colors: Record<string, string> = {
-    note: '#34cc99',
-    cc: '#F1F700',
-    nrpn: '#ff6b6b',
-    pitchbend: '#4ecdc4',
-    aftertouch: '#95e1d3'
+    note: 'var(--fg)',
+    cc: 'var(--accent)',
+    nrpn: 'var(--unknown)',
+    pitchbend: 'var(--dim)',
+    aftertouch: 'var(--info)'
   }
-  return colors[type] || '#fff'
+  return colors[type] || 'var(--fg)'
 }
+
+const TYPES = [
+  { type: 'note', label: 'Note messages' },
+  { type: 'cc', label: 'CC messages' },
+  { type: 'nrpn', label: 'NRPN messages' },
+  { type: 'pitchbend', label: 'Pitchbend messages' },
+  { type: 'aftertouch', label: 'Aftertouch messages' },
+]
 
 function clearHistory(): void {
   clearHistoryComposable()
@@ -85,71 +95,28 @@ onMounted(async () => {
     </template>
 
     <div class="midi-content">
-      <!-- Filter bar -->
       <div class="filter-bar">
         <div class="filter-group">
           <button
-            class="filter-btn"
-            :class="{ active: filterByType.has('note') }"
-            @click="toggleTypeFilter('note')"
-            data-help="Note messages: shows or hides them" aria-label="Note messages"
-          >
-            <span class="type-dot" style="background: #34cc99"></span>
-          </button>
-          <button
-            class="filter-btn"
-            :class="{ active: filterByType.has('cc') }"
-            @click="toggleTypeFilter('cc')"
-            data-help="CC messages: shows or hides them" aria-label="CC messages"
-          >
-            <span class="type-dot" style="background: #F1F700"></span>
-          </button>
-          <button
-            class="filter-btn"
-            :class="{ active: filterByType.has('nrpn') }"
-            @click="toggleTypeFilter('nrpn')"
-            data-help="NRPN messages: shows or hides them" aria-label="NRPN messages"
-          >
-            <span class="type-dot" style="background: #ff6b6b"></span>
-          </button>
-          <button
-            class="filter-btn"
-            :class="{ active: filterByType.has('pitchbend') }"
-            @click="toggleTypeFilter('pitchbend')"
-            data-help="Pitchbend messages: shows or hides them" aria-label="Pitchbend messages"
-          >
-            <span class="type-dot" style="background: #4ecdc4"></span>
-          </button>
-          <button
-            class="filter-btn"
-            :class="{ active: filterByType.has('aftertouch') }"
-            @click="toggleTypeFilter('aftertouch')"
-            data-help="Aftertouch messages: shows or hides them" aria-label="Aftertouch messages"
-          >
-            <span class="type-dot" style="background: #95e1d3"></span>
-          </button>
+            v-for="t in TYPES" :key="t.type" type="button" class="filter-btn"
+            :class="{ active: filterByType.has(t.type) }" :aria-pressed="filterByType.has(t.type)" :aria-label="t.label"
+            :data-help="toggleHelp(t.label, filterByType.has(t.type))" @click="toggleTypeFilter(t.type)"
+          ><span class="type-dot" :style="{ background: getMessageColor(t.type) }"></span></button>
         </div>
         <ClearButton @click="clearHistory" data-help="Clear: empties the message list" />
       </div>
 
-      <!-- Messages -->
-      <div v-if="!isSupported" class="message-item error">
-        MIDI not supported in this browser
-      </div>
+      <div v-if="!isSupported" class="empty-state mm-error">MIDI not supported in this browser</div>
+      <div v-else-if="recentMessages.length === 0" class="empty-state">No MIDI messages received</div>
 
-      <div v-else-if="recentMessages.length === 0" class="message-item empty">
-        No MIDI messages received
-      </div>
-
-      <div v-else class="messages-list panel-scrollable">
+      <div v-else class="entries-list panel-scrollable">
         <div
           v-for="(msg, idx) in recentMessages"
           :key="`${msg.timestamp}-${idx}`"
-          class="message-item"
+          class="mm-message"
           :style="{ borderLeftColor: getMessageColor(msg.type) }"
         >
-          <span class="message-bullet">•</span>
-          <span class="message-text">{{ formatMessage(msg) }}</span>
+          <span class="mm-text">{{ formatMessage(msg) }}</span>
         </div>
       </div>
     </div>
@@ -160,70 +127,26 @@ onMounted(async () => {
 .activity-dot {
   width: 8px;
   height: 8px;
-  background-color: #ff4444;
+  background-color: var(--danger);
   border-radius: 50%;
   animation: blink 0.2s ease;
 }
 
 @keyframes blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
 }
 
-.midi-content {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-
-.messages-list {
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  overflow: hidden auto;
-  padding: 2px;
-}
-
-.message-item {
+.midi-content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.mm-error { color: var(--danger); }
+.mm-message {
   padding: 3px 6px;
-  background-color: rgba(52, 204, 153, 0.1);
-  border-left: 2px solid #34cc99;
+  border-left: 2px solid var(--dim);
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
-  color: #34cc99;
+  color: var(--fg);
+  font-size: var(--text-small);
 }
-
-.message-item.empty,
-.message-item.error {
-  text-align: center;
-  border-left: none;
-}
-
-.message-item.empty {
-  color: #666;
-}
-
-.message-item.error {
-  color: #ff4444;
-}
-
-.message-bullet {
-  margin-right: 6px;
-  font-weight: bold;
-}
-
-.message-text {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.mm-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

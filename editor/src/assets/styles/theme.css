@@ -16,6 +16,8 @@
   --warn: #e8c36a;
   --danger: #ff8a6a;
   --unknown: #ff9d7a;
+  /* A cool second hue where two kinds need telling apart (the MIDI monitor's aftertouch) */
+  --info: #8aa4c8;
   /* The highlighted entry of a list */
   --selection: #3a4660;
   --shadow: rgba(0, 0, 0, 0.65);
