@@ -90,7 +90,8 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     and hex (3 places) at fixed widths, the bar starts where the long names start and runs to the
     right edge. The Variables lines use the same fixed widths, so letter, T/F, decimal, hex and bar
     line up under each other in every line and in both panels. The bar's empty track is visible
-    (a 1px `--line`), its fill `--accent`.
+    (a 1px `--line`), its fill `--accent`. Done: 578004a, 50f7af3 ("?" in the decimal column, a space
+    between decimal and hex), checked.
 
 ## Steps
 
