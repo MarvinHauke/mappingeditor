@@ -72,6 +72,14 @@ const items = computed(() => props.variables.map((variable, i) => {
     findingHelp: variableFinding(use) && `Variable ${String.fromCharCode(65 + i)} is ${variableFinding(use)}`,
   };
 }));
+// The Uses table's head line: first in each column group (one group, or A-H and I-P)
+type Cell = { head: true; key: string } | { head: false; key: string; item: (typeof items.value)[number] };
+const cells = computed<Cell[]>(() => {
+  const all: Cell[] = items.value.map((item) => ({ head: false, key: item.letter, item }));
+  if (show.value !== 'uses') return all;
+  if (props.form === 'full') return [{ head: true, key: 'head' }, ...all];
+  return [{ head: true, key: 'head1' }, ...all.slice(0, 8), { head: true, key: 'head2' }, ...all.slice(8)];
+});
 const summary = computed(() => foldedSummary(props.variables.map((v, i) => variableNumber(props.variableUsage[i], v.value))));
 
 // The start value being edited: which variable, and where its value is on screen
@@ -144,34 +152,35 @@ onBeforeUnmount(() => {
       <div class="vp-choices">
         <button v-for="m in MODES" :key="m.id" type="button" class="vp-tab" :class="{ 'vp-on': show === m.id }" :aria-pressed="show === m.id" :data-help="m.help" @click="show = m.id">{{ m.label }}</button>
       </div>
-      <div class="vp-grid" :class="form === 'full' ? 'vp-one' : 'vp-two'">
-        <div
-          v-for="item in items" :key="item.letter" class="vp-variable" :class="{ 'vp-unused': !item.used }" :data-help="item.help"
-          @pointerenter="lightRows(item.lit)" @pointerleave="dimRows" @focusin="lightRows(item.lit)" @focusout="dimRows"
-        >
-          <b>{{ item.letter }}</b>
-          <button
-            v-if="show === 'values'" type="button" class="vp-value" :class="{ 'vp-unknown': item.outOfRange }" :data-variable="item.index"
-            :aria-label="'Edit start value of variable ' + item.letter" @click.stop="openBox(item.index, $event)"
+      <div class="vp-grid" :class="[form === 'full' ? 'vp-one' : 'vp-two', { 'vp-uses': show === 'uses' }]">
+        <template v-for="cell in cells" :key="cell.key">
+          <div v-if="cell.head" class="vp-variable vp-head" aria-hidden="true">
+            <b></b><span class="vp-col" data-help="WRITES: the rows that write the variable">Writes</span><span class="vp-col" data-help="READS: the rows that read the variable">Reads</span><span class="vp-finding"></span>
+          </div>
+          <div
+            v-else class="vp-variable" :class="{ 'vp-unused': !cell.item.used }" :data-help="cell.item.help"
+            @pointerenter="lightRows(cell.item.lit)" @pointerleave="dimRows" @focusin="lightRows(cell.item.lit)" @focusout="dimRows"
           >
-            <ValueRow :flag="item.line.flag" :text="item.line.decimal" :hex="item.line.hex" :fill="item.line.fill" />
-          </button>
-          <template v-else>
-            <template v-if="item.uses.writes.rows.length">
-              <span class="vp-label" data-help="writes: the rows that write this variable">{{ form === 'full' ? 'writes' : 'w' }}</span>
-              <RowRefBadge v-for="row in item.uses.writes.rows" :key="row" :row-index="row" @click="emit('scrollToRow', $event)" />
-              <span v-if="item.uses.writes.more">+{{ item.uses.writes.more }}</span>
+            <b>{{ cell.item.letter }}</b>
+            <button
+              v-if="show === 'values'" type="button" class="vp-value" :class="{ 'vp-unknown': cell.item.outOfRange }" :data-variable="cell.item.index"
+              :aria-label="'Edit start value of variable ' + cell.item.letter" @click.stop="openBox(cell.item.index, $event)"
+            >
+              <ValueRow :flag="cell.item.line.flag" :text="cell.item.line.decimal" :hex="cell.item.line.hex" :fill="cell.item.line.fill" />
+            </button>
+            <template v-else>
+              <span class="vp-col">
+                <RowRefBadge v-for="row in cell.item.uses.writes.rows" :key="row" :row-index="row" @click="emit('scrollToRow', $event)" />
+                <span v-if="cell.item.uses.writes.more" class="vp-more">+{{ cell.item.uses.writes.more }}</span>
+              </span>
+              <span class="vp-col">
+                <RowRefBadge v-for="row in cell.item.uses.reads.rows" :key="row" :row-index="row" @click="emit('scrollToRow', $event)" />
+                <span v-if="cell.item.uses.reads.more" class="vp-more">+{{ cell.item.uses.reads.more }}</span>
+              </span>
+              <span class="vp-finding" :data-help="cell.item.findingHelp">{{ cell.item.finding ? '!' : '' }}</span>
             </template>
-            <span v-if="item.uses.writes.rows.length && item.uses.reads.rows.length" class="vp-label">·</span>
-            <template v-if="item.uses.reads.rows.length">
-              <span class="vp-label" data-help="reads: the rows that read this variable">{{ form === 'full' ? 'reads' : 'r' }}</span>
-              <RowRefBadge v-for="row in item.uses.reads.rows" :key="row" :row-index="row" @click="emit('scrollToRow', $event)" />
-              <span v-if="item.uses.reads.more">+{{ item.uses.reads.more }}</span>
-            </template>
-            <span v-if="!item.uses.writes.rows.length && !item.uses.reads.rows.length">—</span>
-            <span v-if="item.finding" class="vp-finding" :data-help="item.findingHelp">!</span>
-          </template>
-        </div>
+          </div>
+        </template>
       </div>
     </div>
     <VariableBox
@@ -206,11 +215,18 @@ onBeforeUnmount(() => {
 .vp-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 12px; margin-top: 4px; }
 .vp-one { grid-template-rows: repeat(16, 20px); }
 .vp-two { grid-template-rows: repeat(8, 20px); }
+/* The Uses table adds its head line to each column group */
+.vp-grid.vp-uses.vp-one { grid-template-rows: repeat(17, 20px); }
+.vp-grid.vp-uses.vp-two { grid-template-rows: repeat(9, 20px); }
 .vp-variable { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
 .vp-variable b { width: 2ch; }
 .vp-unused { color: var(--dim); }
-.vp-label { color: var(--dim); }
-.vp-finding { margin-left: auto; color: var(--warn); }
+/* Writes and reads: two columns of the same width on every line, only row badges */
+.vp-col { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 2px; overflow: hidden; }
+.vp-more { color: var(--dim); }
+.vp-head { color: var(--dim); }
+.vp-head .vp-col { font-size: var(--text-tiny); letter-spacing: 0.08em; text-transform: uppercase; }
+.vp-finding { flex: none; width: 1ch; text-align: right; color: var(--warn); }
 /* One line as the device draws it: T/F, decimal, hex, a thin bar for 0 to 4095 */
 .vp-value { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 2px; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; }
 .vp-value:hover, .vp-value:focus-visible { background: var(--line); }

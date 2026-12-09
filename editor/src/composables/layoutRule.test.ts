@@ -47,7 +47,7 @@ describe('side columns', () => {
 });
 
 describe('Variables', () => {
-  it.each([[900, 'full'], [644, 'full'], [643, 'two'], [560, 'two'], [484, 'two'], [483, 'line'], [420, 'line']])(
+  it.each([[900, 'full'], [664, 'full'], [663, 'two'], [580, 'two'], [504, 'two'], [503, 'line'], [420, 'line']])(
     'at %i px height is %s',
     (height, form) => { expect(at(1440, height).variables).toBe(form); },
   );

@@ -55,8 +55,8 @@ const NEED: Record<PinnedTab, number> = { selection: 630, connections: 260 };
 /** The least a part of a split left column can be dragged to. */
 const PART_MIN = 120;
 
-/** The Variables panel's height with the column's padding (VariablesPanel's styles). */
-const VARIABLES_HEIGHT = { full: 392, two: 232 };
+/** The Variables panel's height with the column's padding (VariablesPanel's styles; the Uses table's head line counted for both tabs, so switching does not move the Log). */
+const VARIABLES_HEIGHT = { full: 412, two: 252 };
 const LOG_MIN = 180;
 
 const clamp = (n: number, low: number, high: number): number => Math.max(low, Math.min(high, n));
