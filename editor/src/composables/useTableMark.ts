@@ -102,7 +102,7 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
 
   /**
    * The Selection panel's buttons (plan 0005 step 5): the mark, else the selected row, else the cursor
-   * row; paste and insert go to its first row. The keys come here only with a mark or a selected row.
+   * row; paste and insert go to its first row.
    */
   function run(command: BlockCommand): void {
     const on = target() ?? wholeRow(cursor.value.row);
@@ -157,8 +157,11 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
           if (selected) run('paste');
           else paste();
           return true;
-        case 'copyRows': case 'markCopy': if (selected) run('copy'); return selected;
-        case 'cutRows': case 'clearRows': case 'markEmpty': if (selected) run('empty'); return selected;
+        // Ctrl/⌘+C and X fall back to the cursor row, as the panel's buttons do (plan 0005 Decision 27)
+        case 'copyRows': run('copy'); return true;
+        case 'cutRows': run('empty'); return true;
+        case 'markCopy': if (selected) run('copy'); return selected;
+        case 'clearRows': case 'markEmpty': if (selected) run('empty'); return selected;
         // `yy` and `dd`: the cursor's row, whatever is selected (Decision 19)
         case 'rowCopy': void report(props.blocks.copy(wholeRow(cursor.value.row))); return true;
         case 'rowEmpty': change(() => props.blocks.empty(wholeRow(cursor.value.row))); return true;

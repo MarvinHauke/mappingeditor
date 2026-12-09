@@ -135,8 +135,8 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'blockDelete', area: 'mark', chips: ['d'], what: 'In a mark: as Ctrl/⌘+Shift+Backspace', chords: [{ key: 'd' }], vim: true },
 
   { action: 'endMark', area: 'rows', chips: ['Esc'], what: 'End the mark, or let the selected row go', chords: [{ key: 'Escape' }] },
-  { action: 'copyRows', area: 'rows', chips: ['Ctrl/⌘+C'], what: 'Copy the mark or the selected row', chords: [{ key: 'c', mod: true }] },
-  { action: 'cutRows', area: 'rows', chips: ['Ctrl/⌘+X'], what: 'Empty the mark or the selected row (also copies it)', chords: [{ key: 'x', mod: true }] },
+  { action: 'copyRows', area: 'rows', chips: ['Ctrl/⌘+C'], what: 'Copy the mark, the selected row or the cursor\'s row', chords: [{ key: 'c', mod: true }] },
+  { action: 'cutRows', area: 'rows', chips: ['Ctrl/⌘+X'], what: 'Empty the mark, the selected row or the cursor\'s row (also copies it)', chords: [{ key: 'x', mod: true }] },
   { action: 'pasteRows', area: 'rows', chips: ['Ctrl/⌘+V'], what: 'Paste the copied block over', chords: [{ key: 'v', mod: true }] },
   { action: 'clearRows', area: 'rows', chips: ['Delete', 'Backspace'], what: 'Empty the selected row (also copies it)', chords: [{ key: 'Delete' }, { key: 'Backspace' }] },
 

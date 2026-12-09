@@ -673,7 +673,7 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
         :mark="tableMark"
         :row="panelRow"
         :version="mappingDocument.header"
-        :variables="mappingDocument.variables"
+        :mapping="doc()"
         :display-row-index-as-hex="displayRowIndexAsHex"
         :comment="rowComments[panelRow.index] ?? ''"
         :color="rowColors.get(panelRow.index)"

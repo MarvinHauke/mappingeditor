@@ -1,8 +1,9 @@
 /**
- * The values the row detail shows for a row (plan 0002 step 5c): what a VAR source
- * or a SETV destination refers to comes from the core (referencesOf), the VAR extra from its range
- * rule (rangeNumber), the SETV mode from the lookup's description. A row's value is known only while
- * the mapping runs (the simulator, plan 0007), so a row reference reads as unknown.
+ * The values the Selection panel shows for a row (plan 0002 step 5c, plan 0005 Decision 28): what a
+ * VAR source or a SETV destination refers to comes from the core (referencesOf), the VAR extra from
+ * its range rule (rangeNumber), the SETV mode from the lookup's description. Only what is known: any
+ * other extra is a mode, a note or settings, never a value, and a row's value is known only while the
+ * mapping runs (the simulator, plan 0007).
  */
 
 import {
@@ -44,18 +45,16 @@ export function varIncomingValue(source: TripletView, variables: { value: number
   return referencedValue(targetOf('source', source), variables);
 }
 
-/** The source value the row detail shows: a VAR source's incoming or fader value, else the extra as stored. */
-export function sourceShownValue(source: TripletView, variables: { value: number }[]): ShownValue {
+/** A VAR source's incoming or fader value; null for any other source. */
+export function sourceShownValue(source: TripletView, variables: { value: number }[]): ShownValue | null {
   const incoming = varIncomingValue(source, variables);
   if (incoming) return incoming;
-  if (source.type.key === SOURCE_BASE.VAR) {
-    const n = rangeNumber('var', source.extra.keyOrValue);
-    if (n?.kind === 'value') return { kind: 'value', value: n.number };
-  }
-  return { kind: 'value', value: source.extra.keyOrValue };
+  if (source.type.key !== SOURCE_BASE.VAR) return null;
+  const n = rangeNumber('var', source.extra.keyOrValue);
+  return n?.kind === 'value' ? { kind: 'value', value: n.number } : null;
 }
 
-/** What the row detail says about a SKIP half. */
+/** What the Selection panel says about a SKIP half. */
 export type SkipShown = 'TRUE' | 'FALSE' | '?';
 
 /**
@@ -72,14 +71,13 @@ export function skipShownValue(side: Side, view: TripletView): SkipShown | null 
 }
 
 /**
- * The destination value the row detail shows. SETV: on SRC its target's value (a variable's, a row's
- * unknown); its other modes (RST, INC^ …) write no value of their own, so the mode label shows.
- * Others: the extra as stored.
+ * A SETV destination's value: on SRC its target's (a variable's; a row's is unknown); its other modes
+ * (RST, INC^ …) write no value of their own, so the mode label shows. Null for any other destination.
  */
-export function destinationShownValue(destination: TripletView, variables: { value: number }[], version: Version): ShownValue {
-  if (destination.type.key !== DESTINATION_BASE.SETV) return { kind: 'value', value: destination.extra.keyOrValue };
+export function destinationShownValue(destination: TripletView, variables: { value: number }[], version: Version): ShownValue | null {
+  if (destination.type.key !== DESTINATION_BASE.SETV) return null;
   const mode = describeTriplet('destination', tripletOf(destination), version).extra;
-  if (mode.empty) return { kind: 'value', value: destination.extra.keyOrValue };
+  if (mode.empty) return null;
   if (mode.label === 'SRC') return referencedValue(targetOf('destination', destination), variables);
   return { kind: 'unknown', label: mode.label, title: mode.longName };
 }

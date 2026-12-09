@@ -25,12 +25,12 @@ const emit = defineEmits<{
 <template>
   <div class="selection-actions">
     <div class="button-row">
-      <button class="action-btn" data-help="Copy: copies these rows or the marked fields · Ctrl/⌘+C with a mark or selected row" @click="emit('block', 'copy')">Copy</button>
+      <button class="action-btn" data-help="Copy: copies these rows or the marked fields · Ctrl/⌘+C" @click="emit('block', 'copy')">Copy</button>
       <button class="action-btn" :disabled="!hasBlock || isLocked" data-help="Paste: writes the copied block over, from the first of these rows · Ctrl/⌘+V" @click="emit('block', 'paste')">Paste</button>
       <button class="action-btn" :disabled="!hasBlock || isLocked" data-help="Insert: puts the copied rows in at the first of these rows; rows below move down · Ctrl/⌘+Shift+V" @click="emit('block', 'insert')">Insert</button>
     </div>
     <div class="button-row">
-      <button class="action-btn btn-danger" :disabled="isLocked" data-help="Empty: empties these rows or the marked fields, and copies them · Ctrl/⌘+X with a mark or selected row" @click="emit('block', 'empty')">Empty</button>
+      <button class="action-btn btn-danger" :disabled="isLocked" data-help="Empty: empties these rows or the marked fields, and copies them · Ctrl/⌘+X" @click="emit('block', 'empty')">Empty</button>
       <button class="action-btn btn-danger" :disabled="isLocked" data-help="Delete: empties these rows whole, and copies them; no row moves · Ctrl/⌘+Shift+Backspace with a mark or selected row" @click="emit('block', 'delete')">Delete</button>
     </div>
     <div class="button-row">

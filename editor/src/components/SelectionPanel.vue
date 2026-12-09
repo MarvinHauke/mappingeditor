@@ -5,12 +5,12 @@
  * colour; below them the actions (SelectionActions).
  */
 import { computed } from 'vue';
-import { tripletOf, type FieldName, type Mark, type Row, type Side, type Version } from '@/core';
+import { calcResult, tripletOf, type FieldName, type MappingDocument, type Mark, type Row, type Side, type Version } from '@/core';
 import RowHalf from './RowHalf.vue';
 import RowCommentBox from './RowCommentBox.vue';
 import ColorSwatches from './ColorSwatches.vue';
 import SelectionActions from './SelectionActions.vue';
-import { fieldLines, isPacked, markScope, valueLine, type Shown } from '../composables/selectionView';
+import { fieldLines, markScope, valueLine, type Shown } from '../composables/selectionView';
 import { markText } from '../composables/tableMark';
 import type { BlockCommand } from '../composables/useTableMark';
 import type { AnalyzerWarning } from '../composables/useStaticAnalyzer';
@@ -23,7 +23,8 @@ const props = defineProps<{
   /** The first row shown. */
   row: Row;
   version: Version;
-  variables: { value: number }[];
+  /** For the values: its variables' start values. */
+  mapping: MappingDocument;
   /** Row numbers follow the setting. */
   displayRowIndexAsHex: boolean;
   comment: string;
@@ -62,14 +63,14 @@ const halves = computed(() => (['source', 'destination'] as const).map((side) =>
   const view = props.row[side];
   const triplet = tripletOf(view);
   const value = side === 'source'
-    ? sourceShownValue(props.row.source, props.variables)
-    : destinationShownValue(props.row.destination, props.variables, props.version);
+    ? sourceShownValue(props.row.source, props.mapping.variables)
+    : destinationShownValue(props.row.destination, props.mapping.variables, props.version);
   const fields = fieldLines(side, triplet, props.version, props.row.index);
   return {
     side,
     title: side === 'source' ? 'Source' as const : 'Destination' as const,
     fields,
-    value: valueLine(value, skipShownValue(side, view), fields[0].long === '—', isPacked(side, triplet, props.version)),
+    value: valueLine(value, skipShownValue(side, view), fields[0].long === '—', calcResult(side, triplet, props.mapping)),
   };
 }));
 </script>

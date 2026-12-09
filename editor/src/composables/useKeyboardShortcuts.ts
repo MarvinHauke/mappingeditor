@@ -51,6 +51,12 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
   const onTableOrPage = (target: HTMLElement): boolean =>
     target === document.body || target === document.documentElement || target.hasAttribute('data-stop');
 
+  function textSelected(): boolean {
+    const selection = window.getSelection();
+    if (!selection?.toString()) return false;
+    return !selection.anchorNode?.parentElement?.closest('.mt-table');
+  }
+
   /** Runs an action; true when it took the key. */
   function dispatch(action: KeyAction, event: KeyboardEvent): boolean {
     const table = options.table();
@@ -75,8 +81,8 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
     // A focused control keeps its Enter. The keys on a mark or the selected row also work after a
     // click in a panel
     const reaches = movesFrom(target) || ['copyRows', 'cutRows', 'pasteRows', 'clearRows', 'endMark', 'markCopy', 'markEmpty'].includes(action);
-    // Text selected in a panel keeps its Ctrl/⌘+C
-    if (action === 'copyRows' && !movesFrom(target) && window.getSelection()?.toString()) return false;
+    // Text selected outside the table keeps its Ctrl/⌘+C and X (plan 0005 Decision 27)
+    if ((action === 'copyRows' || action === 'cutRows') && textSelected()) return false;
     if (table && reaches && (action !== 'open' || onTableOrPage(target)) && table.markKey(action)) return true;
 
     switch (action) {
@@ -85,7 +91,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
       case 'slotB': options.handleSlotSwitch('B'); return true;
       case 'undo': options.undo(); return true;
       case 'redo': options.redo(); return true;
-      // Without a mark or a selected row, the browser keeps these
+      // Not taken by the table (no table, or nothing to act on): the browser keeps these
       case 'copyRows': case 'cutRows': case 'pasteRows': case 'clearRows': return false;
       // Esc without a mark: the selected row is let go
       case 'endMark': {
