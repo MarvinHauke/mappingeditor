@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue';
-import BasePanel from './BasePanel.vue';
+import PanelFrame from './PanelFrame.vue';
 import RowRefBadge from './RowRefBadge.vue';
 import ClearButton from './ClearButton.vue';
 import { rowNumber } from '../services/rowWords';
@@ -259,12 +259,7 @@ const displayedUndoHistoryReversed = computed(() => {
 </script>
 
 <template>
-  <BasePanel
-    :title="panelTitle"
-    help="Log: what the editor noticed and did, with the undo history"
-    storage-key="warning-log-expanded"
-    fill
-  >
+  <PanelFrame :title="panelTitle" help="Log: what the editor noticed and did, with the undo history">
     <template #header-extra>
       <div class="badge-container">
         <span v-if="warningCount > 0" class="count-badge warning-badge">{{ warningCount }}</span>
@@ -526,7 +521,7 @@ const displayedUndoHistoryReversed = computed(() => {
         </div>
       </template>
     </div>
-  </BasePanel>
+  </PanelFrame>
 </template>
 
 <style scoped>

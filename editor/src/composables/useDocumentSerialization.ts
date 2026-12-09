@@ -1,6 +1,6 @@
-import { nextTick, type Ref, type ComputedRef } from 'vue';
+import { nextTick, onMounted, onUnmounted, watch, type Ref, type ComputedRef } from 'vue';
 import { readMap, writeMap, type MappingDocument } from '@/core';
-import type { CachedMapping, CacheSlot } from './useMappingCache';
+import { waitForCacheReady, type CachedMapping, type CacheSlot } from './useMappingCache';
 import { useWarningLog } from './useWarningLog';
 import { showHelpError } from './useHelpLine';
 import { pendingSave } from './pendingSave';
@@ -197,11 +197,37 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     }
   }
 
+  // Auto-save when the mapping, its colours or its comments change
+  watch(() => mappingDocument.value, scheduleCacheSave, { deep: true });
+  watch(rowColors, scheduleCacheSave, { deep: true });
+  watch(rowComments, scheduleCacheSave, { deep: true });
+  watch(globalComment, scheduleCacheSave);
+
+  // Watch for slot switching (history automatically switches with activeSlot)
+  watch(activeSlot, (newSlot, oldSlot) => {
+    if (newSlot !== oldSlot) logInfo('system', `Switched to Slot ${newSlot === 'A' ? '1' : '2'} (undo history preserved)`);
+  });
+
+  // A reload or a closed tab right after a change: save it now. The comment box is left first, so what
+  // is typed in it is saved too
+  const leaving = (): void => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    // Not called directly: the comment just written schedules its save in Vue's next flush
+    void nextTick(autoSave.flush);
+  };
+
+  onMounted(async () => {
+    window.addEventListener('pagehide', leaving);
+    // Auto-restore the active slot from the IndexedDB cache
+    await waitForCacheReady();
+    const cached = loadFromSlot(activeSlot.value);
+    if (cached && deserializeToDocument(cached)) {
+      logInfo('system', `Auto-restored Slot ${activeSlot.value === 'A' ? '1' : '2'} from cache`);
+    }
+  });
+  onUnmounted(() => window.removeEventListener('pagehide', leaving));
+
   return {
-    deserializeToDocument,
-    /** The page is being left: a save still waiting is done now. */
-    flushCacheSave: autoSave.flush,
-    scheduleCacheSave,
-    handleSlotSwitch
+    handleSlotSwitch,
   };
 }

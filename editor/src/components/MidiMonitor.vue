@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useMidi, type ParsedMidiMessage } from '../composables/useMidi'
-import BasePanel from './BasePanel.vue'
+import PanelFrame from './PanelFrame.vue'
 import ClearButton from './ClearButton.vue'
 
 const { isSupported, isEnabled, messageHistory, lastMessage, enableMidi, clearHistory: clearHistoryComposable } = useMidi()
@@ -79,12 +79,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <BasePanel
-    title="MIDI Monitor"
-    help="MIDI Monitor: the MIDI messages the editor receives"
-    storage-key="midi-monitor-expanded"
-    fill
-  >
+  <PanelFrame title="MIDI Monitor" help="MIDI Monitor: the MIDI messages the editor receives">
     <template #header-extra>
       <span v-if="showActivity" class="activity-dot"></span>
     </template>
@@ -158,7 +153,7 @@ onMounted(async () => {
         </div>
       </div>
     </div>
-  </BasePanel>
+  </PanelFrame>
 </template>
 
 <style scoped>

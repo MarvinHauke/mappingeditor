@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** The header's Settings menu (plan 0005 Decision 12): row numbers, keys, which panels show, file info. */
 import HeaderMenu from './HeaderMenu.vue';
+import { usePanelState } from '../composables/usePanelState';
 
 defineProps<{
   headerText: string;
@@ -8,13 +9,11 @@ defineProps<{
   firmwareMinor: number;
 }>();
 
-const hex = defineModel<boolean>('displayRowIndexAsHex', { required: true });
-const autoAdvance = defineModel<boolean>('midiLearnAutoAdvance', { required: true });
-const vimKeys = defineModel<boolean>('vimKeys', { required: true });
-const showSelection = defineModel<boolean>('showSelectionToolbar', { required: true });
-const showMidi = defineModel<boolean>('showMidiMonitor', { required: true });
-const showVariables = defineModel<boolean>('showVariableMonitor', { required: true });
-const showLog = defineModel<boolean>('showLogMonitor', { required: true });
+// The settings live in the panel state, one for the whole app
+const {
+  displayRowIndexAsHex: hex, midiLearnAutoAdvance: autoAdvance, vimKeys,
+  showSelectionToolbar: showSelection, showMidiMonitor: showMidi, showVariableMonitor: showVariables, showLogMonitor: showLog,
+} = usePanelState();
 </script>
 
 <template>
