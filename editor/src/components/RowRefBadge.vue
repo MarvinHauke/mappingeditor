@@ -1,27 +1,21 @@
 <script setup lang="ts">
+import { rowNumber } from '../services/rowWords'
+
 defineProps<{
   rowIndex: number
-  displayAsHex: boolean
 }>()
 
 const emit = defineEmits<{
   click: [rowIndex: number]
 }>()
-
-function formatIndex(index: number, asHex: boolean): string {
-  if (asHex) {
-    return index.toString(16).toUpperCase().padStart(2, '0')
-  }
-  return index.toString()
-}
 </script>
 
 <template>
   <span
     class="row-ref-badge"
     @click.stop="emit('click', rowIndex)"
-    :data-help="`Row ${formatIndex(rowIndex, displayAsHex)}: scrolls to it`"
-  >{{ formatIndex(rowIndex, displayAsHex) }}</span>
+    :data-help="`Row ${rowNumber(rowIndex)}: scrolls to it`"
+  >{{ rowNumber(rowIndex) }}</span>
 </template>
 
 <style scoped>

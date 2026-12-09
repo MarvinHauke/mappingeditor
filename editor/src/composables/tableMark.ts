@@ -2,7 +2,7 @@
  * The mark (plan 0012 step 1): a rectangle of fields from where it started to the cursor, or whole
  * rows. Plain TypeScript: what it covers, where a move takes its end, and how it is said.
  */
-import type { Mark } from '@/core';
+import { fieldOfColumn, type Mark } from '@/core';
 import { moveCursor, STOPS, type CursorPos } from './tableCursor';
 import type { MoveAction } from './keyTable';
 
@@ -14,7 +14,10 @@ export interface MarkState {
 
 /** The core's columns 0-5 are the cursor's stops 1-6. */
 export const LAST_COLUMN = STOPS - 2;
-const FIELD_NAMES = ['source base', 'source function', 'source extra', 'destination base', 'destination function', 'destination extra'];
+const fieldName = (column: number): string => {
+  const { side, field } = fieldOfColumn(column);
+  return `${side} ${field}`;
+};
 
 export function markOf({ anchor, rows }: MarkState, cursor: CursorPos): Mark {
   const column = (col: number): number => Math.max(col - 1, 0);
@@ -37,11 +40,14 @@ export function moveMark(cursor: CursorPos, action: MoveAction): CursorPos {
 export const isWholeRows = (m: { firstColumn: number; lastColumn: number }): boolean =>
   m.firstColumn === 0 && m.lastColumn === LAST_COLUMN;
 
+/** One field of one row: it steps as the field under the cursor does (Decision 18). */
+export const isOneField = (m: Mark): boolean => m.firstRow === m.lastRow && m.firstColumn === m.lastColumn;
+
 /** "whole rows", "source extra", "source function to destination base". */
 export function columnsText(m: { firstColumn: number; lastColumn: number }): string {
   if (isWholeRows(m)) return 'whole rows';
-  const first = FIELD_NAMES[m.firstColumn];
-  return m.firstColumn === m.lastColumn ? first : `${first} to ${FIELD_NAMES[m.lastColumn]}`;
+  const first = fieldName(m.firstColumn);
+  return m.firstColumn === m.lastColumn ? first : `${first} to ${fieldName(m.lastColumn)}`;
 }
 
 /** "3 rows, source extra"; "3 whole rows". */

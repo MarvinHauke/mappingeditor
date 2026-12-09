@@ -94,7 +94,7 @@ export function useMappingImport(options: UseMappingImportOptions) {
   function importIntoSlot(from: MappingWithAnnotations, choice: ImportChoice, label: string): ImportResult | null {
     let result: ImportResult;
     try {
-      result = importMapping(target.read(), from, choice);
+      result = importMapping(target.read(), from, choice, rowNumber);
     } catch (error) {
       // The core's messages start with "Import: "; the toast says it already
       const reason = (error instanceof Error ? error.message : String(error)).replace(/^Import: /, '');

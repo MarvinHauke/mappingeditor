@@ -2,7 +2,7 @@
  * The mapping table's cursor (plan 0004 step 1): one stop per field plus the row number, as on the
  * device. Plain TypeScript: where a move lands.
  */
-import { ROW_COUNT, type FieldName, type Side } from '@/core';
+import { ROW_COUNT, fieldOfColumn, type FieldName, type Side } from '@/core';
 import type { MoveAction } from './keyTable';
 
 export interface CursorPos {
@@ -13,14 +13,12 @@ export interface CursorPos {
 
 export interface FieldStop { side: Side; field: FieldName }
 
-const FIELDS: FieldName[] = ['base', 'function', 'extra'];
 export const STOPS = 7;
 const PAGE_ROWS = 16;
 
 /** The field under a column; null on the row number. */
 export function fieldAt(col: number): FieldStop | null {
-  if (col < 1 || col >= STOPS) return null;
-  return { side: col <= 3 ? 'source' : 'destination', field: FIELDS[(col - 1) % 3] };
+  return col < 1 || col >= STOPS ? null : fieldOfColumn(col - 1);
 }
 
 const clamp = (n: number, max: number): number => Math.min(Math.max(n, 0), max);

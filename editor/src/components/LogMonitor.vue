@@ -3,12 +3,12 @@ import { ref, reactive, computed, watch } from 'vue';
 import BasePanel from './BasePanel.vue';
 import RowRefBadge from './RowRefBadge.vue';
 import ClearButton from './ClearButton.vue';
+import { rowNumber } from '../services/rowWords';
 import { useWarningLog, type LogEntry, type LogEntryType, type LogEntrySource } from '../composables/useWarningLog';
 import { usePanelLayout } from '../composables/usePanelLayout';
 import type { CommandMetadata } from '../commands/Command';
 
 const props = defineProps<{
-  displayRowIndexAsHex: boolean;
   undoHistory: CommandMetadata[];
   redoHistory: CommandMetadata[];
   canUndo: boolean;
@@ -130,14 +130,6 @@ function handleRowClick(rowIndex: number | undefined): void {
   }
 }
 
-// Format row index based on hex/dec preference
-function formatRowIndex(index: number): string {
-  if (props.displayRowIndexAsHex) {
-    return index.toString(16).toUpperCase().padStart(2, '0');
-  }
-  return index.toString();
-}
-
 // Format timestamp as HH:MM:SS
 function formatTime(date: Date): string {
   return date.toLocaleTimeString('en-US', {
@@ -181,7 +173,7 @@ function downloadLog(): void {
       ? 'DEBUG  '
       : entry.type.toUpperCase().padEnd(7);
     const source = entry.source.padEnd(9);
-    const row = entry.rowIndex !== undefined ? ` R${formatRowIndex(entry.rowIndex)}` : '';
+    const row = entry.rowIndex !== undefined ? ` R${rowNumber(entry.rowIndex)}` : '';
     lines.push(`[${time}] ${type} ${source}${row} \u2014 ${entry.message}`);
     if (entry.details) {
       lines.push(`         ${entry.details}`);
@@ -189,7 +181,7 @@ function downloadLog(): void {
     if (entry.children) {
       for (const child of entry.children) {
         const childType = child.type.toUpperCase().padEnd(7);
-        const childRow = child.rowIndex !== undefined ? ` R${formatRowIndex(child.rowIndex)}` : '';
+        const childRow = child.rowIndex !== undefined ? ` R${rowNumber(child.rowIndex)}` : '';
         lines.push(`  >      ${childType}${childRow} \u2014 ${child.message}`);
       }
     }
@@ -209,7 +201,7 @@ function downloadLog(): void {
     historyItems.forEach((item, index) => {
       const time = formatTimestamp(item.timestamp);
       const rows = item.affectedRows.length > 0
-        ? ` [R${item.affectedRows.map(r => formatRowIndex(r)).join(', R')}]`
+        ? ` [R${item.affectedRows.map(r => rowNumber(r)).join(', R')}]`
         : '';
       lines.push(`  ${(index + 1).toString().padStart(2)}. [${time}] ${item.type}${rows} \u2014 ${item.description}`);
     });
@@ -227,7 +219,7 @@ function downloadLog(): void {
     redoItems.forEach((item, index) => {
       const time = formatTimestamp(item.timestamp);
       const rows = item.affectedRows.length > 0
-        ? ` [R${item.affectedRows.map(r => formatRowIndex(r)).join(', R')}]`
+        ? ` [R${item.affectedRows.map(r => rowNumber(r)).join(', R')}]`
         : '';
       lines.push(`  ${(index + 1).toString().padStart(2)}. [${time}] ${item.type}${rows} \u2014 ${item.description}`);
     });
@@ -452,7 +444,6 @@ const displayedUndoHistoryReversed = computed(() => {
               <RowRefBadge
                 v-if="entry.rowIndex !== undefined"
                 :row-index="entry.rowIndex"
-                :display-as-hex="displayRowIndexAsHex"
                 style="margin-left: auto"
                 @click="handleRowClick($event)"
               />
@@ -474,7 +465,6 @@ const displayedUndoHistoryReversed = computed(() => {
                 <RowRefBadge
                   v-if="child.rowIndex !== undefined"
                   :row-index="child.rowIndex"
-                  :display-as-hex="displayRowIndexAsHex"
                   @click="handleRowClick($event)"
                 />
                 <span class="child-message">{{ child.message }}</span>
@@ -543,7 +533,6 @@ const displayedUndoHistoryReversed = computed(() => {
                 v-for="rowIdx in entry.item.affectedRows"
                 :key="rowIdx"
                 :row-index="rowIdx"
-                :display-as-hex="displayRowIndexAsHex"
                 @click="handleRowClick($event)"
               />
             </span>
@@ -569,7 +558,6 @@ const displayedUndoHistoryReversed = computed(() => {
                 v-for="rowIdx in item.affectedRows"
                 :key="rowIdx"
                 :row-index="rowIdx"
-                :display-as-hex="displayRowIndexAsHex"
                 @click="handleRowClick($event)"
               />
             </span>

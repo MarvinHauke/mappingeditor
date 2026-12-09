@@ -2,6 +2,7 @@
 import { computed, ref, watch, onMounted } from 'vue'
 import BasePanel from './BasePanel.vue'
 import RowRefBadge from './RowRefBadge.vue'
+import { rowNumber } from '../services/rowWords';
 import type { VariableUsageInfo } from '@/composables/useVariableUsage'
 import { buildRowReadersMap } from '@/services/rowReferenceService'
 import { usePanelLayout } from '../composables/usePanelLayout'
@@ -34,7 +35,6 @@ const props = defineProps<{
   variableUsage: VariableUsageInfo[]
   /** Who reads and writes each variable and row (the core's usesOf; plan 0003 Decision 10) */
   uses: DocumentUses
-  displayRowIndexAsHex: boolean
   rows?: RowLike[]
   warningCount?: number
   errorCount?: number
@@ -211,14 +211,6 @@ function getFormatPrefix(format: ValueFormat): string {
   }
 }
 
-// Format row index based on hex/dec preference
-function formatRowIndex(index: number): string {
-  if (props.displayRowIndexAsHex) {
-    return index.toString(16).toUpperCase().padStart(2, '0');
-  }
-  return index.toString();
-}
-
 // Get raw row indices for variable writers/readers (for clickable badges)
 function getVarRowIndices(varIndex: number): number[] {
   if (displayMode.value === 'writers') {
@@ -243,10 +235,10 @@ function handleRowNavigate(rowIndex: number): void {
 function getDisplayContent(varIndex: number): string {
   if (displayMode.value === 'writers') {
     const writers = props.variableUsage[varIndex]?.writtenByRows ?? [];
-    return writers.length > 0 ? writers.map(formatRowIndex).join(', ') : '—';
+    return writers.length > 0 ? writers.map(rowNumber).join(', ') : '—';
   } else if (displayMode.value === 'readers') {
     const readers = props.variableUsage[varIndex]?.readByRows ?? [];
-    return readers.length > 0 ? readers.map(formatRowIndex).join(', ') : '—';
+    return readers.length > 0 ? readers.map(rowNumber).join(', ') : '—';
   } else {
     // Values mode: use current-values analysis when enabled
     if (valueSourceMode.value === 'current') {
@@ -476,7 +468,7 @@ function getValueHint(value: string): string | undefined {
 function getRowDisplayContent(row: RowLike, rowIndex: number): string {
   if (rowsDisplayMode.value === 'readers') {
     const readers = rowReadersMap.value.get(rowIndex) ?? [];
-    return readers.length > 0 ? readers.map(formatRowIndex).join(', ') : '—';
+    return readers.length > 0 ? readers.map(rowNumber).join(', ') : '—';
   } else {
     if (valueSourceMode.value === 'current') {
       return formatRowValue(getRowSourceValue(row));
@@ -718,7 +710,6 @@ function stopResize(): void {
                 v-for="rowIdx in getVarRowIndices(idx)"
                 :key="rowIdx"
                 :row-index="rowIdx"
-                :display-as-hex="displayRowIndexAsHex"
                 @click="handleRowNavigate($event)"
               />
             </template>
@@ -746,7 +737,6 @@ function stopResize(): void {
                 v-for="rowIdx in getVarRowIndices(8 + idx)"
                 :key="rowIdx"
                 :row-index="rowIdx"
-                :display-as-hex="displayRowIndexAsHex"
                 @click="handleRowNavigate($event)"
               />
             </template>
@@ -803,7 +793,7 @@ function stopResize(): void {
           class="row-item"
           :data-help="rowUsesHelp(idx, uses.rows[idx])"
         >
-          <span class="row-index row-index-clickable" @click.stop="handleRowNavigate(idx)" data-help="Row: scrolls the table to it">{{ formatRowIndex(idx) }}:</span>
+          <span class="row-index row-index-clickable" @click.stop="handleRowNavigate(idx)" data-help="Row: scrolls the table to it">{{ rowNumber(idx) }}:</span>
           <span class="row-destination">{{ formatRowDestination(row) }}</span>
           <span class="row-value" :class="{
             'value-unknown': getRowDisplayContent(row, idx) === '?' || getRowDisplayContent(row, idx) === 'NaN',
@@ -815,7 +805,6 @@ function stopResize(): void {
                 v-for="rowIdx in getRowReaderIndices(idx)"
                 :key="rowIdx"
                 :row-index="rowIdx"
-                :display-as-hex="displayRowIndexAsHex"
                 @click="handleRowNavigate($event)"
               />
             </template>

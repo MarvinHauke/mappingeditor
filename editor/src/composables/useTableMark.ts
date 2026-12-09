@@ -6,7 +6,7 @@
 import { computed, ref, watch, type Ref } from 'vue';
 import type { Mark, Row, Version } from '@/core';
 import { isStepAction, type KeyAction, type MoveAction, type StepAction } from './keyTable';
-import { isWholeRows, LAST_COLUMN, markHelp, markOf, markText, moveMark, type MarkState } from './tableMark';
+import { isOneField, isWholeRows, LAST_COLUMN, markHelp, markOf, markText, moveMark, type MarkState } from './tableMark';
 import { steppedHalves } from './blockStep';
 import type { useRowEditing } from './useRowEditing';
 import type { CursorPos } from './tableCursor';
@@ -116,8 +116,7 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
     const m = mark.value!;
     const runKey = ['mark', m.firstRow, m.lastRow, m.firstColumn, m.lastColumn].join(':');
     const halves = steppedHalves(props.rows, m, action, props.version);
-    const oneField = m.firstRow === m.lastRow && m.firstColumn === m.lastColumn;
-    const what = oneField ? markText(m) : `extras in ${markText(m)}`;
+    const what = isOneField(m) ? markText(m) : `extras in ${markText(m)}`;
     const changed = props.editing.stepHalves(runKey, halves, `Step ${what}`);
     const why = halves.length ? 'No marked value can step' : 'A mark steps only its extras';
     void say(changed ? `Stepped ${what} · Esc ends the mark` : why);

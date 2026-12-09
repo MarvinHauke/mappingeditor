@@ -1,7 +1,7 @@
 import { ref, computed, type Ref } from 'vue';
-import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE, rangeNumber } from '@/core';
+import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE, rangeNumber, skipOf, skipHolds } from '@/core';
 import { targetOf } from '../services/rowValues';
-import { constantOperands, operandVariables } from '../services/rowWords';
+import { operandVariables, rowNumber, tripletOf } from '../services/rowWords';
 
 /**
  * Interfaces for reactive document structure (Vue unwraps class instances)
@@ -83,16 +83,6 @@ export type RowWarningsMap = Map<number, AnalyzerWarning[]>;
  * Variable names (A-P)
  */
 const VARIABLE_NAMES = 'ABCDEFGHIJKLMNOP'.split('');
-
-/**
- * Format row index based on hex/decimal preference
- */
-function formatRowIndex(index: number, asHex: boolean): string {
-  if (asHex) {
-    return index.toString(16).toUpperCase().padStart(2, '0');
-  }
-  return index.toString();
-}
 
 /**
  * Check if row has Skip source type
@@ -206,59 +196,18 @@ function getDestinationKey(row: RowLike): string | null {
 }
 
 /**
- * Analyze Skip condition to check if it's always true or always false
+ * Whether a source SKIP's condition is always true or false (core skipHolds: two constants)
  */
 function analyzeSkipCondition(row: RowLike): { alwaysTrue: boolean; alwaysFalse: boolean } {
-  if (row.source.type.key !== SOURCE_BASE.SKIP) {
-    return { alwaysTrue: false, alwaysFalse: false };
-  }
-
-  // Only analyze two constants (0-168, decoded by the core)
-  const constants = constantOperands(row.source.extra.keyOrValue);
-  if (!constants) {
-    return { alwaysTrue: false, alwaysFalse: false };
-  }
-  const [val1, val2] = constants;
-
-  // Get condition from function key
-  // function_key = (skip_count - 1) * 6 + condition
-  const funcKey = row.source.function.key;
-  if (funcKey === EMPTY_KEY) {
-    return { alwaysTrue: false, alwaysFalse: false };
-  }
-
-  const condition = funcKey % 6;
-
-  // Evaluate the condition
-  let result: boolean;
-  switch (condition) {
-    case 0: result = val1 < val2; break;   // <
-    case 1: result = val1 <= val2; break;  // <=
-    case 2: result = val1 > val2; break;   // >
-    case 3: result = val1 >= val2; break;  // >=
-    case 4: result = val1 === val2; break; // =
-    case 5: result = val1 !== val2; break; // <>
-    default: return { alwaysTrue: false, alwaysFalse: false };
-  }
-
-  return { alwaysTrue: result, alwaysFalse: !result };
+  const holds = skipHolds('source', tripletOf(row.source));
+  return { alwaysTrue: holds === true, alwaysFalse: holds === false };
 }
 
 /**
- * Get the number of rows to skip from a Skip source function
+ * Get the number of rows a source SKIP jumps over
  */
 function getSkipCount(row: RowLike): number {
-  if (row.source.type.key !== SOURCE_BASE.SKIP) {
-    return 0;
-  }
-
-  const funcKey = row.source.function.key;
-  if (funcKey === EMPTY_KEY) {
-    return 0;
-  }
-
-  // function_key = (skip_count - 1) * 6 + condition
-  return Math.floor(funcKey / 6) + 1;
+  return skipOf('source', tripletOf(row.source))?.rows ?? 0;
 }
 
 /**
@@ -303,12 +252,10 @@ function getSkipCount(row: RowLike): number {
  * ```
  *
  * @param mappingDocument - Ref to the mapping document to analyze
- * @param displayRowIndexAsHex - Ref to hex/decimal display preference
  * @returns Static analyzer API with warnings state and analysis methods
  */
 export function useStaticAnalyzer(
-  mappingDocument: Ref<MappingDocumentLike>,
-  displayRowIndexAsHex: Ref<boolean>
+  mappingDocument: Ref<MappingDocumentLike>
 ) {
   const warnings = ref<RowWarningsMap>(new Map());
   const lastAnalyzedTimestamp = ref<number>(0);
@@ -472,7 +419,7 @@ export function useStaticAnalyzer(
 
         if (!writers || writers.length === 0) {
           // Never written by any row
-          const rowLabel = formatRowIndex(row.index, displayRowIndexAsHex.value);
+          const rowLabel = rowNumber(row.index);
           addWarning({
             type: 'variable-read-before-write',
             severity: 'warning',
@@ -484,8 +431,8 @@ export function useStaticAnalyzer(
           const hasEarlierWrite = writers.some(w => w < row.index);
           if (!hasEarlierWrite) {
             // Only written by later rows — valid on next loop cycle, but worth noting
-            const rowLabel = formatRowIndex(row.index, displayRowIndexAsHex.value);
-            const writerLabels = writers.map(w => formatRowIndex(w, displayRowIndexAsHex.value)).join(', ');
+            const rowLabel = rowNumber(row.index);
+            const writerLabels = writers.map(w => rowNumber(w)).join(', ');
             addWarning({
               type: 'variable-read-before-write',
               severity: 'info',
@@ -531,7 +478,7 @@ export function useStaticAnalyzer(
     // Report variables that are written but never read
     for (const [varIdx, rowIndex] of writtenVars) {
       if (!readVars.has(varIdx)) {
-        const rowLabel = formatRowIndex(rowIndex, displayRowIndexAsHex.value);
+        const rowLabel = rowNumber(rowIndex);
         addWarning({
           type: 'unused-variable',
           severity: 'info',
@@ -554,7 +501,7 @@ export function useStaticAnalyzer(
 
       if (alwaysTrue) {
         const skipCount = getSkipCount(row);
-        const rowLabel = formatRowIndex(row.index, displayRowIndexAsHex.value);
+        const rowLabel = rowNumber(row.index);
         addWarning({
           type: 'skip-always-true',
           severity: 'warning',
@@ -563,7 +510,7 @@ export function useStaticAnalyzer(
           details: `The Skip condition in Row ${rowLabel} compares two constants and will always be true. This will always skip ${skipCount} row(s).`
         });
       } else if (alwaysFalse) {
-        const rowLabel = formatRowIndex(row.index, displayRowIndexAsHex.value);
+        const rowLabel = rowNumber(row.index);
         addWarning({
           type: 'skip-always-false',
           severity: 'info',
@@ -595,8 +542,8 @@ export function useStaticAnalyzer(
         for (let j = startUnreachable; j <= endUnreachable; j++) {
           const unreachableRow = rows.find(r => r.index === j);
           if (unreachableRow && !isEmptyRow(unreachableRow)) {
-            const jLabel = formatRowIndex(j, displayRowIndexAsHex.value);
-            const rowLabel = formatRowIndex(row.index, displayRowIndexAsHex.value);
+            const jLabel = rowNumber(j);
+            const rowLabel = rowNumber(row.index);
             addWarning({
               type: 'unreachable-rows',
               severity: 'warning',
@@ -638,8 +585,8 @@ export function useStaticAnalyzer(
           const otherRows = rowIndices.filter(idx => idx !== rowIndex);
           const row = rows.find(r => r.index === rowIndex);
 
-          const otherRowsLabels = otherRows.map(idx => formatRowIndex(idx, displayRowIndexAsHex.value)).join(', ');
-          const lastRowLabel = formatRowIndex(rowIndices[rowIndices.length - 1], displayRowIndexAsHex.value);
+          const otherRowsLabels = otherRows.map(idx => rowNumber(idx)).join(', ');
+          const lastRowLabel = rowNumber(rowIndices[rowIndices.length - 1]);
 
           addWarning({
             type: 'destination-conflict',
@@ -671,7 +618,7 @@ export function useStaticAnalyzer(
       // Only warn if maxValue is set to something other than default
       if (row.maxValue !== 2047) {
         if (row.offset + row.maxValue > MAX_VALUE) {
-          const rowLabel = formatRowIndex(row.index, displayRowIndexAsHex.value);
+          const rowLabel = rowNumber(row.index);
           addWarning({
             type: 'out-of-range-value',
             severity: 'warning',
@@ -685,7 +632,7 @@ export function useStaticAnalyzer(
       // Check if offset + minValue goes below 0 (only for certain types)
       if (row.minValue !== -2048) {
         if (row.offset + row.minValue < MIN_VALUE) {
-          const rowLabel = formatRowIndex(row.index, displayRowIndexAsHex.value);
+          const rowLabel = rowNumber(row.index);
           addWarning({
             type: 'out-of-range-value',
             severity: 'warning',

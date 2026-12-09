@@ -2,7 +2,7 @@
 import _ from "lodash";
 import { ref, shallowRef, computed, onMounted, watch } from 'vue';
 import {
-  EMPTY_KEY, usesOf, SOURCE_BASE, DESTINATION_BASE,
+  EMPTY_KEY, usesOf, skipOf, SOURCE_BASE, DESTINATION_BASE,
   type Mark, type Side, type Triplet, type Version,
 } from '@/core';
 import type { Annotations } from '@/core';
@@ -60,7 +60,7 @@ const localImportFileName = ref('');
 const localImportAnnotations = shallowRef<Annotations>({ rowComments: {}, rowColors: {}, globalComment: '' });
 
 // Skip analysis composable
-const { skippedBy } = useSkipAnalysis(mappingDocument);
+const { skippedBy } = useSkipAnalysis(doc);
 
 
 // Row comments storage (keyed by row index)
@@ -135,7 +135,7 @@ const {
   rowHasWarnings,
   noticeWarning: noticeAnalyzerWarning,
   unnoticeWarning: unnoticeAnalyzerWarning
-} = useStaticAnalyzer(mappingDocument, displayRowIndexAsHex);
+} = useStaticAnalyzer(mappingDocument);
 
 // Variable Usage tracking
 const { variableUsage } = useVariableUsage(mappingDocument);
@@ -667,7 +667,6 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
     :variables="mappingDocument.variables"
     :variable-usage="variableUsage"
     :uses="uses"
-    :display-row-index-as-hex="displayRowIndexAsHex"
     :rows="mappingDocument.rows"
     :warning-count="warningCount"
     :error-count="errorCount"
@@ -679,7 +678,6 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
   <!-- Log Monitor (docked to left of Variable Monitor) -->
   <LogMonitor
     v-if="showLogMonitor"
-    :display-row-index-as-hex="displayRowIndexAsHex"
     :undo-history="undoHistory"
     :redo-history="redoHistory"
     :can-undo="canUndo"
@@ -780,8 +778,8 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
             :destination-value="destinationShownValue(row.destination, mappingDocument.variables, mappingVersion())"
             :is-source-skip="row.source.type.key === SOURCE_BASE.SKIP"
             :is-destination-skip="row.destination.type.key === DESTINATION_BASE.SKIP"
-            :source-skip-active="row.source.type.key === SOURCE_BASE.SKIP && row.source.function.key !== EMPTY_KEY && Math.floor(row.source.function.key / 6) + 1 > 0"
-            :destination-skip-active="row.destination.type.key === DESTINATION_BASE.SKIP && row.destination.function.key !== EMPTY_KEY && Math.floor(row.destination.function.key / 6) + 1 > 0"
+            :source-skip-active="skipOf('source', sourceTriplet(row)) !== null"
+            :destination-skip-active="skipOf('destination', destinationTriplet(row)) !== null"
             :is-locked="isCurrentLocked"
             :model-value="rowComments[row.index] || ''"
             @update:model-value="(val) => executeCommand(new SetRowCommentCommand(row.index, val, rowComments))"

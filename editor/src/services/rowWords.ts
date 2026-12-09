@@ -6,21 +6,15 @@
  */
 
 import { ref } from 'vue';
-import { operandOf, unpackExtra, EMPTY_KEY, type Operand, type Triplet } from '@/core';
+import { operandOf, unpackExtra, hexRow, tripletOf, EMPTY_KEY, type Operand, type TripletWordsView } from '@/core';
 
+export { hexRow, tripletOf };
 /** One side of a row as the model (or its Vue-unwrapped form) holds it. */
-export interface TripletView { type: { key: number }; function: { key: number }; extra: { keyOrValue: number } }
-
-/** A side's three stored words. */
-export const tripletOf = (side: TripletView): Triplet =>
-  ({ base: side.type.key, function: side.function.key, extra: side.extra.keyOrValue });
+export type TripletView = TripletWordsView;
 
 /** A row's index and both triplets (describeRow, editorOnlyFields). */
 export const rowTriplets = (row: { index: number; source: TripletView; destination: TripletView }) =>
   ({ index: row.index, source: tripletOf(row.source), destination: tripletOf(row.destination) });
-
-/** A row number as the device shows it: two hex digits. */
-export const hexRow = (n: number): string => n.toString(16).toUpperCase().padStart(2, '0');
 
 /**
  * The row number as the user reads it: hex or decimal, from Settings → Row Index Format (plan 0003, Decision 16).
@@ -46,13 +40,6 @@ export function operandsOf(word: number): [Operand, Operand] | null {
   if (word === EMPTY_KEY) return null;
   const [a, b] = unpackExtra('operands', word);
   return [operandOf(a), operandOf(b)];
-}
-
-/** Both operands' values when both are constants (0-168), else null (variables, rows, threshold). */
-export function constantOperands(word: number): [number, number] | null {
-  const ops = operandsOf(word);
-  if (!ops || ops.some((o) => o.kind !== 'constant' || o.value === null)) return null;
-  return [ops[0].value!, ops[1].value!];
 }
 
 /** The variables (0-15 for A-P) an operand-pair word reads. */
