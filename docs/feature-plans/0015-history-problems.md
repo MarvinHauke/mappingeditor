@@ -52,7 +52,9 @@ debugging; the user needs the history and the problems of the mapping.
 2. **Problems tab** — nerd-ui · blocked by: 1 · History | Problems tabs with count; the analyzer runs
    after each change (debounced), its result replaces the list; click jumps to the row; Analyze
    button and noticed bookkeeping removed; the Selection warnings read the same result (the `!`:
-   Decision 7). Browser list.
+   Decision 7). Browser list. Done: 679db59, checked (7 problems on 30-03-26, a click selects and
+   shows the row). Fix asked: the tab reads "PROBLEMS7" in heading caps; use the Values | Uses tab
+   look, "Problems 7".
 3. **Debug tab** — nerd-ui · blocked by: 1 · the left column's Debug tab lists the debug lines (time,
    source, text), newest last; the ↓ download holds history, notices and debug lines. Browser list.
 
