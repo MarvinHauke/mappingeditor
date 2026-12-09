@@ -454,6 +454,12 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     - Step (b): b352569, checked (Selection groups in order, stops at the ends, arrows by position
       without wrap, each group returns to its last item, comment box Esc then Esc to the table, a
       folded column's drawer opens on Shift+F6 and closes on Esc or Ctrl+→, folded titles reachable).
+    - Step (c): 7dbc807, checked (right column Variables tabs → lines → Log heading → toggles →
+      list, stops at both ends; arrows through the toggles to ↓ ×; Log entries; a focused Uses line
+      lights its rows; the Variables "tabs" group holds Analyze and the folded line's button).
+      Seen once, not reproduced: ten quick ↓ on a Uses line moved the table cursor instead.
+    - Step (d): 96092a7, checked (the key help names item, group and area, F6, the drawer, Esc).
+      Decision 58 done.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
