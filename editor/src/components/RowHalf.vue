@@ -55,21 +55,22 @@ onBeforeUnmount(() => ask.cancel());
     </button>
     <div v-if="value" class="rh-value" :data-help="value.help ?? title + ' value: what the row holds without running'">
       <span class="rh-text">{{ value.text }}</span>
-      <span class="rh-bar"><span :style="{ width: value.percent + '%' }"></span></span>
+      <span v-if="value.percent !== null" class="rh-bar"><span :style="{ width: value.percent + '%' }"></span></span>
     </div>
   </div>
 </template>
 
 <style scoped>
 .rh-half { display: flex; flex-direction: column; }
-.rh-title { display: flex; justify-content: space-between; align-items: center; height: 28px; color: var(--dim); border-bottom: 1px solid var(--line); }
+/* A heading: small dim capitals, no line under it */
+.rh-title { display: flex; justify-content: space-between; align-items: center; height: 28px; color: var(--dim); font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: 0.08em; }
 .rh-field { display: grid; grid-template-columns: 9ch 8ch 1fr; gap: 8px; align-items: center; height: 24px; padding: 0 4px; background: transparent; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .rh-field:hover, .rh-field:focus-visible { background: var(--line); }
 .rh-name { color: var(--dim); }
 .rh-short { white-space: pre; font-size: var(--text-small); }
 .rh-long { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.rh-value { padding: 2px 4px; color: var(--dim); }
+.rh-value { padding: 2px 4px; color: var(--dim); font-size: var(--text-small); }
 .rh-text { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.rh-bar { display: block; height: 4px; background: var(--sunken); }
+.rh-bar { display: block; height: 3px; margin-top: 2px; background: var(--sunken); }
 .rh-bar span { display: block; height: 100%; background: var(--accent); }
 </style>

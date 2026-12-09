@@ -72,12 +72,12 @@ export function skipShownValue(side: Side, view: TripletView): SkipShown | null 
 
 /**
  * A SETV destination's value: on SRC its target's (a variable's; a row's is unknown); its other modes
- * (RST, INC^ …) write no value of their own, so the mode label shows. Null for any other destination.
+ * (RST, INC^ …) write no value of their own: null, as for any other destination.
  */
 export function destinationShownValue(destination: TripletView, variables: { value: number }[], version: Version): ShownValue | null {
   if (destination.type.key !== DESTINATION_BASE.SETV) return null;
   const mode = describeTriplet('destination', tripletOf(destination), version).extra;
   if (mode.empty) return null;
   if (mode.label === 'SRC') return referencedValue(targetOf('destination', destination), variables);
-  return { kind: 'unknown', label: mode.label, title: mode.longName };
+  return null;
 }

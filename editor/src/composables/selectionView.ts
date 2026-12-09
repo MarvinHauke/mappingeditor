@@ -54,27 +54,26 @@ export type Value = { kind: 'value'; value: number } | { kind: 'unknown'; label:
 
 export interface ValueLine {
   text: string;
-  /** How far up the 12-bit range, for the bar. */
-  percent: number;
+  /** How far up the 12-bit range, for the thin bar; null where no number is known: no bar. */
+  percent: number | null;
   help?: string;
 }
 
 const bar = (n: number): number => Math.min(100, Math.round((n / 4095) * 100));
 
-const LIVE = 'No value here: a live value, known only while the mapping runs';
 const SKIP_UNKNOWN = "?: whether it skips isn't known here; only a condition on two constants is";
 
 /**
- * Only what is known (plan 0005 Decision 28): a SKIP half's answer, a CALC's result from the start
- * values (the core's calcResult), a VAR or SETV value as "100 · 0x064 · 0b000001100100 · TRUE", else
- * nothing: a live value.
+ * Only what is known (plan 0005 Decision 28, plan 0008 Decision 8): a SKIP half's answer, a CALC's
+ * result from the start values (the core's calcResult), a VAR or SETV value as "100 · 0x064 ·
+ * 0b000001100100 · TRUE". Nothing otherwise (null): an empty half, a live value, a mode label.
  */
-export function valueLine(value: Value | null, skip: 'TRUE' | 'FALSE' | '?' | null, halfEmpty: boolean, calc: string | null = null): ValueLine {
-  if (halfEmpty) return { text: '—', percent: 0 };
-  if (skip) return { text: skip, percent: 0, help: skip === '?' ? SKIP_UNKNOWN : "SKIP: whether its condition holds" };
+export function valueLine(value: Value | null, skip: 'TRUE' | 'FALSE' | '?' | null, halfEmpty: boolean, calc: string | null = null): ValueLine | null {
+  if (halfEmpty) return null;
+  if (skip) return { text: skip, percent: null, help: skip === '?' ? SKIP_UNKNOWN : "SKIP: whether its condition holds" };
   if (calc) return { text: calc, percent: bar(parseInt(calc, 10)), help: 'CALC: its result while the variables hold their start values' };
-  if (!value || (value.kind === 'value' && value.value === EMPTY_KEY)) return { text: '—', percent: 0, help: LIVE };
-  if (value.kind === 'unknown') return { text: value.label, percent: 0, help: value.title };
+  if (!value || (value.kind === 'value' && value.value === EMPTY_KEY)) return null;
+  if (value.kind === 'unknown') return { text: value.label, percent: null, help: value.title };
   const n = value.value;
   return {
     text: [n, '0x' + n.toString(16).toUpperCase().padStart(3, '0'), '0b' + n.toString(2).padStart(12, '0'), n > 0 ? 'TRUE' : 'FALSE'].join(' · '),

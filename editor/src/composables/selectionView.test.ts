@@ -44,23 +44,26 @@ describe('the fields of a half', () => {
 describe('a half\'s value', () => {
   it('shows a known value as decimal, hex, bits and truth', () => {
     expect(valueLine({ kind: 'value', value: 100 }, null, false)).toEqual({ text: '100 · 0x064 · 0b000001100100 · TRUE', percent: 2 });
-    expect(valueLine({ kind: 'value', value: 0 }, null, false).text).toMatch(/FALSE$/);
+    expect(valueLine({ kind: 'value', value: 0 }, null, false)?.text).toMatch(/FALSE$/);
   });
   it('is a SKIP\'s answer', () => {
-    expect(valueLine(null, '?', false).text).toBe('?');
-    expect(valueLine(null, 'TRUE', false).text).toBe('TRUE');
+    expect(valueLine(null, '?', false)?.text).toBe('?');
+    expect(valueLine(null, 'TRUE', false)?.text).toBe('TRUE');
   });
   it('is a CALC\'s result with start values', () => {
     expect(valueLine(null, null, false, '104 with start values')).toMatchObject({ text: '104 with start values', percent: 3 });
   });
   it('is nothing, a live value, where only a run would tell', () => {
-    expect(valueLine(null, null, false)).toMatchObject({ text: '—', help: expect.stringContaining('a live value') });
-    expect(valueLine({ kind: 'value', value: EMPTY_KEY }, null, false).text).toBe('—');
+    expect(valueLine(null, null, false)).toBeNull();
+    expect(valueLine({ kind: 'value', value: EMPTY_KEY }, null, false)).toBeNull();
   });
   it('shows nothing for an empty half', () => {
-    expect(valueLine({ kind: 'value', value: 3 }, null, true)).toEqual({ text: '—', percent: 0 });
+    expect(valueLine({ kind: 'value', value: 3 }, null, true)).toBeNull();
   });
-  it('says why a value is unknown', () => {
-    expect(valueLine({ kind: 'unknown', label: '?', title: 'only while running' }, null, false)).toEqual({ text: '?', percent: 0, help: 'only while running' });
+  it('says why a value is unknown, without a bar', () => {
+    expect(valueLine({ kind: 'unknown', label: '?', title: 'only while running' }, null, false)).toEqual({ text: '?', percent: null, help: 'only while running' });
+  });
+  it('has no bar for a SKIP answer', () => {
+    expect(valueLine(null, 'TRUE', false)?.percent).toBeNull();
   });
 });

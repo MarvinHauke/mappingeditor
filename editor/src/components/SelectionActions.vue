@@ -44,57 +44,24 @@ const emit = defineEmits<{
 </template>
 
 <style scoped>
-.selection-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+.selection-actions { display: flex; flex-direction: column; gap: 2px; }
+.button-row { display: flex; gap: 2px; }
 
-.button-row {
-  display: flex;
-  gap: 2px;
-}
-
+/* Flat: no frame, a grey fill on hover; Empty and Delete in red text */
 .action-btn {
   flex: 1;
   padding: 4px 6px;
-  border: 1px solid var(--line);
-  background-color: transparent;
+  border: 0;
+  background: transparent;
   color: var(--fg);
   cursor: pointer;
-  font-size: var(--text-tiny);
-  font-weight: bold;
-  transition: background-color 0.15s;
+  font: inherit;
+  font-size: var(--text-small);
   text-align: center;
 }
-
-.action-btn:hover:not(:disabled) {
-  background-color: var(--line);
-}
-
-.action-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.action-btn.sa-danger {
-  background-color: color-mix(in srgb, var(--danger) 10%, transparent);
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-.action-btn.sa-danger:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--danger) 25%, transparent);
-}
-
-.action-btn.sa-cancel {
-  background-color: transparent;
-  border-color: var(--line);
-  color: var(--dim);
-}
-
-.action-btn.sa-cancel:hover:not(:disabled) {
-  background-color: var(--line);
-  color: var(--fg);
-}
+.action-btn:hover:not(:disabled), .action-btn:focus-visible { background: var(--line); }
+.action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.action-btn.sa-danger { color: var(--danger); }
+.action-btn.sa-cancel { color: var(--dim); }
+.action-btn.sa-cancel:hover:not(:disabled) { color: var(--fg); }
 </style>

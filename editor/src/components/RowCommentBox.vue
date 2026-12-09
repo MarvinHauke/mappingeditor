@@ -50,7 +50,9 @@ function leave(event: KeyboardEvent): void {
 </template>
 
 <style scoped>
-.rc-box { display: block; width: 100%; resize: none; padding: 4px 8px; background: var(--sunken); border: 1px solid var(--line); color: var(--fg); font: inherit; }
-.rc-box:focus { outline: 1px solid var(--accent); }
+/* Flat: no box until it is typed in */
+.rc-box { display: block; width: 100%; resize: none; padding: 4px 0; background: transparent; border: 0; border-bottom: 1px solid transparent; border-radius: 0; color: var(--fg); font: inherit; font-size: var(--text-small); }
+.rc-box::placeholder { color: var(--dim); }
+.rc-box:focus { outline: none; border-bottom-color: var(--accent); }
 .rc-box:disabled { opacity: 0.5; }
 </style>
