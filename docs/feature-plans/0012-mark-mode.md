@@ -206,7 +206,8 @@ first/last row or field.
 19. **`dd` and `yy` act on the cursor row** (user, 2026-12-09; Vim keys only): outside a mark, `dd`
     empties the cursor's whole row and `yy` copies it, wherever the cursor is in the row. `dd` copies
     the row first, as Ctrl/⌘+X does (Decision 14; architect). Inside a mark, `d` and `y` stay as in
-    Decision 3 (delete the marked rows; copy and end).
+    Decision 3 (delete the marked rows; copy and end). A single `d` outside a mark does nothing; a
+    single `y` with a selected row copies it at once (architect, 2026-12-09, from nerd-ui).
 
 ## Open questions
 

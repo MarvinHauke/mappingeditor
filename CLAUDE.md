@@ -126,7 +126,7 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **useRowActions.ts**: row changes outside mark mode: clearing a row or a half, moving rows (undo commands).
 - **useMarkMouse.ts**: marking with the mouse: drag, Shift+click, on cells or row numbers (plan 0012 Decision 4).
 - **useTableStepping.ts**: the step keys on the cursor's value, the MIDI CC level/event switch (plan 0004 step 6).
-- **blockStep.ts**: one step on every marked value through the core's `stepField`; empty and unknown stay. Plain TypeScript.
+- **blockStep.ts**: one step on a mark's extras through the core's `stepField` (bases and functions stay, plan 0012 Decision 18); empty and unknown stay. Plain TypeScript.
 - **useMappingCache.ts**: A/B slot caching with IndexedDB persistence and lock state.
 - **useMidi.ts**: Web MIDI API integration, NRPN assembly, learn mode (10s timeout).
 - **useStaticAnalyzer.ts**: Logic validation and warning generation (unused vars, read-before-write, conflicts).

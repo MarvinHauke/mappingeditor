@@ -48,14 +48,10 @@ user chose a fix round before grilling 0005.
   - C2 export `hexRow` and one `tripletOf` (now in blocks.ts, references.ts, rowWords.ts, a test) and
     one column ↔ (side, field) mapping (blocks.ts `COLUMNS`, blockStep, tableCursor, tableMark).
   - C3 `importMapping`'s "not imported" warning takes `rowName`, as the block warnings do.
-- **nerd-ui, after C1–C3:** use them: useSkipAnalysis and RowCommentSection on `skipOf`; rowWords
-  re-exports `hexRow`/`tripletOf`; RowRefBadge, LogMonitor, VariableMonitor, useStaticAnalyzer's
-  `formatRowIndex` → `rowNumber`; the column helpers; `rowNumber` into `importMapping`.
-- **nerd-ui, now:** `clearSelection`/`endSelection` → `endMark` (glossary); Vim `x`/`y` on a selected
-  row like Ctrl/⌘+X/C (Decision 16); 0012 Decision 18 (a mark steps only extras); SelectionActions
-  and SelectionToolbar colours to theme names (0008 Decision 5); one `doc()` instead of 8
-  `MappingDocument` casts; `selectedRowIndices` → one `ref<number | null>`; form-elements.css:135
-  dead rules; `isLearn(row, side)`; `Side` instead of `'source' | 'destination'`.
+- **nerd-ui: done** (6e6c857, 0590609 with 0012 Decision 19 `dd`/`yy`, 04b80db), browser-checked
+  (A–I, K pass; shots `.scratch/nerdseq-v303/shots-fix-round/`). In work: the active slot button's
+  label vanishes on hover; the row detail shows `skipHolds` (TRUE / FALSE / "?").
+- **Later:** rowWords `operandsOf` repeats the core's `operandPair` (not exported).
 - **Waits for the user:** does a six-field mark count as a row mark (comments and colours go along,
   Empty drops them)? Architect recommends: only a row mark does. Plan 0012 Delete question.
 - **Kept, decided by the architect:** PasteRow/Source/DestinationCommand stay so saved undo histories
