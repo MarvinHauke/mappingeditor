@@ -224,11 +224,11 @@ Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any
 ### Mark, selection and row operations (plan 0012)
 
 - **The mark** is a rectangle of fields or whole rows: Shift+M (Vim `v`/`V`), a drag, or Shift+click;
-  copy, paste over, insert, empty, delete rows and stepping work on it (`useTableMark`,
+  copy, paste over, insert, clear and stepping work on it (`useTableMark`,
   `useBlockActions`). There is no Ctrl-click selection.
 - **Selected row**: a click on a row number selects one row; again lets it go; the Selection panel shows its details and comment.
 - **Selection panel actions** (SelectionActions.vue) work on the mark, else the selected row, else the cursor row:
-  Copy, Paste, Insert, Empty, Delete, Move Up/Down, Colour (8 background colours), Deselect.
+  Copy, Paste, Insert, Clear ("Clear rows 4–7": fields, and for whole rows comment and colour; no row moves; plan 0012 Decision 23), Move Up/Down, Colour (8 background colours), Deselect.
 - A locked slot allows marking and copying; changes are refused.
 
 ## Tech Stack
