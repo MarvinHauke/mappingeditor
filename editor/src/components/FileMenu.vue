@@ -2,6 +2,7 @@
 /** The header's File menu (plan 0005 Decision 5): open, the preset library, save, reset. */
 import { ref } from 'vue';
 import HeaderMenu from './HeaderMenu.vue';
+import ConfirmEntry from './ConfirmEntry.vue';
 
 defineProps<{ isLocked: boolean }>();
 
@@ -43,7 +44,11 @@ function picked(): void {
         <hr />
         <button v-for="s in SAVES" :key="s.format" type="button" :data-help="s.help" @click="close(); emit('save', s.format)">{{ s.label }}</button>
         <hr />
-        <button type="button" class="fm-danger" :disabled="isLocked" data-help="Reset: empties all 70 rows, the variables, comments and colours of this slot · can't be undone" @click="close(); emit('reset')">Reset slot</button>
+        <ConfirmEntry
+          class="fm-danger" label="Reset slot" question="Reset slot: press again to empty it" :disabled="isLocked"
+          data-help="Reset: empties all 70 rows, the variables, comments and colours of this slot · can't be undone · press twice"
+          @confirmed="close(); emit('reset')"
+        />
       </div>
     </template>
   </HeaderMenu>
