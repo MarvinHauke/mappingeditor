@@ -21,6 +21,7 @@ export { fieldHelp, pickHelp, operandHelp, scalingOf } from './fieldHelp';
 export { setField } from './setField';
 export { stepField } from './stepField';
 export { halfSentence } from './sentence';
+export { listeningRows } from './listeningRows';
 export { skipOf, skipHolds, type Skip, type SkipCondition } from './skip';
 export { calcResult } from './calcResult';
 export { copyBlock, pasteBlock, emptyBlock, deleteRows, PasteFitError, RowsInUseError, type Mark, type Block, type BlockResult } from './blocks';
