@@ -102,7 +102,7 @@ It moved in step by step (plan 0001, "Steps").
 
 #### Frame and header (plan 0005)
 
-- **AppShell.vue**: the frame: header, left side column, the table in its own scroll area, right side column, help line; sizes from `layoutRule.ts` (column states and widths, Variables form).
+- **AppShell.vue**: the frame: header, left side column, the table in its own scroll area, right side column, help line; in narrow windows a column folds to a strip that opens as a drawer (Esc, a click outside close it); sizes from `layoutRule.ts` (column states and widths, Variables form).
 - **LeftColumn.vue**: the left side column: tabs Selection | Connections | Debug (reserved), Pin, the resizable split (**useLeftColumn.ts**, **leftTabs.ts**). **FoldTitle.vue**: a folded section's title line; a click opens it. **useFitSteps.ts**: folds and compacts the Selection panel by measured height so it never scrolls unpinned (plan 0005 Decision 22).
 - **AppHeader.vue**: logo, mapping name, description preview (opens the full text), SlotSwitch, FileMenu, SettingsMenu.
 - **SlotSwitch.vue**: slots 1 / 2 and Lock. **HeaderMenu.vue**: the header's keyboard-driven menu; **FileMenu.vue** (open, preset library, the saves, Reset slot) and **SettingsMenu.vue** (row numbers, keys, auto-advance, panels, file info) use it.
