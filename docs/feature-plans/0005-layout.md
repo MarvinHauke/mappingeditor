@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: in work (2026-12-09): steps 1–4 of 9 done; step 5 with nerd-ui._
+_Stage: in work (2026-12-09): steps 1–5 of 9 done; step 6 with nerd-ui._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -189,6 +189,12 @@ the left column, then the right, to a strip that opens as a drawer.
 26. In a narrow layout the table is centred in the space between the columns (architect,
     2026-12-09, from the prototype: at 1100 px it sat at the left).
 
+27. **Ctrl/⌘+C and Ctrl/⌘+X fall back to the cursor row** like the panel's buttons, when no text is
+    selected outside the table (architect, 2026-12-09, nerd-ui's question).
+28. **The value line says only what is known**: a CALC row shows the core's `calcResult` with start
+    values; inputs whose extra is a mode or a note (CV IN, TRIG, MIDI GATE …) and packed extras show
+    "—" with a help line ("a live value"), never the stored word (architect, 2026-12-09).
+
 ## Open questions
 
 None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-0005/`, shots in
@@ -223,6 +229,7 @@ Written by `/to-tickets` (2026-12-09), approved by the user. Owner nerd-ui throu
    7, 14, 15). Done: 2c1ab72, browser-checked 2026-12-09 (shots `.scratch/nerdseq-v303/shots-0005-step4/`).
 5. **Selection panel: actions and the mark** — blocked by: 4 · Copy, Paste, Insert, Empty, Delete,
    Move up/down on the mark, else the selected row, else the cursor row; the panel's mark view.
+   Done: a4adb2d, browser-checked 2026-12-09 (shots `.scratch/nerdseq-v303/shots-0005-step5/`).
 6. **MIDI learn in the Selection panel** — blocked by: 4 · the learn controls move from beside the
    table; a learn stays with its row when the cursor moves, the panel says which row listens.
 7. **Left tabs and pin** — blocked by: 4 · tabs Selection | Connections | Debug (reserved, plan 0007);

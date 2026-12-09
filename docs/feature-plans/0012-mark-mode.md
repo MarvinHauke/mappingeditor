@@ -219,6 +219,10 @@ first/last row or field.
     and Decision 9 for Delete; Insert still moves the rows below down and renumbers (Decision 6).
     Note: the manual says SHIFT+UP+DELETE moves the rows below up; the editor deliberately differs.
 
+22. **Actions fall back to the cursor row** (plan 0005 story 14, 2026-12-09): the Selection panel's
+    actions take the mark, else the selected row, else the cursor row; replaces Decision 16's "else
+    the selected row".
+
 ## Open questions
 
 None.
