@@ -209,15 +209,19 @@ first/last row or field.
     Decision 3 (delete the marked rows; copy and end). A single `d` outside a mark does nothing; a
     single `y` with a selected row copies it at once (architect, 2026-12-09, from nerd-ui).
 
+20. **A six-field mark is a row mark** (user, 2026-12-09): the device does not tell them apart, so
+    a mark over all six fields of its rows takes comments and colours along (copy, paste, empty), as
+    a row mark does. Replaces the architect's recommendation (only row marks carry them).
+21. **Delete never moves rows** (user, 2026-12-09): Delete empties the marked rows (whole rows,
+    Decision 17, with comment and colour) and warns for every row that reads a deleted row; no row
+    moves and no reference changes. Moving rows is a separate action (Move up/down, Insert). A
+    command that deletes and closes the gap may come later with command mode. Replaces Decision 6
+    and Decision 9 for Delete; Insert still moves the rows below down and renumbers (Decision 6).
+    Note: the manual says SHIFT+UP+DELETE moves the rows below up; the editor deliberately differs.
+
 ## Open questions
 
-- **Delete** (user, 2026-12-09): the user would rather Delete never moved rows up, but empty them and
-  warn, because moving destroys row references, and expects the device to behave so. The manual says
-  `SHIFT+UP+DELETE` moves the rows below up and corrects references, and the editor renumbers every
-  reference to a moved row (only one to the deleted row is left and warned, Decision 9). Options put
-  to the user: rows move up (today), never move rows (Delete = Empty + warning), move only if no row
-  reads a deleted row. Unanswered; the EDTEST check (delete row 00, look at rows 01 and 03) settles
-  what the device does.
+None.
 
 ## Steps
 

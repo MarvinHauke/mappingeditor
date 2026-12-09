@@ -65,8 +65,11 @@ user chose a fix round before grilling 0005.
   - [needs-triage] A row with both halves on LRN auto-starts only the destination.
   - [needs-triage] An MCC source learn of CC 6/38/98/99 is read as NRPN and not taken.
 - **Later:** rowWords `operandsOf` repeats the core's `operandPair` (not exported).
-- **Waits for the user:** does a six-field mark count as a row mark (comments and colours go along,
-  Empty drops them)? Architect recommends: only a row mark does. Plan 0012 Delete question.
+- [ready-for-agent] 0012 Decisions 20–21 (user, 2026-12-09): a six-field mark is a row mark; Delete
+  never moves rows (empties them and warns for readers). nerd-core (`deleteRows`), then nerd-ui.
+- [ready-for-agent] EDTEST.MAP / EDTEST.md become test files (user, 2026-12-09), with real test value:
+  every row reads as the cells EDTEST.md lists, and the file saves back byte for byte. nerd-core.
+- **No push or PR until the new UI (plan 0005) is done** (user, 2026-12-09).
 - **Kept, decided by the architect:** PasteRow/Source/DestinationCommand stay so saved undo histories
   still replay; drop them with a history format version later.
 - **Later:** EditorApp.vue (957 lines) and SelectionToolbar.vue (534) over ui.md's ~300: split with
