@@ -85,12 +85,12 @@ const rowIndexHelp = (index: number): string => {
     .filter(Boolean).join(' · ');
 };
 
-// Toasts also go to the Log
-const { addInfo: logInfo, addWarning: logWarning, addError: logError } = useWarningLog();
+// Toasts go to the debug lines; the History's notices are for what needs the user (plan 0015)
+const { addDebug: logDebug } = useWarningLog();
 const toasts = ref<InstanceType<typeof ToastNotifications> | null>(null);
 function showToast(message: string, type: 'success' | 'info' | 'warning' | 'error' = 'info', duration = 5000): void {
   toasts.value?.show(message, type, duration);
-  (type === 'info' || type === 'success' ? logInfo : type === 'warning' ? logWarning : logError)('system', message);
+  logDebug('system', `Toast (${type}): ${message}`);
 }
 
 // Slots A/B and the per-slot undo history
@@ -144,7 +144,7 @@ function resetSlot(): void {
 // Saving to the slot, restoring it, switching slots
 const { handleSlotSwitch, saveNow } = useDocumentSerialization({
   mappingDocument, doc, rowColors, rowComments, globalComment, clearRowSelection, analyzeDocument, reset,
-  guard, history, logInfo, showToast, ...cache,
+  guard, history, logDebug, showToast, ...cache,
 });
 onMounted(initDisplayPreferences);
 

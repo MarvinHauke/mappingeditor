@@ -28,7 +28,7 @@ export interface UseDocumentSerializationOptions {
     parkHistory: (slot: CacheSlot) => void;
     activateHistory: (slot: CacheSlot, key: string | null) => Promise<void>;
   };
-  logInfo: (...args: any[]) => void;
+  logDebug: (...args: any[]) => void;
   showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error', duration?: number) => void;
   // From useMappingCache
   activeSlot: Ref<CacheSlot>;
@@ -58,7 +58,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     reset,
     guard,
     history,
-    logInfo,
+    logDebug,
     showToast,
     activeSlot,
     isCurrentLocked,
@@ -213,14 +213,14 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     // Load from new slot
     const cached = loadFromSlot(slot);
     if (cached && deserializeToDocument(cached)) {
-      logInfo('system', `Loaded mapping from slot ${slot === 'A' ? '1' : '2'}`);
+      logDebug('system', `Loaded mapping from slot ${slot === 'A' ? '1' : '2'}`);
       void history.activateHistory(slot, stateKey(cached));
     } else {
       // Nothing readable in the slot: an empty mapping, also when the slot is locked. Unreadable
       // bytes are kept: the slot is not saved until the user loads or resets it
       if (cached) noteUnreadable(slot);
       reset(true);
-      logInfo('system', `Slot ${slot === 'A' ? '1' : '2'} is empty`);
+      logDebug('system', `Slot ${slot === 'A' ? '1' : '2'} is empty`);
     }
   }
 
@@ -232,7 +232,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
 
   // Watch for slot switching (history automatically switches with activeSlot)
   watch(activeSlot, (newSlot, oldSlot) => {
-    if (newSlot !== oldSlot) logInfo('system', `Switched to Slot ${newSlot === 'A' ? '1' : '2'} (undo history kept)`);
+    if (newSlot !== oldSlot) logDebug('system', `Switched to Slot ${newSlot === 'A' ? '1' : '2'} (undo history kept)`);
   });
 
   // A reload or a closed tab right after a change: save it now. The comment box is left first, so what
@@ -249,7 +249,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     await waitForCacheReady();
     const cached = loadFromSlot(activeSlot.value);
     if (cached && deserializeToDocument(cached)) {
-      logInfo('system', `Auto-restored Slot ${activeSlot.value === 'A' ? '1' : '2'} from cache`);
+      logDebug('system', `Auto-restored Slot ${activeSlot.value === 'A' ? '1' : '2'} from cache`);
       void history.activateHistory(activeSlot.value, stateKey(cached));
     } else if (cached) {
       noteUnreadable(activeSlot.value);

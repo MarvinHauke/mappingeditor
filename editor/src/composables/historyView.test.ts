@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { logLines, stepHelp } from './historyView';
 import type { LogEntry } from './useWarningLog';
-import { sessionLogText, toggleHelp } from './logView';
+import { sessionLogText } from './logView';
 import { SetRowColorCommand, SetRowCommentCommand } from '../commands';
 import type { CommandMetadata } from '../commands/Command';
 
@@ -13,13 +13,10 @@ describe('logLines', () => {
   const undo = [1, 3].map(meta);
   const redo = [4].map(meta);
   it('puts entries and edits in time order, newest first, the undone one marked', () => {
-    const lines = logLines([entry(9, 2), entry(8, 0)], undo, redo, true);
+    const lines = logLines([entry(9, 2), entry(8, 0)], undo, redo);
     expect(lines.map((l) => [l.kind, l.time, l.kind === 'edit' && l.undone])).toEqual([
       ['edit', 4, true], ['edit', 3, false], ['entry', 2, false], ['edit', 1, false], ['entry', 0, false],
     ]);
-  });
-  it('leaves the edits out when E is off', () => {
-    expect(logLines([entry(1, 5)], undo, redo, false).map((l) => l.kind)).toEqual(['entry']);
   });
 });
 
@@ -31,10 +28,6 @@ describe('stepHelp', () => {
 });
 
 describe('logView', () => {
-  it('says what a toggle does now', () => {
-    expect(toggleHelp('Info entries', true)).toBe('Info entries: shown · click hides them');
-    expect(toggleHelp('Info entries', false)).toBe('Info entries: hidden · click shows them');
-  });
   it('writes the session log with the undo and redo history', () => {
     const text = sessionLogText([], [meta(1)], [], 'B', new Date(0));
     expect(text).toContain('Undo History — Slot 2 (1 action)');

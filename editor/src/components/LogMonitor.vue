@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** The Log panel: one list of what the editor noticed and did, the edits among it (plan 0008 Decision 11). */
+/** The History panel: your edits and the notices (what needs you), Undo / Redo in the heading (plans 0008 Decision 11, 0015). */
 import { computed } from 'vue';
 import PanelFrame from './PanelFrame.vue';
 import LogEntries from './LogEntries.vue';
@@ -25,14 +25,14 @@ const emit = defineEmits<{
 }>();
 
 const { entryCount, warningCount, errorCount } = useWarningLog();
-const panelTitle = computed(() => (entryCount.value === 0 ? 'Log' : `Log (${entryCount.value})`));
+const panelTitle = computed(() => (entryCount.value === 0 ? 'History' : `History (${entryCount.value})`));
 </script>
 
 <template>
-  <PanelFrame ruled :title="panelTitle" help="Log: what the editor noticed and did, your edits among it">
+  <PanelFrame ruled :title="panelTitle" help="History: your edits, with Undo and Redo, and the notices that need you">
     <template #header-extra>
-      <span v-if="warningCount > 0" class="lm-badge lm-warn" data-help="Warnings in the log">{{ warningCount }}</span>
-      <span v-if="errorCount > 0" class="lm-badge lm-error" data-help="Errors in the log">{{ errorCount }}</span>
+      <span v-if="warningCount > 0" class="lm-badge lm-warn" data-help="Warnings among the notices">{{ warningCount }}</span>
+      <span v-if="errorCount > 0" class="lm-badge lm-error" data-help="Errors among the notices">{{ errorCount }}</span>
       <button type="button" class="lm-step" data-group="heading" :disabled="!canUndo" :data-help="stepHelp('Undo', undoDescription)" @click="emit('undo')">Undo</button>
       <button type="button" class="lm-step" data-group="heading" :disabled="!canRedo" :data-help="stepHelp('Redo', redoDescription)" @click="emit('redo')">Redo</button>
     </template>

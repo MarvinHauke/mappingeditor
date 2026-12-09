@@ -34,7 +34,7 @@ export function useMappingImport(options: UseMappingImportOptions) {
     doc, rowComments, rowColors, globalComment,
     executeCommand, analyze, showToast, notify,
   } = options;
-  const { addEntry, addInfo } = useWarningLog();
+  const { addEntry, addDebug } = useWarningLog();
 
   /**
    * What the core reported about a file, visible: one log entry with the warnings as children
@@ -43,7 +43,7 @@ export function useMappingImport(options: UseMappingImportOptions) {
    * entries: no toast, not counted in it.
    */
   function reportWarnings(title: string, warnings: string[], notes: string[] = []): void {
-    notes.forEach((note) => addInfo('system', `${title}: ${note}`));
+    notes.forEach((note) => addDebug('system', `${title}: ${note}`));
     if (warnings.length === 0) return;
     addEntry({
       type: 'warning',

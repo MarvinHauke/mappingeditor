@@ -1,5 +1,4 @@
-import { ref, computed, watch, type ComputedRef, type Ref } from 'vue';
-import { FILTERS_KEY, parseFilters, stringifyFilters } from './logFilters';
+import { ref, computed, type ComputedRef, type Ref } from 'vue';
 
 /**
  * Log entry types
@@ -53,12 +52,8 @@ export interface UseWarningLogReturn {
   addError: (source: LogEntrySource, message: string, rowIndex?: number, details?: string) => number;
   addDebug: (source: LogEntrySource, message: string, rowIndex?: number, details?: string) => number;
   clearLog: () => void;
-  filterByType: Ref<Set<LogEntryType>>;
-  filterBySource: Ref<Set<LogEntrySource>>;
-  showNoticed: Ref<boolean>;
-  /** The E toggle: the edits show in the list (plan 0008 Decision 11). */
-  showEdits: Ref<boolean>;
-  filteredEntries: ComputedRef<LogEntry[]>;
+  /** The notices: what needs the user, newest first (never the debug lines). */
+  notices: ComputedRef<LogEntry[]>;
   entryCount: ComputedRef<number>;
   warningCount: ComputedRef<number>;
   errorCount: ComputedRef<number>;
@@ -67,7 +62,8 @@ export interface UseWarningLogReturn {
 }
 
 // Maximum number of entries to keep
-const MAX_ENTRIES = 100;
+const MAX_NOTICES = 100;
+const MAX_DEBUG = 500;
 
 // Singleton instance for global access
 let instance: UseWarningLogReturn | null = null;
@@ -76,10 +72,10 @@ let instance: UseWarningLogReturn | null = null;
  * Composable for centralized warning and message logging.
  *
  * Uses **singleton pattern** - all components share the same log instance.
- * Automatically prunes entries to keep only the most recent 100.
+ * Automatically prunes entries to keep the newest 100 notices and the newest 500 debug lines (counted apart, so debug lines never push a notice out).
  *
  * **Log Entry Types:**
- * - `info` - Informational messages (e.g., "File loaded successfully")
+ * - `info` - Informational messages
  * - `warning` - Potential issues (e.g., "Variable read before write")
  * - `error` - Critical errors (e.g., "Failed to save file")
  *
@@ -93,9 +89,8 @@ let instance: UseWarningLogReturn | null = null;
  * const {
  *   addWarning,
  *   addError,
- *   filteredEntries,
- *   warningCount,
- *   filterByType
+ *   notices,
+ *   warningCount
  * } = useWarningLog();
  *
  * // Add a warning for row 5
@@ -104,17 +99,14 @@ let instance: UseWarningLogReturn | null = null;
  * // Add a system error
  * addError('system', 'Failed to load file', undefined, 'FileNotFoundError');
  *
- * // Filter to show only warnings
- * filterByType.value = new Set(['warning']);
- *
- * // Display filtered entries
+ * // Display the notices
  * console.log('Warnings:', warningCount.value);
- * filteredEntries.value.forEach(entry => {
+ * notices.value.forEach(entry => {
  *   console.log(`[${entry.type}] ${entry.message}`);
  * });
  * ```
  *
- * @returns Warning log API with add/clear/filter operations
+ * @returns Warning log API with add/clear operations
  */
 export function useWarningLog(): UseWarningLogReturn {
   // Return existing instance if already created
@@ -125,39 +117,13 @@ export function useWarningLog(): UseWarningLogReturn {
   let nextId = 1;
   const entries = ref<LogEntry[]>([]);
 
-  // Active filters
-  // Kept across reloads in the browser (plan 0008 Decision 13); no storage (tests): the defaults
-  const storage = (globalThis as { localStorage?: { getItem(key: string): string | null; setItem(key: string, value: string): void } }).localStorage ?? null;
-  const kept = parseFilters(storage?.getItem(FILTERS_KEY) ?? null);
-  const filterByType = ref<Set<LogEntryType>>(new Set(kept.types));
-  const filterBySource = ref<Set<LogEntrySource>>(new Set(kept.sources));
-  const showNoticed = ref<boolean>(kept.noticed);
-  const showEdits = ref<boolean>(kept.edits);
-  // The Sets are replaced on every change (never mutated in place), so this shallow watch sees them
-  watch([filterByType, filterBySource, showNoticed, showEdits], () => {
-    try {
-      storage?.setItem(FILTERS_KEY, stringifyFilters({
-        types: [...filterByType.value], sources: [...filterBySource.value], noticed: showNoticed.value, edits: showEdits.value,
-      }));
-    } catch { /* storage full or refused: the toggles just are not kept */ }
-  });
+  /** The notices (plan 0015): everything but the debug lines, newest first. */
+  const notices = computed(() => entries.value.filter(entry => entry.type !== 'debug'));
 
   /**
-   * Filtered entries based on active filters
+   * Number of notices
    */
-  const filteredEntries = computed(() => {
-    return entries.value.filter(entry =>
-      entry.type !== 'debug' &&
-      filterByType.value.has(entry.type) &&
-      filterBySource.value.has(entry.source) &&
-      (showNoticed.value || !entry.noticed)
-    );
-  });
-
-  /**
-   * Total entry count (unfiltered)
-   */
-  const entryCount = computed(() => entries.value.length);
+  const entryCount = computed(() => notices.value.length);
 
   /**
    * Count of warning-type non-noticed entries
@@ -188,8 +154,10 @@ export function useWarningLog(): UseWarningLogReturn {
     entries.value.unshift(newEntry);
 
     // Prune old entries if over limit
-    if (entries.value.length > MAX_ENTRIES) {
-      entries.value = entries.value.slice(0, MAX_ENTRIES);
+    let noticeSeen = 0;
+    let debugSeen = 0;
+    if (entries.value.length > MAX_NOTICES) {
+      entries.value = entries.value.filter(e => (e.type === 'debug' ? debugSeen++ < MAX_DEBUG : noticeSeen++ < MAX_NOTICES));
     }
 
     return entryId;
@@ -241,10 +209,10 @@ export function useWarningLog(): UseWarningLogReturn {
   }
 
   /**
-   * Clear all entries from the log
+   * Clear the notices; the debug lines stay (plan 0015)
    */
   function clearLog(): void {
-    entries.value = [];
+    entries.value = entries.value.filter(e => e.type === 'debug');
   }
 
   // Create and store instance
@@ -256,11 +224,7 @@ export function useWarningLog(): UseWarningLogReturn {
     addError,
     addDebug,
     clearLog,
-    filterByType,
-    filterBySource,
-    showNoticed,
-    showEdits,
-    filteredEntries,
+    notices,
     entryCount,
     warningCount,
     errorCount,

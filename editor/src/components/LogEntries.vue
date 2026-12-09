@@ -1,10 +1,10 @@
 <script setup lang="ts">
-/** The Log list: filter toggles, then the entries and the edits in time order (plan 0008 Decision 11). */
+/** The History list: the notices and the edits in time order, newest first; ↓ and × on top (plans 0008 Decision 11, 0015). */
 import { ref, computed } from 'vue';
 import RowRefBadge from './RowRefBadge.vue';
 import ClearButton from './ClearButton.vue';
-import { useWarningLog, type LogEntry, type LogEntryType, type LogEntrySource } from '../composables/useWarningLog';
-import { formatTime, formatTimestamp, typeColor, toggleHelp, sessionLogText } from '../composables/logView';
+import { useWarningLog, type LogEntry } from '../composables/useWarningLog';
+import { formatTime, formatTimestamp, typeColor, sessionLogText } from '../composables/logView';
 import { logLines } from '../composables/historyView';
 import type { CommandMetadata } from '../commands/Command';
 
@@ -19,25 +19,13 @@ const emit = defineEmits<{
   (e: 'unnoticeWarning', analyzerWarningId: string): void;
 }>();
 
-const { entries, filteredEntries, filterByType, filterBySource, showNoticed, showEdits, clearLog, entryCount, unnoticeEntry } = useWarningLog();
+const { entries, notices, clearLog, entryCount, unnoticeEntry } = useWarningLog();
 
-const lines = computed(() => logLines(filteredEntries.value, props.undoHistory, props.redoHistory, showEdits.value));
+const lines = computed(() => logLines(notices.value, props.undoHistory, props.redoHistory));
 
 // Several entries can be open at once
 const expandedEntryIds = ref<Set<number>>(new Set());
 const isExpanded = (entry: LogEntry): boolean => expandedEntryIds.value.has(entry.id);
-
-function toggleTypeFilter(type: LogEntryType): void {
-  if (filterByType.value.has(type)) filterByType.value.delete(type);
-  else filterByType.value.add(type);
-  filterByType.value = new Set(filterByType.value);
-}
-
-function toggleSourceFilter(source: LogEntrySource): void {
-  if (filterBySource.value.has(source)) filterBySource.value.delete(source);
-  else filterBySource.value.add(source);
-  filterBySource.value = new Set(filterBySource.value);
-}
 
 /** A click on a noticed entry un-notices it (it shows in its row again); else it opens or closes. */
 function toggleExpanded(entry: LogEntry): void {
@@ -65,54 +53,20 @@ function downloadLog(): void {
   URL.revokeObjectURL(url);
 }
 
-const TYPES: { type: LogEntryType; label: string }[] = [
-  { type: 'info', label: 'Info entries' },
-  { type: 'warning', label: 'Warning entries' },
-  { type: 'error', label: 'Error entries' },
-];
-const SOURCES: { source: LogEntrySource; letter: string; label: string; what: string }[] = [
-  { source: 'analyzer', letter: 'A', label: 'Analyzer entries', what: 'what the static analysis found' },
-  { source: 'reference', letter: 'R', label: 'Reference entries', what: 'row reference changes' },
-  { source: 'system', letter: 'S', label: 'System entries', what: 'file and system messages' },
-  { source: 'command', letter: 'C', label: 'Command entries', what: 'undo and redo that failed' },
-];
 </script>
 
 <template>
   <div class="le-view">
-    <div class="filter-bar" data-group="toggles">
-      <div class="filter-group">
-        <button
-          v-for="t in TYPES" :key="t.type" type="button" class="filter-btn"
-          :class="{ active: filterByType.has(t.type) }" :aria-pressed="filterByType.has(t.type)" :aria-label="t.label"
-          :data-help="toggleHelp(t.label, filterByType.has(t.type))" @click="toggleTypeFilter(t.type)"
-        ><span class="type-dot" :style="{ background: typeColor(t.type) }"></span></button>
-      </div>
-      <div class="filter-group">
-        <button
-          v-for="s in SOURCES" :key="s.source" type="button" class="filter-btn"
-          :class="{ active: filterBySource.has(s.source) }" :aria-pressed="filterBySource.has(s.source)" :aria-label="s.label"
-          :data-help="toggleHelp(s.letter + ', ' + s.label.toLowerCase() + ' (' + s.what + ')', filterBySource.has(s.source))" @click="toggleSourceFilter(s.source)"
-        >{{ s.letter }}</button>
-        <button
-          type="button" class="filter-btn" :class="{ active: showNoticed }" :aria-pressed="showNoticed" aria-label="Noticed warnings"
-          :data-help="toggleHelp('N, noticed warnings (the ones you acknowledged)', showNoticed)" @click="showNoticed = !showNoticed"
-        >N</button>
-        <button
-          type="button" class="filter-btn" :class="{ active: showEdits }" :aria-pressed="showEdits" aria-label="Edits"
-          :data-help="toggleHelp('E, edits (your changes, from the undo history; the colour toggles do not hide them)', showEdits)" @click="showEdits = !showEdits"
-        >E</button>
-      </div>
+    <div class="filter-bar" data-group="tools">
       <div class="filter-end">
-        <button type="button" class="filter-btn" aria-label="Download the log" data-help="Download: saves the log and the undo history as a text file" @click="downloadLog">↓</button>
-        <ClearButton data-help="Clear: empties the log entries · your edits stay, the undo history is not touched" :disabled="entryCount === 0" @click="clearLog" />
+        <button type="button" class="filter-btn" aria-label="Download the history" data-help="Download: saves the history, the notices and the debug lines as a text file" @click="downloadLog">↓</button>
+        <ClearButton data-help="Clear: empties the notices · your edits stay, the undo history is not touched" :disabled="entryCount === 0" @click="clearLog" />
       </div>
     </div>
 
     <div class="entries-list panel-scrollable" data-group="list">
       <div v-if="lines.length === 0" class="empty-state">
-        <span v-if="entryCount === 0 && undoHistory.length + redoHistory.length === 0">No log entries</span>
-        <span v-else>No entries match filters</span>
+        <span>Nothing yet: your edits and notices show here</span>
       </div>
 
       <template v-for="line in lines" :key="line.key">

@@ -446,17 +446,17 @@ export function useActionHistory(
       void deleteStored(slot);
       return;
     }
-    const { addInfo } = useWarningLog();
+    const { addDebug } = useWarningLog();
     const result = unpackHistory(stored, key, context());
     if (result.kind === 'none') return;
     if (result.kind === 'dropped') {
-      addInfo('command', `Undo history of slot ${slotName(slot)} did not match; started fresh`);
+      addDebug('command', `Undo history of slot ${slotName(slot)} did not match; started fresh`);
       void deleteStored(slot);
       return;
     }
     slotHistories.value[slot] = { undoStack: result.undoStack, redoStack: result.redoStack };
     if (result.lost > 0) {
-      addInfo('command', `Undo history of slot ${slotName(slot)}: ${result.lost} older step${result.lost === 1 ? '' : 's'} could not be restored`);
+      addDebug('command', `Undo history of slot ${slotName(slot)}: ${result.lost} older step${result.lost === 1 ? '' : 's'} could not be restored`);
     }
   }
 
