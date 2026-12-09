@@ -1,6 +1,6 @@
 # 0008 — Themes: the prototype look, xor.eu, Bootstrap out
 
-_Stage: decided, steps written (user, 2026-12-07, Q42–Q45 in the 0004 grilling). Step 1 next._
+_Stage: in work: step 1 done; step 2 next (2026-12-10, after 0005)._
 _Owner: nerd-ui · Depends on: 0004 step 1 (done); step 2 goes with 0005_
 
 ## Problem
@@ -43,6 +43,12 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
    `--surface` (popups, panels), `--warn`, `--danger`, `--unknown`, `--selection`, and the row
    colours as `--row-1` … `--row-8`; added in step 1: `--sunken`, `--shadow`, `--font-mono`,
    `--text-size`, `--text-small`, `--row-height`. A component never writes a colour value.
+
+6. **Step 2 finishes the new look** (user, 2026-12-10, after 0005 was built: "it feels not finished
+   yet, there are leftover design parts from the old design"): named by the user: the Log and History
+   panel colours, the MIDI monitor, the X (clear source / destination) buttons; plus everything else
+   still in the old style. Step 2 starts with an audit (every leftover listed, with a screenshot by
+   the architect), then restyles all of it on the names.
 
 ## Steps
 

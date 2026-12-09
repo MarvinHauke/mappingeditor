@@ -11,7 +11,7 @@ _Last updated: 2026-12-08 (0004 done)._
 - **2026-12-08.** Plan 0004 is done (last step 3a3ebab). 0012 step 3 (mouse marking, stepping a mark,
   the mark replaces the row selection, Decision 16) committed d48b83f, browser-checked, all pass
   (shots `.scratch/nerdseq-v303/shots-0012-step3/`). 0012 step 4 waits for the user's device checks
-  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, steps 1–4 done (e242303, 6fa2984, 2bfa22e, 2c1ab72, a4adb2d, 100c7ac, 89a978c + adc96ac, b201d4a, 074a407, all checked); branch reviewed, fix round done (5eb42c1, 3e0c8df, 7fd81f5, 3ddf9a8); ready for the PR when the user says;
+  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, steps 1–4 done (e242303, 6fa2984, 2bfa22e, 2c1ab72, a4adb2d, 100c7ac, 89a978c + adc96ac, b201d4a, 074a407, all checked); branch reviewed, fix round done (5eb42c1, 3e0c8df, 7fd81f5, 3ddf9a8); PR waits: the user wants the design finished first (0008 step 2);
   0006, 0009, 0011 are unwritten. Before a PR: nerd-reviewer reviews
   the whole `dev` branch. Dev server: pane `dev-server`, port 5174.
 
@@ -248,9 +248,9 @@ Items a reserved plan will settle name it.
 - Fixed (nerd-ui adc96ac, 2026-12-09): a reload or tab close within 1 s of the last change lost it
   (the slot is saved 1 s after the last change); a waiting save now runs on page hide. A second open
   tab of the app (the architect's test frames) also writes the same slot.
-- [needs-triage] The undo history is written to IndexedDB but never read back (no caller of
-  `loadHistoryFromIndexedDB`): after a reload, undo starts empty. Load it, or stop saving it. For
-  the user.
+- [ready-for-agent] Undo comes back after a reload (user, 2026-12-10): load the saved history per
+  slot; drop it (with a Log line) if it does not belong to the restored document, so a stale history
+  never replays over other data (architect). nerd-ui, before 0008 step 2.
 - [needs-triage] The variables' start values (stored in the .MAP) cannot be edited anywhere; they
   could not before plan 0005 either (nerd-ui, 2026-12-09). VariablesPanel is the place. For the user.
 
