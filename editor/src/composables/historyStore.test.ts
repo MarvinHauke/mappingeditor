@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { MappingDocument, readMap, writeMap, type Annotations } from '@/core';
@@ -206,5 +206,22 @@ describe('a stored history', () => {
     expect(result.undoStack).toHaveLength(1);
     result.undoStack[0].undo();
     expect(after.live.rowComments[2]).toBeUndefined();
+  });
+});
+
+describe('the time of a stored step', () => {
+  it('comes back as it was, and a step stored without one keeps the new time', () => {
+    const { live, context } = liveMapping(bounce);
+    const spy = vi.spyOn(Date, 'now').mockReturnValue(1234);
+    const cmd = new SetRowColorCommand(1, 'rgba(1, 2, 3, 1)', live.rowColors);
+    spy.mockReturnValue(9999);
+    const stored = packHistory('A', 'k', [cmd], []);
+    const noTime = JSON.parse(JSON.stringify(stored)) as StoredHistory;
+    delete (noTime.undoStack[0] as { metadata?: unknown }).metadata;
+    const back = unpackHistory(stored, 'k', context);
+    const without = unpackHistory(noTime, 'k', context);
+    spy.mockRestore();
+    expect(back.kind === 'ok' && back.undoStack[0].getMetadata().timestamp).toBe(1234);
+    expect(without.kind === 'ok' && without.undoStack[0].getMetadata().timestamp).toBe(9999);
   });
 });

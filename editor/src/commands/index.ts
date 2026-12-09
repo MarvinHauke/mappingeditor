@@ -24,6 +24,14 @@ export function deserializeCommand(
   serialized: SerializedCommand,
   context: DeserializationContext
 ): Command | null {
+  const command = build(serialized, context);
+  // A rebuilt command carries the time it was made at (a history stored without one keeps the new time)
+  const time = serialized.metadata?.timestamp;
+  if (command && typeof time === 'number') (command as unknown as { timestamp: number }).timestamp = time;
+  return command;
+}
+
+function build(serialized: SerializedCommand, context: DeserializationContext): Command | null {
   try {
     switch (serialized.type) {
       case 'SetRowColorCommand':
