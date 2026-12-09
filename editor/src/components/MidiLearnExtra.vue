@@ -27,7 +27,7 @@ const emit = defineEmits<{
   updateLastMessage: [key: string]
 }>()
 
-const { startLearning, stopLearning } = useMidi()
+const { enableMidi, startLearning, stopLearning } = useMidi()
 
 // Interface selection (TRS, USB Host, USB Device)
 const selectedInterface = ref<MidiInterface>('trs')
@@ -44,6 +44,9 @@ const learningCountdown = ref<number>(10)
 const countdownInterval = ref<number | null>(null)
 const learnError = ref<string>('')
 
+// The message an auto-started learn passes over: the one the cell before it just took
+let skipMessage: string | null = null
+
 // Track if we've already auto-started (to prevent duplicate triggers)
 const hasAutoStarted = ref(false)
 
@@ -57,7 +60,9 @@ const hasLearnedValue = computed(() => learnedChannel.value !== null && learnedV
 
 const valueTypeLabel = computed(() => ({ note: 'Note', cc: 'CC', nrpn: 'NRPN' } as Record<string, string>)[learnedType.value] ?? 'Value')
 
-function handleStartLearning(): void {
+/** `auto`: started by auto-advance, not by the button (which listens for any message again). */
+function handleStartLearning(auto = false): void {
+  skipMessage = auto ? props.lastLearnedMessage ?? null : null
   learnError.value = ''
   learningCountdown.value = LEARN_TIMEOUT_MS / 1000
   isLocalLearning.value = true
@@ -67,28 +72,43 @@ function handleStartLearning(): void {
     learningCountdown.value--
     if (learningCountdown.value <= 0) {
       handleStopLearning()
-      learnError.value = 'No MIDI received'
-      setTimeout(() => (learnError.value = ''), 3000)
+      showError('No MIDI received')
     }
   }, 1000)
 
-  startLearning(handleMidiMessage)
+  startLearning(handleMidiMessage, resetListening)
+  // The MIDI Monitor may be hidden, and then nothing has opened the inputs yet
+  enableMidi().catch((error: Error) => {
+    if (!isLocalLearning.value) return
+    handleStopLearning()
+    showError(error.message)
+  })
+}
+
+function showError(message: string): void {
+  learnError.value = message
+  setTimeout(() => (learnError.value = ''), 3000)
 }
 
 function handleStopLearning(): void {
+  resetListening()
+  stopLearning()
+}
+
+/** Leaves the listening state without touching the shared learn (another cell may hold it). */
+function resetListening(): void {
   isLocalLearning.value = false
   if (countdownInterval.value) {
     clearInterval(countdownInterval.value)
     countdownInterval.value = null
   }
-  stopLearning()
 }
 
 /** Handles a received message; true when the cell took it, false to keep listening. */
 function handleMidiMessage(msg: ParsedMidiMessage): boolean {
   const messageKey = `${msg.type}-${msg.channel}-${msg.note ?? msg.cc ?? msg.nrpn ?? 0}`
-  // Ignore the message the last learn already took (one MIDI message, several learning cells)
-  if (props.lastLearnedMessage === messageKey) return false
+  // Auto-advance: the note off, or the knob still turning, belongs to the cell before this one
+  if (skipMessage === messageKey) return false
 
   let result: { function: number; extra: number } | null
   try {
@@ -114,7 +134,7 @@ watch(
     if (shouldStart && !oldValue && !hasAutoStarted.value && !isLocalLearning.value && !props.isLocked) {
       hasAutoStarted.value = true
       setTimeout(() => {
-        handleStartLearning()
+        handleStartLearning(true)
       }, 50)
     } else if (!shouldStart) {
       hasAutoStarted.value = false
@@ -148,7 +168,7 @@ onUnmounted(() => {
       <button
         v-if="!isLocalLearning"
         type="button"
-        @click="handleStartLearning"
+        @click="handleStartLearning()"
         class="mle-btn"
         :disabled="isLocked"
         :data-help="(side === 'source' ? 'Source' : 'Destination') + ' MIDI learn: click, then send the message within 10 seconds'"

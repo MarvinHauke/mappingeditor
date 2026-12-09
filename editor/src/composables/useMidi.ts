@@ -33,6 +33,8 @@ const messageHistory = ref<ParsedMidiMessage[]>([])
 const isLearning = ref<boolean>(false)
 const learningCallback = ref<((msg: ParsedMidiMessage) => boolean) | null>(null)
 const learningTimeout = ref<number | null>(null)
+// Tells the cell that was listening that another one took over (there is one learn at a time)
+let learningReplaced: (() => void) | null = null
 
 // NRPN buffers (one per channel)
 const nrpnBuffers: NrpnBuffer[] = Array(16).fill(null).map(() => ({
@@ -312,8 +314,10 @@ export function useMidi() {
     }
   }
 
-  // Start learning mode
-  function startLearning(callback: (msg: ParsedMidiMessage) => boolean, timeoutMs = 10000): void {
+  // Start learning mode; a learn already running is told it was replaced, so it does not end this one
+  function startLearning(callback: (msg: ParsedMidiMessage) => boolean, onReplaced?: () => void, timeoutMs = 10000): void {
+    learningReplaced?.()
+    learningReplaced = onReplaced ?? null
     isLearning.value = true
     learningCallback.value = callback
 
@@ -331,6 +335,7 @@ export function useMidi() {
   function stopLearning(): void {
     isLearning.value = false
     learningCallback.value = null
+    learningReplaced = null
 
     if (learningTimeout.value) {
       clearTimeout(learningTimeout.value)
