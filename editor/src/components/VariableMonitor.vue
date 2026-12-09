@@ -1085,7 +1085,7 @@ function stopResize(): void {
   flex-shrink: 0;
 }
 
-/* Collapsible Divider - minimal style like SettingsPanel */
+/* Collapsible Divider */
 .rows-divider {
   display: flex;
   align-items: center;

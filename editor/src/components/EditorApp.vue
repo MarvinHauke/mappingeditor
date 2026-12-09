@@ -13,7 +13,10 @@ import VariableMonitor from './VariableMonitor.vue';
 import MidiLearnExtra from './MidiLearnExtra.vue';
 import RowCommentSection from './RowCommentSection.vue';
 import SelectionToolbar from './SelectionToolbar.vue';
-import SettingsPanel from './SettingsPanel.vue';
+import SettingsMenu from './SettingsMenu.vue';
+import FileMenu from './FileMenu.vue';
+import AppHeader from './AppHeader.vue';
+import SlotSwitch from './SlotSwitch.vue';
 import LogMonitor from './LogMonitor.vue';
 import PresetLibraryModal from './PresetLibraryModal.vue';
 import LocalImportModal from './LocalImportModal.vue';
@@ -52,7 +55,6 @@ import { sourceShownValue, destinationShownValue, skipShownValue } from '../serv
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
 // Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type
 const doc = (): MappingDocument => mappingDocument.value as unknown as MappingDocument;
-const fileInput = ref<HTMLInputElement | null>(null);
 const showPresetLibraryModal = ref(false);
 const importPreview = ref<ImportPreview | null>(null);
 const showLocalImportModal = ref(false);
@@ -526,9 +528,6 @@ function reset() {
     return;
   }
 
-  if (fileInput.value) {
-    fileInput.value.value = '';
-  }
   mappingDocument.value = new MappingDocument();
   clearRowSelection();
   rowComments.value = {};
@@ -584,6 +583,15 @@ const editing = useRowEditing({
 });
 const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown, downloadJson, downloadMap } = editing;
 
+const SAVE = {
+  map: downloadMap,
+  json: downloadJson,
+  html: downloadHtml,
+  markdown: () => downloadMarkdown(false),
+  'markdown-ns': () => downloadMarkdown(true),
+};
+const save = (format: keyof typeof SAVE): void => SAVE[format]();
+
 </script>
 <template>
   <!-- Toast Notifications -->
@@ -618,7 +626,42 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
     @preview-change="importPreview = $event"
   />
 
-  <AppShell :name="mappingDocument.header.fileName" :left-empty="!showSelectionToolbar && !(midiSupported && showMidiMonitor)">
+  <AppShell
+    :left-empty="!showSelectionToolbar && !(midiSupported && showMidiMonitor)"
+    :right-empty="!showVariableMonitor && !showLogMonitor"
+  >
+    <template #header>
+      <AppHeader v-model:name="mappingDocument.header.fileName" v-model:description="globalComment" :is-locked="isCurrentLocked">
+        <SlotSwitch
+          :active-slot="activeSlot"
+          :is-locked-a="isLockedA"
+          :is-locked-b="isLockedB"
+          :has-data-a="hasDataA"
+          :has-data-b="hasDataB"
+          @switch-slot="handleSlotSwitch"
+        />
+        <FileMenu
+          :is-locked="isCurrentLocked"
+          @local-file="onLocalFileSelected"
+          @preset-library="showLocalImportModal = false; showPresetLibraryModal = true"
+          @save="save"
+          @reset="reset"
+        />
+        <SettingsMenu
+          v-model:display-row-index-as-hex="displayRowIndexAsHex"
+          v-model:show-selection-toolbar="showSelectionToolbar"
+          v-model:show-midi-monitor="showMidiMonitor"
+          v-model:show-variable-monitor="showVariableMonitor"
+          v-model:show-log-monitor="showLogMonitor"
+          v-model:midi-learn-auto-advance="midiLearnAutoAdvance"
+          v-model:vim-keys="vimKeys"
+          :header-text="mappingDocument.header.headerText"
+          :firmware-major="mappingDocument.header.majorVersion"
+          :firmware-minor="mappingDocument.header.minorVersion"
+        />
+      </AppHeader>
+    </template>
+
     <template #left>
       <!-- Selection -->
       <SelectionToolbar
@@ -629,29 +672,11 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
         :can-move-up="canMoveUp"
         :can-move-down="canMoveDown"
         :is-locked="isCurrentLocked"
-        :active-slot="activeSlot"
-        :is-locked-a="isLockedA"
-        :is-locked-b="isLockedB"
-        :has-data-a="hasDataA"
-        :has-data-b="hasDataB"
-        :file-name="mappingDocument.header.fileName"
-        :global-comment="globalComment"
-        @update:file-name="mappingDocument.header.fileName = $event"
-        @update:global-comment="globalComment = $event ?? ''"
         @block="(command) => mappingTable?.runBlock(command)"
         @move-up="handleMove(-1)"
         @move-down="handleMove(1)"
         @set-color="setRowColor"
         @cancel="endMark"
-        @switch-slot="handleSlotSwitch"
-        @reset="reset"
-        @local-file-selected="onLocalFileSelected"
-        @open-preset-library="showLocalImportModal = false; showPresetLibraryModal = true"
-        @download-html="downloadHtml"
-        @download-markdown="downloadMarkdown(false)"
-        @download-markdown-ns="downloadMarkdown(true)"
-        @download-json="downloadJson"
-        @download-map="downloadMap"
       />
 
       <!-- MIDI Monitor -->
@@ -659,20 +684,6 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
     </template>
 
     <template #right>
-      <!-- Settings, until it moves to the header (plan 0005 step 2) -->
-      <SettingsPanel
-        v-model:display-row-index-as-hex="displayRowIndexAsHex"
-        v-model:show-selection-toolbar="showSelectionToolbar"
-        v-model:show-midi-monitor="showMidiMonitor"
-        v-model:show-variable-monitor="showVariableMonitor"
-        v-model:show-log-monitor="showLogMonitor"
-        v-model:midi-learn-auto-advance="midiLearnAutoAdvance"
-        v-model:vim-keys="vimKeys"
-        :header-text="mappingDocument.header.headerText"
-        :firmware-major="mappingDocument.header.majorVersion"
-        :firmware-minor="mappingDocument.header.minorVersion"
-      />
-
       <!-- Variables -->
       <VariableMonitor
         v-if="showVariableMonitor"
@@ -783,23 +794,6 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
 </template>
 
 <style scoped>
-/* Download container styles */
-.download-label {
-  display: block;
-  font-weight: bold;
-  margin-bottom: 8px;
-}
-
-.download-buttons {
-  display: inline-flex;
-}
-
-/* Analyze button warning state */
-.analyze-btn.analyze-warning {
-  background-color: var(--warn) !important;
-  color: var(--bg) !important;
-}
-
 /* Ghost overlay for import preview */
 .ghost-overlay {
   position: absolute;
@@ -854,18 +848,5 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
 
 :deep(.row--preview-replace) {
   outline: 2px dashed var(--warn);
-}
-
-.btn:hover {
-  background-color: var(--color-hover) !important;
-  color: var(--color-text-primary);
-}
-
-#buttonReset {
-  background-color: var(--color-reset) !important;
-}
-
-#buttonReset:hover {
-  background-color: var(--color-reset-hover) !important;
 }
 </style>
