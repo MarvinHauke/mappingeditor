@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: in work (2026-12-09): steps 1–7 of 9 done; step 8 with nerd-ui._
+_Stage: in work (2026-12-09): steps 1–8 of 9 done; step 9 with nerd-ui._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -248,7 +248,9 @@ Written by `/to-tickets` (2026-12-09), approved by the user. Owner nerd-ui throu
    640 / 560 high: no scrolling (shots `.scratch/nerdseq-v303/shots-0005-step7/`).
 8. **Narrow and wide windows** — blocked by: 3, 7 · strips and drawers (Esc, click outside), fold
    when the three columns no longer fit; columns grow in wide windows up to a limit; table centred;
-   more generous spacing (Decisions 19, 23, 25, 26).
+   more generous spacing (Decisions 19, 23, 25, 26). Done: b201d4a (spacing tightens before the
+   folds of Decision 22), browser-checked 2026-12-10: 1920 / 1000 / 700, both drawers, Esc, 560 and
+   900 high without scrolling (shots `.scratch/nerdseq-v303/shots-0005-step8/`).
 9. **Clean-up** — blocked by: 2, 5, 6, 8 · BasePanel, usePanelLayout and the old panel state go;
    EditorApp toward ~300 lines; CLAUDE.md's UI sections updated by the architect; final browser
    check of every size; nerd-reviewer reviews the branch.
