@@ -273,8 +273,8 @@ Items a reserved plan will settle name it.
 - Done (plan 0014, 13b5bef): Add rows starts at row 0 when the block doesn't fit; an import is saved
   at once, so a reload right after keeps it.
 
-- [ready-for-agent] The Import panel's row numbers (start, to, insert at) are decimal; show them in
-  Row Index Format like the rest (nerd-ui, 2026-12-09). nerd-ui.
+- Done (cbd9704, checked in decimal; hex covered by tests): the Import panel's row numbers follow
+  Row Index Format.
 
 **Undo and presets**
 
