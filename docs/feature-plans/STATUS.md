@@ -11,7 +11,7 @@ _Last updated: 2026-12-08 (0004 done)._
 - **2026-12-08.** Plan 0004 is done (last step 3a3ebab). 0012 step 3 (mouse marking, stepping a mark,
   the mark replaces the row selection, Decision 16) committed d48b83f, browser-checked, all pass
   (shots `.scratch/nerdseq-v303/shots-0012-step3/`). 0012 step 4 waits for the user's device checks
-  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, step 1 (nerd-ui);
+  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, step 1 done (e242303, checked), step 2 (nerd-ui);
   0006, 0009, 0011 are unwritten. Before a PR: nerd-reviewer reviews
   the whole `dev` branch. Dev server: pane `dev-server`, port 5174.
 
@@ -66,9 +66,8 @@ user chose a fix round before grilling 0005.
   - [needs-triage] An MCC source learn of CC 6/38/98/99 is read as NRPN and not taken.
 - **Later:** rowWords `operandsOf` repeats the core's `operandPair` (not exported).
 - 0012 Decisions 20–21: core done (nerd-core 540011c, reviewed; D20 was already so, tests only).
-  [ready-for-agent] nerd-ui: the Delete texts still say rows below move up (block action message,
-  key table, Selection actions help); after 0005 step 1. Then the architect's browser check (Delete
-  rows a later row reads: nothing moves, warning, one undo).
+  Delete texts fixed (nerd-ui 8ab4126), browser-checked: row 00 emptied, nothing moved, warning
+  "Row 1 reads row 0, which was deleted", one undo restores it.
 - EDTEST.MAP / EDTEST.md are test files (nerd-core b338b4e): every row's cells and a byte-for-byte
   round trip; 697 tests. EDTEST.md's table is loose about dividers (rows 01–03, 06–07) and spacing
   (`V  B`); the core follows the file's own divider line. The user's file, left unchanged.

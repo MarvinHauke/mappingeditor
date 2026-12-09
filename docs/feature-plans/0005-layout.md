@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: in work (2026-12-09): 9 steps; step 1 with nerd-ui._
+_Stage: in work (2026-12-09): step 1 of 9 done; step 2 with nerd-ui._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -206,6 +206,8 @@ Written by `/to-tickets` (2026-12-09), approved by the user. Owner nerd-ui throu
    plain-TS layout rule (window size, pin, split height → column states and widths, Variables form,
    Selection folds) with Vitest tests; Vitest now also runs plain-TS app logic outside the core (Q41,
    user, 2026-12-09). Popup placement and the cursor row's scroll margin measure against the table's area.
+   Done: e242303 (with 8ab4126, 0012 Delete texts), browser-checked 2026-12-09 (shots
+   `.scratch/nerdseq-v303/shots-0005-step1/`).
 2. **Header** — blocked by: 1 · name with the description preview (opens the full text), slots and
    lock, File menu (open, preset library, save MAP / JSON / HTML / MD), Settings menu; the Selection
    panel's Slots and File sections go (Decisions 5, 6).
