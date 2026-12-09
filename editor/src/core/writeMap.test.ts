@@ -12,7 +12,7 @@ const ascii = (s: string) => Array.from(s, (c) => c.charCodeAt(0));
 const EXAMPLE_FILES = [
   'FIVE.MAP', 'FOUR.MAP', 'ONE.MAP', 'SIX.MAP', 'THREE.MAP', 'TWO.MAP',
   'bounce/BOUNCE1.map', 'turing/TURING1.map', 'EMPTY303.MAP', 'TEST303.MAP',
-  'device-tests/OLDV22.MAP', 'device-tests/OLDV30.MAP', 'device-tests/NEWV33.MAP',
+  'device-tests/OLDV22.MAP', 'device-tests/OLDV30.MAP', 'device-tests/NEWV33.MAP', 'device-tests/EDTEST.MAP',
 ];
 
 describe('writeMap: load → save gives back the same file (Testing Decision 1)', () => {

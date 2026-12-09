@@ -248,7 +248,7 @@ describe('packExtra / unpackExtra', () => {
 
 describe('every device file is described with known values (plan 0002, Testing decisions)', () => {
   const files = ['FIVE.MAP', 'FOUR.MAP', 'ONE.MAP', 'SIX.MAP', 'THREE.MAP', 'TWO.MAP', 'bounce/BOUNCE1.map',
-    'turing/TURING1.map', 'EMPTY303.MAP', 'TEST303.MAP', 'device-tests/OLDV22.MAP', 'device-tests/OLDV30.MAP', 'device-tests/NEWV33.MAP'];
+    'turing/TURING1.map', 'EMPTY303.MAP', 'TEST303.MAP', 'device-tests/OLDV22.MAP', 'device-tests/OLDV30.MAP', 'device-tests/NEWV33.MAP', 'device-tests/EDTEST.MAP'];
   it.each(files)('%s', (name) => {
     const { document } = readMap(new Uint8Array(readFileSync(EXAMPLES + name)));
     const unknownFields: string[] = [];

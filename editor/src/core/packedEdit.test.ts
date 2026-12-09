@@ -188,7 +188,7 @@ describe('every packing', () => {
 
   // Unknown values survive: setting a part to the value it holds gives back the word as stored
   const files = ['FIVE.MAP', 'FOUR.MAP', 'ONE.MAP', 'SIX.MAP', 'THREE.MAP', 'TWO.MAP', 'bounce/BOUNCE1.map',
-    'turing/TURING1.map', 'EMPTY303.MAP', 'TEST303.MAP', 'device-tests/OLDV22.MAP', 'device-tests/OLDV30.MAP', 'device-tests/NEWV33.MAP'];
+    'turing/TURING1.map', 'EMPTY303.MAP', 'TEST303.MAP', 'device-tests/OLDV22.MAP', 'device-tests/OLDV30.MAP', 'device-tests/NEWV33.MAP', 'device-tests/EDTEST.MAP'];
   it.each(files)('%s: each part set to its stored value keeps every packed word (old-form I2C aside)', (name) => {
     const doc = load(name);
     let seen = 0;

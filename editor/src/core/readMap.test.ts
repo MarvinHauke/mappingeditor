@@ -178,7 +178,7 @@ describe('readMap: bad input', () => {
 describe('readMap: rows labelled from the v3.03 tables (plan 0002 step 3)', () => {
   const ALL = ['FIVE.MAP', 'FOUR.MAP', 'ONE.MAP', 'SIX.MAP', 'THREE.MAP', 'TWO.MAP', 'bounce/BOUNCE1.map',
     'turing/TURING1.map', 'EMPTY303.MAP', 'TEST303.MAP', 'device-tests/OLDV22.MAP', 'device-tests/OLDV30.MAP',
-    'device-tests/NEWV33.MAP'];
+    'device-tests/NEWV33.MAP', 'device-tests/EDTEST.MAP'];
   const rowWith = (bytes: Uint8Array, row: number, words: number[]) => {
     const view = new DataView(bytes.buffer);
     words.forEach((w, i) => view.setUint16(70 + row * 20 + i * 2, w, true));
