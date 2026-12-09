@@ -169,6 +169,7 @@ It moved in step by step (plan 0001, "Steps").
 - **useVariableUsage.ts**: reads and writes per variable for the Variables panel (a candidate to fold into the core's `usesOf`).
 - **tableCursor.ts**: where a cursor move lands (one stop per field plus the row number). Plain TypeScript.
 - **focusZones.ts**: the three step sizes of moving (plan 0004 Decision 58): the table's groups (row number, source, destination; each half remembers its field) and the screen's areas. Plain TypeScript. **useAreaFocus.ts**: Ctrl/⌘+←/→ and F6 between the areas (`data-area`), each returning to its last focused item.
+- **useSideNav.ts**: moving inside a side column: its groups (`data-group`, one Tab stop each, roving tabindex), arrows by position, Esc back to the table, a folded column's drawer.
 - **useHelpLine.ts** / **helpLine.ts**: what the help line shows (mouse > focus > idle; notices: `showHelpError`, `showHelpResult`) and its texts (idle line, who reads/writes).
 
 ### Services (`editor/src/services/`)
