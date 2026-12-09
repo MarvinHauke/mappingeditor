@@ -423,6 +423,19 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     app appends it (it also covers INC, DEC, P2NT, NT2P). Note names follow Appendix A's labels
     (C-0 = note 0, so 60 = C-5), which corrects the "C-3" example in Decision 24. Sentences for MIDI,
     CC, NRPN, variables and I2C are our wording; only NRPN is checked against a photo.
+58. **Three step sizes for moving** (user, 2026-12-09, after the UC4 editor's pattern; replaces the
+    Tab part of Decisions 8 and 50): the same three sizes everywhere.
+    - **Item:** arrows (hjkl with the Vim setting) move one field or row in the table, one line,
+      field or button in a side column. Geometric, nothing wraps.
+    - **Group:** Tab / Shift+Tab move one group: in the table to the other half of the row (source ↔
+      destination, row number first); in a side column one section (e.g. row info → actions →
+      comment). Each group is one tab stop.
+    - **Area:** Ctrl+←/→ (Vim: Ctrl+h/l) move between left column, table and right column.
+    - Each area and group remembers its last item and returns there. Enter activates. Esc first
+      cancels what is open, then returns to the table; it never moves focus otherwise. `{ }` and
+      PageUp/PageDown stay 16 rows. The field picker's own walk (Tab = next field, Decision 14)
+      stays. One focus look everywhere: a dashed accent outline.
+    - The key table (keyTable.ts) holds every key; the `?` key help and the help line read it.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 

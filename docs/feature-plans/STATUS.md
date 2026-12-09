@@ -264,6 +264,13 @@ Items a reserved plan will settle name it.
 
 **Import**
 
+- [needs-triage] Overhaul the imports (user, 2026-12-09, "a bit"): what exactly is open; grill it
+  together with the items below before building.
+
+- [needs-triage] The MIDI monitor adds a new line for every message; it should keep one line per
+  message (interface, channel, type, number) and change its value in place (user, 2026-12-09).
+  Belongs to plan 0006 (Connections and the MIDI monitor), not written yet.
+
 - [ready-for-agent] The import dialog appends by default ("Insert at" = first empty row), so a
   file that doesn't fit after the existing rows can't be imported until "Insert at" is set to 0 by
   hand (user, 2026-12-04: there is no row after 69). Improvement: when the selected rows don't fit,

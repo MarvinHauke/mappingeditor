@@ -105,6 +105,10 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     do not fit; the columns start at the same place on every line; the analyzer's `!` stays at the
     right edge; an unused variable is a dim letter with empty columns. The two-column (short
     window) form keeps one badge per column. Done: 86abd46, checked.
+13. **Log toggles kept and one size** (user, 2026-12-09): the LOG panel's filter toggles (the three
+    level dots and the source letters A R S C N E) are kept across reloads in the browser (not per
+    slot). Every toggle and the ↓ and × buttons in that row are one square size, the letter toggles'
+    size; the dots sit centred in theirs. The MIDI monitor's toggles follow the same size.
 
 ## Steps
 
