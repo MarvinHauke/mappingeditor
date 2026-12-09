@@ -248,9 +248,10 @@ Items a reserved plan will settle name it.
 - Fixed (nerd-ui adc96ac, 2026-12-09): a reload or tab close within 1 s of the last change lost it
   (the slot is saved 1 s after the last change); a waiting save now runs on page hide. A second open
   tab of the app (the architect's test frames) also writes the same slot.
-- [ready-for-agent] Undo comes back after a reload (user, 2026-12-10): load the saved history per
-  slot; drop it (with a Log line) if it does not belong to the restored document, so a stale history
-  never replays over other data (architect). nerd-ui, before 0008 step 2.
+- Undo comes back after a reload: done, e9a9190 (user, 2026-12-10), browser-checked: three edits,
+  reload, redo/undo all three, table identical. Not run: imports, slot switching, stale marker.
+- [ready-for-agent] The History list names a colour as "rgba(220, 53, 69, 0.35)"; say "red". With
+  0008 step 2.
 - [needs-triage] The variables' start values (stored in the .MAP) cannot be edited anywhere; they
   could not before plan 0005 either (nerd-ui, 2026-12-09). VariablesPanel is the place. For the user.
 
