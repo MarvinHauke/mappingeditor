@@ -1,6 +1,6 @@
 # 0014 — Import: replace first, a panel at the side
 
-_Stage: built (2026-12-09); Decision 6 open._
+_Stage: built (2026-12-10)._
 _Owner: nerd-ui (nerd-core for the save and comment fixes if needed) · Depends on: 0005, 0010_
 
 ## Problem
@@ -52,7 +52,8 @@ an import can lose it, and a `.MAP` keeps the previous mapping's global comment.
    at row 0 with "Rows 0–8 will be overwritten", ghosts only there; one Undo restores; locked:
    Replace greyed, help "Slot is locked · Replace is refused". Not checked: files from disk (user).
    Open: the form's row numbers are decimal, not Row Index Format (STATUS).
-3. **Fold line above the buttons** — nerd-ui · blocked by: 2 · Decision 6.
+3. **Fold line above the buttons** — nerd-ui · blocked by: 2 · Decision 6. Done: ea1c37c, checked
+   (fold line under the description; closed Replace · Cancel, open Add n rows · Cancel; no Hide).
 
 ## Out of scope
 
