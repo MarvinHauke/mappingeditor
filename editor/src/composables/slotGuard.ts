@@ -4,15 +4,21 @@
  */
 export type SlotName = 'A' | 'B';
 
-export function slotGuard() {
+export type SlotGuard = ReturnType<typeof slotGuard>;
+
+export function slotGuard(onChange: () => void = () => {}) {
   const unreadable = new Set<SlotName>();
   return {
-    markUnreadable: (slot: SlotName): void => { unreadable.add(slot); },
+    markUnreadable: (slot: SlotName): void => { unreadable.add(slot); onChange(); },
     /** The user loaded or reset the slot: it may be saved again. */
-    release: (slot: SlotName): void => { unreadable.delete(slot); },
+    release: (slot: SlotName): void => { if (unreadable.delete(slot)) onChange(); },
     maySave: (slot: SlotName): boolean => !unreadable.has(slot),
   };
 }
+
+/** What a refused change says: an unreadable slot behaves as locked until reset or imported into. */
+export const refusedText = (slot: SlotName): string =>
+  `Slot ${slot === 'A' ? '1' : '2'} could not be read; reset or import to use it`;
 
 /** The line for the toast and the Log. */
 export const unreadableText = (slot: SlotName): string =>

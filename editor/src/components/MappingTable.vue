@@ -22,6 +22,7 @@ import type { useRowEditing } from '../composables/useRowEditing';
 import { tripletOf } from '../services/rowWords';
 import type { useBlockActions } from '../composables/useBlockActions';
 import { useTableMark } from '../composables/useTableMark';
+import { lockedText } from '../composables/slotLock';
 
 const props = defineProps<{
   rows: Row[];
@@ -114,7 +115,6 @@ function openField(pos: CursorPos): void {
   else open.value = { ...pos };
 }
 
-const SLOT_LOCKED = 'Slot is locked';
 
 /** The cursor's row comes into view; the focus stays where it is. */
 async function showCursor(): Promise<void> {
@@ -132,7 +132,7 @@ async function openAt(row: number, side: Side, field: FieldName): Promise<void> 
   cursor.value = { row, col: columnOf(side, field) + 1 };
   if (props.isLocked) {
     await showCursor();
-    showHelpError(SLOT_LOCKED);
+    showHelpError(lockedText.value);
     return;
   }
   await focusCursor();
@@ -142,7 +142,7 @@ async function openAt(row: number, side: Side, field: FieldName): Promise<void> 
 /** Sets or clears a field of the row under the cursor; false in a locked slot. */
 function write({ row, col }: CursorPos, value: number): boolean {
   if (props.isLocked) {
-    showHelpError(SLOT_LOCKED);
+    showHelpError(lockedText.value);
     return false;
   }
   const { side, field } = fieldAt(col)!;
@@ -180,7 +180,7 @@ function stepBack(): void {
 function clearAtCursor(): void {
   const { row, col } = cursor.value;
   if (col > 0) write(cursor.value, EMPTY_KEY);
-  else if (props.isLocked) showHelpError(SLOT_LOCKED);
+  else if (props.isLocked) showHelpError(lockedText.value);
   else emit('clearRow', row);
 }
 

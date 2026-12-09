@@ -14,6 +14,7 @@ import type { CursorPos } from './tableCursor';
 export type BlockCommand = 'copy' | 'paste' | 'insert' | 'empty' | 'delete';
 import type { BlockOutcome, useBlockActions } from './useBlockActions';
 import { showHelpError, showHelpResult } from './useHelpLine';
+import { lockedText } from './slotLock';
 
 export interface UseTableMarkOptions {
   props: {
@@ -84,7 +85,7 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
 
   /** A change ends the mark; a locked slot refuses it and the mark stays. */
   function change(blockAction: () => BlockOutcome): void {
-    if (props.isLocked) return void say('Slot is locked', false);
+    if (props.isLocked) return void say(lockedText.value, false);
     const outcome = blockAction();
     end();
     void report(outcome);
@@ -114,7 +115,7 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
 
   /** `+`, `-` and Shift+arrows on a mark (blockStep says which values): one undo entry; the mark stays. */
   function step(action: StepAction): void {
-    if (props.isLocked) return void say('Slot is locked', false);
+    if (props.isLocked) return void say(lockedText.value, false);
     const m = mark.value!;
     const runKey = ['mark', m.firstRow, m.lastRow, m.firstColumn, m.lastColumn].join(':');
     const halves = steppedHalves(props.rows, m, action, props.version);

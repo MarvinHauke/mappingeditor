@@ -4,7 +4,7 @@ import { waitForCacheReady, type CachedMapping, type CacheSlot } from './useMapp
 import { useWarningLog } from './useWarningLog';
 import { showHelpError } from './useHelpLine';
 import { pendingSave } from './pendingSave';
-import { slotGuard, unreadableText } from './slotGuard';
+import { unreadableText, type SlotGuard } from './slotGuard';
 
 export interface UseDocumentSerializationOptions {
   /** The active mapping; typed loosely for the same reason as in useRowEditing (UnwrapRef). */
@@ -19,6 +19,8 @@ export interface UseDocumentSerializationOptions {
   analyzeDocument: () => void;
   /** Shows an empty mapping; `force` also when the slot is locked (nothing is saved there then). */
   reset: (force?: boolean) => void;
+  /** Slots whose bytes could not be read (made by the caller, which also reads it). */
+  guard: SlotGuard;
   logInfo: (...args: any[]) => void;
   showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error', duration?: number) => void;
   // From useMappingCache
@@ -47,6 +49,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     clearRowSelection,
     analyzeDocument,
     reset,
+    guard,
     logInfo,
     showToast,
     activeSlot,
@@ -74,7 +77,6 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
   let documentHasData = false;
 
   // Slots whose stored bytes could not be read keep them: nothing is saved there
-  const guard = slotGuard();
   const noteUnreadable = (slot: CacheSlot): void => {
     guard.markUnreadable(slot);
     showToast(unreadableText(slot), 'error', 8000);
@@ -243,7 +245,5 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
 
   return {
     handleSlotSwitch,
-    /** The user loaded something into the active slot or reset it: it is saved again. */
-    releaseSlot: (): void => guard.release(activeSlot.value),
   };
 }

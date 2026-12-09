@@ -16,6 +16,7 @@ import { clearHelpNotice, showHelpError } from '../composables/useHelpLine';
 import { usePressOutside } from '../composables/usePressOutside';
 import { usePopupPlacement } from '../composables/usePopupPlacement';
 import { rowNumber } from '../services/rowWords';
+import { lockedText, readOnlyText } from '../composables/slotLock';
 
 const props = defineProps<{
   side: Side;
@@ -65,7 +66,7 @@ function focusColumn(index: number): void {
 }
 
 async function pick(part: number, code: number): Promise<void> {
-  if (props.isLocked) return showHelpError('Slot is locked');
+  if (props.isLocked) return showHelpError(lockedText.value);
   let word: number;
   try {
     // An edit starts from the extra fitted to its function (the device's rule)
@@ -123,7 +124,7 @@ onMounted(() => {
     @click.stop
   >
     <div class="oped-title">Select {{ side }} operands</div>
-    <div v-if="isLocked" class="oped-locked">Read-only: slot is locked</div>
+    <div v-if="isLocked" class="oped-locked">{{ readOnlyText() }}</div>
     <div class="oped-columns">
       <OperandList
         v-for="(letter, part) in LETTERS"

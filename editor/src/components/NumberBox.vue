@@ -10,6 +10,7 @@ import { createKeyMatcher } from '../composables/keyTable';
 import { numberHelp, readTyped } from '../composables/numberEntry';
 import { clearHelpNotice, showHelpError } from '../composables/useHelpLine';
 import { usePressOutside } from '../composables/usePressOutside';
+import { lockedText, readOnlyText } from '../composables/slotLock';
 import { usePopupPlacement } from '../composables/usePopupPlacement';
 
 const props = defineProps<{
@@ -97,7 +98,7 @@ onMounted(() => {
     @click.stop
   >
     <div class="nbox-title">Enter {{ side }} extra</div>
-    <div v-if="isLocked" class="nbox-locked">Read-only: slot is locked</div>
+    <div v-if="isLocked" class="nbox-locked">{{ readOnlyText() }}</div>
     <div class="nbox-field">
       <input
         ref="input"

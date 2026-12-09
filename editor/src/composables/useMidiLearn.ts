@@ -11,6 +11,7 @@ import { heardText, messageKey, nextLearn } from './learnView';
 import { extraControlOf } from './fieldChoices';
 import { LEARN_TIMEOUT_MS, MIDI_INTERFACES, type MidiInterface } from '../constants/midi';
 import { rowNumber, tripletOf } from '../services/rowWords';
+import { lockedText } from './slotLock';
 
 export interface UseMidiLearnOptions {
   rows: () => Row[];
@@ -63,7 +64,7 @@ export function useMidiLearn(options: UseMidiLearnOptions) {
 
   /** `auto`: started by auto-advance, not by the button (which listens for any message again). */
   function start(row: number, side: Side, auto = false): void {
-    if (options.isLocked()) return showHelpError('Slot is locked');
+    if (options.isLocked()) return showHelpError(lockedText.value);
     stop();
     skip = auto ? lastTaken : null;
     error.value = '';

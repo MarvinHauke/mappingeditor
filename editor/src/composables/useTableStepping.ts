@@ -11,6 +11,7 @@ import { switchedCcMode } from './numberEntry';
 import { clearHelpNotice, showHelpError, showHelpResult } from './useHelpLine';
 import type { useRowEditing } from './useRowEditing';
 import { tripletOf } from '../services/rowWords';
+import { lockedText } from './slotLock';
 
 export interface UseTableSteppingOptions {
   props: { rows: Row[]; version: Version; isLocked: boolean; editing: ReturnType<typeof useRowEditing> };
@@ -29,7 +30,7 @@ export function useTableStepping({ props, cursor, focusCursor, write, nothingToS
     const stop = fieldAt(pos.col);
     await focusCursor();
     if (!stop) return showHelpResult('The row number has no value to step');
-    if (props.isLocked) return showHelpError('Slot is locked');
+    if (props.isLocked) return showHelpError(lockedText.value);
     const { side, field } = stop;
     const twoValues = cellText(side, field, tripletOf(props.rows[pos.row][side]), props.version).values.length > 1;
     const { value, delta } = stepOf(action, twoValues);

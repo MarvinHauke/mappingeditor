@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch, watchEffect } from 'vue';
 import { usesOf, MappingDocument, Row as MappingRow } from '@/core';
 import MidiMonitor from './MidiMonitor.vue';
 import VariablesPanel from './VariablesPanel.vue';
@@ -37,6 +37,8 @@ import { useImportPreview } from '../composables/useImportPreview';
 import { useRowEditing } from '../composables/useRowEditing';
 import { useLeftColumn } from '../composables/useLeftColumn';
 import { useSelectionTarget } from '../composables/useSelectionTarget';
+import { slotGuard, refusedText } from '../composables/slotGuard';
+import { lockedText } from '../composables/slotLock';
 import { useSidePanels } from '../composables/useSidePanels';
 import { rowNumber, setRowNumberFormat } from '../services/rowWords';
 
@@ -89,9 +91,19 @@ function showToast(message: string, type: 'success' | 'info' | 'warning' | 'erro
 
 // Slots A/B and the per-slot undo history
 const cache = useMappingCache();
-const { activeSlot, isLockedA, isLockedB, isCurrentLocked } = cache;
+const { activeSlot, isLockedA, isLockedB } = cache;
+// An unreadable slot behaves as locked until the user resets it or imports into it (plan 0005 Decision 34)
+const guardTick = ref(0);
+const guard = slotGuard(() => guardTick.value++);
+const unreadable = (slot: 'A' | 'B'): boolean => guardTick.value >= 0 && !guard.maySave(slot);
+const isLocked = computed(() => cache.isCurrentLocked.value || unreadable(activeSlot.value));
+watchEffect(() => { lockedText.value = unreadable(activeSlot.value) ? refusedText(activeSlot.value) : 'Slot is locked'; });
+const releaseSlot = (): void => guard.release(activeSlot.value);
+const isCurrentLocked = cache.isCurrentLocked; // the slot's own lock
 const history = useActionHistory({
-  activeSlot, isLockedA, isLockedB,
+  activeSlot,
+  isLockedA: computed(() => isLockedA.value || unreadable('A')),
+  isLockedB: computed(() => isLockedB.value || unreadable('B')),
   context: { rowColors: rowColors.value, rowComments: rowComments.value, mappingDocument: doc() } as DeserializationContext,
   onExecute: (cmd, slot) => {
     logInfo('command', `[Slot ${slot === 'A' ? '1' : '2'}] ${cmd.getDescription()}`);
@@ -128,9 +140,9 @@ function resetSlot(): void {
 }
 
 // Saving to the slot, restoring it, switching slots
-const { handleSlotSwitch, releaseSlot } = useDocumentSerialization({
+const { handleSlotSwitch } = useDocumentSerialization({
   mappingDocument, doc, rowColors, rowComments, globalComment, clearRowSelection, analyzeDocument, reset,
-  logInfo, showToast, ...cache,
+  guard, logInfo, showToast, ...cache,
 });
 onMounted(initDisplayPreferences);
 
@@ -146,8 +158,11 @@ const { slotIsEmpty, importIntoSlot: importInto, reportWarnings, target: slotTar
 });
 // An import is the user loading something: an unreadable slot may be saved again
 const importIntoSlot: typeof importInto = (...args) => {
+  // The command would be refused in a held slot: let it go first, hold it again if the import fails
+  const held = unreadable(activeSlot.value);
+  releaseSlot();
   const result = importInto(...args);
-  if (result) releaseSlot();
+  if (!result && held) guard.markUnreadable(activeSlot.value);
   return result;
 };
 const blocks = useBlockActions(slotTarget, executeCommand);
@@ -173,7 +188,7 @@ const { tableMark, cursorRow, panelShows, panelRow } = target;
 const shell = ref<InstanceType<typeof AppShell> | null>(null);
 const selectionPanel = ref<InstanceType<typeof SelectionPanel> | null>(null);
 const side = useSidePanels({
-  rows: () => doc().rows, activeSlot, isLocked: isCurrentLocked, autoAdvance: midiLearnAutoAdvance,
+  rows: () => doc().rows, activeSlot, isLocked, autoAdvance: midiLearnAutoAdvance,
   applyLearn: (row, side, learned) => (side === 'source' ? editing.applySourceLearn : editing.applyDestinationLearn)(row, learned),
   selectedRowIndex, clearRowSelection, scrollToRow: handleScrollToRow, leftTabs, wanted: leftColumn.wanted,
   panels: { selection: showSelectionToolbar, variables: showVariableMonitor, log: showLogMonitor },
@@ -208,7 +223,7 @@ const SAVE = {
     @strip="side.openFromStrip"
   >
     <template #header>
-      <AppHeader v-model:name="mappingDocument.header.fileName" v-model:description="globalComment" :is-locked="isCurrentLocked">
+      <AppHeader v-model:name="mappingDocument.header.fileName" v-model:description="globalComment" :is-locked="isLocked">
         <SlotSwitch
           :active-slot="activeSlot" :is-locked-a="isLockedA" :is-locked-b="isLockedB"
           :has-data-a="cache.hasDataA.value" :has-data-b="cache.hasDataB.value" @switch-slot="handleSlotSwitch"
@@ -251,7 +266,7 @@ const SAVE = {
             :color="rowColors.get(panelRow.index)"
             :warnings="getRowWarnings(panelRow.index)"
             :uses="usesText(uses.rows[panelRow.index], panelRow.index)"
-            :is-locked="isCurrentLocked"
+            :is-locked="isLocked"
             :has-block="blocks.clipboard.value !== null"
             :can-move-up="target.canMoveUp.value"
             :can-move-down="target.canMoveDown.value"
@@ -290,7 +305,7 @@ const SAVE = {
       ref="mappingTable"
       :rows="(mappingDocument.rows as MappingRow[])"
       :version="mappingDocument.header"
-      :is-locked="isCurrentLocked"
+      :is-locked="isLocked"
       :display-row-index-as-hex="displayRowIndexAsHex"
       :editing="editing"
       :blocks="blocks"

@@ -11,6 +11,7 @@ import { createKeyMatcher } from '../composables/keyTable';
 import { partHelp, readPart, switchedCcMode } from '../composables/numberEntry';
 import { clearHelpNotice, showHelpError } from '../composables/useHelpLine';
 import { usePressOutside } from '../composables/usePressOutside';
+import { lockedText, readOnlyText } from '../composables/slotLock';
 import { usePopupPlacement } from '../composables/usePopupPlacement';
 
 const props = defineProps<{
@@ -161,7 +162,7 @@ onMounted(() => {
     @click.stop
   >
     <div class="pbox-title">{{ title }}</div>
-    <div v-if="isLocked" class="pbox-locked">Read-only: slot is locked</div>
+    <div v-if="isLocked" class="pbox-locked">{{ readOnlyText() }}</div>
     <div v-if="isCc" class="pbox-modes">
       <button
         v-for="mode in [false, true]"

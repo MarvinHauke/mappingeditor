@@ -9,6 +9,7 @@ import { useMidiLearn } from './useMidiLearn';
 import { showHelpError, showHelpResult } from './useHelpLine';
 import { TAB_NAMES, type LeftTab, type LeftTabs } from './leftTabs';
 import { rowNumber } from '../services/rowWords';
+import { lockedText } from './slotLock';
 
 export interface UseSidePanelsOptions {
   rows: () => Row[];
@@ -75,7 +76,7 @@ export function useSidePanels(o: UseSidePanelsOptions) {
   /** A LRN field was opened: the panel shows its row and the Learn button takes the focus. */
   async function openLearn(row: number, side: Side): Promise<void> {
     if (!o.panels.selection.value) return showHelpResult('LRN: turn the Selection panel on under Settings → Panels');
-    if (o.isLocked.value) return showHelpError('Slot is locked');
+    if (o.isLocked.value) return showHelpError(lockedText.value);
     if (o.leftTabs.value.pinned !== 'selection') o.wanted.value = 'selection';
     o.shell.value?.openDrawer('left');
     if (o.selectedRowIndex.value !== row) o.clearRowSelection();

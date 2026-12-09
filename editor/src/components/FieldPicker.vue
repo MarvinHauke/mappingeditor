@@ -11,6 +11,7 @@ import { createKeyMatcher } from '../composables/keyTable';
 import { entryHelp, foldOf, foldsOf, longNameOf, pickerOptions, pickerRows, pickerTitle, positionText, type PickerRow } from '../composables/pickerList';
 import { clearHelpNotice } from '../composables/useHelpLine';
 import { usePressOutside } from '../composables/usePressOutside';
+import { lockedText, readOnlyText } from '../composables/slotLock';
 import { scrollWithin, usePopupPlacement } from '../composables/usePopupPlacement';
 
 const props = defineProps<{
@@ -153,7 +154,7 @@ onMounted(async () => {
       <span>{{ pickerTitle(side, field) }}</span>
       <span>{{ positionText(options, entry) }}</span>
     </div>
-    <div v-if="isLocked" class="fpick-locked">Read-only: slot is locked</div>
+    <div v-if="isLocked" class="fpick-locked">{{ readOnlyText() }}</div>
     <input
       ref="input"
       v-model="typed"
