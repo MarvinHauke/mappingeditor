@@ -3,6 +3,7 @@
  */
 import { isRowInUse, type DocumentUses, type MappingDocument, type Uses } from '@/core';
 import { rowNumber } from '../services/rowWords';
+import { hex3 } from './variableEntry';
 
 /** "name · v3.03 · 12 of 70 rows · 4 variables in use" (Decision 7). */
 export function idleLine(document: MappingDocument, uses: DocumentUses): string {
@@ -30,7 +31,7 @@ export function usesText(uses: Uses, self?: number): string {
 
 /** "Variable F · start value 967 (3C7) · read by rows 21, 22 · written by row 18" (Decision 10); `shown`: what the panel shows for a written variable. */
 export function variableHelp(index: number, value: number, uses: Uses, shown?: string): string {
-  const hex = value.toString(16).toUpperCase().padStart(3, '0');
+  const hex = hex3(value);
   // A variable a row writes shows what the rows write, not its start value: both are named
   return [
     `Variable ${String.fromCharCode(65 + index)}`,

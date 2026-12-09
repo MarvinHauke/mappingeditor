@@ -14,7 +14,7 @@ import { OUT_OF_RANGE_HELP, isOutOfRange } from '../composables/variableEntry';
 import { showHelpError } from '../composables/useHelpLine';
 import { lockedText } from '../composables/slotLock';
 import {
-  UNKNOWN_VALUE_HELP, foldedSummary, variableRows, variableValue, type ShowMode, type ValueFormat,
+  UNKNOWN_VALUE_HELP, binaryHelp, foldedSummary, valueLine, variableNumber, variableRows, type ShowMode,
 } from '../composables/variableView';
 
 const props = defineProps<{
@@ -31,12 +31,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ scrollToRow: [rowIndex: number]; analyze: []; setValue: [index: number, value: number] }>();
 
-const FORMATS: { id: ValueFormat; label: string; help: string }[] = [
-  { id: 'decimal', label: 'DEC', help: 'DEC: shows values as decimal, 0 to 4095' },
-  { id: 'hex', label: 'HEX', help: 'HEX: shows values as hexadecimal, 000 to FFF' },
-  { id: 'binary', label: 'BIN', help: 'BIN: shows values as 12 bits' },
-  { id: 'boolean', label: 'BOOL', help: 'BOOL: shows values as false:0 or true:1' },
-];
 const MODES: { id: ShowMode; label: string; help: string }[] = [
   { id: 'values', label: 'Values', help: 'Values: what each variable holds, as far as the rows tell without running' },
   { id: 'writers', label: 'Writers', help: 'Writers: the rows that write each variable' },
@@ -49,32 +43,32 @@ function stored<T extends string>(key: string, allowed: { id: T }[]) {
   watch(choice, (value) => localStorage.setItem(key, value));
   return choice;
 }
-const format = stored('variable-value-format', FORMATS);
+// The DEC/HEX/BIN/BOOL choice is gone (plan 0008 Decision 8): its stored setting goes with it (this line can go in a later release)
+localStorage.removeItem('variable-value-format');
 const show = stored('variable-display-mode', MODES);
 
 const items = computed(() => props.variables.map((variable, i) => {
   const use = props.variableUsage[i];
-  const value = variableValue(use, variable.value, format.value);
+  const number = variableNumber(use, variable.value);
   return {
     index: i,
     letter: String.fromCharCode(65 + i),
-    value,
+    line: valueLine(number),
     // As many row badges as one line of its column holds
     ...variableRows(use, show.value, props.form === 'full' ? 6 : 2),
     used: use?.isUsed ?? false,
     // A start value read from a file above 4095: kept as read, drawn as unknown until a new one is typed
     outOfRange: !use?.isWritten && isOutOfRange(variable.value),
     help: [
-      variableHelp(i, variable.value, props.uses.variables[i], use?.isWritten ? value : undefined),
-      value === '?' ? UNKNOWN_VALUE_HELP : '',
+      variableHelp(i, variable.value, props.uses.variables[i], use?.isWritten ? (number === null ? '?' : String(number)) : undefined),
+      binaryHelp(number),
+      number === null ? UNKNOWN_VALUE_HELP : '',
       !use?.isWritten && isOutOfRange(variable.value) ? OUT_OF_RANGE_HELP : '',
       'click edits the start value',
     ].filter(Boolean).join(' · '),
   };
 }));
-const summary = computed(() => foldedSummary(
-  props.variables.map((v, i) => variableValue(props.variableUsage[i], v.value, format.value)), format.value,
-));
+const summary = computed(() => foldedSummary(props.variables.map((v, i) => variableNumber(props.variableUsage[i], v.value))));
 
 // The start value being edited: which variable, and where its value is on screen
 const editing = ref<{ index: number; anchor: { left: number; right: number; top: number; bottom: number } } | null>(null);
@@ -141,9 +135,6 @@ onBeforeUnmount(() => {
 
     <div v-if="form !== 'line' || unfolded" :class="{ 'vp-over': form === 'line' }">
       <div class="vp-choices">
-        <button v-for="f in FORMATS" :key="f.id" type="button" class="vp-button" :class="{ 'vp-on': format === f.id }" :aria-pressed="format === f.id" :disabled="show !== 'values'" :data-help="f.help" @click="format = f.id">{{ f.label }}</button>
-      </div>
-      <div class="vp-choices">
         <button v-for="m in MODES" :key="m.id" type="button" class="vp-button" :class="{ 'vp-on': show === m.id }" :aria-pressed="show === m.id" :data-help="m.help" @click="show = m.id">{{ m.label }}</button>
       </div>
       <div class="vp-grid" :class="form === 'full' ? 'vp-one' : 'vp-two'">
@@ -152,7 +143,12 @@ onBeforeUnmount(() => {
           <button
             v-if="show === 'values'" type="button" class="vp-value" :class="{ 'vp-unknown': item.outOfRange }" :data-variable="item.index"
             :aria-label="'Edit start value of variable ' + item.letter" @click.stop="openBox(item.index, $event)"
-          >{{ item.value }}</button>
+          >
+            <span class="vp-flag">{{ item.line.flag }}</span>
+            <span class="vp-dec">{{ item.line.decimal }}</span>
+            <span class="vp-hex">{{ item.line.hex }}</span>
+            <span class="vp-bar"><span :style="{ width: item.line.fill * 100 + '%' }"></span></span>
+          </button>
           <template v-else-if="item.rows.length">
             <RowRefBadge v-for="row in item.rows" :key="row" :row-index="row" @click="emit('scrollToRow', $event)" />
             <span v-if="item.more">+{{ item.more }}</span>
@@ -169,9 +165,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.vp-panel { position: relative; flex: none; font-family: var(--font-mono); }
+.vp-panel { position: relative; flex: none; font-family: var(--font-mono); font-size: var(--text-small); }
 
-/* Heights as the layout rule counts them: title 24, each line of choices 24, a variable 20 */
+/* Heights as the layout rule counts them: title 24, the line of choices 24, a variable 20 */
 .vp-title { display: flex; justify-content: space-between; align-items: center; height: 24px; color: var(--dim); }
 .vp-choices { display: flex; gap: 2px; height: 24px; align-items: center; }
 .vp-choices .vp-button { flex: 1; }
@@ -193,7 +189,13 @@ onBeforeUnmount(() => {
 .vp-variable { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
 .vp-variable b { width: 2ch; }
 .vp-unused { color: var(--dim); }
-.vp-value { padding: 0 2px; background: transparent; border: 0; border-bottom: 1px dotted var(--line); color: inherit; font: inherit; cursor: pointer; }
+/* One line as the device draws it: T/F, decimal, hex, a thin bar for 0 to 4095 */
+.vp-value { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 2px; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; }
 .vp-value:hover, .vp-value:focus-visible { background: var(--line); }
-.vp-unknown { color: var(--unknown); }
+.vp-flag { width: 1ch; }
+.vp-dec { width: 4ch; text-align: right; }
+.vp-hex { width: 3ch; color: var(--dim); }
+.vp-bar { flex: 1; min-width: 8px; height: 4px; background: var(--sunken); }
+.vp-bar span { display: block; height: 100%; background: var(--accent); }
+.vp-unknown, .vp-unknown .vp-hex { color: var(--unknown); }
 </style>

@@ -17,7 +17,7 @@ export interface TypedVariable {
 /** A start value read from a file can be above what the device holds: kept as read, shown as unknown. */
 export const isOutOfRange = (value: number): boolean => value > VARIABLE_MAX;
 
-const hex3 = (value: number): string => value.toString(16).toUpperCase().padStart(3, '0');
+export const hex3 = (value: number): string => value.toString(16).toUpperCase().padStart(3, '0');
 
 export function readVariableTyped(text: string): TypedVariable {
   const typed = text.trim();

@@ -1,8 +1,10 @@
 /**
- * What the Variables panel shows for a variable (plan 0005 step 3): its value as the static analysis
- * knows it, in the chosen format, or the rows that write or read it. Plain TypeScript.
+ * What the Variables panel shows for a variable (plan 0005 step 3, plan 0008 Decision 8): its value as
+ * the static analysis knows it, as the device draws it (T/F, decimal, hex, a bar), or the rows that
+ * write or read it. Plain TypeScript.
  */
-export type ValueFormat = 'decimal' | 'hex' | 'binary' | 'boolean';
+import { VARIABLE_MAX, hex3 } from './variableEntry';
+
 export type ShowMode = 'values' | 'writers' | 'readers';
 
 export interface VariableUse {
@@ -15,19 +17,36 @@ export interface VariableUse {
 
 export const UNKNOWN_VALUE_HELP = 'Value depends on live data and cannot be told from the rows';
 
-export function formatValue(value: number, format: ValueFormat): string {
-  switch (format) {
-    case 'hex': return '0x' + value.toString(16).toUpperCase().padStart(3, '0');
-    case 'binary': return '0b' + value.toString(2).padStart(12, '0');
-    case 'boolean': return value === 0 ? 'false:0' : 'true:1';
-    default: return String(value);
-  }
+
+/** One variable's value line as the device draws it: `T  2747  ABB  ▬▬▬`. */
+export interface ValueLine {
+  /** T when not 0, F when 0, ? when only a run would tell. */
+  flag: 'T' | 'F' | '?';
+  decimal: string;
+  hex: string;
+  /** The bar's length, 0 to 1. */
+  fill: number;
 }
 
-/** A written variable shows what is written, "?" when only a run would tell; else its start value. */
-export function variableValue(use: VariableUse | undefined, start: number, format: ValueFormat): string {
-  if (!use?.isWritten) return formatValue(start, format);
-  return use.lastWriteValue === null ? '?' : formatValue(use.lastWriteValue, format);
+/** A written variable shows what is written (null when only a run would tell); else its start value. */
+export function variableNumber(use: VariableUse | undefined, start: number): number | null {
+  return use?.isWritten ? use.lastWriteValue : start;
+}
+
+export function valueLine(value: number | null): ValueLine {
+  if (value === null) return { flag: '?', decimal: '?', hex: '', fill: 0 };
+  return {
+    flag: value === 0 ? 'F' : 'T',
+    decimal: String(value),
+    hex: hex3(value),
+    fill: Math.min(1, value / VARIABLE_MAX),
+  };
+}
+
+/** What the help line adds to a value: the 12 bits and the truth value. */
+export function binaryHelp(value: number | null): string {
+  if (value === null) return '';
+  return `binary ${value.toString(2).padStart(12, '0')} · ${value === 0 ? 'false' : 'true'}`;
 }
 
 /** The writing or reading rows that fit one line of `room` badges, and how many don't. */
@@ -37,7 +56,6 @@ export function variableRows(use: VariableUse | undefined, show: ShowMode, room:
 }
 
 /** The folded panel's one line: the variables that don't read 0, as "A 5". */
-export function foldedSummary(values: string[], format: ValueFormat): string[] {
-  const zero = formatValue(0, format);
-  return values.flatMap((value, i) => (value === zero ? [] : [`${String.fromCharCode(65 + i)} ${value}`]));
+export function foldedSummary(values: (number | null)[]): string[] {
+  return values.flatMap((value, i) => (value === 0 ? [] : [`${String.fromCharCode(65 + i)} ${value ?? '?'}`]));
 }

@@ -56,7 +56,7 @@ const NEED: Record<PinnedTab, number> = { selection: 586, connections: 260 };
 const PART_MIN = 120;
 
 /** The Variables panel's height with the column's padding (VariablesPanel's styles). */
-const VARIABLES_HEIGHT = { full: 416, two: 256 };
+const VARIABLES_HEIGHT = { full: 392, two: 232 };
 const LOG_MIN = 180;
 
 const clamp = (n: number, low: number, high: number): number => Math.max(low, Math.min(high, n));
