@@ -230,7 +230,8 @@ first/last row or field.
     Delete / Backspace, Ctrl/⌘+Shift+Backspace all clear; key help, help line and Log say "Clear"
     ("Clear rows 4–7"). "Delete" stays free for command mode's delete-and-close-the-gap (plan 0013).
     Replaces "empty" and "delete rows" in Decisions 17 and 21 for the user-facing words; the core's
-    `emptyBlock` / `deleteRows` may stay as they are.
+    `emptyBlock` / `deleteRows` may stay as they are. Done: c6b90f3, checked (Clear row 4, Log
+    "Clear row 4", one undo restores the table and the row colour). Clear still copies first (cut).
 
 ## Open questions
 
