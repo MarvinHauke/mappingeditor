@@ -122,9 +122,8 @@ It moved in step by step (plan 0001, "Steps").
 - **ClearButton.vue**: the small X that clears a half or a value.
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
-- **SelectionToolbar.vue**: the Selection panel: the actions (until plan 0005 steps 4–5).
+- **SelectionPanel.vue**: the Selection panel (plan 0005 step 4): the mark, else the selected row, else the cursor row; **RowHalf.vue** (a half's three fields with long names, a click opens the field's editor, its value line, X clears), **RowCommentBox.vue** (one undo step on leaving the box), **ColorSwatches.vue**; what it shows from **selectionView.ts** (plain TS).
 - **SelectionActions.vue**: its actions on the mark, else on the selected row (plan 0012 Decision 16); the table's block actions do the work.
-- **RowCommentSection.vue**: Expanded row details, warnings, and comments.
 
 #### Source/Destination Extra Components
 
@@ -157,7 +156,7 @@ It moved in step by step (plan 0001, "Steps").
 - **useKeyboardShortcuts.ts**: dispatches the table's keys from the key table.
 - **stepKeys.ts** / **fieldChoices.ts**: which value a step key turns and by how much; the table's choices and picked labels from the core. Plain TypeScript.
 - **useRowEditing.ts**: setting and stepping a field, what a MIDI learn writes, download helpers.
-- **useRowSelection.ts**: the one selected row and its open detail.
+- **useRowSelection.ts**: the one selected row.
 - **useActionHistory.ts**: per-slot undo/redo over the `commands/`, kept in IndexedDB.
 - **useDocumentSerialization.ts** / **useMappingImport.ts** / **useImportRange.ts** / **usePresetImport.ts**: saving, importing (whole file or block), the import dialogs' row range, the preset library.
 - **usePanelState.ts** / **usePanelLayout.ts** / **useResize.ts**: which panels show and are open, where they sit, resizable heights.
@@ -221,7 +220,7 @@ Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any
 - **The mark** is a rectangle of fields or whole rows: Shift+M (Vim `v`/`V`), a drag, or Shift+click;
   copy, paste over, insert, empty, delete rows and stepping work on it (`useTableMark`,
   `useBlockActions`). There is no Ctrl-click selection.
-- **Selected row**: a click on a row number selects one row; again opens its detail and comment.
+- **Selected row**: a click on a row number selects one row; again lets it go; the Selection panel shows its details and comment.
 - **Selection panel actions** (SelectionActions.vue) work on the mark, else on the selected row:
   Copy, Paste, Insert, Empty, Delete, Move Up/Down, Colour (8 background colours), Deselect.
 - A locked slot allows marking and copying; changes are refused.
