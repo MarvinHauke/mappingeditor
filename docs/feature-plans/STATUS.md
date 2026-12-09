@@ -333,8 +333,10 @@ Findings planned into steps 3 and 4 are in the plan; these are left, all judgeme
 
 ## Ideas
 
-- [idea: not device-related] Command mode as in vim (`:`), e.g. commands on registers (user,
-  2026-12-07, 0004 Decision 34).
+- [needs-triage] Command mode as in vim (`:`), its own plan (0013) after the PR (user, 2026-12-10):
+  on the mark or the cursor row, e.g. `:color red` / `:color #3` to colour the marked rows; also
+  panels (`:show log`), exports (`:save json`), register commands (0004 Decision 34), the
+  delete-and-close-gap action (0012 Decision 21); completion per command and per argument.
 - [idea: not device-related] Simulation and debugger: engine, transport, running light, breakpoints,
   mock inputs, execution history. Draft stub 0007.
 - [idea: not device-related] Virtual MIDI ports (editor ⇄ DAW) and MIDI test injection (old 5.2, 5.3).

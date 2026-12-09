@@ -92,6 +92,13 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     line up under each other in every line and in both panels. The bar's empty track is visible
     (a 1px `--line`), its fill `--accent`. Done: 578004a, 50f7af3 ("?" in the decimal column, a space
     between decimal and hex), checked.
+11. **Log and History as one list, like the prototype** (user, 2026-12-10): one LOG list; each edit is
+    a line with its row badge, warnings amber, system and MIDI dim; the History tab goes, history is
+    one of the Log's filters (toggle **E**, edits) beside ●●● A R S C N. Undo and Redo are plain words
+    at the right of the LOG heading, dim when there is nothing to do, the help line names the step;
+    the "Slot 1" label goes. An undone edit stays in the list dimmed and struck through until a new
+    edit drops it; Redo restores it (replaces the "redo available" line). ↓ and × stay at the right
+    of the toggle row.
 
 ## Steps
 
