@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: grilled (2026-12-09, three rounds and a prototype); next `/to-spec`._
+_Stage: specified (2026-12-09); next `/to-tickets`._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -12,20 +12,107 @@ below down, and file actions hide in the Selection and Settings panels. Nothing 
 
 ## Design
 
-Draft, from grilling round 1:
+Spec (`/to-spec`, 2026-12-09), from Decisions 1–26 and the prototype
+(`.scratch/nerdseq-v303/prototype-0005/`, shots in `.scratch/nerdseq-v303/shots-0005-prototype/`).
 
-- **Header** on one line: logo, mapping name with the description beside it, the slot switch
-  (1 / 2, lock), a File menu, a Settings menu.
-- **The table in the middle**, a fixed grid like the device's screen; no resizable columns.
-- **Side columns** left and right of the table. They push the table and never cover it. A column can
-  fold to a narrow strip if it needs to make room; not every panel has to fold.
-- Inside a column, panels are grouped as **tabs** (and subgroups), with a way to show chosen ones
-  side by side. Tabs can also open further detail views of a section.
-- **No scrolling in side panels**, except where new information keeps coming in (Log, MIDI monitor).
-- The help line stays at the bottom.
+### Solution
 
-What sits in which column is round 2 (the user's wish: Selection, later Debug/Emulation, on one side;
-Logs, Variables, Settings on the right).
+The editor gets one fixed layout. A **header** line on top holds the mapping's name and description,
+the slot switch and the File and Settings menus. The **mapping table** sits in the middle and scrolls
+on its own. A **side column** on each side pushes the table aside and never covers it: on the left the
+tabs Selection, Connections and (later) Debug; on the right Variables above the Log. The **help line**
+runs across the bottom. The **Selection panel** follows the cursor row: its six fields with long names,
+its values, warnings, comment, colour, the actions, and the MIDI learn controls; a mark or a selected
+row takes it over. Panels do not scroll; they fold sections when height is short. Narrow windows fold
+the left column, then the right, to a strip that opens as a drawer.
+
+### User stories
+
+1. As a user, I want no panel ever to cover a mapping field, so that I can always see the rows I edit.
+2. As a user, I want the table in the middle at the device's widths, so that it reads like the NerdSEQ screen.
+3. As a user, I want the table to scroll on its own while header, side columns and help line stay, so that tools never move away.
+4. As a user, I want the mapping name, its description, the slot switch and the File and Settings menus on one header line, so that file things are in one place.
+5. As a user, I want to see the start of the description beside the name and open the full text with a click, so that it takes one line until I need it.
+6. As a user, I want the File menu to open a file, the preset library, and save as MAP, JSON, HTML and Markdown, so that I do not search the panels for them.
+7. As a user, I want Settings as a header menu, so that it does not take column space all the time.
+8. As a user, I want to switch slot 1 / 2 and lock a slot from the header, so that the slots are always in reach.
+9. As a user, I want the Selection panel to show the cursor row without a click, so that the comment and details follow me as I move.
+10. As a user, I want the cursor row's six fields listed with long names, so that I read what the row does without decoding labels.
+11. As a user, I want a click on a field in the panel to move the cursor there and open its field picker, so that I can edit from the panel.
+12. As a user, I want the row's values, who reads it, its warnings, comment and colour in the panel, so that the table stays a fixed grid.
+13. As a user, I want to write a row's comment in the panel, so that I never open anything inside the table.
+14. As a user, I want Copy, Paste, Insert, Empty, Delete, Move up/down and the colour swatches in the panel, acting on the mark, else the selected row, else the cursor row, so that every row action has one place.
+15. As a user, I want the panel to switch to the mark (its size and actions) while I mark, so that I see what an action will hit.
+16. As a user, I want a click on a row number to select the row without opening anything in the table, so that the rows below do not jump.
+17. As a user, I want the MIDI learn controls of an LRN cell in the Selection panel, so that they no longer float beside the table.
+18. As a user, I want a learn I started to keep listening when I move the cursor away, so that I can look elsewhere while I play the note.
+19. As a user, I want Connections (MIDI inputs, monitor) as a tab beside Selection, so that MIDI has a fixed place (its content is plan 0006).
+20. As a user, I want a Debug tab reserved in the left column, so that plan 0007 has its place.
+21. As a user, I want to pin a left tab so that it stays open above the others, so that I can see Selection and Connections at once.
+22. As a user, I want a pinned tab to take only the height it needs, and the split to be resizable, so that I choose how much each part gets.
+23. As a user, I want the two parts of a pinned split to scroll when I make them small, so that nothing is lost.
+24. As a user, I want Variables A–P always fully visible on the right without scrolling, so that I see every value at once.
+25. As a user, I want Variables in two columns (A–H, I–P) in a short window, and folded to one line when even that does not fit, so that the Log keeps room.
+26. As a user, I want the Log below Variables to take the rest of the height and scroll, so that new entries keep coming.
+27. As a user, I want the Selection panel to fold Warnings, then Values, then Comment to their title line when height is short, while fields and actions stay, so that it never scrolls.
+28. As a user, I want the left column to fold to a strip of its tab names when the three columns no longer fit, then the right one, so that the table keeps its width.
+29. As a user, I want a click on a strip to open its column as a drawer over the table and Esc or a click outside to close it, so that I reach the panels in a narrow window.
+30. As a user, I want the side columns to grow in a wide window, up to a limit, so that long names are not cut and the space is used.
+31. As a user, I want generous spacing, so that the editor does not look cramped.
+32. As a user, I want the table centred between the columns, so that the layout looks balanced at every width.
+33. As a user, I want the Variables panel without the old Rows section, so that it fits and does not repeat the table.
+34. As a user, I want hidden panels (Settings → Panels) to free their space, so that I can choose a plainer screen.
+35. As a user, I want the help line to describe every new control (tabs, pin, strip, menus), so that the layout explains itself.
+36. As a keyboard user, I want the table keys to work as today with the new layout, so that nothing I learned breaks.
+
+### Implementation decisions
+
+- **New components:** AppHeader (name, description, slots, File and Settings menus), SideColumn
+  (tabs, pin, resizable split, strip, drawer), SelectionPanel (cursor row, selected row or mark),
+  VariablesPanel (replaces VariableMonitor, no Rows section). LogMonitor and the MIDI monitor become
+  panels inside the columns, without BasePanel's own fold.
+- **Go away:** BasePanel, the floating panel tabs, usePanelLayout, RowCommentSection, the table's
+  row-detail and beside-row slots, the Selection panel's Slots and File sections (to the header),
+  the Variables Rows section, the old `expandedCommentRowIndex`.
+- **EditorApp is split** along the new components; it keeps the document, the slots and the wiring
+  and drops toward ui.md's ~300 lines. SelectionToolbar's parts go to AppHeader and SelectionPanel.
+- **One layout rule, plain TypeScript** (proposed seam): from window width, height, which tab is
+  pinned and the split height, it answers each column's state (open, strip, drawer) and width, the
+  Variables form (full, two columns, one line) and which Selection sections fold. The components only
+  draw its answer. Settings → Panels hide a panel and free its space.
+- **What the Selection panel shows:** the mark if there is one, else the selected row, else the
+  cursor row (`useTableMark`'s target falls back to the cursor row). MappingTable reports the cursor
+  row and offers "go to this field and open its picker".
+- **MIDI learn** moves into the Selection panel and belongs to the row it started on: moving the
+  cursor does not stop it; the panel says which row is listening (architect, 2026-12-09).
+- **Comment:** one undo step when the box loses focus (architect, 2026-12-09).
+- **Colour:** the swatch row only, no separate Colour action (architect, 2026-12-09, from the prototype).
+- **The table scrolls in its own area**; popup placement and the cursor row's scroll margin measure
+  against that area, the header and the help line.
+- **Side column widths** grow with the window between a minimum (the prototype's 340 / 280 px) and a
+  limit; the fold point is "the three no longer fit" (about 1050 px today).
+- Panel state (pinned tab, split height, folds the user made) persists in localStorage, as panel
+  state does today.
+
+### Testing decisions
+
+- A good test drives behaviour from outside: window size and pins in, layout out; never a
+  component's internals.
+- **Proposed:** the layout rule gets Vitest tests (widths 1920 / 1440 / 1100 / 860, short heights,
+  pins). This needs Vitest to cover plain-TS app logic too (STATUS Q41, open); else the rule is
+  checked only in the browser.
+- The core is not touched; its 671 tests must still pass. Prior art for plain-TS tests: the core's
+  `*.test.ts` in `editor/src/core/`.
+- **Browser checks** (architect, Claude in Chrome) per step at the prototype's sizes, with
+  screenshots for the reviewer; a list per step in "Steps".
+- `npm run build` (type-check) after every step.
+
+### Further notes
+
+- The prototype's real parts (table, field editors, help line, mark) worked unchanged in the new
+  frame; its menus, slots, Connections and Log lines were faked.
+- Connections' content is plan 0006, Debug's plan 0007; 0005 only gives them their tab.
+- A larger table text size is an idea in STATUS (Decision 25).
 
 ## Decisions
 
