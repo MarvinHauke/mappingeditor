@@ -25,6 +25,7 @@ import { useMappingCache } from '../composables/useMappingCache';
 import { useActionHistory, type DeserializationContext } from '../composables/useActionHistory';
 import { useVariableUsage } from '../composables/useVariableUsage';
 import { useHelpLine, showHelpResult } from '../composables/useHelpLine';
+import { useVariableEdit } from '../composables/useVariableEdit';
 import { idleLine, usesText } from '../composables/helpLine';
 import { keyHelpOpen } from '../composables/keyHelp';
 import { useSkipAnalysis } from '../composables/useSkipAnalysis';
@@ -166,6 +167,7 @@ const importIntoSlot: typeof importInto = (...args) => {
   if (!result && held) guard.markUnreadable(activeSlot.value);
   return result;
 };
+const { setVariableValue } = useVariableEdit(doc, executeCommand);
 const blocks = useBlockActions(slotTarget, executeCommand);
 const { importPreview, previewRowMap, cutAt, rowClass } = useImportPreview();
 const importDialogs = ref<InstanceType<typeof ImportDialogs> | null>(null);
@@ -289,8 +291,8 @@ const SAVE = {
       <VariablesPanel
         v-if="showVariableMonitor"
         :variables="mappingDocument.variables" :variable-usage="variableUsage" :uses="uses" :form="variablesForm"
-        :warning-count="warningCount" :error-count="errorCount"
-        @scroll-to-row="side.scrollFromPanel" @analyze="runAnalysis"
+        :warning-count="warningCount" :error-count="errorCount" :is-locked="isLocked"
+        @scroll-to-row="side.scrollFromPanel" @analyze="runAnalysis" @set-value="setVariableValue"
       />
       <LogMonitor
         v-if="showLogMonitor"

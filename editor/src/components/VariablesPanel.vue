@@ -3,12 +3,16 @@
  * Variables A to P in the right column (plan 0005 Decisions 16, 20): never scrolls. The layout rule
  * says whether it is one column, two (A-H, I-P) or folded to one line that unfolds over the Log.
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { DocumentUses } from '@/core';
 import RowRefBadge from './RowRefBadge.vue';
+import VariableBox from './VariableBox.vue';
 import type { VariableUsageInfo } from '../composables/useVariableUsage';
 import { variableHelp } from '../composables/helpLine';
 import type { VariablesForm } from '../composables/layoutRule';
+import { OUT_OF_RANGE_HELP, isOutOfRange } from '../composables/variableEntry';
+import { showHelpError } from '../composables/useHelpLine';
+import { lockedText } from '../composables/slotLock';
 import {
   UNKNOWN_VALUE_HELP, foldedSummary, variableRows, variableValue, type ShowMode, type ValueFormat,
 } from '../composables/variableView';
@@ -21,9 +25,11 @@ const props = defineProps<{
   form: VariablesForm;
   warningCount: number;
   errorCount: number;
+  /** The slot refuses changes (locked, or unreadable): a click on a value says why. */
+  isLocked: boolean;
 }>();
 
-const emit = defineEmits<{ scrollToRow: [rowIndex: number]; analyze: [] }>();
+const emit = defineEmits<{ scrollToRow: [rowIndex: number]; analyze: []; setValue: [index: number, value: number] }>();
 
 const FORMATS: { id: ValueFormat; label: string; help: string }[] = [
   { id: 'decimal', label: 'DEC', help: 'DEC: shows values as decimal, 0 to 4095' },
@@ -50,17 +56,45 @@ const items = computed(() => props.variables.map((variable, i) => {
   const use = props.variableUsage[i];
   const value = variableValue(use, variable.value, format.value);
   return {
+    index: i,
     letter: String.fromCharCode(65 + i),
     value,
     // As many row badges as one line of its column holds
     ...variableRows(use, show.value, props.form === 'full' ? 6 : 2),
     used: use?.isUsed ?? false,
-    help: [variableHelp(i, variable.value, props.uses.variables[i]), value === '?' ? UNKNOWN_VALUE_HELP : ''].filter(Boolean).join(' · '),
+    // A start value read from a file above 4095: kept as read, drawn as unknown until a new one is typed
+    outOfRange: !use?.isWritten && isOutOfRange(variable.value),
+    help: [
+      variableHelp(i, variable.value, props.uses.variables[i], use?.isWritten ? value : undefined),
+      value === '?' ? UNKNOWN_VALUE_HELP : '',
+      !use?.isWritten && isOutOfRange(variable.value) ? OUT_OF_RANGE_HELP : '',
+      'click edits the start value',
+    ].filter(Boolean).join(' · '),
   };
 }));
 const summary = computed(() => foldedSummary(
   props.variables.map((v, i) => variableValue(props.variableUsage[i], v.value, format.value)), format.value,
 ));
+
+// The start value being edited: which variable, and where its value is on screen
+const editing = ref<{ index: number; anchor: { left: number; right: number; top: number; bottom: number } } | null>(null);
+function openBox(index: number, event: MouseEvent): void {
+  if (props.isLocked) {
+    showHelpError(lockedText.value);
+    return;
+  }
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  editing.value = { index, anchor: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom } };
+}
+function closeBox(refocus: boolean): void {
+  const index = editing.value?.index;
+  editing.value = null;
+  if (refocus && index !== undefined) void nextTick(() => root.value?.querySelector<HTMLElement>(`[data-variable="${index}"]`)?.focus());
+}
+function storeValue(value: number): void {
+  if (editing.value) emit('setValue', editing.value.index, value);
+  closeBox(true);
+}
 
 // The folded form's unfolding: Esc, a press outside or a taller window closes it
 const unfolded = ref(false);
@@ -71,7 +105,8 @@ const pressed = (event: PointerEvent): void => {
 };
 // Esc wherever the focus is; the table's keys see it as taken
 function escape(event: KeyboardEvent): void {
-  if (!unfolded.value || event.key !== 'Escape') return;
+  // An open box takes its own Esc
+  if (!unfolded.value || event.key !== 'Escape' || editing.value) return;
   event.preventDefault();
   unfolded.value = false;
 }
@@ -114,7 +149,10 @@ onBeforeUnmount(() => {
       <div class="vp-grid" :class="form === 'full' ? 'vp-one' : 'vp-two'">
         <div v-for="item in items" :key="item.letter" class="vp-variable" :class="{ 'vp-unused': !item.used }" :data-help="item.help">
           <b>{{ item.letter }}</b>
-          <span v-if="show === 'values'">{{ item.value }}</span>
+          <button
+            v-if="show === 'values'" type="button" class="vp-value" :class="{ 'vp-unknown': item.outOfRange }" :data-variable="item.index"
+            :aria-label="'Edit start value of variable ' + item.letter" @click.stop="openBox(item.index, $event)"
+          >{{ item.value }}</button>
           <template v-else-if="item.rows.length">
             <RowRefBadge v-for="row in item.rows" :key="row" :row-index="row" @click="emit('scrollToRow', $event)" />
             <span v-if="item.more">+{{ item.more }}</span>
@@ -123,6 +161,10 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
+    <VariableBox
+      v-if="editing" :letter="String.fromCharCode(65 + editing.index)" :value="variables[editing.index].value" :anchor="editing.anchor"
+      @set="storeValue" @close="closeBox"
+    />
   </section>
 </template>
 
@@ -151,4 +193,7 @@ onBeforeUnmount(() => {
 .vp-variable { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
 .vp-variable b { width: 2ch; }
 .vp-unused { color: var(--dim); }
+.vp-value { padding: 0 2px; background: transparent; border: 0; border-bottom: 1px dotted var(--line); color: inherit; font: inherit; cursor: pointer; }
+.vp-value:hover, .vp-value:focus-visible { background: var(--line); }
+.vp-unknown { color: var(--unknown); }
 </style>

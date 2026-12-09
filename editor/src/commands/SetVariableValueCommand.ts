@@ -28,7 +28,7 @@ export class SetVariableValueCommand implements Command {
 
   getDescription(): string {
     const varName = String.fromCharCode(65 + this.variableIndex);
-    return `Set Variable ${varName} to ${this.newValue}`;
+    return `Set start value of variable ${varName} to ${this.newValue}`;
   }
 
   getMetadata(): CommandMetadata {

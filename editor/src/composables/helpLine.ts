@@ -28,8 +28,14 @@ export function usesText(uses: Uses, self?: number): string {
   ].filter(Boolean).join(' · ');
 }
 
-/** "Variable F · 967 (3C7) · read by rows 21, 22 · written by row 18" (Decision 10). */
-export function variableHelp(index: number, value: number, uses: Uses): string {
+/** "Variable F · start value 967 (3C7) · read by rows 21, 22 · written by row 18" (Decision 10); `shown`: what the panel shows for a written variable. */
+export function variableHelp(index: number, value: number, uses: Uses, shown?: string): string {
   const hex = value.toString(16).toUpperCase().padStart(3, '0');
-  return [`Variable ${String.fromCharCode(65 + index)}`, `${value} (${hex})`, usesText(uses)].filter(Boolean).join(' · ');
+  // A variable a row writes shows what the rows write, not its start value: both are named
+  return [
+    `Variable ${String.fromCharCode(65 + index)}`,
+    shown === undefined ? '' : `shows ${shown}, what a row writes`,
+    `start value ${value} (${hex})`,
+    usesText(uses),
+  ].filter(Boolean).join(' · ');
 }
