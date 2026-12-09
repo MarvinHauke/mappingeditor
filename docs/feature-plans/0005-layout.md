@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: in work (2026-12-09): steps 1–3 of 9 done; step 4 with nerd-ui._
+_Stage: in work (2026-12-09): steps 1–4 of 9 done; step 5 with nerd-ui._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -220,7 +220,7 @@ Written by `/to-tickets` (2026-12-09), approved by the user. Owner nerd-ui throu
    else the cursor row; six fields with long names, a click moves the cursor there and opens the
    field picker; values and readers, warnings, comment (one undo step on leaving the box), colour
    swatches; a click on a row number opens nothing in the table; RowCommentSection goes (Decisions
-   7, 14, 15).
+   7, 14, 15). Done: 2c1ab72, browser-checked 2026-12-09 (shots `.scratch/nerdseq-v303/shots-0005-step4/`).
 5. **Selection panel: actions and the mark** — blocked by: 4 · Copy, Paste, Insert, Empty, Delete,
    Move up/down on the mark, else the selected row, else the cursor row; the panel's mark view.
 6. **MIDI learn in the Selection panel** — blocked by: 4 · the learn controls move from beside the
