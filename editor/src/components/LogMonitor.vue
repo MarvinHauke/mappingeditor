@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** The right column's lower panel: tabs History (your edits and the notices, Undo / Redo in the heading) | Problems (plans 0008 Decision 11, 0015). */
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import PanelFrame from './PanelFrame.vue';
 import LogEntries from './LogEntries.vue';
 import ProblemsList from './ProblemsList.vue';
@@ -28,15 +28,14 @@ const emit = defineEmits<{
 
 const { entryCount, warningCount, errorCount } = useWarningLog();
 const tab = ref<'history' | 'problems'>('history');
-const historyLabel = computed(() => (entryCount.value === 0 ? 'History' : `History ${entryCount.value}`));
 </script>
 
 <template>
   <PanelFrame ruled title="History" :help="tab === 'history' ? 'History: your edits, with Undo and Redo, and the notices that need you' : 'Problems: what the analysis found in the mapping · click jumps to the row'">
     <template #title>
       <span class="lm-tabs" data-group="views">
-        <button type="button" class="lm-tab" :class="{ 'lm-on': tab === 'history' }" :aria-pressed="tab === 'history'" data-help="History: your edits and the notices that need you" @click="tab = 'history'">{{ historyLabel }}</button>
-        <button type="button" class="lm-tab" :class="{ 'lm-on': tab === 'problems' }" :aria-pressed="tab === 'problems'" data-help="Problems: what the analysis found in the mapping · click one to jump to its row" @click="tab = 'problems'">Problems<span v-if="problems.length > 0" class="lm-count"> {{ problems.length }}</span></button>
+        <button type="button" class="lm-tab" :class="{ 'lm-on': tab === 'history' }" :aria-pressed="tab === 'history'" data-help="History: your edits and the notices that need you" @click="tab = 'history'">History<span v-if="entryCount > 0" class="lm-count">{{ entryCount }}</span></button>
+        <button type="button" class="lm-tab" :class="{ 'lm-on': tab === 'problems' }" :aria-pressed="tab === 'problems'" data-help="Problems: what the analysis found in the mapping · click one to jump to its row" @click="tab = 'problems'">Problems<span v-if="problems.length > 0" class="lm-count">{{ problems.length }}</span></button>
       </span>
     </template>
     <template #header-extra>
@@ -58,10 +57,12 @@ const historyLabel = computed(() => (entryCount.value === 0 ? 'History' : `Histo
 </template>
 
 <style scoped>
+/* The tabs as the Variables panel's Values | Uses: plain words, amber when open */
 .lm-tabs { display: inline-flex; gap: 2px; }
-.lm-tab { border: 0; background: none; padding: 0 6px 0 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--dim); cursor: pointer; }
-.lm-tab:hover, .lm-tab:focus-visible { color: var(--fg); }
-.lm-tab.lm-on { color: var(--accent); }
+.lm-tab { height: 20px; padding: 0 8px; background: transparent; border: 0; color: var(--dim); font: inherit; font-size: var(--text-small); letter-spacing: 0; text-transform: none; line-height: 20px; cursor: pointer; }
+.lm-tab:hover, .lm-tab:focus-visible { background: var(--line); color: var(--fg); }
+.lm-tab.lm-on { color: var(--accent); background: transparent; }
+.lm-count { margin-left: 4px; color: var(--dim); }
 .lm-badge { padding: 0 5px; border-radius: 6px; font-size: var(--text-tiny); color: var(--bg); white-space: nowrap; }
 .lm-warn { background: var(--warn); }
 .lm-error { background: var(--danger); }
