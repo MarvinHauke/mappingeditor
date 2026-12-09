@@ -4,12 +4,8 @@
  * drops it. Plain TypeScript.
  */
 
-import { ref } from 'vue';
 import type { CommandMetadata } from '../commands/Command';
 import type { LogEntry } from './useWarningLog';
-
-/** The E toggle: whether the edits show in the list. */
-export const showEdits = ref(true);
 
 export type LogLine =
   | { kind: 'entry'; key: string; time: number; entry: LogEntry }

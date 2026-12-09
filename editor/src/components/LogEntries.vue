@@ -5,7 +5,7 @@ import RowRefBadge from './RowRefBadge.vue';
 import ClearButton from './ClearButton.vue';
 import { useWarningLog, type LogEntry, type LogEntryType, type LogEntrySource } from '../composables/useWarningLog';
 import { formatTime, formatTimestamp, typeColor, toggleHelp, sessionLogText } from '../composables/logView';
-import { logLines, showEdits } from '../composables/historyView';
+import { logLines } from '../composables/historyView';
 import type { CommandMetadata } from '../commands/Command';
 
 const props = defineProps<{
@@ -19,7 +19,7 @@ const emit = defineEmits<{
   (e: 'unnoticeWarning', analyzerWarningId: string): void;
 }>();
 
-const { entries, filteredEntries, filterByType, filterBySource, showNoticed, clearLog, entryCount, unnoticeEntry } = useWarningLog();
+const { entries, filteredEntries, filterByType, filterBySource, showNoticed, showEdits, clearLog, entryCount, unnoticeEntry } = useWarningLog();
 
 const lines = computed(() => logLines(filteredEntries.value, props.undoHistory, props.redoHistory, showEdits.value));
 

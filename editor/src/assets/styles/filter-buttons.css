@@ -9,18 +9,25 @@
   flex-shrink: 0;
 }
 
-/* The clear × sits at the bar's end */
+/* The clear × sits at the bar's end, as big as a toggle */
 .filter-bar .cb-clear { margin-left: auto; }
+.filter-bar button.cb-clear { display: flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 2px; font-size: var(--text-size); }
 
 .filter-group {
   display: flex;
   gap: 2px;
 }
 
+/* One square for every toggle in a bar, and for its ↓ and × (plan 0008 Decision 13) */
+.filter-btn, .filter-bar button.cb-clear {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  line-height: 1;
+}
+
 .filter-btn {
-  min-width: 20px;
-  min-height: 20px;
-  padding: 2px 5px;
   background: transparent;
   border: 1px solid var(--line);
   color: var(--dim);

@@ -1,4 +1,5 @@
-import { ref, computed, type ComputedRef, type Ref } from 'vue';
+import { ref, computed, watch, type ComputedRef, type Ref } from 'vue';
+import { FILTERS_KEY, parseFilters, stringifyFilters } from './logFilters';
 
 /**
  * Log entry types
@@ -55,6 +56,8 @@ export interface UseWarningLogReturn {
   filterByType: Ref<Set<LogEntryType>>;
   filterBySource: Ref<Set<LogEntrySource>>;
   showNoticed: Ref<boolean>;
+  /** The E toggle: the edits show in the list (plan 0008 Decision 11). */
+  showEdits: Ref<boolean>;
   filteredEntries: ComputedRef<LogEntry[]>;
   entryCount: ComputedRef<number>;
   warningCount: ComputedRef<number>;
@@ -123,9 +126,21 @@ export function useWarningLog(): UseWarningLogReturn {
   const entries = ref<LogEntry[]>([]);
 
   // Active filters
-  const filterByType = ref<Set<LogEntryType>>(new Set(['info', 'warning', 'error']));
-  const filterBySource = ref<Set<LogEntrySource>>(new Set(['analyzer', 'reference', 'system', 'midi', 'command']));
-  const showNoticed = ref<boolean>(true);
+  // Kept across reloads in the browser (plan 0008 Decision 13); no storage (tests): the defaults
+  const storage = (globalThis as { localStorage?: { getItem(key: string): string | null; setItem(key: string, value: string): void } }).localStorage ?? null;
+  const kept = parseFilters(storage?.getItem(FILTERS_KEY) ?? null);
+  const filterByType = ref<Set<LogEntryType>>(new Set(kept.types));
+  const filterBySource = ref<Set<LogEntrySource>>(new Set(kept.sources));
+  const showNoticed = ref<boolean>(kept.noticed);
+  const showEdits = ref<boolean>(kept.edits);
+  // The Sets are replaced on every change (never mutated in place), so this shallow watch sees them
+  watch([filterByType, filterBySource, showNoticed, showEdits], () => {
+    try {
+      storage?.setItem(FILTERS_KEY, stringifyFilters({
+        types: [...filterByType.value], sources: [...filterBySource.value], noticed: showNoticed.value, edits: showEdits.value,
+      }));
+    } catch { /* storage full or refused: the toggles just are not kept */ }
+  });
 
   /**
    * Filtered entries based on active filters
@@ -244,6 +259,7 @@ export function useWarningLog(): UseWarningLogReturn {
     filterByType,
     filterBySource,
     showNoticed,
+    showEdits,
     filteredEntries,
     entryCount,
     warningCount,
