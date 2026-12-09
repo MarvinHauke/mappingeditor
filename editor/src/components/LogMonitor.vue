@@ -47,29 +47,6 @@ function isExpanded(entry: LogEntry): boolean {
   return expandedEntryIds.value.has(entry.id);
 }
 
-// Dynamic sizing: stop automatic growth after 3 messages
-const MESSAGE_THRESHOLD = 3;
-const shouldLockHeight = computed(() => {
-  if (activeView.value === 'history') {
-    return (props.undoHistory.length + props.redoHistory.length) > MESSAGE_THRESHOLD;
-  }
-  return filteredEntries.value.length > MESSAGE_THRESHOLD;
-});
-
-// Entries list style - lock automatic growth when threshold exceeded
-const entriesListStyle = computed(() => {
-  if (shouldLockHeight.value) {
-    return {
-      flex: '1 1 auto',      // Fill available space when resizable
-      overflowY: 'auto'      // Enable scrolling
-    } as const
-  }
-  return {
-    flex: '0 1 auto',        // Grow naturally with content
-    overflow: 'visible'
-  } as const
-});
-
 // Toggle type filter
 function toggleTypeFilter(type: LogEntryType): void {
   if (filterByType.value.has(type)) {
@@ -284,12 +261,9 @@ const displayedUndoHistoryReversed = computed(() => {
 <template>
   <BasePanel
     :title="panelTitle"
-    help="Log: what the editor noticed and did, with the undo history · fold it with a click"
+    help="Log: what the editor noticed and did, with the undo history"
     storage-key="warning-log-expanded"
-    :resizable="shouldLockHeight"
-    :min-height="150"
-    :max-height="800"
-    :default-height="activeView === 'history' ? 280 : 150"
+    fill
   >
     <template #header-extra>
       <div class="badge-container">
@@ -404,7 +378,7 @@ const displayedUndoHistoryReversed = computed(() => {
         </div>
 
         <!-- Entries list -->
-        <div class="entries-list panel-scrollable" :style="entriesListStyle">
+        <div class="entries-list panel-scrollable">
           <div v-if="filteredEntries.length === 0" class="empty-state">
             <span v-if="entryCount === 0">No log entries</span>
             <span v-else>No entries match filters</span>
@@ -495,7 +469,7 @@ const displayedUndoHistoryReversed = computed(() => {
         </div>
 
         <!-- History stack -->
-        <div class="entries-list panel-scrollable history-list" :style="entriesListStyle">
+        <div class="entries-list panel-scrollable">
           <!-- Empty states -->
           <div v-if="hiddenBeforeCount === 0 && undoHistory.length === 0 && redoHistory.length === 0" class="empty-state">
             No history for this slot
@@ -561,8 +535,8 @@ const displayedUndoHistoryReversed = computed(() => {
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  overflow: visible;
 }
+
 
 /* View tabs */
 .view-tabs {
@@ -643,9 +617,6 @@ const displayedUndoHistoryReversed = computed(() => {
   padding: 0 4px;
 }
 
-.history-list {
-}
-
 .history-entry {
   display: flex;
   align-items: center;
@@ -723,8 +694,11 @@ const displayedUndoHistoryReversed = computed(() => {
   border-bottom: 1px dashed rgba(52, 204, 153, 0.2);
 }
 
+/* The lists take the rest of the panel and scroll */
 .entries-list {
-  overflow-x: hidden;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden auto;
   padding: 2px;
 }
 

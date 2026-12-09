@@ -12,6 +12,8 @@ const props = withDefaults(defineProps<{
   maxHeight?: number
   defaultHeight?: number
   customMaxHeight?: string
+  /** Takes the rest of its column's height, always open: its content scrolls itself. */
+  fill?: boolean
 }>(), {
   resizable: false,
   minHeight: 100,
@@ -30,7 +32,7 @@ const panelBodyRef = ref<HTMLElement | null>(null)
 const hasOverflow = ref(false)
 
 // Load persisted state
-isExpanded.value = localStorage.getItem(props.storageKey) === 'true'
+isExpanded.value = props.fill || localStorage.getItem(props.storageKey) === 'true'
 
 // Persist and emit on change
 watch(isExpanded, (val) => {
@@ -44,6 +46,7 @@ onMounted(() => {
 })
 
 function toggleExpand(): void {
+  if (props.fill) return
   isExpanded.value = !isExpanded.value
 }
 
@@ -66,6 +69,7 @@ watch(() => resizeState.height.value, async (newHeight) => {
 
 // Computed style for panel-body
 const panelBodyStyle = computed(() => {
+  if (props.fill) return {}
   if (!props.resizable) {
     return { maxHeight: props.customMaxHeight }
   }
@@ -123,11 +127,11 @@ defineExpose({ isExpanded })
 <template>
   <div
     class="base-panel"
-    :class="{ expanded: isExpanded, minimized: !isExpanded }"  >
+    :class="{ expanded: isExpanded, minimized: !isExpanded, 'bp-fill': fill }"  >
     <div class="panel-header" :data-help="help" @click="toggleExpand">
       <span class="title">{{ title }}</span>
       <slot name="header-extra" />
-      <span class="toggle">{{ isExpanded ? '▼' : '▲' }}</span>
+      <span v-if="!fill" class="toggle">{{ isExpanded ? '▼' : '▲' }}</span>
     </div>
 
     <div v-if="isExpanded" class="panel-body" :style="panelBodyStyle">
@@ -157,6 +161,12 @@ defineExpose({ isExpanded })
   font-size: 12px;
   overflow: hidden;
 }
+
+/* Fills what its column has left */
+.bp-fill { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.bp-fill .panel-header { cursor: default; }
+.bp-fill .panel-header:hover { background-color: #34cc99; }
+.bp-fill .panel-body { flex: 1; min-height: 0; }
 
 .panel-header {
   display: flex;

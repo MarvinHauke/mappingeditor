@@ -1,5 +1,5 @@
 /**
- * Command to set a variable value (used by VariableMonitor fader)
+ * Command to set a variable value
  */
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';

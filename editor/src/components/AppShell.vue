@@ -39,7 +39,7 @@ const widthOf = (side: ColumnSide): string => {
         <slot />
       </main>
       <aside v-if="layout.right.state !== 'hidden'" class="as-column as-right" aria-label="Right panels" :style="{ width: widthOf('right') }">
-        <slot name="right" />
+        <slot name="right" :variables-form="layout.variables" />
       </aside>
     </div>
   </div>
@@ -80,7 +80,8 @@ const widthOf = (side: ColumnSide): string => {
   overflow: hidden auto;
 }
 .as-left { border-right: 1px solid var(--line); }
-.as-right { border-left: 1px solid var(--line); }
+/* Variables never scrolls and the Log scrolls itself (plan 0005 Decisions 11, 12) */
+.as-right { border-left: 1px solid var(--line); overflow: hidden; }
 
 .as-table {
   flex: 1;

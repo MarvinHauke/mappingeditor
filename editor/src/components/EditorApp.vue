@@ -9,7 +9,7 @@ import type { Annotations } from '@/core';
 import { MappingDocument, Row as MappingRow, type Variable } from '@/core';
 
 import MidiMonitor from './MidiMonitor.vue';
-import VariableMonitor from './VariableMonitor.vue';
+import VariablesPanel from './VariablesPanel.vue';
 import MidiLearnExtra from './MidiLearnExtra.vue';
 import RowCommentSection from './RowCommentSection.vue';
 import SelectionToolbar from './SelectionToolbar.vue';
@@ -683,14 +683,14 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
       <MidiMonitor v-if="midiSupported && showMidiMonitor" />
     </template>
 
-    <template #right>
+    <template #right="{ variablesForm }">
       <!-- Variables -->
-      <VariableMonitor
+      <VariablesPanel
         v-if="showVariableMonitor"
         :variables="mappingDocument.variables"
         :variable-usage="variableUsage"
         :uses="uses"
-        :rows="mappingDocument.rows"
+        :form="variablesForm"
         :warning-count="warningCount"
         :error-count="errorCount"
         @scroll-to-row="handleScrollToRow"

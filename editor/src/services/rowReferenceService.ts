@@ -177,21 +177,3 @@ export function updateRowReferencesAfterMove(
 
   return result;
 }
-
-/**
- * Build a reference map showing which rows reference (read from) each row
- * This is used for the row submonitor's "readers" display mode
- *
- * @param rows - The array of rows in the document (or their Vue-unwrapped form)
- * @returns A map from row index to array of row indices that reference it
- */
-export function buildRowReadersMap(rows: Parameters<typeof referencesOf>[0][]): Map<number, number[]> {
-  const readersMap = new Map<number, number[]>();
-  for (let i = 0; i < rows.length; i++) readersMap.set(i, []);
-  rows.forEach((row, rowIndex) => {
-    for (const referenced of referencesOf(row).rows) {
-      readersMap.get(referenced)?.push(rowIndex);
-    }
-  });
-  return readersMap;
-}

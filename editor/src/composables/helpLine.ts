@@ -33,8 +33,3 @@ export function variableHelp(index: number, value: number, uses: Uses): string {
   const hex = value.toString(16).toUpperCase().padStart(3, '0');
   return [`Variable ${String.fromCharCode(65 + index)}`, `${value} (${hex})`, usesText(uses)].filter(Boolean).join(' · ');
 }
-
-/** "Row 1F · read by row 24" (Decision 10); a row's own result written by itself is not told. */
-export function rowUsesHelp(index: number, uses: Uses): string {
-  return [`Row ${rowNumber(index)}`, usesText(uses, index)].filter(Boolean).join(' · ');
-}

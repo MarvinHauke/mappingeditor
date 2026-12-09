@@ -14,11 +14,11 @@ function createPanelState() {
   localStorage.removeItem('nerdseq-paste-auto-advance');
 
   // Panel visibility state (controlled from Settings Panel)
-  // Selection Toolbar defaults to true (enabled by default)
+  // All on until turned off, but the MIDI Monitor (it asks for MIDI access)
   const showSelectionToolbar = ref(localStorage.getItem(SELECTION_TOOLBAR_VISIBLE_KEY) !== 'false');
   const showMidiMonitor = ref(localStorage.getItem(MIDI_MONITOR_VISIBLE_KEY) === 'true');
-  const showVariableMonitor = ref(localStorage.getItem(VARIABLE_MONITOR_VISIBLE_KEY) === 'true');
-  const showLogMonitor = ref(localStorage.getItem(LOG_MONITOR_VISIBLE_KEY) === 'true');
+  const showVariableMonitor = ref(localStorage.getItem(VARIABLE_MONITOR_VISIBLE_KEY) !== 'false');
+  const showLogMonitor = ref(localStorage.getItem(LOG_MONITOR_VISIBLE_KEY) !== 'false');
   const midiLearnAutoAdvance = ref(localStorage.getItem(MIDI_LEARN_AUTO_ADVANCE_KEY) !== 'false'); // Default: true
 
   // Vim keys in the table (plan 0004 Decision 47): on unless turned off

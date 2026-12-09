@@ -10,16 +10,8 @@
   flex-shrink: 0;
 }
 
-/* Control group (used in VariableMonitor and other controls) */
-.control-group {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 /* Group of related buttons (2px spacing between buttons) */
-.filter-group,
-.toggle-group {
+.filter-group {
   display: flex;
   gap: 2px;
 }

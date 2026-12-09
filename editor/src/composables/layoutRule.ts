@@ -59,7 +59,8 @@ const PART_MIN = 120;
 /** What folding a Selection section to its title line gives back, in the order they fold. */
 const FOLD_SAVES: [keyof SelectionFolds, number][] = [['warnings', 40], ['values', 55], ['comment', 60]];
 
-const VARIABLES_HEIGHT = { full: 384, two: 208 };
+/** The Variables panel's height with the column's padding (VariablesPanel's styles). */
+const VARIABLES_HEIGHT = { full: 416, two: 256 };
 const LOG_MIN = 180;
 
 const clamp = (n: number, low: number, high: number): number => Math.max(low, Math.min(high, n));
