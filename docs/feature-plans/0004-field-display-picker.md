@@ -445,7 +445,11 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
       stay on the browser's Tab. Roving tabindex (the remembered item 0, the rest −1). In a text box
       the arrows and Ctrl+←/→ stay with the text; Esc leaves the box first, a second Esc returns to
       the table. Built in four steps: focus helper with table and focus look, Selection, the other
-      panels, key help.
+      panels, key help. A column folded to a strip: F6 / Ctrl+←/→ open its drawer and focus
+      in it; Esc closes it and returns to the table.
+    - Step (a): fb78b9e, checked (Tab groups and their ends, each half remembers its field, F6 and
+      Ctrl+←/→ between areas returning to the last item, Esc back to the table, dashed focus look,
+      Tab in a mark stretches one field, the picker's Tab walk).
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
