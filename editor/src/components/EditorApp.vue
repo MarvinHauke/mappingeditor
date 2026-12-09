@@ -321,29 +321,23 @@ function updateVariableValue(variableIndex: number, value: number): void {
   }
 }
 
-// The Selection panel works on the table's mark, else on the selected row (plan 0012 Decision 16)
+// What the Selection panel shows and its actions take: the mark, else the selected row, else the
+// cursor row (plan 0005 Decision 15)
 const tableMark = shallowRef<Mark | null>(null);
-const targetRows = computed<number[]>(() => {
-  const mark = tableMark.value;
-  if (!mark) return selectedRowIndex.value === null ? [] : [selectedRowIndex.value];
-  return Array.from({ length: mark.lastRow - mark.firstRow + 1 }, (_, i) => mark.firstRow + i);
-});
-const canMoveUp = computed(() => targetRows.value.length > 0 && targetRows.value[0] > 0);
-const canMoveDown = computed(() => targetRows.value.length > 0 && targetRows.value[targetRows.value.length - 1] < 69);
-
-function handleMove(direction: -1 | 1): void {
-  const marked = tableMark.value !== null;
-  const result = (direction < 0 ? moveRowsUp : moveRowsDown)(targetRows.value);
-  if (marked) mappingTable.value?.shiftMark(direction);
-  else selectedRowIndex.value = result.newIndices[0] ?? null;
-  handleMoveWarnings(result.referenceUpdateResult);
-}
-
-// What the Selection panel shows: the mark, else the selected row, else the cursor row
 const cursorRow = ref(0);
 const panelShows = computed(() => shownBy(tableMark.value, selectedRowIndex.value, cursorRow.value));
 // Before the first mapping is loaded there are no rows yet
 const panelRow = computed(() => mappingDocument.value.rows[panelShows.value.rows[0]] as MappingRow | undefined);
+const canMoveUp = computed(() => panelShows.value.rows[0] > 0);
+const canMoveDown = computed(() => panelShows.value.rows[panelShows.value.rows.length - 1] < 69);
+
+function handleMove(direction: -1 | 1): void {
+  const { kind, rows } = panelShows.value;
+  const result = (direction < 0 ? moveRowsUp : moveRowsDown)(rows);
+  if (kind === 'selected') selectedRowIndex.value = result.newIndices[0] ?? null;
+  else mappingTable.value?.shiftRows(direction);
+  handleMoveWarnings(result.referenceUpdateResult);
+}
 
 function setRowComment(rowIndex: number, text: string): void {
   if (text !== (rowComments.value[rowIndex] ?? '')) executeCommand(new SetRowCommentCommand(rowIndex, text, rowComments.value));
@@ -686,7 +680,6 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
         :warnings="getRowWarnings(panelRow.index)"
         :uses="usesText(uses.rows[panelRow.index], panelRow.index)"
         :is-locked="isCurrentLocked"
-        :action-rows="targetRows.length"
         :has-block="blocks.clipboard.value !== null"
         :can-move-up="canMoveUp"
         :can-move-down="canMoveDown"

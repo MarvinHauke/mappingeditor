@@ -1,7 +1,7 @@
 /**
  * Mark mode of the mapping table (plan 0012): the mark's state, what the keys, the mouse and the
  * Selection panel do with it, and what the help line says. The cursor is the table's; it is the mark's
- * moving end. Without a mark, the block actions take the selected row.
+ * moving end. Without a mark, the block keys take the selected row.
  */
 import { computed, ref, watch, type Ref } from 'vue';
 import type { Mark, Row, Version } from '@/core';
@@ -100,10 +100,12 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
 
   const wholeRow = (row: number): Mark => ({ firstRow: row, lastRow: row, firstColumn: 0, lastColumn: LAST_COLUMN });
 
-  /** The Selection panel's buttons; paste and insert go to the target's first row. */
+  /**
+   * The Selection panel's buttons (plan 0005 step 5): the mark, else the selected row, else the cursor
+   * row; paste and insert go to its first row. The keys come here only with a mark or a selected row.
+   */
   function run(command: BlockCommand): void {
-    const on = target();
-    if (!on) return;
+    const on = target() ?? wholeRow(cursor.value.row);
     if (command === 'copy') return void report(props.blocks.copy(on));
     if (command === 'paste') return paste(on.firstRow);
     change(() => (command === 'insert' ? props.blocks.insert(on.firstRow)
@@ -122,11 +124,11 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
     void say(changed ? `Stepped ${what} · Esc ends the mark` : why);
   }
 
-  /** The Selection panel's Move Up / Down take the mark along. */
+  /** A move of rows takes the mark along, or without one the cursor. */
   function shift(rows: number): void {
+    cursor.value = { ...cursor.value, row: cursor.value.row + rows };
     if (!state.value) return;
     state.value = { ...state.value, anchor: { ...state.value.anchor, row: state.value.anchor.row + rows } };
-    cursor.value = { ...cursor.value, row: cursor.value.row + rows };
     void sayMark();
   }
 

@@ -1,14 +1,13 @@
 <script setup lang="ts">
 /**
- * The Selection panel's actions (plan 0012 Decision 16): on the mark, else on the selected row. It
- * only reports what was asked; the table's block actions do the work, as for the keys.
+ * The Selection panel's actions (plan 0005 step 5): on the mark, else the selected row, else the
+ * cursor row. It only reports what was asked; the table's block actions do the work, as for the keys.
  */
-import { computed } from 'vue';
 import type { BlockCommand } from '../composables/useTableMark';
 
-const props = defineProps<{
-  /** The rows the actions take; 0 with neither a mark nor a selected row. */
-  rowCount: number;
+defineProps<{
+  /** There is a mark or a selected row to let go. */
+  canDeselect: boolean;
   hasBlock: boolean;
   canMoveUp: boolean;
   canMoveDown: boolean;
@@ -21,59 +20,30 @@ const emit = defineEmits<{
   moveDown: [];
   cancel: [];
 }>();
-
-const hint = computed(() => (props.hasBlock
-  ? 'Copied: click a row number, then Paste or Insert'
-  : 'Click a row number; Shift+click or drag marks'));
-
 </script>
 
 <template>
-  <div v-if="!rowCount" class="no-selection">
-    <div class="empty-message">No rows selected</div>
-    <div class="hint">{{ hint }}</div>
-  </div>
-
-  <div v-else class="selection-actions">
+  <div class="selection-actions">
     <div class="button-row">
-      <button class="action-btn" data-help="Copy: copies the mark or the selected row · Ctrl/⌘+C" @click="emit('block', 'copy')">Copy</button>
-      <button class="action-btn" :disabled="!hasBlock || isLocked" data-help="Paste: writes the copied block over, from the first marked or selected row · Ctrl/⌘+V" @click="emit('block', 'paste')">Paste</button>
-      <button class="action-btn" :disabled="!hasBlock || isLocked" data-help="Insert: puts the copied rows in at the first marked or selected row; rows below move down · Ctrl/⌘+Shift+V" @click="emit('block', 'insert')">Insert</button>
+      <button class="action-btn" data-help="Copy: copies these rows or the marked fields · Ctrl/⌘+C with a mark or selected row" @click="emit('block', 'copy')">Copy</button>
+      <button class="action-btn" :disabled="!hasBlock || isLocked" data-help="Paste: writes the copied block over, from the first of these rows · Ctrl/⌘+V" @click="emit('block', 'paste')">Paste</button>
+      <button class="action-btn" :disabled="!hasBlock || isLocked" data-help="Insert: puts the copied rows in at the first of these rows; rows below move down · Ctrl/⌘+Shift+V" @click="emit('block', 'insert')">Insert</button>
     </div>
     <div class="button-row">
-      <button class="action-btn btn-danger" :disabled="isLocked" data-help="Empty: empties the marked fields or the selected row, and copies them · Ctrl/⌘+X" @click="emit('block', 'empty')">Empty</button>
-      <button class="action-btn btn-danger" :disabled="isLocked" data-help="Delete: empties the marked or selected rows whole, and copies them; no row moves · Ctrl/⌘+Shift+Backspace" @click="emit('block', 'delete')">Delete</button>
+      <button class="action-btn btn-danger" :disabled="isLocked" data-help="Empty: empties these rows or the marked fields, and copies them · Ctrl/⌘+X with a mark or selected row" @click="emit('block', 'empty')">Empty</button>
+      <button class="action-btn btn-danger" :disabled="isLocked" data-help="Delete: empties these rows whole, and copies them; no row moves · Ctrl/⌘+Shift+Backspace with a mark or selected row" @click="emit('block', 'delete')">Delete</button>
     </div>
     <div class="button-row">
-      <button class="action-btn" :disabled="!canMoveUp || isLocked" data-help="Move up: moves the marked or selected rows one row up" @click="emit('moveUp')">Move Up</button>
-      <button class="action-btn" :disabled="!canMoveDown || isLocked" data-help="Move down: moves the marked or selected rows one row down" @click="emit('moveDown')">Move Down</button>
+      <button class="action-btn" :disabled="!canMoveUp || isLocked" data-help="Move up: moves these rows one row up" @click="emit('moveUp')">Move Up</button>
+      <button class="action-btn" :disabled="!canMoveDown || isLocked" data-help="Move down: moves these rows one row down" @click="emit('moveDown')">Move Down</button>
     </div>
     <div class="button-row">
-      <button class="action-btn btn-cancel" data-help="Deselect: ends the mark or lets the selected row go · Esc" @click="emit('cancel')">Deselect</button>
+      <button class="action-btn btn-cancel" :disabled="!canDeselect" data-help="Deselect: ends the mark or lets the selected row go · Esc" @click="emit('cancel')">Deselect</button>
     </div>
   </div>
 </template>
 
 <style scoped>
-.no-selection {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: center;
-  padding: 4px 0;
-}
-
-.empty-message {
-  color: var(--fg);
-  font-weight: bold;
-  font-size: 11px;
-}
-
-.hint {
-  color: var(--dim);
-  font-size: 10px;
-}
-
 .selection-actions {
   display: flex;
   flex-direction: column;

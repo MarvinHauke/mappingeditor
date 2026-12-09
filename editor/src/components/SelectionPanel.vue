@@ -10,7 +10,7 @@ import RowHalf from './RowHalf.vue';
 import RowCommentBox from './RowCommentBox.vue';
 import ColorSwatches from './ColorSwatches.vue';
 import SelectionActions from './SelectionActions.vue';
-import { fieldLines, valueLine, type Shown } from '../composables/selectionView';
+import { fieldLines, isPacked, markScope, valueLine, type Shown } from '../composables/selectionView';
 import { markText } from '../composables/tableMark';
 import type { BlockCommand } from '../composables/useTableMark';
 import type { AnalyzerWarning } from '../composables/useStaticAnalyzer';
@@ -32,8 +32,6 @@ const props = defineProps<{
   /** Who reads and writes this row's result. */
   uses: string;
   isLocked: boolean;
-  /** The actions still take only a mark or a selected row (until step 5). */
-  actionRows: number;
   hasBlock: boolean;
   canMoveUp: boolean;
   canMoveDown: boolean;
@@ -56,7 +54,7 @@ const title = computed(() => {
 });
 const scope = computed(() => {
   void props.displayRowIndexAsHex;
-  if (props.mark) return markText(props.mark);
+  if (props.mark) return markScope(props.mark, rowNumber, markText(props.mark));
   return props.shown.kind === 'selected' ? 'selected row' : 'cursor row';
 });
 
@@ -71,7 +69,7 @@ const halves = computed(() => (['source', 'destination'] as const).map((side) =>
     side,
     title: side === 'source' ? 'Source' as const : 'Destination' as const,
     fields,
-    value: valueLine(value, skipShownValue(side, view), fields[0].long === '—'),
+    value: valueLine(value, skipShownValue(side, view), fields[0].long === '—', isPacked(side, triplet, props.version)),
   };
 }));
 </script>
@@ -107,7 +105,7 @@ const halves = computed(() => (['source', 'destination'] as const).map((side) =>
 
     <div class="sp-heading">Actions</div>
     <SelectionActions
-      :row-count="actionRows"
+      :can-deselect="shown.kind !== 'cursor'"
       :has-block="hasBlock"
       :can-move-up="canMoveUp"
       :can-move-down="canMoveDown"

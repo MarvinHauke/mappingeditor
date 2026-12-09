@@ -118,16 +118,30 @@ function openField(pos: CursorPos): void {
   else open.value = { ...pos };
 }
 
-/** The Selection panel's field click: the cursor goes there and the field opens. */
+const SLOT_LOCKED = 'Slot is locked';
+
+/** The cursor's row comes into view; the focus stays where it is. */
+async function showCursor(): Promise<void> {
+  await nextTick();
+  cellElement(cursor.value)?.scrollIntoView({ block: 'nearest' });
+}
+
+/**
+ * The Selection panel's field click: the cursor goes there and the field opens. A locked slot says so
+ * and leaves the focus in the panel, or the pointer resting there would take the help line back.
+ */
 async function openAt(row: number, side: Side, field: FieldName): Promise<void> {
   marking.end();
   open.value = null;
   cursor.value = { row, col: columnOf(side, field) + 1 };
+  if (props.isLocked) {
+    await showCursor();
+    showHelpError(SLOT_LOCKED);
+    return;
+  }
   await focusCursor();
   openField(cursor.value);
 }
-
-const SLOT_LOCKED = 'Slot is locked';
 
 /** Sets or clears a field of the row under the cursor; false in a locked slot. */
 function write({ row, col }: CursorPos, value: number): boolean {
@@ -219,11 +233,17 @@ watch(mark, (now) => {
   if (!now) props.editing.endStepRun();
 });
 
+/** The Selection panel's Move Up / Down take the mark, or else the cursor, along. */
+function shiftRows(rows: number): void {
+  marking.shift(rows);
+  void showCursor();
+}
+
 defineExpose({
   move, open: openAtCursor, openAt, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
   isEditing: () => open.value !== null,
   isMarking: () => mark.value !== null,
-  runBlock: marking.run, shiftMark: marking.shift, endMark: marking.end,
+  runBlock: marking.run, shiftRows, endMark: marking.end,
 });
 </script>
 

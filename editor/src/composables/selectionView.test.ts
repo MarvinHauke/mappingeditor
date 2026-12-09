@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { EMPTY_KEY, SOURCE_BASE } from '@/core';
-import { fieldLines, shownBy, valueLine } from './selectionView';
+import { fieldLines, isPacked, markScope, shownBy, valueLine } from './selectionView';
 
 const mark = { firstRow: 2, lastRow: 4, firstColumn: 0, lastColumn: 2 };
 const version = { majorVersion: 3, minorVersion: 3 };
@@ -11,6 +11,24 @@ describe('which row the panel shows', () => {
     expect(shownBy(null, 7, 9)).toEqual({ kind: 'selected', rows: [7] });
     expect(shownBy(null, null, 9)).toEqual({ kind: 'cursor', rows: [9] });
     expect(shownBy(null, 0, 9)).toEqual({ kind: 'selected', rows: [0] });
+  });
+});
+
+describe('the marked rows', () => {
+  it('are named with the mark\'s size', () => {
+    expect(markScope(mark, String, '3 whole rows')).toBe('rows 2–4 (3 whole rows)');
+    expect(markScope({ ...mark, lastRow: 2 }, String, '1 whole row')).toBe('row 2 (1 whole row)');
+  });
+});
+
+describe('a packed extra', () => {
+  it('is told from a plain one', () => {
+    expect(isPacked('source', { base: SOURCE_BASE.CALC, function: 0, extra: 0 }, version)).toBe(true);
+    expect(isPacked('source', { base: SOURCE_BASE.CV, function: 0, extra: EMPTY_KEY }, version)).toBe(false);
+  });
+  it('shows no value, a SKIP its answer', () => {
+    expect(valueLine({ kind: 'value', value: 38015 }, null, false, true)).toMatchObject({ text: '—', percent: 0 });
+    expect(valueLine({ kind: 'value', value: 38015 }, 'TRUE', false, true).text).toBe('TRUE');
   });
 });
 
