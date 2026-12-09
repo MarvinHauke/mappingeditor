@@ -264,15 +264,7 @@ Items a reserved plan will settle name it.
 
 **Import**
 
-- [needs-triage] Overhaul the imports (user, 2026-12-09): the dialog is too cluttered; an import
-  mostly replaces the slot's mapping, merging stays possible but second; the dialog must not cover
-  the table, it stays at the side so the import can be seen. Being grilled; likely its own plan.
-
-- [needs-triage] MIDI monitor, one line per message (user, 2026-12-09, Q1 yes; build before the
-  PR, Q2 yes): a line per interface, channel, type and number; its value and time change in place
-  and flash; lines in order of first arrival; an input drop-down. Plan 0006, with the map's
-  2026-12-02 notes (keyed rows, input picker, clock filtered, status line, Clear, NRPN as one row,
-  the rows that listen named and lit). Being grilled.
+- Imports overhaul and the MIDI monitor lines: decided (user, 2026-12-09), plans 0014 and 0006.
 
 - [ready-for-agent] The import dialog appends by default ("Insert at" = first empty row), so a
   file that doesn't fit after the existing rows can't be imported until "Insert at" is set to 0 by
