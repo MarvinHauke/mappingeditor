@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The Import panel (plan 0014): in the left column in place of Selection. File | Presets at the top,
- * then what was chosen and one button, "Replace slot N". The table previews the incoming rows dimmed.
+ * then what was chosen, a fold "Add rows instead" and one primary button ("Replace slot N", open: "Add n rows at row X"). The table previews the incoming rows dimmed.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { ImportSource, ImportTab } from '../composables/useImportPanel';
@@ -96,6 +96,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', escape, true));
     </div>
     <div v-else class="ip-note">{{ tab === 'file' ? 'Choose a .MAP or .JSON file to replace the slot with.' : 'Choose a preset to replace the slot with.' }}</div>
 
+    <div v-if="source" class="ip-fold" data-group="add">
+      <button type="button" class="ip-foldline" :aria-expanded="add.open" data-help="Add rows instead: puts some of its rows into the mapping and keeps the rest · the table shows where they land" @click="add.toggle()">{{ add.open ? '▾' : '▸' }} Add rows instead</button>
+    </div>
     <div v-if="source && add.open" class="ip-add" data-group="add">
       <ImportRangeForm
         :row-count="add.rowCount" :last-row="add.lastRow" :start-line="add.startLine" :end-line="add.endLine" :target-row="add.targetRow"
@@ -104,20 +107,19 @@ onBeforeUnmount(() => document.removeEventListener('keydown', escape, true));
       />
       <label class="ui-check" data-help="Row comments: brings the file's row comments along"><input v-model="add.rowComments" type="checkbox" /> Row comments</label>
       <label class="ui-check" data-help="Row colours: brings the file's row colours along"><input v-model="add.rowColors" type="checkbox" /> Row colours</label>
-      <button
-        type="button" class="ui-btn ui-btn-primary" :disabled="isLocked || add.count < 1"
-        :data-help="isLocked ? lockText + ' · Add rows is refused' : 'Add rows: puts the chosen rows in at the insert row, the other rows stay · Undo brings it back'"
-        @click="add.run()"
-      >Add {{ add.count }} row{{ add.count === 1 ? '' : 's' }} at row {{ rowNumber(add.targetRow) }}</button>
     </div>
 
     <div class="ip-actions" data-group="actions">
       <button
-        type="button" class="ui-btn ui-btn-primary" :disabled="!source || isLocked"
+        v-if="source && add.open" type="button" class="ui-btn ui-btn-primary" :disabled="isLocked || add.count < 1"
+        :data-help="isLocked ? lockText + ' · Add rows is refused' : 'Add rows: puts the chosen rows in at the insert row, the other rows stay · Undo brings it back'"
+        @click="add.run()"
+      >Add {{ add.count }} row{{ add.count === 1 ? '' : 's' }} at row {{ rowNumber(add.targetRow) }}</button>
+      <button
+        v-else type="button" class="ui-btn ui-btn-primary" :disabled="!source || isLocked"
         :data-help="isLocked ? lockText + ' · Replace is refused' : 'Replace: swaps the whole mapping of slot ' + slotNumber + ' for this one · Undo brings the old one back'"
         @click="emit('replace')"
       >Replace slot {{ slotNumber }}</button>
-      <button type="button" class="ip-link" :disabled="!source" :aria-expanded="add.open" data-help="Add rows instead: puts some of its rows into the mapping and keeps the rest · the table shows where they land" @click="add.toggle()">{{ add.open ? 'Hide' : 'Add rows instead…' }}</button>
       <button type="button" class="ui-btn" data-help="Cancel: closes the panel without importing · Esc" @click="emit('close')">Cancel</button>
     </div>
   </section>
@@ -142,9 +144,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', escape, true));
 .ip-label { color: var(--accent); word-break: break-all; }
 .ip-name, .ip-desc { color: var(--dim); }
 .ip-desc { white-space: pre-wrap; word-break: break-word; max-height: 8em; overflow-y: auto; }
-.ip-add { display: flex; flex-direction: column; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); }
+.ip-add { display: flex; flex-direction: column; gap: 6px; padding: 2px 0 6px; }
 .ip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.ip-link { background: transparent; border: 0; padding: 0 2px; color: var(--dim); font: inherit; text-decoration: underline; cursor: pointer; }
-.ip-link:hover:not(:disabled), .ip-link:focus-visible { color: var(--fg); }
-.ip-link:disabled { opacity: 0.4; cursor: default; }
+.ip-fold { border-top: 1px solid var(--line); padding-top: 4px; }
+.ip-foldline { background: transparent; border: 0; padding: 0 2px; color: var(--dim); font: inherit; cursor: pointer; }
+.ip-foldline:hover, .ip-foldline:focus-visible { color: var(--fg); }
 </style>
