@@ -6,7 +6,7 @@
  */
 
 import {
-  describeTriplet, rangeNumber, referencesOf, EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE,
+  describeTriplet, rangeNumber, referencesOf, skipHolds, skipOf, EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE,
   type Side, type Version,
 } from '@/core';
 import { tripletOf, type TripletView } from './rowWords';
@@ -53,6 +53,22 @@ export function sourceShownValue(source: TripletView, variables: { value: number
     if (n?.kind === 'value') return { kind: 'value', value: n.number };
   }
   return { kind: 'value', value: source.extra.keyOrValue };
+}
+
+/** What the row detail says about a SKIP half. */
+export type SkipShown = 'TRUE' | 'FALSE' | '?';
+
+/**
+ * Whether a SKIP's condition holds (core skipHolds), "?" when two constants don't decide it; FALSE
+ * without a condition, which skips nothing; null when the half is no SKIP.
+ */
+export function skipShownValue(side: Side, view: TripletView): SkipShown | null {
+  if (view.type.key !== (side === 'source' ? SOURCE_BASE.SKIP : DESTINATION_BASE.SKIP)) return null;
+  const half = tripletOf(view);
+  if (!skipOf(side, half)) return 'FALSE';
+  const holds = skipHolds(side, half);
+  if (holds === null) return '?';
+  return holds ? 'TRUE' : 'FALSE';
 }
 
 /**

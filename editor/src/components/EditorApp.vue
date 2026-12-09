@@ -2,7 +2,7 @@
 import _ from "lodash";
 import { ref, shallowRef, computed, onMounted, watch } from 'vue';
 import {
-  EMPTY_KEY, usesOf, skipOf, SOURCE_BASE, DESTINATION_BASE,
+  EMPTY_KEY, usesOf,
   type Mark, type Side, type Triplet, type Version,
 } from '@/core';
 import type { Annotations } from '@/core';
@@ -46,7 +46,7 @@ import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
 import { extraControlOf } from '../composables/fieldChoices';
 import { tripletOf, rowNumber, rowsText, setRowNumberFormat, type TripletView } from '../services/rowWords';
-import { sourceShownValue, destinationShownValue } from '../services/rowValues';
+import { sourceShownValue, destinationShownValue, skipShownValue } from '../services/rowValues';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
 // Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type
@@ -776,10 +776,8 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
             :warnings="getRowWarnings(row.index)"
             :source-value="sourceShownValue(row.source, mappingDocument.variables)"
             :destination-value="destinationShownValue(row.destination, mappingDocument.variables, mappingVersion())"
-            :is-source-skip="row.source.type.key === SOURCE_BASE.SKIP"
-            :is-destination-skip="row.destination.type.key === DESTINATION_BASE.SKIP"
-            :source-skip-active="skipOf('source', sourceTriplet(row)) !== null"
-            :destination-skip-active="skipOf('destination', destinationTriplet(row)) !== null"
+            :source-skip="skipShownValue('source', row.source)"
+            :destination-skip="skipShownValue('destination', row.destination)"
             :is-locked="isCurrentLocked"
             :model-value="rowComments[row.index] || ''"
             @update:model-value="(val) => executeCommand(new SetRowCommentCommand(row.index, val, rowComments))"

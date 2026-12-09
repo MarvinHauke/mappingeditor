@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AnalyzerWarning } from '../composables/useStaticAnalyzer';
-import type { ShownValue } from '../services/rowValues';
+import type { ShownValue, SkipShown } from '../services/rowValues';
 
 defineProps<{
   rowIndex: number;
@@ -11,10 +11,9 @@ defineProps<{
   /** A number, or unknown (a row's value, a SETV mode) with its label and tooltip. */
   sourceValue: ShownValue;
   destinationValue: ShownValue;
-  isSourceSkip: boolean;
-  isDestinationSkip: boolean;
-  sourceSkipActive: boolean;
-  destinationSkipActive: boolean;
+  /** A SKIP half's condition; null for any other half. */
+  sourceSkip: SkipShown | null;
+  destinationSkip: SkipShown | null;
   isLocked?: boolean;
 }>();
 
@@ -47,15 +46,13 @@ function toPercent(value: number): number {
   return Math.round((value / 4095) * 100);
 }
 
-// Compute boolean value
-// For normal values: true if value > 0
-// For Skip commands: true if skip is active (will skip rows)
-function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): string {
-  if (isSkip) {
-    return skipActive ? 'TRUE' : 'FALSE';
-  }
-  return value > 0 ? 'TRUE' : 'FALSE';
+/** A SKIP shows its condition's answer; any other half is true above 0. */
+function getBoolValue(value: number, skip: SkipShown | null): string {
+  return skip ?? (value > 0 ? 'TRUE' : 'FALSE');
 }
+
+const skipHelp = (skip: SkipShown | null): string | undefined =>
+  (skip === '?' ? "?: whether it skips isn't known here; only a condition on two constants is" : undefined);
 </script>
 
 <template>
@@ -77,8 +74,8 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
             <span class="value-item value-dec">{{ sourceValue.value }}</span>
             <span class="value-item value-hex">{{ toHex(sourceValue.value) }}</span>
             <span class="value-item value-bin">{{ toBinary(sourceValue.value) }}</span>
-            <span class="value-item value-bool" :class="{ 'bool-true': getBoolValue(sourceValue.value, isSourceSkip, sourceSkipActive) === 'TRUE' }">
-              {{ getBoolValue(sourceValue.value, isSourceSkip, sourceSkipActive) }}
+            <span class="value-item value-bool" :class="{ 'bool-true': getBoolValue(sourceValue.value, sourceSkip) === 'TRUE' }" :data-help="skipHelp(sourceSkip)">
+              {{ getBoolValue(sourceValue.value, sourceSkip) }}
             </span>
             <div class="progress-bar">
               <div class="progress-fill" :style="{ width: toPercent(sourceValue.value) + '%' }"></div>
@@ -106,8 +103,8 @@ function getBoolValue(value: number, isSkip: boolean, skipActive: boolean): stri
             <span class="value-item value-dec">{{ destinationValue.value }}</span>
             <span class="value-item value-hex">{{ toHex(destinationValue.value) }}</span>
             <span class="value-item value-bin">{{ toBinary(destinationValue.value) }}</span>
-            <span class="value-item value-bool" :class="{ 'bool-true': getBoolValue(destinationValue.value, isDestinationSkip, destinationSkipActive) === 'TRUE' }">
-              {{ getBoolValue(destinationValue.value, isDestinationSkip, destinationSkipActive) }}
+            <span class="value-item value-bool" :class="{ 'bool-true': getBoolValue(destinationValue.value, destinationSkip) === 'TRUE' }" :data-help="skipHelp(destinationSkip)">
+              {{ getBoolValue(destinationValue.value, destinationSkip) }}
             </span>
             <div class="progress-bar">
               <div class="progress-fill" :style="{ width: toPercent(destinationValue.value) + '%' }"></div>

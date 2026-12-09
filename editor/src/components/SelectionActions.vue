@@ -3,7 +3,7 @@
  * The Selection panel's actions (plan 0012 Decision 16): on the mark, else on the selected row. It
  * only reports what was asked; the table's block actions do the work, as for the keys.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { ROW_COLORS } from '../constants/colors';
 import { rowColorName } from '../composables/rowColorName';
 import type { BlockCommand } from '../composables/useTableMark';
@@ -30,6 +30,8 @@ const hint = computed(() => (props.hasBlock
   : 'Click a row number; Shift+click or drag marks'));
 
 const showColorPicker = ref(false);
+// A locked slot takes no colour: the picker goes (its button is disabled)
+watch(() => props.isLocked, (locked) => { if (locked) showColorPicker.value = false; });
 
 function handleColorSelect(colorName: string | null): void {
   emit('setColor', colorName);

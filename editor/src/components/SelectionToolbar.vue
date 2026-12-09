@@ -393,7 +393,7 @@ function onExpandedChange(expanded: boolean): void {
   transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.slot-btn:hover {
+.slot-btn:hover:not(.slot-btn--active) {
   background-color: var(--line);
 }
 
