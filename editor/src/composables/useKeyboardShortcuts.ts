@@ -43,9 +43,9 @@ export interface UseKeyboardShortcutsOptions {
 export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
   const match = createKeyMatcher();
 
-  /** Moves also work from inside the table (a Learn button) and after ticking a setting. */
+  /** Moves also work from inside the table, from the Learn buttons and after ticking a setting. */
   const movesFrom = (target: HTMLElement): boolean =>
-    onTableOrPage(target) || target.closest('.mt-table') !== null || target.matches('input[type="checkbox"]');
+    onTableOrPage(target) || target.closest('.mt-table') !== null || target.matches('[data-table-keys] button, input[type="checkbox"]');
 
   /** Enter and Tab belong to the focused control, unless the focus is on the table or nowhere. */
   const onTableOrPage = (target: HTMLElement): boolean =>

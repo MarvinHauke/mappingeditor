@@ -45,6 +45,8 @@ const emit = defineEmits<{
   markStart: [];
   markChange: [mark: Mark | null];
   cursorRow: [index: number];
+  /** Enter or a click on a LRN field: its learn controls are the Selection panel's. */
+  learnField: [row: number, side: Side];
 }>();
 
 const root = ref<HTMLElement | null>(null);
@@ -78,14 +80,7 @@ function move(action: MoveAction): boolean {
   return true;
 }
 
-const LEARN_HINT = 'LRN: press Start Learning under the row';
-
-/** The Learn button of a LRN field takes the focus, so the keyboard reaches it too. */
-function focusLearn({ row, col }: CursorPos): void {
-  const buttons = root.value?.querySelectorAll<HTMLElement>(`[data-row-index="${row}"] .mt-learn button:not(:disabled)`);
-  if (!buttons?.length) return;
-  buttons[fieldAt(col)!.side === 'source' ? 0 : buttons.length - 1].focus({ preventScroll: true });
-}
+const LEARN_HINT = 'LRN: press Start Learning in the Selection panel';
 
 /** Why a field has nothing to edit, or null when its picker or control opens. */
 function nothingToEdit({ row, col }: CursorPos): string | null {
@@ -108,8 +103,9 @@ function nothingToEdit({ row, col }: CursorPos): string | null {
 async function endWalk(pos: CursorPos, reason: string): Promise<void> {
   open.value = null;
   await focusCursor();
-  if (reason === LEARN_HINT) focusLearn(pos);
-  showHelpResult(reason);
+  // The Learn button takes the focus, so the keyboard reaches it too; the host says so then
+  if (reason === LEARN_HINT) emit('learnField', pos.row, fieldAt(pos.col)!.side);
+  else showHelpResult(reason);
 }
 
 function openField(pos: CursorPos): void {
@@ -283,7 +279,6 @@ defineExpose({
         </template>
         <slot name="overlay" :row="row" />
       </MappingRowLine>
-      <div class="mt-learn"><slot name="beside" :row="row" /></div>
     </div>
   </div>
 </template>
@@ -307,13 +302,4 @@ defineExpose({
   align-items: center;
 }
 
-/* The Learn controls under their row, until they move to the Selection panel (plan 0005 step 6) */
-.mt-learn {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-  white-space: nowrap;
-  font-size: 12px;
-}
 </style>

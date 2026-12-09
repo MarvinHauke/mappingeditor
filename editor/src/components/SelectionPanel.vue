@@ -4,12 +4,15 @@
  * row, else the cursor row. A row's six fields with long names, values, readers, warnings, comment and
  * colour; below them the actions (SelectionActions).
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { calcResult, tripletOf, type FieldName, type MappingDocument, type Mark, type Row, type Side, type Version } from '@/core';
 import RowHalf from './RowHalf.vue';
 import RowCommentBox from './RowCommentBox.vue';
 import ColorSwatches from './ColorSwatches.vue';
 import SelectionActions from './SelectionActions.vue';
+import LearnSection from './LearnSection.vue';
+import { extraControlOf } from '../composables/fieldChoices';
+import type { MidiLearn } from '../composables/useMidiLearn';
 import { fieldLines, markScope, valueLine, type Shown } from '../composables/selectionView';
 import { markText } from '../composables/tableMark';
 import type { BlockCommand } from '../composables/useTableMark';
@@ -33,6 +36,7 @@ const props = defineProps<{
   /** Who reads and writes this row's result. */
   uses: string;
   isLocked: boolean;
+  learn: MidiLearn;
   hasBlock: boolean;
   canMoveUp: boolean;
   canMoveDown: boolean;
@@ -73,11 +77,20 @@ const halves = computed(() => (['source', 'destination'] as const).map((side) =>
     value: valueLine(value, skipShownValue(side, view), fields[0].long === '—', calcResult(side, triplet, props.mapping)),
   };
 }));
+const learnSides = computed(() => (props.mark ? [] : (['source', 'destination'] as const)
+  .filter((side) => extraControlOf(side, tripletOf(props.row[side])) === 'learn')));
+const learnSection = ref<InstanceType<typeof LearnSection> | null>(null);
+defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side) });
 </script>
 
 <template>
   <section class="sp-panel" aria-label="Selection">
     <div class="sp-title"><b>{{ title }}</b><span>{{ scope }}</span></div>
+
+    <LearnSection
+      ref="learnSection" :learn="learn" :row="mark ? null : row.index" :sides="learnSides" :is-locked="isLocked"
+      :display-row-index-as-hex="displayRowIndexAsHex"
+    />
 
     <template v-if="!mark">
       <RowHalf

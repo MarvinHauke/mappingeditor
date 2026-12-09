@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import _ from "lodash";
-import { ref, shallowRef, computed, onMounted, watch } from 'vue';
+import { ref, shallowRef, computed, nextTick, onMounted, watch } from 'vue';
 import {
   usesOf,
-  type Mark, type Side, type Triplet,
+  type Mark, type Side,
 } from '@/core';
 import type { Annotations } from '@/core';
 import { MappingDocument, Row as MappingRow, type Variable } from '@/core';
 
 import MidiMonitor from './MidiMonitor.vue';
 import VariablesPanel from './VariablesPanel.vue';
-import MidiLearnExtra from './MidiLearnExtra.vue';
 import SelectionPanel from './SelectionPanel.vue';
 import SettingsMenu from './SettingsMenu.vue';
 import FileMenu from './FileMenu.vue';
@@ -29,7 +28,7 @@ import { useWarningLog, type LogChildEntry } from '../composables/useWarningLog'
 import { useMappingCache, waitForCacheReady } from '../composables/useMappingCache';
 import { useActionHistory, type DeserializationContext } from '../composables/useActionHistory';
 import { useVariableUsage } from '../composables/useVariableUsage';
-import { useHelpLine, showHelpResult } from '../composables/useHelpLine';
+import { useHelpLine, showHelpError, showHelpResult } from '../composables/useHelpLine';
 import { idleLine, usesText } from '../composables/helpLine';
 import HelpLine from './HelpLine.vue';
 import AppShell from './AppShell.vue';
@@ -47,8 +46,8 @@ import {
 } from '../commands';
 import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
-import { extraControlOf } from '../composables/fieldChoices';
-import { tripletOf, rowNumber, rowsText, setRowNumberFormat, type TripletView } from '../services/rowWords';
+import { useMidiLearn } from '../composables/useMidiLearn';
+import { rowNumber, rowsText, setRowNumberFormat } from '../services/rowWords';
 import { shownBy } from '../composables/selectionView';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
@@ -113,11 +112,6 @@ const {
   watchDisplayRowIndexAsHex
 } = usePanelState();
 
-// Track which row should auto-start MIDI learn
-const midiLearnAutoStartRow = ref<number | null>(null);
-
-// Track last learned MIDI message globally to prevent duplicates
-const lastLearnedMidiMessage = ref<string | null>(null);
 
 const { isSupported: midiSupported } = useMidi();
 
@@ -267,50 +261,6 @@ const { slotIsEmpty, importIntoSlot, reportWarnings, target: slotTarget } = useM
 
 // Copy, paste and empty of the table's mark (plan 0012)
 const blocks = useBlockActions(slotTarget, executeCommand);
-
-// A row's stored words for the lookup (plan 0002, step 4): the drop-downs and labels come from the core
-const sourceTriplet = (row: { source: TripletView }): Triplet => tripletOf(row.source);
-/** A source or destination waiting for a MIDI learn: its Learn control shows under the row. */
-const isLearn = (row: Record<Side, TripletView>, side: Side): boolean => extraControlOf(side, tripletOf(row[side])) === 'learn';
-const destinationTriplet = (row: { destination: TripletView }): Triplet => tripletOf(row.destination);
-
-// Helper function for MIDI learn source function update
-function handleMidiLearned(side: Side, rowIndex: number, result: { function: number; extra: number }): void {
-  if (side === 'source') applySourceLearn(rowIndex, result);
-  else applyDestinationLearn(rowIndex, result);
-  // Reset auto-start flag and advance to next MIDI Learn row
-  midiLearnAutoStartRow.value = null;
-  handleMidiLearnComplete(rowIndex);
-}
-
-// Handle MIDI learn completion - auto-advance to next MIDI Learn row if enabled
-function handleMidiLearnComplete(currentRowIndex: number): void {
-  if (!midiLearnAutoAdvance.value) return;
-  
-  // Find the next row with MIDI Learn (source MIDI Learn OR destination MIDI CC Learn)
-  let nextLearnRowIndex = -1;
-  for (let i = currentRowIndex + 1; i < mappingDocument.value.rows.length; i++) {
-    const row = mappingDocument.value.rows[i];
-    if (isLearn(row, 'source') || isLearn(row, 'destination')) {
-      nextLearnRowIndex = i;
-      break;
-    }
-  }
-  
-  // If found, select that row and trigger auto-start
-  if (nextLearnRowIndex !== -1) {
-    selectedRowIndex.value = nextLearnRowIndex;
-    
-    // Set the auto-start flag for the next row
-    midiLearnAutoStartRow.value = nextLearnRowIndex;
-    
-    // Scroll into view
-    const rowElement = document.querySelector(`[data-row-index="${nextLearnRowIndex}"]`);
-    if (rowElement) {
-      rowElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }
-}
 
 // Variable slider handler
 function updateVariableValue(variableIndex: number, value: number): void {
@@ -586,6 +536,35 @@ const editing = useRowEditing({
 });
 const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown, downloadJson, downloadMap } = editing;
 
+const scrollToLearnRow = (row: number): void => {
+  document.querySelector(`[data-row-index="${row}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+const learn = useMidiLearn({
+  rows: () => doc().rows,
+  slot: () => activeSlot.value,
+  isLocked: () => isCurrentLocked.value,
+  autoAdvance: () => midiLearnAutoAdvance.value,
+  apply: (row, side, learned) => (side === 'source' ? applySourceLearn : applyDestinationLearn)(row, learned),
+  advanced: (row) => {
+    selectedRowIndex.value = row;
+    scrollToLearnRow(row);
+  },
+});
+
+const selectionPanel = ref<InstanceType<typeof SelectionPanel> | null>(null);
+// The learn's controls are the panel's: without it there is nothing to see or cancel
+watch(showSelectionToolbar, (shown) => { if (!shown) learn.stop(); });
+/** A LRN field was opened: the panel shows its row and the Learn button takes the focus. */
+async function openLearn(row: number, side: Side): Promise<void> {
+  if (!showSelectionToolbar.value) return showHelpResult('LRN: turn the Selection panel on under Settings → Panels');
+  if (isCurrentLocked.value) return showHelpError('Slot is locked');
+  if (selectedRowIndex.value !== row) clearRowSelection();
+  await nextTick();
+  selectionPanel.value?.focusLearn(side);
+  await nextTick();
+  showHelpResult('LRN: press Start Learning in the Selection panel');
+}
+
 const SAVE = {
   map: downloadMap,
   json: downloadJson,
@@ -669,6 +648,8 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
       <!-- Selection -->
       <SelectionPanel
         v-if="showSelectionToolbar && panelRow"
+        ref="selectionPanel"
+        :learn="learn"
         :shown="panelShows"
         :mark="tableMark"
         :row="panelRow"
@@ -748,29 +729,8 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
         @mark-start="clearRowSelection"
         @mark-change="tableMark = $event"
         @cursor-row="cursorRow = $event"
+        @learn-field="openLearn"
       >
-        <template #beside="{ row }">
-          <MidiLearnExtra
-            v-if="isLearn(row, 'source')"
-            side="source"
-            :triplet="sourceTriplet(row)"
-            :is-locked="isCurrentLocked"
-            :auto-start="midiLearnAutoStartRow === row.index"
-            :last-learned-message="lastLearnedMidiMessage"
-            @update-last-message="(msg: string) => lastLearnedMidiMessage = msg"
-            @learned="(r) => handleMidiLearned('source', row.index, r)"
-          />
-          <MidiLearnExtra
-            v-if="isLearn(row, 'destination')"
-            side="destination"
-            :triplet="destinationTriplet(row)"
-            :is-locked="isCurrentLocked"
-            :auto-start="midiLearnAutoStartRow === row.index"
-            :last-learned-message="lastLearnedMidiMessage"
-            @update-last-message="(msg: string) => lastLearnedMidiMessage = msg"
-            @learned="(r) => handleMidiLearned('destination', row.index, r)"
-          />
-        </template>
         <template #overlay="{ row }">
           <!-- Ghost overlay: shows incoming row data during import preview -->
           <div v-if="previewRowMap.has(row.index)" class="ghost-overlay" aria-hidden="true">
