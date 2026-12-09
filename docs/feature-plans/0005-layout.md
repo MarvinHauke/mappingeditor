@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: grilling (rounds 1–2 answered 2026-12-09; two questions open; prototype next, then the final round)._
+_Stage: grilling (rounds 1–2 answered 2026-12-09; prototype in work (nerd-ui, port 5176), then the final round)._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -78,16 +78,16 @@ Logs, Variables, Settings on the right).
     Q7).
 18. The prototype shows 1920, 1440 and 1100 px wide, and one pinned tab (user, 2026-12-09, round 2
     Q8).
+19. **Narrow windows**: below about 1200 px the left column folds to a strip of its tab names first,
+    then the right one; a click on a strip opens the column as a drawer over the table, Esc closes it
+    (user, 2026-12-09, round 2 Q6).
+20. The Variables panel's **Rows section is dropped**: the Selection panel shows the cursor row's
+    value and readers, the help line says who reads a row; live row values belong to Debug (plan
+    0007) (user, 2026-12-09, round 2 Q5b).
 
 ## Open questions
 
-- **Narrow windows** (round 2 Q6, not answered): below about 1200 px, the left column folds to a
-  strip of its tab names first, then the right one; a click on a strip opens the column as a drawer
-  over the table, Esc closes it. Architect recommends yes; the prototype uses it, provisional.
-- **The Variables panel's Rows section** (the user asked whether it is still needed): it lists all 70
-  rows with their value or their readers. The Selection panel shows the cursor row's value and
-  readers, the help line says who reads a row, so the list repeats the table and would scroll
-  (Decision 11). Architect recommends dropping it; the prototype leaves it out, provisional.
+None before the prototype. The final round settles what the prototype shows.
 
 ## Steps
 
