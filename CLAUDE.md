@@ -35,7 +35,8 @@ editor/src/
 ├── core/                # The core: NerdSEQ knowledge, plain TypeScript (see "The core")
 ├── components/          # Vue components
 ├── composables/         # Vue 3 Composition API composables
-├── modules/             # App entry (main.ts)
+├── commands/            # Undo commands (Set*, Move, Clear, Import, Batch); their snapshots and deserialisation
+├── modules/             # App entry (main.ts) only
 ├── services/            # Business logic services
 ├── constants/           # Shared constants (colors, MIDI)
 └── assets/              # Static assets (styles, images, fonts)
@@ -51,7 +52,7 @@ editor/src/
 ### The core (`editor/src/core/`, plan 0001)
 
 The NerdSEQ knowledge, separated from the screen: the test is _does it make sense without a screen?_
-It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits in `modules/`.
+It moved in step by step (plan 0001, "Steps").
 
 - **One front door**: the app imports only from `@/core` (`core/index.ts`), never from a core file.
   Reading a `.MAP` is `readMap(bytes)` → `{ document, warnings }`.
@@ -63,7 +64,7 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **Unknown bytes are kept as read**; a new mapping is written as the device writes one (plan 0001,
   Decision 5).
 
-### Key Modules (`editor/src/core/` and `editor/src/modules/`)
+### Key Modules (`editor/src/core/`)
 
 - **core/documentModel.ts**: `MappingDocument` class containing 70 `Row` objects + 16 `Variable` objects (A-P). Each row has source/function/extra triplet and destination/function/extra triplet.
 
@@ -87,7 +88,7 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 #### Main Application
 
-- **EditorApp.vue**: Main component (~1040 lines): file I/O, row management, panel coordination; the grid is in MappingTable.
+- **EditorApp.vue**: Main component (~940 lines; over ui.md's ~300, to be split with plan 0005): file I/O, row management, panel coordination; the grid is in MappingTable.
 
 #### Mapping table (plan 0004)
 
@@ -109,6 +110,10 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 
 #### UI Components
 
+- **LocalImportModal.vue** / **PresetLibraryModal.vue**: open a local file / a preset: the row range, where it goes, annotations (plan 0010).
+- **RowRefBadge.vue**: a row number badge (Row Index Format) that names a reading or writing row.
+- **CollapsibleSection.vue**: a foldable section header with its state in localStorage.
+- **ClearButton.vue**: the small X that clears a half or a value.
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
 - **SelectionToolbar.vue**: the Selection panel: slots, file, actions, description.
@@ -143,22 +148,31 @@ It moves in step by step (plan 0001, "Steps"); what has not moved yet still sits
 - **usePopupPlacement.ts**: where an editor opens at its cell: below, or above when there is no room below; chosen once so it does not jump.
 - **useSkipAnalysis.ts**: `skippedBy`, the SKIP row that can skip a row (the X mark and its help line).
 - **usePressOutside.ts**: closes a popup on a press outside it.
+- **useKeyboardShortcuts.ts**: dispatches the table's keys from the key table.
+- **stepKeys.ts** / **fieldChoices.ts**: which value a step key turns and by how much; the table's choices and picked labels from the core. Plain TypeScript.
+- **useRowEditing.ts**: setting and stepping a field, what a MIDI learn writes, download helpers.
+- **useRowSelection.ts**: the one selected row and its open detail.
+- **useActionHistory.ts**: per-slot undo/redo over the `commands/`, kept in IndexedDB.
+- **useDocumentSerialization.ts** / **useMappingImport.ts** / **useImportRange.ts** / **usePresetImport.ts**: saving, importing (whole file or block), the import dialogs' row range, the preset library.
+- **usePanelState.ts** / **usePanelLayout.ts** / **useResize.ts**: which panels show and are open, where they sit, resizable heights.
+- **useVariableUsage.ts**: reads and writes per variable for the Variables panel (a candidate to fold into the core's `usesOf`).
 - **tableCursor.ts**: where a cursor move lands (one stop per field plus the row number). Plain TypeScript.
 - **useHelpLine.ts** / **helpLine.ts**: what the help line shows (mouse > focus > idle; notices: `showHelpError`, `showHelpResult`) and its texts (idle line, who reads/writes).
 
 ### Services (`editor/src/services/`)
 
 - **rowReferenceService.ts**: Handles row reference tracking and analysis.
+- **rowValues.ts**: the values the row detail shows (VAR, SETV) from the core's references.
 - **rowWords.ts**: `rowNumber` formats a row as Settings → Row Index Format says (`setRowNumberFormat`); `hexRow` for the device's own numbering.
 
 ### Constants (`editor/src/constants/`)
 
 - **colors.ts**: Row background color definitions (drawn through the theme's `--row-n`).
+- **midi.ts**: MIDI-related constants (interfaces, channels, learn mode).
 
 ### Theme (`editor/src/assets/styles/theme.css`, plan 0008)
 
 Colours and a few sizes named by what they are for (`--bg`, `--surface`, `--fg`, `--dim`, …); Graphite's values. Components read these names and never write a colour value.
-- **midi.ts**: MIDI-related constants (interfaces, channels, learn mode).
 
 ### Binary Format Reference
 
@@ -193,7 +207,7 @@ Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any
 
 - Automated analysis on load/save.
 - Warning types: Variable Read Before Write, Destination Conflicts, Unused Variables.
-- Warning count badge in header toolbar.
+- Warning count badge on the Logs panel's header.
 - See `useStaticAnalyzer.ts` and `useWarningLog.ts`.
 
 ### Mark, selection and row operations (plan 0012)

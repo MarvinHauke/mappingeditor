@@ -52,6 +52,10 @@ user chose a fix round before grilling 0005.
   (A–I, K pass; shots `.scratch/nerdseq-v303/shots-fix-round/`). Then 1baef17 (active slot label on
   hover, locked slot closes the colour picker, the row detail shows `skipHolds` TRUE / FALSE / "?"),
   checked.
+- [ready-for-agent] The row detail shows an empty half as `65535 0xFFFF 0b1111… TRUE`; it should
+  show `----` and no TRUE/FALSE (older than the branch; nerd-reviewer, 2026-12-09). nerd-ui. With it,
+  the "?" help wording: "?: depends on values while the mapping runs; only two constants are known
+  here" (reviewer's proposal).
 - **Later:** rowWords `operandsOf` repeats the core's `operandPair` (not exported).
 - **Waits for the user:** does a six-field mark count as a row mark (comments and colours go along,
   Empty drops them)? Architect recommends: only a row mark does. Plan 0012 Delete question.
