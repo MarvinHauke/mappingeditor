@@ -35,12 +35,16 @@ debugging; the user needs the history and the problems of the mapping.
 5. **A plan of its own** (user, 2026-12-10, Q5); it replaces 0008 Decision 11's filter row and its
    toggle E, and 0008 Decision 13 (kept filters) for the Log.
 
+6. **Compact history lines** (architect, 2026-12-10, from the step 1 check): more than about 8 rows
+   show as range badges ("00–45", "00–18 · 20", Row Index Format), a click jumps to the first row;
+   the "E" badge goes (no filters left); notices carry the level colour.
+
 ## Steps
 
 1. **History with notices** — nerd-ui · blocked by: none · LOG → HISTORY; notices only for what needs
    the user; toasts and system info to debug; the filter row's toggles go, ↓ and × stay (× clears
    notices); the kept filters of 0008 Decision 13 are dropped for the Log (the MIDI monitor keeps its
-   own). Browser list.
+   own). Browser list. Done: 24a78f4, checked (no "Auto-restored", no filter row, edits listed).
 2. **Problems tab** — nerd-ui · blocked by: 1 · History | Problems tabs with count; the analyzer runs
    after each change (debounced), its result replaces the list; click jumps to the row; Analyze
    button and noticed bookkeeping removed; Variables' `!` and the Selection warnings read the same
