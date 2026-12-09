@@ -61,7 +61,7 @@ The monitor in the Connections tab, after the UC4 editor's live view (map Q3–Q
    jumps, pointing or focus lights them; the lines are items of the Connections list group
    (plan 0004 Decision 58). Done: 9061bd2, checked (CC 35 ch 1 → 0, CC 19 ch 2 → 29, CC 120 "no row
    reads it", pointing lights the row, Enter scrolls to it). Fix asked: the value and time columns
-   shift on lines with badges; the badge cell gets a fixed width.
+   shift on lines with badges; the badge cell gets a fixed width. Done: f781305, checked.
 
 ## Out of scope
 
