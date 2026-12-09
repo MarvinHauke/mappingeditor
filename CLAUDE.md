@@ -124,7 +124,7 @@ It moved in step by step (plan 0001, "Steps").
 - **ClearButton.vue**: the small X that clears a half or a value.
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
-- **SelectionPanel.vue**: the Selection panel (plan 0005 step 4): the mark, else the selected row, else the cursor row; **RowHalf.vue** (a half's three fields with long names, a click opens the field's editor, its value line, X clears), **RowCommentBox.vue** (one undo step on leaving the box), **ColorSwatches.vue**; what it shows from **selectionView.ts** (plain TS).
+- **SelectionPanel.vue**: the Selection panel (plan 0005 step 4): the mark, else the selected row, else the cursor row; **RowHalf.vue** (a half's three fields with long names, a click opens the field's editor, its value line, X clears after a second press), **RowCommentBox.vue** (one undo step on leaving the box), **ColorSwatches.vue**; what it shows from **selectionView.ts** (plain TS).
 - **SelectionActions.vue**: its actions on the mark, else the selected row, else the cursor row (plan 0005 story 14); the table's block actions do the work.
 
 #### Source/Destination Extra Components
@@ -139,6 +139,8 @@ It moved in step by step (plan 0001, "Steps").
 - **useMarkMouse.ts**: marking with the mouse: drag, Shift+click, on cells or row numbers (plan 0012 Decision 4).
 - **useTableStepping.ts**: the step keys on the cursor's value, the MIDI CC level/event switch (plan 0004 step 6).
 - **blockStep.ts**: one step on a mark's extras through the core's `stepField` (bases and functions stay, plan 0012 Decision 18); empty and unknown stay. Plain TypeScript.
+- **askAgain.ts**: the second-press rule (Reset slot, the X on a half): ask, then act within 4 s; Esc cancels. Plain TS.
+- **slotGuard.ts**: a slot whose stored bytes cannot be read is kept as is and not saved over. Plain TS.
 - **useMappingCache.ts**: A/B slot caching with IndexedDB persistence and lock state; a slot is saved 1 s after the last change, and a waiting save runs on page hide (**pendingSave.ts**).
 - **useMidi.ts**: Web MIDI API integration, NRPN assembly, learn mode (10s timeout).
 - **useStaticAnalyzer.ts**: Logic validation and warning generation (unused vars, read-before-write, conflicts).
