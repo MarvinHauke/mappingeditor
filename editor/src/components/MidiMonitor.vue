@@ -3,14 +3,8 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useMidi, type ParsedMidiMessage } from '../composables/useMidi'
 import BasePanel from './BasePanel.vue'
 import ClearButton from './ClearButton.vue'
-import { usePanelLayout } from '../composables/usePanelLayout'
-
-const emit = defineEmits<{
-  expandedChange: [expanded: boolean]
-}>()
 
 const { isSupported, isEnabled, messageHistory, lastMessage, enableMidi, clearHistory: clearHistoryComposable } = useMidi()
-const { midiRight } = usePanelLayout()
 
 const showActivity = ref(false)
 
@@ -90,10 +84,6 @@ function clearHistory(): void {
   clearHistoryComposable()
 }
 
-function onExpandedChange(expanded: boolean): void {
-  emit('expandedChange', expanded)
-}
-
 // Auto-enable MIDI on mount if supported
 onMounted(async () => {
   if (isSupported.value && !isEnabled.value) {
@@ -111,14 +101,10 @@ onMounted(async () => {
     title="MIDI Monitor"
     help="MIDI Monitor: the MIDI messages the editor receives · fold it with a click"
     storage-key="midi-monitor-expanded"
-    :right-position="midiRight"
-    minimized-width="150px"
-    expanded-width="260px"
     :resizable="shouldLockHeight"
     :min-height="100"
     :max-height="600"
     :default-height="170"
-    @expanded-change="onExpandedChange"
   >
     <template #header-extra>
       <span v-if="showActivity" class="activity-dot"></span>

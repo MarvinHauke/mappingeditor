@@ -30,6 +30,7 @@ import { useVariableUsage } from '../composables/useVariableUsage';
 import { useHelpLine, showHelpResult } from '../composables/useHelpLine';
 import { idleLine, usesText } from '../composables/helpLine';
 import HelpLine from './HelpLine.vue';
+import AppShell from './AppShell.vue';
 import { keyHelpOpen } from '../composables/keyHelp';
 import { useSkipAnalysis } from '../composables/useSkipAnalysis';
 import { useRowSelection } from '../composables/useRowSelection';
@@ -99,13 +100,8 @@ function showToast(message: string, type: 'success' | 'info' | 'warning' | 'erro
 }
 
 
-// Panel state composable (expanded/visibility/localStorage persistence)
+// Panel state composable (which panels show and the settings, kept in localStorage)
 const {
-  settingsPanelExpanded,
-  midiMonitorExpanded,
-  variableMonitorExpanded,
-  selectionToolbarExpanded,
-  logMonitorExpanded,
   showSelectionToolbar,
   showMidiMonitor,
   showVariableMonitor,
@@ -274,7 +270,7 @@ const blocks = useBlockActions(slotTarget, executeCommand);
 
 // A row's stored words for the lookup (plan 0002, step 4): the drop-downs and labels come from the core
 const sourceTriplet = (row: { source: TripletView }): Triplet => tripletOf(row.source);
-/** A source or destination waiting for a MIDI learn: its Learn control shows beside the row. */
+/** A source or destination waiting for a MIDI learn: its Learn control shows under the row. */
 const isLearn = (row: Record<Side, TripletView>, side: Side): boolean => extraControlOf(side, tripletOf(row[side])) === 'learn';
 const destinationTriplet = (row: { destination: TripletView }): Triplet => tripletOf(row.destination);
 /** The mapping's version: I2C extras read differently below 3.03 (Decision 16). */
@@ -595,105 +591,6 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
 
   <HelpLine :text="helpLineText" :serial="helpSerial" :error="helpIsError" :vim-keys="vimKeys" />
 
-  <header>
-    <div class="pt-5">
-      <div class="ea-logo" role="img" aria-label="NerdSeq Logo"></div>
-      <h2 class="pt-3">Mapping File Editor</h2>
-    </div>
-  </header>
-
-  <!-- Panel bar: flex container keeps all panels adjacent without JS position math -->
-  <div id="panel-bar">
-
-  <!-- Settings Panel (rightmost) -->
-  <SettingsPanel
-    v-model:display-row-index-as-hex="displayRowIndexAsHex"
-    v-model:show-selection-toolbar="showSelectionToolbar"
-    v-model:show-midi-monitor="showMidiMonitor"
-    v-model:show-variable-monitor="showVariableMonitor"
-    v-model:show-log-monitor="showLogMonitor"
-    v-model:midi-learn-auto-advance="midiLearnAutoAdvance"
-    v-model:vim-keys="vimKeys"
-    :header-text="mappingDocument.header.headerText"
-    :firmware-major="mappingDocument.header.majorVersion"
-    :firmware-minor="mappingDocument.header.minorVersion"
-    @expanded-change="settingsPanelExpanded = $event"
-  />
-
-  <!-- Selection Toolbar (docked to left of Settings) -->
-  <SelectionToolbar
-    v-if="showSelectionToolbar"
-    :row-count="targetRows.length"
-    :is-marked="tableMark !== null"
-    :has-block="blocks.clipboard.value !== null"
-    :can-move-up="canMoveUp"
-    :can-move-down="canMoveDown"
-    :is-locked="isCurrentLocked"
-    :active-slot="activeSlot"
-    :is-locked-a="isLockedA"
-    :is-locked-b="isLockedB"
-    :has-data-a="hasDataA"
-    :has-data-b="hasDataB"
-    :file-name="mappingDocument.header.fileName"
-    :global-comment="globalComment"
-    @update:file-name="mappingDocument.header.fileName = $event"
-    @update:global-comment="globalComment = $event ?? ''"
-    @expanded-change="selectionToolbarExpanded = $event"
-    @block="(command) => mappingTable?.runBlock(command)"
-    @move-up="handleMove(-1)"
-    @move-down="handleMove(1)"
-    @set-color="setRowColor"
-    @cancel="endMark"
-    @switch-slot="handleSlotSwitch"
-    @reset="reset"
-    @local-file-selected="onLocalFileSelected"
-    @open-preset-library="showLocalImportModal = false; showPresetLibraryModal = true"
-    @download-html="downloadHtml"
-    @download-markdown="downloadMarkdown(false)"
-    @download-markdown-ns="downloadMarkdown(true)"
-    @download-json="downloadJson"
-    @download-map="downloadMap"
-  />
-
-  <!-- MIDI Monitor (docked to left of Selection Toolbar) -->
-  <MidiMonitor
-    v-if="midiSupported && showMidiMonitor"
-    @expanded-change="midiMonitorExpanded = $event"
-  />
-
-  <!-- Variable Monitor (docked to left of MIDI Monitor) -->
-  <VariableMonitor
-    v-if="showVariableMonitor"
-    :variables="mappingDocument.variables"
-    :variable-usage="variableUsage"
-    :uses="uses"
-    :rows="mappingDocument.rows"
-    :warning-count="warningCount"
-    :error-count="errorCount"
-    @expanded-change="variableMonitorExpanded = $event"
-    @scroll-to-row="handleScrollToRow"
-    @analyze="runAnalysis"
-  />
-
-  <!-- Log Monitor (docked to left of Variable Monitor) -->
-  <LogMonitor
-    v-if="showLogMonitor"
-    :undo-history="undoHistory"
-    :redo-history="redoHistory"
-    :can-undo="canUndo"
-    :can-redo="canRedo"
-    :undo-description="undoDescription"
-    :redo-description="redoDescription"
-    :active-slot="activeSlot"
-    @undo="undo"
-    @redo="redo"
-    @expanded-change="logMonitorExpanded = $event"
-    @scroll-to-row="handleScrollToRow"
-    @unnotice-warning="handleUnnoticeWarning"
-  />
-
-  </div><!-- end panel-bar -->
-
   <!-- Preset Library Modal -->
   <PresetLibraryModal
     v-if="showPresetLibraryModal"
@@ -721,11 +618,93 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
     @preview-change="importPreview = $event"
   />
 
-  <main>
-    <div id="docEditor" class="ea-editor">
+  <AppShell :name="mappingDocument.header.fileName" :left-empty="!showSelectionToolbar && !(midiSupported && showMidiMonitor)">
+    <template #left>
+      <!-- Selection -->
+      <SelectionToolbar
+        v-if="showSelectionToolbar"
+        :row-count="targetRows.length"
+        :is-marked="tableMark !== null"
+        :has-block="blocks.clipboard.value !== null"
+        :can-move-up="canMoveUp"
+        :can-move-down="canMoveDown"
+        :is-locked="isCurrentLocked"
+        :active-slot="activeSlot"
+        :is-locked-a="isLockedA"
+        :is-locked-b="isLockedB"
+        :has-data-a="hasDataA"
+        :has-data-b="hasDataB"
+        :file-name="mappingDocument.header.fileName"
+        :global-comment="globalComment"
+        @update:file-name="mappingDocument.header.fileName = $event"
+        @update:global-comment="globalComment = $event ?? ''"
+        @block="(command) => mappingTable?.runBlock(command)"
+        @move-up="handleMove(-1)"
+        @move-down="handleMove(1)"
+        @set-color="setRowColor"
+        @cancel="endMark"
+        @switch-slot="handleSlotSwitch"
+        @reset="reset"
+        @local-file-selected="onLocalFileSelected"
+        @open-preset-library="showLocalImportModal = false; showPresetLibraryModal = true"
+        @download-html="downloadHtml"
+        @download-markdown="downloadMarkdown(false)"
+        @download-markdown-ns="downloadMarkdown(true)"
+        @download-json="downloadJson"
+        @download-map="downloadMap"
+      />
+
+      <!-- MIDI Monitor -->
+      <MidiMonitor v-if="midiSupported && showMidiMonitor" />
+    </template>
+
+    <template #right>
+      <!-- Settings, until it moves to the header (plan 0005 step 2) -->
+      <SettingsPanel
+        v-model:display-row-index-as-hex="displayRowIndexAsHex"
+        v-model:show-selection-toolbar="showSelectionToolbar"
+        v-model:show-midi-monitor="showMidiMonitor"
+        v-model:show-variable-monitor="showVariableMonitor"
+        v-model:show-log-monitor="showLogMonitor"
+        v-model:midi-learn-auto-advance="midiLearnAutoAdvance"
+        v-model:vim-keys="vimKeys"
+        :header-text="mappingDocument.header.headerText"
+        :firmware-major="mappingDocument.header.majorVersion"
+        :firmware-minor="mappingDocument.header.minorVersion"
+      />
+
+      <!-- Variables -->
+      <VariableMonitor
+        v-if="showVariableMonitor"
+        :variables="mappingDocument.variables"
+        :variable-usage="variableUsage"
+        :uses="uses"
+        :rows="mappingDocument.rows"
+        :warning-count="warningCount"
+        :error-count="errorCount"
+        @scroll-to-row="handleScrollToRow"
+        @analyze="runAnalysis"
+      />
+
+      <!-- Log -->
+      <LogMonitor
+        v-if="showLogMonitor"
+        :undo-history="undoHistory"
+        :redo-history="redoHistory"
+        :can-undo="canUndo"
+        :can-redo="canRedo"
+        :undo-description="undoDescription"
+        :redo-description="redoDescription"
+        :active-slot="activeSlot"
+        @undo="undo"
+        @redo="redo"
+        @scroll-to-row="handleScrollToRow"
+        @unnotice-warning="handleUnnoticeWarning"
+      />
+    </template>
+
       <MappingTable
         ref="mappingTable"
-        class="ea-table"
         :rows="(mappingDocument.rows as MappingRow[])"
         :version="mappingDocument.header"
         :is-locked="isCurrentLocked"
@@ -800,55 +779,10 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
           </div>
         </template>
       </MappingTable>
-      <div id="variablesContainer" class="pt-3"></div>
-    </div>
-  </main>
+  </AppShell>
 </template>
 
 <style scoped>
-/* Panel bar: replaces individual JS-calculated right positions with CSS flex layout.
-   Panels inside are positioned relative to the container, not fixed to the viewport. */
-#panel-bar {
-  position: fixed;
-  top: 10px;
-  right: 10px;
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: flex-start;
-  gap: 8px;
-  z-index: 1000;
-  /* The bar is as tall as its tallest panel: only the panels take clicks, not the gaps below the others */
-  pointer-events: none;
-}
-
-#panel-bar > :deep(*) {
-  pointer-events: auto;
-}
-
-#panel-bar :deep(.base-panel) {
-  position: relative !important;
-  top: 0 !important;
-  right: auto !important;
-  transform: none !important;
-  z-index: auto;
-}
-
-/* The logo's shape in the theme's colour */
-.ea-logo {
-  width: 538px;
-  max-width: 100%;
-  aspect-ratio: 3225 / 600;
-  margin: 0;
-  background-color: var(--fg);
-  mask: url('../assets/images/nerdseq-logo.png') center / contain no-repeat;
-}
-
-h2 {
-  color: var(--dim);
-  font-family: var(--font-mono);
-  font-weight: normal;
-}
-
 /* Download container styles */
 .download-label {
   display: block;
@@ -864,11 +798,6 @@ h2 {
 .analyze-btn.analyze-warning {
   background-color: var(--warn) !important;
   color: var(--bg) !important;
-}
-
-.ea-editor,
-.ea-table {
-  padding-top: 1rem;
 }
 
 /* Ghost overlay for import preview */

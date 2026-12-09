@@ -207,8 +207,7 @@ onMounted(async () => {
   text-align: left;
   white-space: nowrap;
   cursor: default;
-  scroll-margin-bottom: calc(var(--help-line-space) + 8px);
-  scroll-margin-top: 48px;
+  scroll-margin: var(--scroll-room);
 }
 .fpick-right { left: auto; right: 0; }
 .fpick-above { top: auto; bottom: 100%; }

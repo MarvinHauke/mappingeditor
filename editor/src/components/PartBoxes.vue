@@ -220,8 +220,7 @@ onMounted(() => {
   white-space: nowrap;
   cursor: default;
   user-select: text;
-  scroll-margin-bottom: calc(var(--help-line-space) + 8px);
-  scroll-margin-top: 48px;
+  scroll-margin: var(--scroll-room);
 }
 .pbox-right { left: auto; right: 0; }
 .pbox-above { top: auto; bottom: 100%; }

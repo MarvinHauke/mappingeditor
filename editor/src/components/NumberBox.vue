@@ -140,8 +140,7 @@ onMounted(() => {
   white-space: nowrap;
   cursor: default;
   user-select: text;
-  scroll-margin-bottom: calc(var(--help-line-space) + 8px);
-  scroll-margin-top: 48px;
+  scroll-margin: var(--scroll-room);
 }
 .nbox-right { left: auto; right: 0; }
 .nbox-above { top: auto; bottom: 100%; }

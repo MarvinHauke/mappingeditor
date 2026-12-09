@@ -1,7 +1,9 @@
 {
-  // The core's tests: the core's settings plus Node (fixtures are read with node:fs) and vitest.
+  // The tests: the core's settings (no DOM) plus Node (fixtures are read with node:fs) and vitest. A
+  // test of app logic lists the module it covers here (a composite project must), which must do
+  // without Vue and DOM.
   "extends": "./tsconfig.core.json",
-  "include": ["src/core/**/*.ts"],
+  "include": ["src/core/**/*.ts", "src/**/*.test.ts", "src/composables/layoutRule.ts", "src/composables/popupFit.ts"],
   "exclude": [],
   "compilerOptions": {
     "types": ["node"],

@@ -5,7 +5,6 @@ import RowRefBadge from './RowRefBadge.vue'
 import { rowNumber } from '../services/rowWords';
 import type { VariableUsageInfo } from '@/composables/useVariableUsage'
 import { buildRowReadersMap } from '@/services/rowReferenceService'
-import { usePanelLayout } from '../composables/usePanelLayout'
 import { EMPTY_KEY, SOURCE_BASE, rangeNumber, type DocumentUses, type Operand } from '@/core'
 import { variableHelp, rowUsesHelp } from '../composables/helpLine'
 import { operandsOf } from '../services/rowWords'
@@ -40,10 +39,7 @@ const props = defineProps<{
   errorCount?: number
 }>()
 
-const { variablesRight } = usePanelLayout()
-
 const emit = defineEmits<{
-  expandedChange: [expanded: boolean]
   scrollToRow: [rowIndex: number]
   analyze: []
 }>()
@@ -256,17 +252,6 @@ function getDisplayContent(varIndex: number): string {
     const variable = props.variables[varIndex];
     return getFormatPrefix(valueFormat.value) + formatValue(variable.value, valueFormat.value);
   }
-}
-
-// Expanded width - consistent sizing to avoid scrollbars
-const expandedWidth = computed(() => {
-  // Use consistent 300px width for all formats to ensure proper panel docking
-  // and to accommodate future Rows subsection
-  return '260px';
-})
-
-function onExpandedChange(expanded: boolean): void {
-  emit('expandedChange', expanded)
 }
 
 // Toggle rows subsection
@@ -566,10 +551,6 @@ function stopResize(): void {
     title="Variables"
     help="Variables: A to P, with their values, writers and readers · fold it with a click"
     storage-key="variable-monitor-expanded"
-    :right-position="variablesRight"
-    minimized-width="110px"
-    :expanded-width="expandedWidth"
-    @expanded-change="onExpandedChange"
   >
     <div class="variable-monitor-content">
       <!-- Toggle Controls Header (Fixed) -->
@@ -977,7 +958,6 @@ function stopResize(): void {
   flex-shrink: 0;
 }
 
-
 /* Variables Grid */
 .variables-grid {
   display: flex;
@@ -1171,7 +1151,6 @@ function stopResize(): void {
   min-height: 24px;
 }
 
-
 /* Row Item */
 .row-item {
   display: grid;
@@ -1228,7 +1207,6 @@ function stopResize(): void {
   color: #ffc107;
   font-weight: bold;
 }
-
 
 /* Row index in rows subsection — clickable with hover effect */
 .row-index-clickable {

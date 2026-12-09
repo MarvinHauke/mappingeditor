@@ -13,13 +13,6 @@ function createPanelState() {
   // Paste auto-advance went with the row paste (plan 0012 Decision 16)
   localStorage.removeItem('nerdseq-paste-auto-advance');
 
-  // Panel expanded states — read from localStorage using the same keys BasePanel uses
-  const settingsPanelExpanded = ref(localStorage.getItem('settings-panel-expanded') === 'true');
-  const selectionToolbarExpanded = ref(localStorage.getItem('selection-toolbar-expanded') === 'true');
-  const midiMonitorExpanded = ref(localStorage.getItem('midi-monitor-expanded') === 'true');
-  const variableMonitorExpanded = ref(localStorage.getItem('variable-monitor-expanded') === 'true');
-  const logMonitorExpanded = ref(localStorage.getItem('warning-log-expanded') === 'true');
-
   // Panel visibility state (controlled from Settings Panel)
   // Selection Toolbar defaults to true (enabled by default)
   const showSelectionToolbar = ref(localStorage.getItem(SELECTION_TOOLBAR_VISIBLE_KEY) !== 'false');
@@ -37,19 +30,15 @@ function createPanelState() {
   // Watch and persist panel visibility
   watch(showSelectionToolbar, (val) => {
     localStorage.setItem(SELECTION_TOOLBAR_VISIBLE_KEY, val.toString());
-    if (!val) selectionToolbarExpanded.value = false;
   });
   watch(showMidiMonitor, (val) => {
     localStorage.setItem(MIDI_MONITOR_VISIBLE_KEY, val.toString());
-    if (!val) midiMonitorExpanded.value = false;
   });
   watch(showVariableMonitor, (val) => {
     localStorage.setItem(VARIABLE_MONITOR_VISIBLE_KEY, val.toString());
-    if (!val) variableMonitorExpanded.value = false;
   });
   watch(showLogMonitor, (val) => {
     localStorage.setItem(LOG_MONITOR_VISIBLE_KEY, val.toString());
-    if (!val) logMonitorExpanded.value = false;
   });
   watch(midiLearnAutoAdvance, (val) => {
     localStorage.setItem(MIDI_LEARN_AUTO_ADVANCE_KEY, val.toString());
@@ -72,12 +61,6 @@ function createPanelState() {
   }
 
   return {
-    // Panel expanded states
-    settingsPanelExpanded,
-    midiMonitorExpanded,
-    variableMonitorExpanded,
-    selectionToolbarExpanded,
-    logMonitorExpanded,
     // Panel visibility
     showSelectionToolbar,
     showMidiMonitor,

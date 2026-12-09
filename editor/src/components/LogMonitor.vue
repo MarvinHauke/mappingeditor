@@ -5,7 +5,6 @@ import RowRefBadge from './RowRefBadge.vue';
 import ClearButton from './ClearButton.vue';
 import { rowNumber } from '../services/rowWords';
 import { useWarningLog, type LogEntry, type LogEntryType, type LogEntrySource } from '../composables/useWarningLog';
-import { usePanelLayout } from '../composables/usePanelLayout';
 import type { CommandMetadata } from '../commands/Command';
 
 const props = defineProps<{
@@ -18,10 +17,7 @@ const props = defineProps<{
   activeSlot: 'A' | 'B';
 }>();
 
-const { logRight } = usePanelLayout();
-
 const emit = defineEmits<{
-  (e: 'expandedChange', expanded: boolean): void;
   (e: 'scrollToRow', rowIndex: number): void;
   (e: 'unnoticeWarning', analyzerWarningId: string): void;
   (e: 'undo'): void;
@@ -73,7 +69,6 @@ const entriesListStyle = computed(() => {
     overflow: 'visible'
   } as const
 });
-
 
 // Toggle type filter
 function toggleTypeFilter(type: LogEntryType): void {
@@ -237,10 +232,6 @@ function downloadLog(): void {
   URL.revokeObjectURL(url);
 }
 
-function onExpandedChange(expanded: boolean): void {
-  emit('expandedChange', expanded);
-}
-
 // Panel title with entry count
 const panelTitle = computed(() => {
   if (entryCount.value === 0) return 'Log Monitor';
@@ -295,14 +286,10 @@ const displayedUndoHistoryReversed = computed(() => {
     :title="panelTitle"
     help="Log: what the editor noticed and did, with the undo history · fold it with a click"
     storage-key="warning-log-expanded"
-    :right-position="logRight"
-    minimized-width="140px"
-    expanded-width="280px"
     :resizable="shouldLockHeight"
     :min-height="150"
     :max-height="800"
     :default-height="activeView === 'history' ? 280 : 150"
-    @expanded-change="onExpandedChange"
   >
     <template #header-extra>
       <div class="badge-container">
@@ -793,7 +780,6 @@ const displayedUndoHistoryReversed = computed(() => {
   border-radius: 2px;
 }
 
-
 .entry-message {
   font-size: 10px;
   color: #34cc99;
@@ -923,7 +909,6 @@ const displayedUndoHistoryReversed = computed(() => {
   margin-bottom: 4px;
   flex-wrap: wrap;
 }
-
 
 .source-btn {
   font-weight: bold;

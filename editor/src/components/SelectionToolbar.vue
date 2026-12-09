@@ -4,7 +4,6 @@ import BasePanel from './BasePanel.vue';
 import CollapsibleSection from './CollapsibleSection.vue';
 import SelectionActions from './SelectionActions.vue';
 import type { BlockCommand } from '../composables/useTableMark';
-import { usePanelLayout } from '../composables/usePanelLayout';
 import { Header } from '@/core';
 
 // Props and emits first — everything else may reference them
@@ -26,7 +25,6 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'expandedChange', expanded: boolean): void;
   (e: 'block', command: BlockCommand): void;
   (e: 'moveUp'): void;
   (e: 'moveDown'): void;
@@ -44,8 +42,6 @@ const emit = defineEmits<{
   (e: 'update:fileName', value: string): void;
   (e: 'update:globalComment', value: string | undefined): void;
 }>();
-
-const { selectionRight } = usePanelLayout();
 
 // File input
 const importFileRef = ref<HTMLInputElement | null>(null);
@@ -138,7 +134,6 @@ const panelTitle = computed(() => {
 
 function onExpandedChange(expanded: boolean): void {
   isExpanded.value = expanded;
-  emit('expandedChange', expanded);
 }
 </script>
 
@@ -146,9 +141,6 @@ function onExpandedChange(expanded: boolean): void {
   <BasePanel
     :title="panelTitle"
     storage-key="selection-toolbar-expanded"
-    :right-position="selectionRight"
-    minimized-width="120px"
-    expanded-width="200px"
     custom-max-height="none"
     @expanded-change="onExpandedChange"
   >

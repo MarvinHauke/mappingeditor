@@ -17,7 +17,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  expandedChange: [expanded: boolean]
   'update:displayRowIndexAsHex': [value: boolean]
   'update:showSelectionToolbar': [value: boolean]
   'update:showMidiMonitor': [value: boolean]
@@ -58,11 +57,7 @@ function toggleMidiLearnAutoAdvance(): void {
     title="Settings"
     help="Settings: row numbers, auto-advance, which panels show, file info · fold it with a click"
     storage-key="settings-panel-expanded"
-    right-position="10px"
-    minimized-width="100px"
-    expanded-width="200px"
     custom-max-height="none"
-    @expanded-change="$emit('expandedChange', $event)"
   >
     <div class="settings-content">
 
@@ -164,7 +159,6 @@ function toggleMidiLearnAutoAdvance(): void {
   padding: 4px;
 }
 
-
 .toggle-btn {
   width: 100%;
   font-size: 10px;
@@ -186,8 +180,6 @@ function toggleMidiLearnAutoAdvance(): void {
   color: #000;
   border-color: #F1F700;
 }
-
-
 
 .checkbox-label {
   display: flex;

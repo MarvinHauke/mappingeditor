@@ -2,7 +2,8 @@ import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig } from 'vitest/config'
 
-// Tests cover the core only (plan 0001, Decision 8): plain TypeScript, run in Node.
+// Plain TypeScript, run in Node: the core (plan 0001, Decision 8) and the app's logic without Vue or
+// DOM (plan 0005, Q41).
 export default defineConfig({
   resolve: {
     alias: {
@@ -10,7 +11,7 @@ export default defineConfig({
     }
   },
   test: {
-    include: ['src/core/**/*.test.ts'],
+    include: ['src/**/*.test.ts'],
     environment: 'node'
   }
 })

@@ -106,15 +106,14 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
 
 .mrl-slot { position: relative; display: inline-block; }
 
-/* Room above the help line and below the panel bar when the cursor scrolls into view */
+/* A little room to the edge of the table's area when the cursor scrolls into view */
 .mrl-stop {
   display: inline-block;
   height: var(--row-height);
   line-height: var(--row-height);
   cursor: pointer;
   outline: none;
-  scroll-margin-bottom: calc(var(--help-line-space) + 8px);
-  scroll-margin-top: 48px;
+  scroll-margin: var(--scroll-room);
 }
 
 /* Fixed widths, as on the device */

@@ -160,8 +160,7 @@ onMounted(() => {
   text-align: left;
   white-space: nowrap;
   cursor: default;
-  scroll-margin-bottom: calc(var(--help-line-space) + 8px);
-  scroll-margin-top: 48px;
+  scroll-margin: var(--scroll-room);
 }
 .oped-right { left: auto; right: 0; }
 .oped-above { top: auto; bottom: 100%; }

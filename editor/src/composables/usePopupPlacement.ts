@@ -1,17 +1,11 @@
 /**
- * Where an editor opens at its cell: below it, or above when the window has no room below but has
- * above. The side is chosen once, for the editor at its full height, so it does not jump while
+ * Where an editor opens at its cell: below it, or above when the table's scroll area has no room
+ * below but has above, and moved sideways into that area (popupFit). The side is chosen once, for the editor at its full height, so it does not jump while
  * lists fold and filter. Scrolls are instant: the page's smooth scrolling lets a second one cancel
  * the first.
  */
 import { onMounted, ref, type Ref } from 'vue';
-
-/**
- * The panel bar at the top and the help line at the bottom cover the window's edges; as the editors'
- * scroll-margin-top and --help-line-space (theme) have them.
- */
-const TOP = 48;
-const BOTTOM = 32;
+import { opensAbove, sidewaysShift } from './popupFit';
 
 export function usePopupPlacement(box: Ref<HTMLElement | null>, fullHeight: number) {
   const above = ref(false);
@@ -20,10 +14,16 @@ export function usePopupPlacement(box: Ref<HTMLElement | null>, fullHeight: numb
     const el = box.value;
     const anchor = el?.parentElement?.getBoundingClientRect();
     if (!el || !anchor) return;
-    const height = Math.max(el.offsetHeight, fullHeight);
-    above.value = anchor.bottom + height > window.innerHeight - BOTTOM && anchor.top - height >= TOP;
+    const area = el.closest('[data-scroll-area]')?.getBoundingClientRect()
+      ?? { top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth };
+    above.value = opensAbove(anchor, area, Math.max(el.offsetHeight, fullHeight));
     // After the class has moved it
-    requestAnimationFrame(() => box.value?.scrollIntoView({ block: 'nearest', behavior: 'instant' }));
+    requestAnimationFrame(() => {
+      const popup = box.value;
+      if (!popup) return;
+      popup.style.translate = sidewaysShift(popup.getBoundingClientRect(), area) + 'px 0';
+      popup.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    });
   });
 
   return { above };

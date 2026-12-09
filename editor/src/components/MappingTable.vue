@@ -76,11 +76,11 @@ function move(action: MoveAction): boolean {
   return true;
 }
 
-const LEARN_HINT = 'LRN: press Start Learning beside the row';
+const LEARN_HINT = 'LRN: press Start Learning under the row';
 
 /** The Learn button of a LRN field takes the focus, so the keyboard reaches it too. */
 function focusLearn({ row, col }: CursorPos): void {
-  const buttons = root.value?.querySelectorAll<HTMLElement>(`[data-row-index="${row}"] .mt-beside button:not(:disabled)`);
+  const buttons = root.value?.querySelectorAll<HTMLElement>(`[data-row-index="${row}"] .mt-learn button:not(:disabled)`);
   if (!buttons?.length) return;
   buttons[fieldAt(col)!.side === 'source' ? 0 : buttons.length - 1].focus({ preventScroll: true });
 }
@@ -250,9 +250,9 @@ defineExpose({
             @close="close"
           />
         </template>
-        <div class="mt-beside"><slot name="beside" :row="row" /></div>
         <slot name="overlay" :row="row" />
       </MappingRowLine>
+      <div class="mt-learn"><slot name="beside" :row="row" /></div>
       <slot name="detail" :row="row" />
     </div>
   </div>
@@ -283,14 +283,12 @@ defineExpose({
   user-select: text;
 }
 
-/* The Learn controls beside their row (until the Assign flow) */
-.mt-beside {
-  position: absolute;
-  left: 100%;
-  top: 0;
+/* The Learn controls under their row, until they move to the Selection panel (plan 0005 step 6) */
+.mt-learn {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 4px;
-  margin-left: 4px;
   white-space: nowrap;
   font-size: 12px;
 }

@@ -7,18 +7,12 @@ const props = withDefaults(defineProps<{
   /** The help line text of the header (plan 0003) */
   help?: string
   storageKey: string
-  rightPosition?: string
-  minimizedWidth?: string
-  expandedWidth?: string
   resizable?: boolean
   minHeight?: number
   maxHeight?: number
   defaultHeight?: number
   customMaxHeight?: string
 }>(), {
-  rightPosition: '10px',
-  minimizedWidth: '150px',
-  expandedWidth: '320px',
   resizable: false,
   minHeight: 100,
   maxHeight: 600,
@@ -52,8 +46,6 @@ onMounted(() => {
 function toggleExpand(): void {
   isExpanded.value = !isExpanded.value
 }
-
-const panelWidth = computed(() => isExpanded.value ? props.expandedWidth : props.minimizedWidth)
 
 // Initialize resize composable (always initialize, but only use if resizable)
 const resizeState = useResize({
@@ -131,9 +123,7 @@ defineExpose({ isExpanded })
 <template>
   <div
     class="base-panel"
-    :class="{ expanded: isExpanded, minimized: !isExpanded }"
-    :style="{ right: rightPosition, width: panelWidth, '--bp-right': rightPosition, '--bp-width': panelWidth }"
-  >
+    :class="{ expanded: isExpanded, minimized: !isExpanded }"  >
     <div class="panel-header" :data-help="help" @click="toggleExpand">
       <span class="title">{{ title }}</span>
       <slot name="header-extra" />
@@ -159,17 +149,13 @@ defineExpose({ isExpanded })
 </template>
 
 <style scoped>
+/* One panel of a side column (plan 0005), as wide as the column */
 .base-panel {
-  position: fixed;
-  top: 10px;
+  flex: none;
   background-color: #34cc99;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-  z-index: 1000;
-  transition: all 0.3s ease;
   font-size: 12px;
   overflow: hidden;
-  /* Prevent panel from overflowing the left edge of the viewport */
-  transform: translateX(max(0px, calc(var(--bp-right) + var(--bp-width) - 100vw + 4px)));
 }
 
 .panel-header {
