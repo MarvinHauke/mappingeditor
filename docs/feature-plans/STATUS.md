@@ -11,7 +11,7 @@ _Last updated: 2026-12-08 (0004 done)._
 - **2026-12-08.** Plan 0004 is done (last step 3a3ebab). 0012 step 3 (mouse marking, stepping a mark,
   the mark replaces the row selection, Decision 16) committed d48b83f, browser-checked, all pass
   (shots `.scratch/nerdseq-v303/shots-0012-step3/`). 0012 step 4 waits for the user's device checks
-  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, steps 1–4 done (e242303, 6fa2984, 2bfa22e, 2c1ab72, a4adb2d, 100c7ac, 89a978c + adc96ac, b201d4a, 074a407, all checked); branch review by nerd-reviewer;
+  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, steps 1–4 done (e242303, 6fa2984, 2bfa22e, 2c1ab72, a4adb2d, 100c7ac, 89a978c + adc96ac, b201d4a, 074a407, all checked); branch reviewed, fix round done (5eb42c1, 3e0c8df, 7fd81f5, 3ddf9a8); ready for the PR when the user says;
   0006, 0009, 0011 are unwritten. Before a PR: nerd-reviewer reviews
   the whole `dev` branch. Dev server: pane `dev-server`, port 5174.
 
@@ -239,7 +239,8 @@ Items a reserved plan will settle name it.
   architect's checks, not nerd-ui (no browser). Asked the user; restore if it wasn't them.
   Branch review (2026-12-10): the Log line can only come from the X on the panel's Source title (one
   click, no confirm); now asks twice (0005 Decision 33; 5eb42c1, checked). Fix round also 3e0c8df, 7fd81f5 (locked empty
-  slot shows empty; an unreadable slot keeps its bytes), checked except the two slot cases. Earlier lead: the open dev tab ran half-updated code during nerd-ui's edits (console, 12:53:
+  slot shows empty; an unreadable slot keeps its bytes), checked except the two slot cases; Decision 34 3ddf9a8 (the
+  unreadable slot held like a locked one; a normal lock still says "Slot is locked", checked). Earlier lead: the open dev tab ran half-updated code during nerd-ui's edits (console, 12:53:
   "deserializeToDocument is not a function", "scheduleCacheSave is not a function" in an HMR'd
   EditorApp). Rule for checks: reload the tab after a builder commits; don't keep a slot you care
   about open in the dev tab while builders edit.
