@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { layoutFor, STRIP_WIDTH, TABLE_WIDTH, type LayoutInput } from './layoutRule';
 
 const at = (width: number, height = 900, more: Partial<LayoutInput> = {}) => layoutFor({ width, height, ...more });
-const NONE = { warnings: false, values: false, comment: false };
 
 describe('side columns', () => {
   it.each([
@@ -54,23 +53,6 @@ describe('Variables', () => {
   );
 });
 
-describe('Selection folds', () => {
-  it('fold nothing in a tall window', () => {
-    expect(at(1440, 900).folds).toEqual(NONE);
-    expect(at(1440, 690).folds).toEqual(NONE);
-  });
-
-  it('fold Warnings, then Values, then Comment as the window gets shorter', () => {
-    expect(at(1440, 680).folds).toEqual({ ...NONE, warnings: true });
-    expect(at(1440, 640).folds).toEqual({ warnings: true, values: true, comment: false });
-    expect(at(1440, 560).folds).toEqual({ warnings: true, values: true, comment: true });
-  });
-
-  it('fold when Selection sits below a pinned tab', () => {
-    expect(at(1440, 900, { pinned: 'connections' }).folds).toEqual({ warnings: true, values: true, comment: false });
-  });
-});
-
 describe('pinned split', () => {
   it('is absent without a pin', () => {
     expect(at(1440).split).toBeNull();
@@ -89,10 +71,5 @@ describe('pinned split', () => {
     expect(at(1440, 900, { pinned: 'selection', splitHeight: 400 }).split).toBe(400);
     expect(at(1440, 900, { pinned: 'selection', splitHeight: 10 }).split).toBe(120);
     expect(at(1440, 900, { pinned: 'selection', splitHeight: 5000 }).split).toBe(708);
-  });
-
-  it('folds Selection by the height of its part', () => {
-    expect(at(1440, 900, { pinned: 'selection', splitHeight: 400 }).folds.comment).toBe(true);
-    expect(at(1440, 900, { pinned: 'connections', splitHeight: 120 }).folds).toEqual(NONE);
   });
 });

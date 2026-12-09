@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { EMPTY_KEY, SOURCE_BASE } from '@/core';
-import { fieldLines, markScope, shownBy, valueLine } from './selectionView';
+import { FIT_STEPS, fieldLines, fitAt, markScope, shownBy, valueLine } from './selectionView';
 
 const mark = { firstRow: 2, lastRow: 4, firstColumn: 0, lastColumn: 2 };
 const version = { majorVersion: 3, minorVersion: 3 };
@@ -11,6 +11,16 @@ describe('which row the panel shows', () => {
     expect(shownBy(null, 7, 9)).toEqual({ kind: 'selected', rows: [7] });
     expect(shownBy(null, null, 9)).toEqual({ kind: 'cursor', rows: [9] });
     expect(shownBy(null, 0, 9)).toEqual({ kind: 'selected', rows: [0] });
+  });
+});
+
+describe('what gives way for height', () => {
+  it('is Warnings, then Values, then Comment, then the spacing', () => {
+    const given = (step: number) => Object.entries(fitAt(step)).filter(([, on]) => on).map(([name]) => name);
+    expect(given(0)).toEqual([]);
+    expect(given(1)).toEqual(['warnings']);
+    expect(given(3)).toEqual(['warnings', 'values', 'comment']);
+    expect(given(FIT_STEPS)).toEqual(['warnings', 'values', 'comment', 'compact']);
   });
 });
 

@@ -1,15 +1,13 @@
 /**
  * The layout rule (plan 0005): from the window's size and the user's choices to what each side
- * column does, how Variables is drawn and which Selection sections fold. The components only draw
- * its answer. Plain TypeScript, sizes in pixels.
+ * column does, how Variables is drawn and where a pinned split lies. The components only draw its
+ * answer; what the Selection panel folds is measured (useFitSteps). Plain TypeScript, sizes in pixels.
  */
 
 export type ColumnSide = 'left' | 'right';
 export type ColumnState = 'open' | 'strip' | 'drawer' | 'hidden';
 export type PinnedTab = 'selection' | 'connections';
 export type VariablesForm = 'full' | 'two' | 'line';
-/** Which Selection sections are folded to their title line (Decision 22). */
-export interface SelectionFolds { warnings: boolean; values: boolean; comment: boolean }
 
 export interface LayoutInput {
   width: number;
@@ -35,7 +33,6 @@ export interface Layout {
   variables: VariablesForm;
   /** The pinned part's height in the left column; null without a pin. */
   split: number | null;
-  folds: SelectionFolds;
 }
 
 export const HEADER_HEIGHT = 44;
@@ -52,12 +49,10 @@ const WIDTHS = {
 };
 
 const TAB_BAR = 32;
-/** What the tabs need, without their tab bar. Selection: unfolded (Decision 22: about 690 px window). */
+/** What a pinned tab takes when not dragged, without its tab bar. */
 const NEED: Record<PinnedTab, number> = { selection: 586, connections: 260 };
 /** The least a part of a split left column can be dragged to. */
 const PART_MIN = 120;
-/** What folding a Selection section to its title line gives back, in the order they fold. */
-const FOLD_SAVES: [keyof SelectionFolds, number][] = [['warnings', 40], ['values', 55], ['comment', 60]];
 
 /** The Variables panel's height with the column's padding (VariablesPanel's styles). */
 const VARIABLES_HEIGHT = { full: 416, two: 256 };
@@ -96,17 +91,6 @@ function columns(input: LayoutInput): Record<ColumnSide, ColumnLayout> {
   return { left: column('left'), right: column('right') };
 }
 
-function foldsFor(available: number): SelectionFolds {
-  const folds: SelectionFolds = { warnings: false, values: false, comment: false };
-  let needed = NEED.selection;
-  for (const [section, saves] of FOLD_SAVES) {
-    if (needed <= available) break;
-    folds[section] = true;
-    needed -= saves;
-  }
-  return folds;
-}
-
 export function layoutFor(input: LayoutInput): Layout {
   const columnHeight = Math.max(0, input.height - HEADER_HEIGHT - HELP_LINE_HEIGHT);
   const { pinned, splitHeight } = input;
@@ -114,13 +98,11 @@ export function layoutFor(input: LayoutInput): Layout {
   const split = pinned
     ? clamp(splitHeight ?? NEED[pinned] + TAB_BAR, PART_MIN, Math.max(PART_MIN, columnHeight - PART_MIN))
     : null;
-  const selectionPart = split === null ? columnHeight : pinned === 'selection' ? split : columnHeight - split;
 
   const fits = (variables: number): boolean => columnHeight - variables >= LOG_MIN;
   return {
     ...columns(input),
     variables: fits(VARIABLES_HEIGHT.full) ? 'full' : fits(VARIABLES_HEIGHT.two) ? 'two' : 'line',
     split,
-    folds: foldsFor(selectionPart - TAB_BAR),
   };
 }

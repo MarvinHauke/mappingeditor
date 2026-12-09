@@ -4,7 +4,7 @@
  * row, else the cursor row. A row's six fields with long names, values, readers, warnings, comment and
  * colour; below them the actions (SelectionActions).
  */
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { calcResult, tripletOf, type FieldName, type MappingDocument, type Mark, type Row, type Side, type Version } from '@/core';
 import RowHalf from './RowHalf.vue';
 import RowCommentBox from './RowCommentBox.vue';
@@ -12,10 +12,10 @@ import ColorSwatches from './ColorSwatches.vue';
 import SelectionActions from './SelectionActions.vue';
 import LearnSection from './LearnSection.vue';
 import FoldTitle from './FoldTitle.vue';
-import type { SelectionFolds } from '../composables/layoutRule';
+import { useFitSteps } from '../composables/useFitSteps';
 import { extraControlOf } from '../composables/fieldChoices';
 import type { MidiLearn } from '../composables/useMidiLearn';
-import { fieldLines, markScope, valueLine, type Shown } from '../composables/selectionView';
+import { FIT_STEPS, fieldLines, fitAt, markScope, valueLine, type SelectionFit, type Shown } from '../composables/selectionView';
 import { markText } from '../composables/tableMark';
 import type { BlockCommand } from '../composables/useTableMark';
 import type { AnalyzerWarning } from '../composables/useStaticAnalyzer';
@@ -39,8 +39,8 @@ const props = defineProps<{
   uses: string;
   isLocked: boolean;
   learn: MidiLearn;
-  /** What the layout rule folds for lack of height (Decision 22). */
-  folds: SelectionFolds;
+  /** The pinned split's height: with the column's size, what the panel has to fit in. */
+  room: number | null;
   hasBlock: boolean;
   canMoveUp: boolean;
   canMoveDown: boolean;
@@ -81,19 +81,24 @@ const halves = computed(() => (['source', 'destination'] as const).map((side) =>
     value: valueLine(value, skipShownValue(side, view), fields[0].long === '—', calcResult(side, triplet, props.mapping)),
   };
 }));
-// A folded section opens on a click, until the rule's answer changes
-const opened = reactive<SelectionFolds>({ warnings: false, values: false, comment: false });
-const folded = (section: keyof SelectionFolds): boolean => props.folds[section] && !opened[section];
-watch(() => Object.values(props.folds).join(), () => Object.assign(opened, { warnings: false, values: false, comment: false }));
-
 const learnSides = computed(() => (props.mark ? [] : (['source', 'destination'] as const)
   .filter((side) => extraControlOf(side, tripletOf(props.row[side])) === 'learn')));
 const learnSection = ref<InstanceType<typeof LearnSection> | null>(null);
+
+// It never scrolls (Decision 22): sections fold until it fits, and one the user opened stays open
+const panel = ref<HTMLElement | null>(null);
+const opened = reactive({ warnings: false, values: false, comment: false });
+const step = useFitSteps(panel, () => [
+  props.row.index, props.mark !== null, props.warnings.length, props.uses, learnSides.value.length,
+  props.learn.listening?.row, props.learn.error, props.room, ...Object.values(opened),
+].join(), FIT_STEPS);
+const folds = computed<SelectionFit>(() => fitAt(step.value));
+const folded = (section: keyof typeof opened): boolean => folds.value[section] && !opened[section];
 defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side) });
 </script>
 
 <template>
-  <section class="sp-panel" aria-label="Selection">
+  <section ref="panel" class="sp-panel" :class="{ 'sp-compact': folds.compact }" aria-label="Selection">
     <div class="sp-title"><b>{{ title }}</b><span>{{ scope }}</span></div>
 
     <LearnSection
@@ -126,10 +131,12 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
       <RowCommentBox v-if="!folded('comment')" :row="row.index" :text="comment" :is-locked="isLocked" @change="(at, text) => emit('comment', at, text)" />
     </template>
 
-    <div class="sp-heading">Colour</div>
-    <ColorSwatches :current="mark ? undefined : color" :is-locked="isLocked" @pick="(name) => emit('color', name)" />
+    <div class="sp-colour">
+      <div class="sp-heading">Colour</div>
+      <ColorSwatches class="sp-swatches" :current="mark ? undefined : color" :is-locked="isLocked" @pick="(name) => emit('color', name)" />
+    </div>
 
-    <div class="sp-heading">Actions</div>
+    <div v-if="!folds.compact" class="sp-heading">Actions</div>
     <SelectionActions
       :can-deselect="shown.kind !== 'cursor'"
       :has-block="hasBlock"
@@ -152,4 +159,18 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
 .sp-warning { display: flex; align-items: center; gap: 8px; color: var(--warn); }
 .sp-warning span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sp-warning button { padding: 0 6px; background: transparent; border: 1px solid var(--line); color: var(--fg); cursor: pointer; }
+
+/* Tighter, for a short window */
+.sp-compact { gap: 1px; }
+.sp-compact .sp-heading { margin-top: 2px; }
+.sp-compact .sp-colour { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.sp-compact .sp-colour .sp-heading { margin: 0; border: 0; }
+.sp-compact .sp-swatches { flex: 1; }
+.sp-compact :deep(.rh-title) { height: 18px; }
+.sp-compact :deep(.rh-field) { height: 18px; }
+.sp-compact :deep(.ft-title) { margin-top: 2px; }
+/* Two groups of buttons on a line */
+.sp-compact :deep(.selection-actions) { flex-direction: row; flex-wrap: wrap; gap: 2px; }
+.sp-compact :deep(.button-row) { flex: 1 1 45%; }
+.sp-compact :deep(.action-btn) { padding: 1px 2px; }
 </style>

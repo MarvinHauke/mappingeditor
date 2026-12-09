@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import _ from "lodash";
-import { ref, shallowRef, computed, nextTick, onMounted, watch } from 'vue';
+import { ref, shallowRef, computed, nextTick, onMounted, onUnmounted, watch } from 'vue';
 import {
   usesOf,
   type Mark, type Side,
@@ -227,6 +227,7 @@ const {
 const {
   deserializeToDocument,
   scheduleCacheSave,
+  flushCacheSave,
   handleSlotSwitch
 } = useDocumentSerialization({
   mappingDocument,
@@ -465,6 +466,16 @@ watch(
   { deep: true }
 );
 
+// A reload or a closed tab right after a change: save it now. The comment box is left first, so what
+// is typed in it is saved too
+const leaving = (): void => {
+  (document.activeElement as HTMLElement | null)?.blur();
+  // Not called directly: the comment just written schedules its save in Vue's next flush
+  void nextTick(flushCacheSave);
+};
+onMounted(() => window.addEventListener('pagehide', leaving));
+onUnmounted(() => window.removeEventListener('pagehide', leaving));
+
 // Also save when colors or comments change
 watch(rowColors, () => scheduleCacheSave(), { deep: true });
 watch(rowComments, () => scheduleCacheSave(), { deep: true });
@@ -552,6 +563,9 @@ const learn = useMidiLearn({
     scrollToLearnRow(row);
   },
 });
+
+// On the Selection tab's label while another tab is open (plan 0005 Decision 30)
+const learnNote = computed(() => (learn.listening ? `${rowNumber(learn.listening.row)} ${learn.listening.left} s` : ''));
 
 const selectionPanel = ref<InstanceType<typeof SelectionPanel> | null>(null);
 // The learn's controls are the panel's: without it there is nothing to see or cancel
@@ -649,11 +663,12 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
       </AppHeader>
     </template>
 
-    <template #left="{ split, folds }">
+    <template #left="{ split }">
       <LeftColumn
         :tabs="leftTabs"
         :split="split"
         :dragged="splitHeight !== null"
+        :notes="{ selection: learnNote }"
         @open="(tab) => leftColumn.wanted.value = tab"
         @pin="(tab) => leftColumn.pin.value = tab"
         @resize="(height) => splitHeight = height"
@@ -661,7 +676,7 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
         <template #selection>
           <SelectionPanel
             v-if="panelRow"
-            :folds="folds"
+            :room="splitHeight ?? split"
             ref="selectionPanel"
             :learn="learn"
             :shown="panelShows"

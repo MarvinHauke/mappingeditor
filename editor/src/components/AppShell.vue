@@ -38,7 +38,7 @@ const widthOf = (side: ColumnSide): string => {
     </header>
     <div class="as-main">
       <aside v-if="layout.left.state !== 'hidden'" class="as-column as-left" aria-label="Left panels" :style="{ width: widthOf('left') }">
-        <slot name="left" :split="layout.split" :folds="layout.folds" />
+        <slot name="left" :split="layout.split" />
       </aside>
       <main class="as-table" data-scroll-area :style="{ minWidth: TABLE_WIDTH + 'px' }">
         <slot />

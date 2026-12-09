@@ -13,6 +13,8 @@ const props = defineProps<{
   split: number | null;
   /** The user dragged the split: the pinned part is that high, not what it needs. */
   dragged: boolean;
+  /** Said on a tab that is not open: a learn listening in the Selection panel (Decision 30). */
+  notes?: Partial<Record<LeftTab, string>>;
 }>();
 
 const emit = defineEmits<{
@@ -44,7 +46,7 @@ function nudge(event: KeyboardEvent, by: number): void {
 </script>
 
 <template>
-  <div class="lc-column">
+  <div class="lc-column" data-fit-column>
     <template v-if="tabs.pinned">
       <section ref="top" class="lc-part lc-top" :style="topStyle">
         <div class="lc-tabs">
@@ -66,7 +68,7 @@ function nudge(event: KeyboardEvent, by: number): void {
         <button
           v-for="tab in rest" :key="tab" type="button" role="tab" class="lc-tab" :class="{ 'lc-on': tabs.open === tab }"
           :aria-selected="tabs.open === tab" :data-help="TAB_NAMES[tab] + ' tab'" @click="emit('open', tab)"
-        >{{ TAB_NAMES[tab] }}</button>
+        >{{ TAB_NAMES[tab] }}<span v-if="tabs.open !== tab && notes?.[tab]" class="lc-note"> · {{ notes[tab] }}</span></button>
         <button type="button" role="tab" class="lc-tab" aria-selected="false" aria-disabled="true" data-help="Debug: reserved for the simulator (plan 0007)">Debug</button>
         <button
           v-if="!tabs.pinned && tabs.shown.length > 1 && tabs.open" type="button" class="lc-pin" aria-pressed="false"
@@ -91,6 +93,8 @@ button.lc-tab, .lc-pin { cursor: pointer; }
 .lc-tab.lc-on { color: var(--fg); border-bottom-color: var(--accent); }
 .lc-tab[aria-disabled='true'] { opacity: 0.4; cursor: default; }
 .lc-pin { margin-left: auto; }
+.lc-note { color: var(--accent); white-space: pre; }
+button.lc-tab { white-space: nowrap; }
 button.lc-tab:hover:not([aria-disabled='true']), .lc-pin:hover { color: var(--fg); }
 
 .lc-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px 8px 8px; overflow: hidden auto; }

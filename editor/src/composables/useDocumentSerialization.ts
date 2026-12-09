@@ -3,6 +3,7 @@ import { readMap, writeMap, type MappingDocument } from '@/core';
 import type { CachedMapping, CacheSlot } from './useMappingCache';
 import { useWarningLog } from './useWarningLog';
 import { showHelpError } from './useHelpLine';
+import { pendingSave } from './pendingSave';
 
 export interface UseDocumentSerializationOptions {
   /** The active mapping; typed loosely for the same reason as in useRowEditing (UnwrapRef). */
@@ -71,7 +72,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
   let documentHasData = false;
 
   // Save current document to cache (debounced)
-  let saveTimeout: ReturnType<typeof setTimeout> | null = null;
+  const autoSave = pendingSave(() => { saveCurrent(); }, 1000);
 
   /** The current mapping in the slot form. Throws when writeMap refuses a value (naming it). */
   function serializeDocument(): CachedMapping {
@@ -152,11 +153,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     if (isRestoring) return;
     if (isCurrentLocked.value) return;
 
-    if (saveTimeout) {
-      clearTimeout(saveTimeout);
-    }
-
-    saveTimeout = setTimeout(saveCurrent, 1000);
+    autoSave.schedule();
   }
 
   function handleSlotSwitch(slot: 'A' | 'B'): void {
@@ -171,10 +168,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     }
 
     // Cancel any pending debounced save (it would target the wrong slot)
-    if (saveTimeout) {
-      clearTimeout(saveTimeout);
-      saveTimeout = null;
-    }
+    autoSave.cancel();
 
     // Save current to active slot first (if not locked).
     // Skip if no real document has been loaded yet and the slot already has data —
@@ -205,6 +199,8 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
 
   return {
     deserializeToDocument,
+    /** The page is being left: a save still waiting is done now. */
+    flushCacheSave: autoSave.flush,
     scheduleCacheSave,
     handleSlotSwitch
   };
