@@ -108,7 +108,8 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
 13. **Log toggles kept and one size** (user, 2026-12-09): the LOG panel's filter toggles (the three
     level dots and the source letters A R S C N E) are kept across reloads in the browser (not per
     slot). Every toggle and the ↓ and × buttons in that row are one square size, the letter toggles'
-    size; the dots sit centred in theirs. The MIDI monitor's toggles follow the same size.
+    size; the dots sit centred in theirs. The MIDI monitor's toggles follow the same size. Done: 713ac7b,
+    checked (all 20×20; Warning, S, E off survive a reload).
 
 ## Steps
 
