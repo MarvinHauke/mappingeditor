@@ -1,6 +1,6 @@
 # 0015 — History and Problems: a simpler Log
 
-_Stage: decided (user, 2026-12-10). Built before the PR._
+_Stage: built (2026-12-10)._
 _Owner: nerd-ui · Depends on: 0005, 0008 (replaces 0008 Decision 11's filters)_
 
 ## Problem
@@ -57,6 +57,8 @@ debugging; the user needs the history and the problems of the mapping.
    look, "Problems 7".
 3. **Debug tab** — nerd-ui · blocked by: 1 · the left column's Debug tab lists the debug lines (time,
    source, text), newest last; the ↓ download holds history, notices and debug lines. Browser list.
+   Done: 19fc9c3, checked (Debug view lists MIDI, slot restore and analyzer lines). Decision 6:
+   e693b78; tab look: 943dc69, checked ("History  Problems 7" as Values | Uses).
 
 ## Out of scope
 
