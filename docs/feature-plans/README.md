@@ -16,7 +16,7 @@ Stages: **draft** → **grilled** → **decided** (spec + steps) → **in work**
 | 0003 | [Help line](0003-help-line.md) | built | nerd-ui |
 | [0004](0004-field-display-picker.md) | Mapping fields as the device draws them; the field picker | done (2026-12-08) | nerd-core, nerd-ui |
 | 0005 | Layout: header, side columns, the table in the middle | built (2026-12-10); branch review | nerd-ui |
-| [0006](0006-connections-midi-monitor.md) | Connections and the MIDI monitor | decided: monitor steps 1–3 before the PR; Assign later | nerd-core, nerd-ui |
+| [0006](0006-connections-midi-monitor.md) | Connections and the MIDI monitor | built: monitor steps 1–3; Assign later | nerd-core, nerd-ui |
 | 0007 | [Simulation and debugger](0007-simulation-debugger.md) `[idea: not device-related]` | draft stub | nerd-core, nerd-ui |
 | 0009 | Our JSON on XOR's project-JSON names (user, 2026-12-04, 0001 Decision 17) | not written; after 0001 | nerd-core |
 | 0010 | [Block import merges variables](0010-variable-merge.md) | built | nerd-core, nerd-ui |
