@@ -99,6 +99,12 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     the "Slot 1" label goes. An undone edit stays in the list dimmed and struck through until a new
     edit drops it; Redo restores it (replaces the "redo available" line). ↓ and × stay at the right
     of the toggle row.
+12. **Uses as two columns** (user, 2026-12-10: "one column for reads and one for writes"): the Uses tab
+    is a table: letter · WRITES · READS · `!`. A head line names the columns in small dim capitals;
+    each column holds only the row badges (no "writes"/"reads" words on the lines), "+n" when they
+    do not fit; the columns start at the same place on every line; the analyzer's `!` stays at the
+    right edge; an unused variable is a dim letter with empty columns. The two-column (short
+    window) form keeps one badge per column.
 
 ## Steps
 
