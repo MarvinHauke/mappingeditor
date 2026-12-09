@@ -110,7 +110,7 @@ It moved in step by step (plan 0001, "Steps").
 
 - **BasePanel.vue**: Unified foldable panel container with consistent styling and animations.
 - **MidiMonitor.vue**: MIDI message monitoring and live trace.
-- **VariableMonitor.vue**: Variable A-P display with values.
+- **VariablesPanel.vue**: variables A–P (values, writers, readers; DEC/HEX/BIN/BOOL) in the right column; two columns, then one line, when height is short (plan 0005 step 3); what it shows comes from **variableView.ts** (plain TS).
 - **LogMonitor.vue**: Centralized log and validation message display.
 - **HelpLine.vue**: the help line at the bottom (plan 0003); elements speak through `data-help`, no `title` tooltips; its `?` button opens the key help.
 
@@ -118,6 +118,7 @@ It moved in step by step (plan 0001, "Steps").
 
 - **LocalImportModal.vue** / **PresetLibraryModal.vue**: open a local file / a preset: the row range, where it goes, annotations (plan 0010).
 - **RowRefBadge.vue**: a row number badge (Row Index Format) that names a reading or writing row.
+- **ConfirmEntry.vue**: a menu entry that asks for a second press (Reset slot).
 - **ClearButton.vue**: the small X that clears a half or a value.
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
