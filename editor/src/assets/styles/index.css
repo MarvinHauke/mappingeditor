@@ -1,7 +1,6 @@
-/* Import global CSS variables and shared form element styles */
+/* The app's styles: the theme's names, the reset, the shared controls */
 @import './theme.css';
-@import './variables.css';
-@import './form-elements.css';
+@import './reset.css';
 @import './scrollbars.css';
 @import './filter-buttons.css';
 @import './controls.css';
@@ -19,16 +18,6 @@ body {
   font-family: var(--font-mono);
 }
 
-.container {
-  width: 100vw;
-}
-
 .content {
   width: 100%;
-}
-
-input,
-select {
-  border-width: 0 !important;
-  border-radius: 0 !important;
 }

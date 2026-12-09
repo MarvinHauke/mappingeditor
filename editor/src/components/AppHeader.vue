@@ -50,6 +50,7 @@ const enter = (event: KeyboardEvent): void => (event.target as HTMLInputElement)
   height: 28px;
   padding: 0 8px;
   background: var(--sunken);
+  border: 1px solid var(--line);
   color: var(--fg);
   font-family: var(--font-mono);
   font-size: var(--text-size);
@@ -68,6 +69,7 @@ const enter = (event: KeyboardEvent): void => (event.target as HTMLInputElement)
   padding: 8px;
   resize: vertical;
   background: var(--sunken);
+  border: 1px solid var(--line);
   color: var(--fg);
   font-family: var(--font-mono);
   font-size: var(--text-small);

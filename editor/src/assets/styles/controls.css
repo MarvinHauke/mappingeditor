@@ -21,9 +21,8 @@
 .ui-input {
   padding: 2px 4px;
   background: var(--sunken);
-  /* !important until Bootstrap and its input rule are out (plan 0008 step 2, last area) */
-  border: 1px solid var(--line) !important;
-  border-radius: 0 !important;
+  border: 1px solid var(--line);
+  border-radius: 0;
   color: var(--fg);
   font: inherit;
   font-size: var(--text-small);

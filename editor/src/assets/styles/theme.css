@@ -38,6 +38,9 @@
   /* The smallest text anywhere */
   --text-tiny: 11px;
   --row-height: 24px;
+  /* The help line (plan 0003): its height, and the space the page and the toasts keep free above it */
+  --help-line-height: 28px;
+  --help-line-space: 32px;
   /* Room a cell or editor keeps to the edge of the table's area when scrolled into view */
   --scroll-room: 4px;
 

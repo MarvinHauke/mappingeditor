@@ -1,0 +1,16 @@
+/* The few browser defaults the app relies on (plan 0008 step 2: what Bootstrap's reboot used to set). */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body { margin: 0; line-height: 1.5; }
+
+button, input, select, textarea { margin: 0; font-family: inherit; font-size: inherit; line-height: inherit; }
+button { border-radius: 0; }
+button:not(:disabled), [type='button']:not(:disabled) { cursor: pointer; }
+label { display: inline-block; }
+table { border-collapse: collapse; }
+th { text-align: inherit; }
+h1, h2, h3, h4, h5, h6, p { margin-top: 0; }
+img, svg { vertical-align: middle; }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
+[hidden] { display: none !important; }

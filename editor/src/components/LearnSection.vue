@@ -69,7 +69,7 @@ defineExpose({
 .ln-learn { display: flex; flex-direction: column; gap: 4px; }
 .ln-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ln-name { color: var(--dim); }
-.ln-select, .ln-button { height: 22px; padding: 0 6px; background: var(--sunken); color: var(--fg); border: 1px solid var(--line) !important; font: inherit; line-height: 1; }
+.ln-select, .ln-button { height: 22px; padding: 0 6px; background: var(--sunken); color: var(--fg); border: 1px solid var(--line); font: inherit; line-height: 1; }
 .ln-button { cursor: pointer; }
 .ln-button:hover:not(:disabled) { background: var(--line); }
 .ln-button:disabled, .ln-select:disabled { opacity: 0.5; cursor: not-allowed; }

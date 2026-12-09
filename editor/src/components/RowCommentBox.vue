@@ -50,7 +50,7 @@ function leave(event: KeyboardEvent): void {
 </template>
 
 <style scoped>
-.rc-box { display: block; width: 100%; resize: none; padding: 4px 8px; background: var(--sunken); color: var(--fg); font: inherit; }
+.rc-box { display: block; width: 100%; resize: none; padding: 4px 8px; background: var(--sunken); border: 1px solid var(--line); color: var(--fg); font: inherit; }
 .rc-box:focus { outline: 1px solid var(--accent); }
 .rc-box:disabled { opacity: 0.5; }
 </style>
