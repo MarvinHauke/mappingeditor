@@ -7,6 +7,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { ImportSource, ImportTab } from '../composables/useImportPanel';
 import type { PresetManifestEntry } from '../composables/usePresetImport';
 import ImportRangeForm from './ImportRangeForm.vue';
+import { rowNumber } from '../services/rowWords';
 
 const props = defineProps<{
   tab: ImportTab;
@@ -107,7 +108,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', escape, true));
         type="button" class="ui-btn ui-btn-primary" :disabled="isLocked || add.count < 1"
         :data-help="isLocked ? lockText + ' · Add rows is refused' : 'Add rows: puts the chosen rows in at the insert row, the other rows stay · Undo brings it back'"
         @click="add.run()"
-      >Add {{ add.count }} row{{ add.count === 1 ? '' : 's' }} at row {{ add.targetRow }}</button>
+      >Add {{ add.count }} row{{ add.count === 1 ? '' : 's' }} at row {{ rowNumber(add.targetRow) }}</button>
     </div>
 
     <div class="ip-actions" data-group="actions">

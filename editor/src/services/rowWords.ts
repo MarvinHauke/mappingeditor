@@ -26,6 +26,13 @@ const rowNumbersInHex = ref(true);
 export const setRowNumberFormat = (asHex: boolean): void => { rowNumbersInHex.value = asHex; };
 export const rowNumber = (n: number): string => (rowNumbersInHex.value ? hexRow(n) : String(n));
 
+/** A row number typed as the user reads rows (hex or decimal by the same setting); null when it is not one. */
+export function parseRowNumber(text: string): number | null {
+  const t = text.trim();
+  if (!(rowNumbersInHex.value ? /^[0-9a-f]{1,2}$/i : /^[0-9]{1,3}$/).test(t)) return null;
+  return parseInt(t, rowNumbersInHex.value ? 16 : 10);
+}
+
 /** Rows named for an undo description: "row 0C", "rows 0C–0E" (one run), or "3 rows" (scattered). */
 export function rowsText(indices: number[]): string {
   const sorted = [...indices].sort((a, b) => a - b);
