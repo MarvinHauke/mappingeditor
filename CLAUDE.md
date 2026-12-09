@@ -112,7 +112,7 @@ It moved in step by step (plan 0001, "Steps").
 - **PanelFrame.vue**: the frame of the Log and Connections panels (title line and body, theme colours).
 - **GhostOverlay.vue**: the import preview's ghost rows over the table. **ImportDialogs.vue**: the local file and preset library dialogs together.
 - **MidiMonitor.vue**: the Connections tab (on by default): MIDI message monitoring and live trace.
-- **VariablesPanel.vue**: variables A–P (values, writers, readers; DEC/HEX/BIN/BOOL) in the right column; two columns, then one line, when height is short (plan 0005 step 3); what it shows comes from **variableView.ts** (plain TS). A click on a value opens **VariableBox.vue**, the start value's number box (0–4095, one undo step; **variableEntry.ts**, plain TS).
+- **VariablesPanel.vue**: variables A–P in the right column, tabs Values (one line per variable as on the device: T/F, decimal, hex, a thin bar) and Uses (who writes and reads it, the analyzer's `!`; pointing at one lights its rows in the table); two columns, then one line, when height is short (plan 0005 step 3); what it shows comes from **variableView.ts** (plain TS). A click on a value opens **VariableBox.vue**, the start value's number box (0–4095, one undo step; **variableEntry.ts**, plain TS).
 - **LogMonitor.vue**: the Logs panel: Log and History tabs, filter toggles, badges; **LogEntries.vue** and **HistoryList.vue** draw the two lists; what they say from **logView.ts** / **historyView.ts** (plain TS).
 - **HelpLine.vue**: the help line at the bottom (plan 0003); elements speak through `data-help`, no `title` tooltips; its `?` button opens the key help.
 
