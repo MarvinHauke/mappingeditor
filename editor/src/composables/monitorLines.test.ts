@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MAX_LINES, applyMessage, inputChoices, lineHelp, lineParts, parseSelectedInput, statusText, visibleLines,
+  MAX_LINES, applyMessage, lineMessage, inputChoices, lineHelp, lineParts, parseSelectedInput, statusText, visibleLines,
   type MonitorInput, type MonitorMessage,
 } from './monitorLines';
 
@@ -41,7 +41,7 @@ describe('monitor lines', () => {
   it('names a note and says a line in the help line', () => {
     const [line] = applyMessage([], { type: 'note', channel: 0, note: 60, velocity: 100 }, kb, 1);
     expect(lineParts(line).what).toBe('Note 60 C-5');
-    expect(lineHelp(line)).toBe('Keyboard · Ch 1 · Note 60 C-5 = 100');
+    expect(lineHelp(line)).toBe('Keyboard · Ch 1 · Note 60 C-5 = 100 · no row reads it');
     // Above 119 the device has no name: the number alone
     const [high] = applyMessage([], { type: 'note', channel: 0, note: 125, velocity: 1 }, kb, 1);
     expect(lineParts(high).what).toBe('Note 125');
@@ -84,5 +84,21 @@ describe('the status line', () => {
     expect(statusText(kb, [pad], true, 1)).toBe('Keyboard (not connected) · not listening · 1 line');
     expect(statusText(null, [], true, 0)).toBe('All inputs · not listening · 0 lines');
     expect(statusText(pad, [pad], false, 2)).toBe('Pad · not listening · 2 lines');
+  });
+});
+
+describe('the message of a line', () => {
+  it('carries the number under the field the core reads', () => {
+    const [note] = applyMessage([], { type: 'note', channel: 3, note: 36, velocity: 1 }, kb, 1);
+    const [nrpn] = applyMessage([], { type: 'nrpn', channel: 0, nrpn: 300, nrpnValue: 5 }, kb, 1);
+    const [bend] = applyMessage([], { type: 'pitchbend', channel: 2, value: 1 }, kb, 1);
+    expect(lineMessage(note)).toEqual({ type: 'note', channel: 3, note: 36 });
+    expect(lineMessage(nrpn)).toEqual({ type: 'nrpn', channel: 0, nrpn: 300 });
+    expect(lineMessage(bend)).toEqual({ type: 'pitchbend', channel: 2 });
+  });
+  it('says the rows that read it in the help line', () => {
+    const [line] = applyMessage([], cc(74, 5), kb, 1);
+    expect(lineHelp(line, ['0D', '0E'])).toBe('Keyboard · Ch 1 · CC 74 = 5 · read by rows 0D, 0E');
+    expect(lineHelp(line)).toBe('Keyboard · Ch 1 · CC 74 = 5 · no row reads it');
   });
 });

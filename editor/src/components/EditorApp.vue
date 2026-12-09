@@ -289,7 +289,7 @@ const SAVE = {
             @deselect="target.endMark"
           />
         </template>
-        <template #connections><MidiMonitor /></template>
+        <template #connections><MidiMonitor :mapping="doc()" @scroll-to-row="handleScrollToRow" /></template>
       </LeftColumn>
     </template>
 

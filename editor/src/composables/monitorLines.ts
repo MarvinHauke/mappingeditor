@@ -84,10 +84,20 @@ export function lineParts(line: MonitorLine): { channel: string; what: string; v
   }
 }
 
+/** The message a line stands for, as the core's listeningRows takes it. */
+export function lineMessage(line: MonitorLine): { type: MonitorType; channel: number; note?: number; cc?: number; nrpn?: number } {
+  const base = { type: line.type, channel: line.channel };
+  if (line.type === 'note') return { ...base, note: line.number ?? 0 };
+  if (line.type === 'cc') return { ...base, cc: line.number ?? 0 };
+  if (line.type === 'nrpn') return { ...base, nrpn: line.number ?? 0 };
+  return base;
+}
+
 /** What the line says in the help line. */
-export const lineHelp = (line: MonitorLine): string => {
+export const lineHelp = (line: MonitorLine, rows: string[] = []): string => {
   const { channel, what, value } = lineParts(line);
-  return `${line.input.name} · ${channel} · ${what} = ${value}`;
+  const heard = rows.length ? ` · read by row${rows.length === 1 ? '' : 's'} ${rows.join(', ')}` : ' · no row reads it';
+  return `${line.input.name} · ${channel} · ${what} = ${value}${heard}`;
 };
 
 export interface InputChoice { value: string; label: string }

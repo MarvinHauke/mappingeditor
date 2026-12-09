@@ -9,7 +9,14 @@ import PanelFrame from './PanelFrame.vue'
 import ClearButton from './ClearButton.vue'
 import { toggleHelp, formatTimestamp } from '../composables/logView'
 import { MIDI_FILTERS, filterWhat } from '../composables/midiFilters'
-import { inputChoices, lineHelp, lineParts, statusText, visibleLines } from '../composables/monitorLines'
+import RowRefBadge from './RowRefBadge.vue'
+import { listeningRows, type MappingDocument } from '@/core'
+import { rowNumber } from '../services/rowWords'
+import { dimRows, lightRows } from '../composables/useRowLight'
+import { inputChoices, lineHelp, lineMessage, lineParts, statusText, visibleLines, type MonitorLine } from '../composables/monitorLines'
+
+const props = defineProps<{ mapping: MappingDocument }>()
+const emit = defineEmits<{ scrollToRow: [rowIndex: number] }>()
 
 const {
   isSupported, isEnabled, inputs, monitorLines, selectedInput, lastMessage, enableMidi, clearHistory, selectInput,
@@ -36,6 +43,15 @@ const known = computed(() => inputs.value.map((i) => ({ id: i.id, name: i.name |
 const choices = computed(() => inputChoices(known.value, selectedInput.value))
 const lines = computed(() => visibleLines(monitorLines.value, selectedInput.value?.id ?? null, filterByType.value))
 const status = computed(() => statusText(selectedInput.value, known.value, isEnabled.value, lines.value.length))
+
+/** The mapping rows whose source reads this line's message (the port is not matched). */
+const rowsByKey = computed(() => new Map(lines.value.map((l) => [l.key, listeningRows(props.mapping, lineMessage(l))] as const)))
+const rowsOf = (line: MonitorLine): number[] => rowsByKey.value.get(line.key) ?? []
+const helpOf = (line: MonitorLine): string => lineHelp(line, rowsOf(line).map(rowNumber))
+const jump = (line: MonitorLine): void => {
+  const first = rowsOf(line)[0]
+  if (first !== undefined) emit('scrollToRow', first)
+}
 
 function pickInput(event: Event): void {
   const id = (event.target as HTMLSelectElement).value
@@ -89,15 +105,19 @@ onMounted(async () => {
       <div v-else class="entries-list panel-scrollable" data-group="list">
         <div
           v-for="line in lines" :key="line.key" class="mm-line" data-item
-          :class="line.hits % 2 ? 'mm-flash-a' : 'mm-flash-b'" :aria-label="lineHelp(line)" :data-help="lineHelp(line)"
+          :class="line.hits % 2 ? 'mm-flash-a' : 'mm-flash-b'" :aria-label="helpOf(line)" :data-help="helpOf(line)"
+          @pointerenter="lightRows(rowsOf(line))" @pointerleave="dimRows" @focusin="lightRows(rowsOf(line))" @focusout="dimRows"
+          @click="jump(line)" @keydown.enter.prevent="jump(line)"
         >
           <span class="mm-input-name">{{ line.input.name }}</span>
           <span class="mm-channel">{{ lineParts(line).channel }}</span>
           <span class="mm-what">{{ lineParts(line).what }}</span>
           <span class="mm-value">{{ lineParts(line).value }}</span>
           <span class="mm-time">{{ formatTimestamp(line.time) }}</span>
-          <!-- The mapping rows that listen to this message (step 3) -->
-          <span class="mm-rows"></span>
+          <span class="mm-rows">
+            <RowRefBadge v-for="row in rowsOf(line).slice(0, 3)" :key="row" :row-index="row" @click="emit('scrollToRow', $event)" />
+            <span v-if="rowsOf(line).length > 3" class="mm-more">+{{ rowsOf(line).length - 3 }}</span>
+          </span>
         </div>
       </div>
     </div>
@@ -140,7 +160,8 @@ onMounted(async () => {
 .mm-what { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .mm-value { flex: none; min-width: 5ch; text-align: right; color: var(--accent); }
 .mm-time { flex: none; color: var(--dim); font-size: var(--text-tiny); }
-.mm-rows { flex: none; display: flex; gap: 2px; }
+.mm-rows { flex: none; display: flex; align-items: center; gap: 2px; }
+.mm-more { color: var(--dim); font-size: var(--text-tiny); }
 /* A new value flashes the line; two names, so the same animation can start again */
 .mm-flash-a { animation: mm-flash-a 0.5s ease-out; }
 .mm-flash-b { animation: mm-flash-b 0.5s ease-out; }

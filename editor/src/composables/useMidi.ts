@@ -32,7 +32,6 @@ const isEnabled = ref<boolean>(false)
 const midiAccess = ref<MIDIAccess | null>(null)
 const inputs = ref<MIDIInput[]>([])
 const lastMessage = ref<ParsedMidiMessage | null>(null)
-const messageHistory = ref<ParsedMidiMessage[]>([])
 const isLearning = ref<boolean>(false)
 const learningCallback = ref<((msg: ParsedMidiMessage) => boolean) | null>(null)
 // The monitor's lines (one per input, channel, type and number) and the input it shows (plan 0006)
@@ -52,7 +51,6 @@ const nrpnBuffers: NrpnBuffer[] = Array(16).fill(null).map(() => ({
   lastUpdate: 0
 }))
 
-const MAX_HISTORY = 50
 
 /**
  * Composable for Web MIDI API integration.
@@ -78,7 +76,6 @@ const MAX_HISTORY = 50
  *   isSupported,
  *   isEnabled,
  *   lastMessage,
- *   messageHistory,
  *   enableMidi,
  *   startLearning
  * } = useMidi();
@@ -236,23 +233,12 @@ export function useMidi() {
     return null // Incomplete NRPN sequence
   }
 
-  // Add message to history
-  function addToHistory(msg: ParsedMidiMessage): void {
-    messageHistory.value.push(msg)
-
-    // Keep only last MAX_HISTORY messages
-    if (messageHistory.value.length > MAX_HISTORY) {
-      messageHistory.value.shift()
-    }
-  }
-
   // MIDI message event handler
   function onMidiMessage(event: MIDIMessageEvent): void {
     const parsed = parseMidiMessage(event.data, event.timeStamp)
     if (!parsed) return
 
     lastMessage.value = parsed
-    addToHistory(parsed)
     const source = event.currentTarget as MIDIInput | null
     monitorLines.value = applyMessage(monitorLines.value, parsed, { id: source?.id ?? '', name: source?.name ?? 'Unknown input' }, Date.now())
 
@@ -354,7 +340,6 @@ export function useMidi() {
 
   // Clear message history
   function clearHistory(): void {
-    messageHistory.value = []
     lastMessage.value = null
     monitorLines.value = []
   }
@@ -374,7 +359,6 @@ export function useMidi() {
     isEnabled: readonly(isEnabled),
     inputs: readonly(inputs),
     lastMessage: readonly(lastMessage),
-    messageHistory: readonly(messageHistory),
     monitorLines: readonly(monitorLines),
     selectedInput: readonly(selectedInput),
     isLearning: readonly(isLearning),
