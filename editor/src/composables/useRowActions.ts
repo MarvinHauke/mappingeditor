@@ -3,7 +3,7 @@
  * change goes through an undo command (the move command also does the reference updates).
  */
 import type { Ref } from 'vue';
-import type { MappingDocument, Version } from '@/core';
+import type { MappingDocument } from '@/core';
 import type { ReferenceUpdateResult } from '../services/rowReferenceService';
 import { rowNumber } from '../services/rowWords';
 import type { Command, CommandResult } from '../commands/Command';
@@ -17,14 +17,9 @@ import {
   type MoveDirection,
 } from '../commands';
 
-/** The document as Vue hands it out (class instances unwrapped); the commands get it as a MappingDocument. */
-export interface MappingDocumentLike {
-  rows: Array<{ index: number; source: unknown; destination: unknown }>;
-  header: Version;
-}
-
 export interface UseRowActionsOptions {
-  mappingDocument: Ref<MappingDocumentLike>;
+  /** The live mapping, typed for the commands. */
+  doc: () => MappingDocument;
   /** Row comments (moves take them along). */
   rowComments: Ref<Record<number, string>>;
   /** Runs a command through the undo/redo history. */
@@ -36,9 +31,7 @@ export interface MoveRowsResult {
   referenceUpdateResult: ReferenceUpdateResult;
 }
 
-export function useRowActions({ mappingDocument, rowComments, executeCommand }: UseRowActionsOptions) {
-  /** The document for the commands (Vue's unwrapped type hides the class's private fields). */
-  const doc = () => mappingDocument.value as unknown as MappingDocument;
+export function useRowActions({ doc, rowComments, executeCommand }: UseRowActionsOptions) {
   const comments = () => rowComments.value as Record<number, string>;
   const has = (rowIndex: number): boolean => doc().rows.some((x) => x.index === rowIndex);
 

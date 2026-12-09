@@ -14,6 +14,8 @@ export interface TableKeys {
   switchMode: () => void;
   /** Turns the value under the cursor. */
   step: (action: StepAction) => void;
+  /** A mark is on the table. */
+  isMarking: () => boolean;
   /** An editing popup is open: it owns the keys. */
   isEditing: () => boolean;
   /** What the key does with a mark (start, copy, paste, empty); false when it is not about one. */
@@ -24,7 +26,7 @@ export interface TableKeys {
 
 export interface UseKeyboardShortcutsOptions {
   // State refs
-  selectedRowIndices: Ref<Set<number>>;
+  selectedRowIndex: Ref<number | null>;
   vimKeys: Ref<boolean>;
   table: () => TableKeys | null;
   /** A dialog is open over the table. */
@@ -57,7 +59,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
     // stand on a field the change takes away
     if (table?.isEditing()) {
       if (action === 'undo' || action === 'redo') table.close(true);
-      else if (action !== 'clearSelection') return false;
+      else if (action !== 'endMark') return false;
       else {
         table.close(true);
         return true;
@@ -72,7 +74,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
     if (event.repeat && isMarkAction(action)) return true;
     // A focused control keeps its Enter. The keys on a mark or the selected row also work after a
     // click in a panel
-    const reaches = movesFrom(target) || ['copyRows', 'cutRows', 'pasteRows', 'clearRows', 'clearSelection'].includes(action);
+    const reaches = movesFrom(target) || ['copyRows', 'cutRows', 'pasteRows', 'clearRows', 'endMark', 'markCopy', 'markEmpty'].includes(action);
     // Text selected in a panel keeps its Ctrl/⌘+C
     if (action === 'copyRows' && !movesFrom(target) && window.getSelection()?.toString()) return false;
     if (table && reaches && (action !== 'open' || onTableOrPage(target)) && table.markKey(action)) return true;
@@ -86,8 +88,8 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
       // Without a mark or a selected row, the browser keeps these
       case 'copyRows': case 'cutRows': case 'pasteRows': case 'clearRows': return false;
       // Esc without a mark: the selected row is let go
-      case 'clearSelection': {
-        const selected = options.selectedRowIndices.value.size > 0;
+      case 'endMark': {
+        const selected = options.selectedRowIndex.value !== null;
         if (selected) options.clearRowSelection();
         return selected;
       }
@@ -129,8 +131,13 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
     if (typing && !passes) return;
     if (event.defaultPrevented) return;
 
-    const binding = match(event, options.vimKeys.value);
-    if (!binding || binding === 'pending') return;
+    const binding = match(event, options.vimKeys.value, 'table', options.table()?.isMarking());
+    if (!binding) return;
+    if (binding === 'pending') {
+      // A single `y` still copies the selected row at once (Decision 16); a second one takes the cursor's
+      if (event.key === 'y' && dispatch('markCopy', event)) event.preventDefault();
+      return;
+    }
     if (typing && binding.action !== 'undo' && binding.action !== 'redo') return;
     if (dispatch(binding.action, event)) event.preventDefault();
   }

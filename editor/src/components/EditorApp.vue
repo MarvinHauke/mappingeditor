@@ -3,7 +3,7 @@ import _ from "lodash";
 import { ref, shallowRef, computed, onMounted, watch } from 'vue';
 import {
   EMPTY_KEY, usesOf, SOURCE_BASE, DESTINATION_BASE,
-  type Mark, type Triplet, type Version,
+  type Mark, type Side, type Triplet, type Version,
 } from '@/core';
 import type { Annotations } from '@/core';
 import { MappingDocument, Row as MappingRow, type Variable } from '@/core';
@@ -49,7 +49,7 @@ import { tripletOf, rowNumber, rowsText, setRowNumberFormat, type TripletView } 
 import { sourceShownValue, destinationShownValue } from '../services/rowValues';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
-// Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type for commands
+// Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type
 const doc = (): MappingDocument => mappingDocument.value as unknown as MappingDocument;
 const fileInput = ref<HTMLInputElement | null>(null);
 const showPresetLibraryModal = ref(false);
@@ -71,12 +71,11 @@ const globalComment = ref('');
 
 // Row selection composable
 const {
-  selectedRowIndices,
+  selectedRowIndex,
   expandedCommentRowIndex,
   handleRowClick,
   handleScrollToRow,
-  clearRowSelection,
-  isRowSelected
+  clearRowSelection
 } = useRowSelection(rowComments);
 
 // Row colors storage (keyed by row index)
@@ -142,14 +141,14 @@ const {
 const { variableUsage } = useVariableUsage(mappingDocument);
 
 /** Who reads and writes each variable and row (the core's usesOf; plan 0003 Decision 10). */
-const uses = computed(() => usesOf(mappingDocument.value as MappingDocument));
+const uses = computed(() => usesOf(doc()));
 
 // Row numbers on the line and in undo descriptions follow Settings → Row Index Format (plan 0003, Decision 16)
 watch(displayRowIndexAsHex, (asHex) => setRowNumberFormat(asHex), { immediate: true });
 
 // Help line (plan 0003): the hovered or focused element's data-help, else the idle line
 const { text: helpText, serial: helpSerial, isError: helpIsError } = useHelpLine();
-const helpLineText = computed(() => helpText.value ?? idleLine(mappingDocument.value as MappingDocument, uses.value)); // the cast: Vue's UnwrapRef
+const helpLineText = computed(() => helpText.value ?? idleLine(doc(), uses.value));
 /** The row number's help: who uses its result, its warnings, how to select it ("Row 1F · read by row 24 · selects it …"). */
 const rowIndexHelp = (index: number): string => {
   const warnings = rowHasWarnings(index) ? [getRowWarnings(index).map((w) => w.message).join('; ')] : [];
@@ -227,7 +226,7 @@ const {
   moveRowsUp,
   moveRowsDown
 } = useRowActions({
-  mappingDocument,
+  doc,
   rowComments,  // Pass rowComments so they swap with rows
   executeCommand  // Enable undo/redo for clipboard operations
 });
@@ -276,14 +275,13 @@ const blocks = useBlockActions(slotTarget, executeCommand);
 // A row's stored words for the lookup (plan 0002, step 4): the drop-downs and labels come from the core
 const sourceTriplet = (row: { source: TripletView }): Triplet => tripletOf(row.source);
 /** A source or destination waiting for a MIDI learn: its Learn control shows beside the row. */
-const isMidiLearnSource = (row: { source: TripletView }): boolean => extraControlOf('source', tripletOf(row.source)) === 'learn';
-const isMidiLearnDestination = (row: { destination: TripletView }): boolean => extraControlOf('destination', tripletOf(row.destination)) === 'learn';
+const isLearn = (row: Record<Side, TripletView>, side: Side): boolean => extraControlOf(side, tripletOf(row[side])) === 'learn';
 const destinationTriplet = (row: { destination: TripletView }): Triplet => tripletOf(row.destination);
 /** The mapping's version: I2C extras read differently below 3.03 (Decision 16). */
 const mappingVersion = (): Version => mappingDocument.value.header;
 
 // Helper function for MIDI learn source function update
-function handleMidiLearned(side: 'source' | 'destination', rowIndex: number, result: { function: number; extra: number }): void {
+function handleMidiLearned(side: Side, rowIndex: number, result: { function: number; extra: number }): void {
   if (side === 'source') applySourceLearn(rowIndex, result);
   else applyDestinationLearn(rowIndex, result);
   // Reset auto-start flag and advance to next MIDI Learn row
@@ -299,14 +297,7 @@ function handleMidiLearnComplete(currentRowIndex: number): void {
   let nextLearnRowIndex = -1;
   for (let i = currentRowIndex + 1; i < mappingDocument.value.rows.length; i++) {
     const row = mappingDocument.value.rows[i];
-    
-    // Check for source MIDI Learn (MIDI/CC/NRPN with Learn function)
-    const isSourceMidiLearn = isMidiLearnSource(row);
-    
-    // Check for destination MIDI CC Learn
-    const isDestMidiLearn = isMidiLearnDestination(row);
-    
-    if (isSourceMidiLearn || isDestMidiLearn) {
+    if (isLearn(row, 'source') || isLearn(row, 'destination')) {
       nextLearnRowIndex = i;
       break;
     }
@@ -314,10 +305,8 @@ function handleMidiLearnComplete(currentRowIndex: number): void {
   
   // If found, select that row and trigger auto-start
   if (nextLearnRowIndex !== -1) {
-    selectedRowIndices.value.clear();
-    selectedRowIndices.value.add(nextLearnRowIndex);
+    selectedRowIndex.value = nextLearnRowIndex;
     expandedCommentRowIndex.value = null;
-    selectedRowIndices.value = new Set(selectedRowIndices.value);
     
     // Set the auto-start flag for the next row
     midiLearnAutoStartRow.value = nextLearnRowIndex;
@@ -343,7 +332,7 @@ function updateVariableValue(variableIndex: number, value: number): void {
 const tableMark = shallowRef<Mark | null>(null);
 const targetRows = computed<number[]>(() => {
   const mark = tableMark.value;
-  if (!mark) return [...selectedRowIndices.value];
+  if (!mark) return selectedRowIndex.value === null ? [] : [selectedRowIndex.value];
   return Array.from({ length: mark.lastRow - mark.firstRow + 1 }, (_, i) => mark.firstRow + i);
 });
 const canMoveUp = computed(() => targetRows.value.length > 0 && targetRows.value[0] > 0);
@@ -353,11 +342,11 @@ function handleMove(direction: -1 | 1): void {
   const marked = tableMark.value !== null;
   const result = (direction < 0 ? moveRowsUp : moveRowsDown)(targetRows.value);
   if (marked) mappingTable.value?.shiftMark(direction);
-  else selectedRowIndices.value = new Set(result.newIndices);
+  else selectedRowIndex.value = result.newIndices[0] ?? null;
   handleMoveWarnings(result.referenceUpdateResult);
 }
 
-function endSelection(): void {
+function endMark(): void {
   mappingTable.value?.endMark();
   clearRowSelection();
 }
@@ -489,7 +478,7 @@ const mappingTable = ref<InstanceType<typeof MappingTable> | null>(null);
 
 // Keyboard shortcuts composable (registers/unregisters event listeners)
 useKeyboardShortcuts({
-  selectedRowIndices,
+  selectedRowIndex,
   vimKeys,
   table: () => mappingTable.value,
   isModalOpen: () => showPresetLibraryModal.value || showLocalImportModal.value || keyHelpOpen.value,
@@ -654,7 +643,7 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
     @move-up="handleMove(-1)"
     @move-down="handleMove(1)"
     @set-color="setRowColor"
-    @cancel="endSelection"
+    @cancel="endMark"
     @switch-slot="handleSlotSwitch"
     @reset="reset"
     @local-file-selected="onLocalFileSelected"
@@ -746,7 +735,7 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
         :editing="editing"
         :blocks="blocks"
         :vim-keys="vimKeys"
-        :selected="selectedRowIndices"
+        :selected="selectedRowIndex"
         :colors="rowColors"
         :has-warning="rowHasWarnings"
         :skipped-by="skippedBy"
@@ -759,7 +748,7 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
       >
         <template #beside="{ row }">
           <MidiLearnExtra
-            v-if="isMidiLearnSource(row)"
+            v-if="isLearn(row, 'source')"
             side="source"
             :triplet="sourceTriplet(row)"
             :is-locked="isCurrentLocked"
@@ -769,7 +758,7 @@ const { applySourceLearn, applyDestinationLearn, downloadHtml, downloadMarkdown,
             @learned="(r) => handleMidiLearned('source', row.index, r)"
           />
           <MidiLearnExtra
-            v-if="isMidiLearnDestination(row)"
+            v-if="isLearn(row, 'destination')"
             side="destination"
             :triplet="destinationTriplet(row)"
             :is-locked="isCurrentLocked"

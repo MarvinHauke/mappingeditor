@@ -31,7 +31,7 @@ const props = defineProps<{
   editing: ReturnType<typeof useRowEditing>;
   blocks: ReturnType<typeof useBlockActions>;
   vimKeys: boolean;
-  selected: Set<number>;
+  selected: number | null;
   colors: Map<number, string>;
   hasWarning: (index: number) => boolean;
   skippedBy: (row: Row) => number | null;
@@ -211,6 +211,7 @@ watch(mark, (now) => {
 defineExpose({
   move, open: openAtCursor, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
   isEditing: () => open.value !== null,
+  isMarking: () => mark.value !== null,
   runBlock: marking.run, shiftMark: marking.shift, endMark: marking.end,
 });
 </script>
@@ -224,7 +225,7 @@ defineExpose({
         :display-row-index-as-hex="displayRowIndexAsHex"
         :cursor-col="cursor.row === row.index ? cursor.col : null"
         :open-col="open?.row === row.index ? open.col : null"
-        :selected="selected.has(row.index)"
+        :selected="selected === row.index"
         :warning="hasWarning(row.index)"
         :skipped-by="skippedBy(row)"
         :document="editing.currentDocument()"

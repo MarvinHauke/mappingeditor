@@ -23,7 +23,7 @@ export interface UseTableMarkOptions {
     editing: ReturnType<typeof useRowEditing>;
     vimKeys: boolean;
     /** The row picked by its number (at most one). */
-    selected: Set<number>;
+    selected: number | null;
     blocks: ReturnType<typeof useBlockActions>;
   };
   cursor: Ref<CursorPos>;
@@ -95,9 +95,10 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
   /** What the block actions take: the mark, else the selected row. */
   function target(): Mark | null {
     if (mark.value) return mark.value;
-    const [row] = props.selected;
-    return row === undefined ? null : { firstRow: row, lastRow: row, firstColumn: 0, lastColumn: LAST_COLUMN };
+    return props.selected === null ? null : wholeRow(props.selected);
   }
+
+  const wholeRow = (row: number): Mark => ({ firstRow: row, lastRow: row, firstColumn: 0, lastColumn: LAST_COLUMN });
 
   /** The Selection panel's buttons; paste and insert go to the target's first row. */
   function run(command: BlockCommand): void {
@@ -109,14 +110,17 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
       : command === 'empty' ? props.blocks.empty(on) : props.blocks.remove(on)));
   }
 
-  /** `+`, `-` and Shift+arrows on a mark: every marked value, one undo entry; the mark stays. */
+  /** `+`, `-` and Shift+arrows on a mark (blockStep says which values): one undo entry; the mark stays. */
   function step(action: StepAction): void {
     if (props.isLocked) return void say('Slot is locked', false);
     const m = mark.value!;
     const runKey = ['mark', m.firstRow, m.lastRow, m.firstColumn, m.lastColumn].join(':');
     const halves = steppedHalves(props.rows, m, action, props.version);
-    const changed = props.editing.stepHalves(runKey, halves, `Step ${markText(m)}`);
-    void say(changed ? `Stepped ${markText(m)} · Esc ends the mark` : 'No marked value can step');
+    const oneField = m.firstRow === m.lastRow && m.firstColumn === m.lastColumn;
+    const what = oneField ? markText(m) : `extras in ${markText(m)}`;
+    const changed = props.editing.stepHalves(runKey, halves, `Step ${what}`);
+    const why = halves.length ? 'No marked value can step' : 'A mark steps only its extras';
+    void say(changed ? `Stepped ${what} · Esc ends the mark` : why);
   }
 
   /** The Selection panel's Move Up / Down take the mark along. */
@@ -145,15 +149,18 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
         return true;
     }
     if (!state.value) {
-      const selected = props.selected.size > 0;
+      const selected = props.selected !== null;
       switch (action) {
         case 'pasteRows':
           if (!props.blocks.clipboard.value) return false;
           if (selected) run('paste');
           else paste();
           return true;
-        case 'copyRows': if (selected) run('copy'); return selected;
-        case 'cutRows': case 'clearRows': if (selected) run('empty'); return selected;
+        case 'copyRows': case 'markCopy': if (selected) run('copy'); return selected;
+        case 'cutRows': case 'clearRows': case 'markEmpty': if (selected) run('empty'); return selected;
+        // `yy` and `dd`: the cursor's row, whatever is selected (Decision 19)
+        case 'rowCopy': void report(props.blocks.copy(wholeRow(cursor.value.row))); return true;
+        case 'rowEmpty': change(() => props.blocks.empty(wholeRow(cursor.value.row))); return true;
         default: return false;
       }
     }
@@ -166,7 +173,7 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
       case 'copyRows': run('copy'); return true;
       case 'pasteRows': paste(); return true;
       case 'markEmpty': case 'clearField': case 'cutRows': run('empty'); return true;
-      case 'clearSelection': end(); void say('Mark ended'); return true;
+      case 'endMark': end(); void say('Mark ended'); return true;
       case 'open': case 'clearRows': case 'ccMode': void say('In mark mode · Esc ends the mark'); return true;
       default: return false;
     }

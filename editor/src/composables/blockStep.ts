@@ -1,6 +1,7 @@
 /**
- * One step on every marked value (plan 0012 Decision 7): each is turned as the encoder turns it (core
- * stepField); empty and unknown values stay. Plain TypeScript.
+ * One step on a mark (plan 0012 Decisions 7 and 18): each value is turned as the encoder turns it (core
+ * stepField); empty and unknown values stay. A mark of more than one field steps its extras only.
+ * Plain TypeScript.
  */
 import { cellText, stepField, type FieldName, type Mark, type Row, type Side, type Triplet, type Version } from '@/core';
 import type { StepAction } from './keyTable';
@@ -13,21 +14,23 @@ const SIDES: Side[] = ['source', 'destination'];
 const FIELDS: FieldName[] = ['base', 'function', 'extra'];
 
 /**
- * Every half the mark touches, as it reads after the step, changed or not: a run of steps is one undo
- * entry, rebuilt from its start, so a value that has reached its end must be named too.
+ * Every half with a field to step, as it reads after the step, changed or not: a run of steps is one
+ * undo entry, rebuilt from its start, so a value that has reached its end must be named too.
  */
 export function steppedHalves(rows: Row[], mark: Mark, action: StepAction, version: Version): HalfStep[] {
+  const oneField = mark.firstRow === mark.lastRow && mark.firstColumn === mark.lastColumn;
   const halves: HalfStep[] = [];
   for (let row = mark.firstRow; row <= mark.lastRow; row++) {
     SIDES.forEach((side, s) => {
-      const columns = FIELDS.map((field, f) => ({ field, column: s * FIELDS.length + f }))
-        .filter(({ column }) => column >= mark.firstColumn && column <= mark.lastColumn);
-      if (!columns.length) return;
+      // At most one field of a half steps: the one marked field, else the extra
+      const field = FIELDS.find((name, f) => {
+        const column = s * FIELDS.length + f;
+        return column >= mark.firstColumn && column <= mark.lastColumn && (oneField || name === 'extra');
+      });
+      if (!field) return;
       let next = tripletOf(rows[row][side]);
-      // The extra first: a stepped base clears what is after it
-      for (const { field } of columns.reverse()) {
-        const cell = cellText(side, field, next, version);
-        if (cell.empty || !cell.known) continue;
+      const cell = cellText(side, field, next, version);
+      if (!cell.empty && cell.known) {
         const { value, delta } = stepOf(action, cell.values.length > 1);
         next = stepField(side, field, next, version, value, delta);
       }

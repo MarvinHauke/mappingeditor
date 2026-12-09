@@ -24,8 +24,8 @@ export type StepAction =
 
 export const isStepAction = (action: KeyAction): action is StepAction => action.startsWith('step');
 
-/** The keys that only mark mode has (plan 0012). */
-const MARK_ACTIONS = ['mark', 'markCells', 'markRows', 'markCopy', 'markEmpty', 'blockPaste', 'blockInsert', 'blockDelete'] as const;
+/** The mark's and block keys (plan 0012). */
+const MARK_ACTIONS = ['mark', 'markCells', 'markRows', 'markCopy', 'markEmpty', 'blockPaste', 'blockInsert', 'blockDelete', 'rowCopy', 'rowEmpty'] as const;
 export type MarkAction = (typeof MARK_ACTIONS)[number];
 export const isMarkAction = (action: KeyAction): action is MarkAction => (MARK_ACTIONS as readonly string[]).includes(action);
 
@@ -34,7 +34,7 @@ export type KeyAction =
   | 'open' | 'clearField' | 'ccMode'
   | PickAction | StepAction | MarkAction
   | 'slotA' | 'slotB' | 'undo' | 'redo' | 'keyHelp'
-  | 'copyRows' | 'cutRows' | 'pasteRows' | 'clearRows' | 'clearSelection';
+  | 'copyRows' | 'cutRows' | 'pasteRows' | 'clearRows' | 'endMark';
 
 export type KeyArea = 'moving' | 'editing' | 'stepping' | 'picker' | 'mark' | 'rows' | 'undo' | 'slots' | 'help';
 
@@ -51,6 +51,8 @@ interface Chord {
   code?: string;
   /** The key pressed twice (`gg`). */
   twice?: true;
+  /** Not while marking, where the key acts at once (`d`, `y`). */
+  outsideMark?: true;
 }
 
 export interface KeyBinding {
@@ -97,7 +99,7 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   // The number pad's Shift comes first: its + and - type the same characters with or without it
   { action: 'stepPlus16', area: 'stepping', chips: ['*', 'Shift+Num +'], what: 'Value up by 16', chords: [{ key: '+', code: 'NumpadAdd', shift: true }, { key: '*' }] },
   { action: 'stepMinus16', area: 'stepping', chips: ['_', 'Shift+Num -'], what: 'Value down by 16', chords: [{ key: '-', code: 'NumpadSubtract', shift: true }, { key: '_' }] },
-  { action: 'stepPlus', area: 'stepping', chips: ['+'], what: 'Value up by 1 (on a mark every value, as all step keys)', chords: [{ key: '+' }] },
+  { action: 'stepPlus', area: 'stepping', chips: ['+'], what: 'Value up by 1 (on a mark of several fields only the extras step, as with all step keys)', chords: [{ key: '+' }] },
   { action: 'stepMinus', area: 'stepping', chips: ['-'], what: 'Value down by 1', chords: [{ key: '-' }] },
   { action: 'stepLeft', area: 'stepping', chips: ['H'], what: 'As Shift+←', chords: [{ key: 'h', shift: true }], vim: true },
   { action: 'stepDown', area: 'stepping', chips: ['J'], what: 'As Shift+↓', chords: [{ key: 'j', shift: true }], vim: true },
@@ -121,15 +123,18 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'mark', area: 'mark', chips: ['Shift+M'], what: 'Start a mark; again: copy it and end', chords: [{ key: 'm', shift: true }] },
   { action: 'markCells', area: 'mark', chips: ['v'], what: 'Mark fields', chords: [{ key: 'v' }], vim: true },
   { action: 'markRows', area: 'mark', chips: ['V'], what: 'Mark whole rows', chords: [{ key: 'v', shift: true }], vim: true },
-  { action: 'markCopy', area: 'mark', chips: ['y'], what: 'Copy the mark and end', chords: [{ key: 'y' }], vim: true },
+  // Before `y` and `d`: outside a mark the doubled key is the one that matches (Decision 19)
+  { action: 'rowCopy', area: 'mark', chips: ['yy'], what: 'Copy the cursor\'s row', chords: [{ key: 'y', twice: true, outsideMark: true }], vim: true },
+  { action: 'markCopy', area: 'mark', chips: ['y'], what: 'Copy the mark and end, or copy the selected row', chords: [{ key: 'y' }], vim: true },
   { action: 'blockPaste', area: 'mark', chips: ['p'], what: 'Paste over from the cursor\'s row', chords: [{ key: 'p' }], vim: true },
-  { action: 'markEmpty', area: 'mark', chips: ['x'], what: 'Empty the mark (also copies it)', chords: [{ key: 'x' }], vim: true },
+  { action: 'markEmpty', area: 'mark', chips: ['x'], what: 'Empty the mark or the selected row (also copies it)', chords: [{ key: 'x' }], vim: true },
   { action: 'blockInsert', area: 'mark', chips: ['Ctrl/⌘+Shift+V'], what: 'Insert the copied rows at the cursor\'s row; rows below move down', chords: [{ key: 'v', mod: true, shift: true }] },
   { action: 'blockInsert', area: 'mark', chips: ['P'], what: 'As Ctrl/⌘+Shift+V', chords: [{ key: 'p', shift: true }], vim: true },
   { action: 'blockDelete', area: 'mark', chips: ['Ctrl/⌘+Shift+Backspace'], what: 'Delete the marked rows (also copies them); rows below move up', chords: [{ key: 'Backspace', mod: true, shift: true }, { key: 'Delete', mod: true, shift: true }] },
-  { action: 'blockDelete', area: 'mark', chips: ['d'], what: 'As Ctrl/⌘+Shift+Backspace', chords: [{ key: 'd' }], vim: true },
+  { action: 'rowEmpty', area: 'mark', chips: ['dd'], what: 'Empty the cursor\'s row (also copies it)', chords: [{ key: 'd', twice: true, outsideMark: true }], vim: true },
+  { action: 'blockDelete', area: 'mark', chips: ['d'], what: 'In a mark: as Ctrl/⌘+Shift+Backspace', chords: [{ key: 'd' }], vim: true },
 
-  { action: 'clearSelection', area: 'rows', chips: ['Esc'], what: 'End the mark, or let the selected row go', chords: [{ key: 'Escape' }] },
+  { action: 'endMark', area: 'rows', chips: ['Esc'], what: 'End the mark, or let the selected row go', chords: [{ key: 'Escape' }] },
   { action: 'copyRows', area: 'rows', chips: ['Ctrl/⌘+C'], what: 'Copy the mark or the selected row', chords: [{ key: 'c', mod: true }] },
   { action: 'cutRows', area: 'rows', chips: ['Ctrl/⌘+X'], what: 'Empty the mark or the selected row (also copies it)', chords: [{ key: 'x', mod: true }] },
   { action: 'pasteRows', area: 'rows', chips: ['Ctrl/⌘+V'], what: 'Paste the copied block over', chords: [{ key: 'v', mod: true }] },
@@ -154,10 +159,11 @@ export interface KeyPress {
   ctrlKey: boolean;
   metaKey: boolean;
   altKey: boolean;
+  repeat?: boolean;
   getModifierState?(key: string): boolean;
 }
 
-/** How long the second key of `gg` may take. */
+/** How long the second key of `gg`, `dd` or `yy` may take. */
 const TWICE_MS = 1000;
 
 const isLetter = (key: string): boolean => /^[a-z]$/i.test(key);
@@ -175,10 +181,10 @@ function matches(chord: Chord, press: KeyPress): boolean {
   return press.key === chord.key && press.shiftKey === !!chord.shift && !press.altKey;
 }
 
-/** A matcher with the memory `gg` needs. Returns the binding, 'pending' after the first `g`, or null. */
+/** A matcher with the memory `gg` needs. Returns the binding, 'pending' after a first key, or null. */
 export function createKeyMatcher(now: () => number = Date.now) {
   let pending: { key: string; at: number } | null = null;
-  return function match(press: KeyPress, vim: boolean, context: KeyContext = 'table'): KeyBinding | 'pending' | null {
+  return function match(press: KeyPress, vim: boolean, context: KeyContext = 'table', marking = false): KeyBinding | 'pending' | null {
     // A modifier on its own (Shift before G) doesn't break a pending `gg`
     if (['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock'].includes(press.key)) return null;
     const first = pending;
@@ -186,9 +192,11 @@ export function createKeyMatcher(now: () => number = Date.now) {
     for (const binding of KEY_TABLE) {
       if (binding.vim && !vim) continue;
       if ((binding.context ?? 'table') !== context) continue;
-      const chord = binding.chords.find((c) => matches(c, press));
+      const chord = binding.chords.find((c) => !(marking && c.outsideMark) && matches(c, press));
       if (!chord) continue;
       if (!chord.twice) return binding;
+      // A held key is not a second press
+      if (press.repeat) return null;
       if (first && first.key === chord.key && now() - first.at <= TWICE_MS) return binding;
       pending = { key: chord.key, at: now() };
       return 'pending';

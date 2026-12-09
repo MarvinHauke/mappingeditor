@@ -179,14 +179,14 @@ export function useRowEditing(options: UseRowEditingOptions) {
   }
 
   function downloadHtml(): void {
-    const output = toHtml(mappingDocument.value as MappingDocument);
+    const output = toHtml(doc());
     const blob = new Blob([output], { type: 'text/html' });
     downloadFile(blob, `${mappingDocument.value.header.fileName}.html`);
     showToast('Exported to HTML successfully', 'success', 3000);
   }
 
   function downloadMarkdown(useAbbrs: boolean = false): void {
-    const output = toMarkdown(mappingDocument.value as MappingDocument, { rowComments: rowComments.value, rowColors: Object.fromEntries(rowColors.value), globalComment: globalComment.value }, useAbbrs);
+    const output = toMarkdown(doc(), { rowComments: rowComments.value, rowColors: Object.fromEntries(rowColors.value), globalComment: globalComment.value }, useAbbrs);
     const blob = new Blob([output], { type: 'text/markdown' });
     downloadFile(blob, `${mappingDocument.value.header.fileName}.md`);
     showToast('Exported to Markdown successfully', 'success', 3000);
@@ -195,7 +195,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   function downloadJson(): void {
     let output: string;
     try {
-      output = writeJson(mappingDocument.value as MappingDocument, {
+      output = writeJson(doc(), {
         rowComments: rowComments.value,
         rowColors: Object.fromEntries(rowColors.value),
         globalComment: globalComment.value,
@@ -214,7 +214,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   function downloadMap(): void {
     let bytes: Uint8Array;
     try {
-      bytes = writeMap(mappingDocument.value as MappingDocument);
+      bytes = writeMap(doc());
     } catch (error) {
       const message = `MAP file not saved: ${error instanceof Error ? error.message : String(error)}`;
       showToast(message, 'error', 6000);

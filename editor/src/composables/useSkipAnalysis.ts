@@ -1,5 +1,5 @@
 import { type Ref } from 'vue';
-import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE } from '@/core';
+import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE, type Side } from '@/core';
 import { constantOperands } from '../services/rowWords';
 
 // Type alias for row-like objects (works with both Row instances and plain objects)
@@ -88,7 +88,7 @@ function analyzeSkipDestCondition(row: RowLike): boolean | null {
 }
 
 /** How many rows after it a SKIP half jumps over, when its condition can be told to hold now. */
-function skipsNow(row: RowLike, side: 'source' | 'destination'): number {
+function skipsNow(row: RowLike, side: Side): number {
   const half = row[side];
   const skip = side === 'source' ? SOURCE_BASE.SKIP : DESTINATION_BASE.SKIP;
   if (half.type.key !== skip || half.function.key === EMPTY_KEY) return 0;
