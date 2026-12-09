@@ -15,19 +15,23 @@ defineProps<{
 
 <template>
   <span class="vr-row">
-    <span v-if="flag" class="vr-flag">{{ flag }}</span>
-    <span :class="hex === undefined ? 'vr-text' : 'vr-dec'">{{ text }}</span>
-    <span v-if="hex !== undefined" class="vr-hex">{{ hex }}</span>
+    <span v-if="hex === undefined" class="vr-text">{{ text }}</span>
+    <span v-else class="vr-nums">
+      <span class="vr-flag">{{ flag }}</span><span class="vr-dec">{{ text }}</span><span class="vr-hex">{{ hex }}</span>
+    </span>
     <span v-if="fill != null" class="vr-bar"><span :style="{ width: fill * 100 + '%' }"></span></span>
   </span>
 </template>
 
 <style scoped>
-.vr-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+/* Fixed columns (plan 0008 Decision 10): T/F 1ch, decimal 4ch, hex 3ch with 4px between = 8ch + 8px, then
+   the bar; every line, and the Selection panel's grid, lines up on it */
+.vr-row { flex: 1; min-width: 0; display: grid; grid-template-columns: calc(8ch + 8px) minmax(8px, 1fr); column-gap: 8px; align-items: center; }
+.vr-nums { display: flex; gap: 4px; white-space: pre; }
 .vr-flag { width: 1ch; }
 .vr-dec { width: 4ch; text-align: right; }
-.vr-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vr-text { grid-column: 1 / -1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .vr-hex { width: 3ch; color: var(--dim); }
-.vr-bar { flex: 1; min-width: 8px; height: 4px; background: var(--sunken); }
+.vr-bar { height: 6px; border: 1px solid var(--line); box-sizing: border-box; }
 .vr-bar span { display: block; height: 100%; background: var(--accent); }
 </style>

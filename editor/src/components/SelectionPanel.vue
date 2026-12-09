@@ -171,7 +171,7 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
 .sp-compact .sp-colour .sp-heading { margin: 0; padding: 0; }
 .sp-compact .sp-swatches { flex: 1; }
 .sp-compact :deep(.rh-title) { height: 18px; margin-top: 2px; }
-.sp-compact :deep(.rh-field) { height: 18px; }
+.sp-compact :deep(.rh-field), .sp-compact :deep(.rh-value) { height: 18px; }
 .sp-compact :deep(.ft-title) { margin-top: 2px; padding-top: 2px; }
 /* Two groups of buttons on a line */
 .sp-compact :deep(.selection-actions) { flex-direction: row; flex-wrap: wrap; gap: 2px; }

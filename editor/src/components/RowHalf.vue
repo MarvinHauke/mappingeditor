@@ -55,6 +55,7 @@ onBeforeUnmount(() => ask.cancel());
       <span class="rh-name">{{ line.name }}</span><span class="rh-short">{{ line.short }}</span><span class="rh-long">{{ line.long }}</span>
     </button>
     <div v-if="value" class="rh-value" :data-help="value.help ?? title + ' value: what the row holds without running'">
+      <span class="rh-name">Value</span>
       <ValueRow :flag="value.flag" :text="value.text" :hex="value.hex" :fill="value.fill" />
     </div>
   </div>
@@ -64,10 +65,11 @@ onBeforeUnmount(() => ask.cancel());
 .rh-half { display: flex; flex-direction: column; }
 /* A heading: small dim capitals, a thin rule above it across the column (plan 0008 Decision 9) */
 .rh-title { display: flex; justify-content: space-between; align-items: center; height: 28px; margin: 4px -14px 0; padding: 0 14px; border-top: 1px solid var(--line); color: var(--dim); font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: 0.08em; }
-.rh-field { display: grid; grid-template-columns: 9ch 8ch 1fr; gap: 8px; align-items: center; height: 24px; padding: 0 4px; background: transparent; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.rh-field { display: grid; grid-template-columns: 9ch calc(8ch + 8px) 1fr; gap: 8px; align-items: center; height: 24px; padding: 0 4px; background: transparent; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .rh-field:hover, .rh-field:focus-visible { background: var(--line); }
 .rh-name { color: var(--dim); }
 .rh-short { white-space: pre; font-size: var(--text-small); }
 .rh-long { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.rh-value { display: flex; padding: 2px 4px; font-size: var(--text-small); }
+/* One more row of the fields' grid: label, then the value's columns from the short column on (Decision 10) */
+.rh-value { display: grid; grid-template-columns: 9ch 1fr; gap: 8px; align-items: center; height: 24px; padding: 0 4px; }
 </style>
