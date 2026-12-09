@@ -113,7 +113,8 @@ It moved in step by step (plan 0001, "Steps").
 #### Panels
 
 - **PanelFrame.vue**: the frame of the Log and Connections panels (title line and body, theme colours).
-- **GhostOverlay.vue**: the import preview's ghost rows over the table. **ImportDialogs.vue**: the local file and preset library dialogs together.
+- **GhostOverlay.vue**: the import preview: the incoming rows drawn in place of the table's rows, dimmed (all 70 for Replace, the landing rows for Add rows).
+- **ImportPanel.vue**: the Import panel in the left column (plan 0014): File | Presets, "Replace slot N" (one undo step, saved at once), "Add rows instead…" with **ImportRangeForm.vue** (range, insert at, annotations); **useImportPanel.ts** its state, **importStart.ts** where added rows start (first free row, else row 0; plain TS).
 - **MidiMonitor.vue**: the Connections tab (on by default): the MIDI monitor, one line per message (input, channel, type, number) whose value changes in place, an input drop-down, status line, filters, Clear (plan 0006); its lines from **monitorLines.ts** (plain TS).
 - **VariablesPanel.vue**: variables A–P in the right column, tabs Values (one line per variable as on the device: T/F, decimal, hex, a thin bar) and Uses (WRITES and READS columns of row badges, the analyzer's `!`; pointing at one lights its rows in the table); two columns, then one line, when height is short (plan 0005 step 3); what it shows comes from **variableView.ts** (plain TS). A click on a value opens **VariableBox.vue**, the start value's number box (0–4095, one undo step; **variableEntry.ts**, plain TS).
 - **LogMonitor.vue**: the LOG panel: one list of log entries and the active slot's edits (filter toggle E; undone edits dim and struck through), Undo / Redo in its heading, filter toggles, badges; **LogEntries.vue** draws the list; what it says from **logView.ts** / **historyView.ts** (plain TS).
@@ -121,11 +122,9 @@ It moved in step by step (plan 0001, "Steps").
 
 #### UI Components
 
-- **LocalImportModal.vue** / **PresetLibraryModal.vue**: open a local file / a preset: the row range, where it goes, annotations (plan 0010).
 - **RowRefBadge.vue**: a row number badge (Row Index Format) that names a reading or writing row.
 - **ConfirmEntry.vue**: a menu entry that asks for a second press (Reset slot).
 - **ClearButton.vue**: the plain grey × that clears (red on hover; on a half it asks "Clear?" first).
-- **DialogFrame.vue**: the frame of every dialog (title, one ×, body). **ImportRangeForm.vue**: the import dialogs' row range form.
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
 - **ValueRow.vue**: one value as the device draws it (T/F, decimal, hex, thin bar); the Variables lines and the Selection panel's value line.
@@ -167,7 +166,7 @@ It moved in step by step (plan 0001, "Steps").
 - **useRowEditing.ts**: setting and stepping a field, what a MIDI learn writes, download helpers.
 - **useRowSelection.ts**: the one selected row.
 - **useActionHistory.ts**: per-slot undo/redo over the `commands/`, kept in IndexedDB and loaded back on reload and slot switch (park/activate); a stored history carries a `stateKey` of the slot it belongs to and is dropped with a Log line when it doesn't match. **historyStore.ts**: storing and rebuilding a history. Plain TS.
-- **useDocumentSerialization.ts** (saving; the auto-save watches, the page-hide flush, restoring a slot) / **useMappingImport.ts** / **useImportRange.ts** / **usePresetImport.ts**: saving, importing (whole file or block), the import dialogs' row range, the preset library.
+- **useDocumentSerialization.ts** (saving; the auto-save watches, the page-hide flush, restoring a slot) / **useMappingImport.ts** / **useImportRange.ts** / **usePresetImport.ts**: saving, importing (Replace or Add rows), the Import panel's row range, the preset library.
 - **usePanelState.ts**: which panels show. **useSidePanels.ts**: the side columns' wiring. **useSelectionTarget.ts**: what the Selection panel and its actions act on (mark, selected row, cursor row). **useAnalysisLog.ts**: the analyzer's run and its Log entries. **useImportPreview.ts**: the ghost rows of an import.
 - **useVariableUsage.ts**: reads and writes per variable for the Variables panel (a candidate to fold into the core's `usesOf`).
 - **tableCursor.ts**: where a cursor move lands (one stop per field plus the row number). Plain TypeScript.
