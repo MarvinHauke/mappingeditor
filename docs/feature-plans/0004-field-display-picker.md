@@ -439,7 +439,8 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     - Details (nerd-ui, architect, 2026-12-09): macOS takes Ctrl+←/→ for Spaces unless turned off,
       so F6 / Shift+F6 move between areas too. Table groups: row number · source half ·
       destination half; Tab stops at the ends (the help line says so). Side-column groups:
-      Selection: learn · source half · destination half · comment and colours · actions;
+      Selection: learn · source half · destination half · values (when folded) · warnings ·
+      comment and colours · actions;
       Connections: filters · list; the tab bar is one group; Variables: tabs and Analyze · the 16
       lines; Log: heading (Undo/Redo) · toggles and ↓ × · list. The header, slot switch and menus
       stay on the browser's Tab. Roving tabindex (the remembered item 0, the rest −1). In a text box
@@ -450,6 +451,9 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     - Step (a): fb78b9e, checked (Tab groups and their ends, each half remembers its field, F6 and
       Ctrl+←/→ between areas returning to the last item, Esc back to the table, dashed focus look,
       Tab in a mark stretches one field, the picker's Tab walk).
+    - Step (b): b352569, checked (Selection groups in order, stops at the ends, arrows by position
+      without wrap, each group returns to its last item, comment box Esc then Esc to the table, a
+      folded column's drawer opens on Shift+F6 and closes on Esc or Ctrl+→, folded titles reachable).
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
