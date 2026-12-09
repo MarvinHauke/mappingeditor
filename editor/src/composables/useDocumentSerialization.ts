@@ -259,7 +259,11 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
   });
   onUnmounted(() => window.removeEventListener('pagehide', leaving));
 
+  /** Saves the slot now, once the change just made has reached the watches (an import must survive a reload). */
+  const saveNow = (): void => void nextTick(autoSave.flush);
+
   return {
     handleSlotSwitch,
+    saveNow,
   };
 }

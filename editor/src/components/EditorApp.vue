@@ -12,6 +12,8 @@ import SlotSwitch from './SlotSwitch.vue';
 import LogMonitor from './LogMonitor.vue';
 import ImportDialogs from './ImportDialogs.vue';
 import GhostOverlay from './GhostOverlay.vue';
+import ImportPanel from './ImportPanel.vue';
+import { useImportPanel } from '../composables/useImportPanel';
 import MappingTable from './MappingTable.vue';
 import ToastNotifications from './ToastNotifications.vue';
 import HelpLine from './HelpLine.vue';
@@ -141,7 +143,7 @@ function resetSlot(): void {
 }
 
 // Saving to the slot, restoring it, switching slots
-const { handleSlotSwitch } = useDocumentSerialization({
+const { handleSlotSwitch, saveNow } = useDocumentSerialization({
   mappingDocument, doc, rowColors, rowComments, globalComment, clearRowSelection, analyzeDocument, reset,
   guard, history, logInfo, showToast, ...cache,
 });
@@ -168,7 +170,12 @@ const importIntoSlot: typeof importInto = (...args) => {
 };
 const { setVariableValue } = useVariableEdit(doc, executeCommand);
 const blocks = useBlockActions(slotTarget, executeCommand);
-const { importPreview, previewRowMap, cutAt, rowClass } = useImportPreview();
+const importPanel = useImportPanel({
+  target: slotTarget, executeCommand, isLocked: () => isLocked.value,
+  slotNumber: () => (activeSlot.value === 'A' ? '1' : '2'), reportWarnings, showToast,
+  saveNow: () => saveNow(), reveal: () => shell.value?.openDrawer('left'),
+});
+const { importPreview, previewRowMap, cutAt, rowClass } = useImportPreview(() => importPanel.preview.value);
 const importDialogs = ref<InstanceType<typeof ImportDialogs> | null>(null);
 
 // The mapping table: its cursor takes the keys, its popups edit
@@ -182,6 +189,7 @@ useKeyboardShortcuts({
   selectedRowIndex, vimKeys, table: () => mappingTable.value, moveArea, focusTable: () => void mappingTable.value?.focusCursor(),
   sideMove: sideNav.move, restsAfterSide: sideNav.restsAfterSide,
   isModalOpen: () => !!importDialogs.value?.isOpen() || keyHelpOpen.value,
+  previewing: () => importPanel.open.value,
   handleSlotSwitch, undo, redo, clearRowSelection,
 });
 
@@ -203,6 +211,14 @@ const side = useSidePanels({
   shell, table: mappingTable, selectionPanel,
 });
 
+/** Step 1: the old dialogs still do the merge; step 2 folds their options into the panel. */
+function addRowsInstead(): void {
+  const from = importPanel.source.value;
+  importPanel.close();
+  if (from?.file) void importDialogs.value?.openLocalFile(from.file);
+  else importDialogs.value?.openPresetLibrary();
+}
+
 const SAVE = {
   map: editing.downloadMap,
   json: editing.downloadJson,
@@ -223,7 +239,7 @@ const SAVE = {
 
   <AppShell
     ref="shell"
-    :left-empty="leftTabs.shown.length === 0"
+    :left-empty="leftTabs.shown.length === 0 && !importPanel.open.value"
     :right-empty="!showVariableMonitor && !showLogMonitor"
     :pinned="leftTabs.pinned"
     :split-height="splitHeight"
@@ -239,8 +255,8 @@ const SAVE = {
         />
         <FileMenu
           :is-locked="isCurrentLocked"
-          @local-file="importDialogs?.openLocalFile($event)"
-          @preset-library="importDialogs?.openPresetLibrary()"
+          @local-file="importPanel.chooseFile($event)"
+          @preset-library="importPanel.show('presets')"
           @save="(format) => SAVE[format]()"
           @reset="resetSlot"
         />
@@ -253,7 +269,16 @@ const SAVE = {
     </template>
 
     <template #left="{ split }">
+      <ImportPanel
+        v-if="importPanel.open.value"
+        :tab="importPanel.tab.value" :source="importPanel.source.value" :loading="importPanel.loading.value"
+        :presets="importPanel.presets.value" :presets-error="importPanel.presetsError.value"
+        :is-locked="isLocked" :slot-number="activeSlot === 'A' ? '1' : '2'" :defer="() => keyHelpOpen || (mappingTable?.isEditing() ?? false)"
+        @tab="importPanel.setTab" @file="importPanel.chooseFile" @preset="importPanel.choosePreset"
+        @replace="importPanel.replace" @add-rows="addRowsInstead" @close="importPanel.close"
+      />
       <LeftColumn
+        v-show="!importPanel.open.value"
         :tabs="leftTabs" :split="split" :dragged="splitHeight !== null" :notes="{ selection: side.learnNote.value }"
         @open="(tab) => leftColumn.wanted.value = tab"
         @pin="(tab) => leftColumn.pin.value = tab"

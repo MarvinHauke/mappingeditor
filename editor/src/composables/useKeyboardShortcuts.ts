@@ -40,6 +40,8 @@ export interface UseKeyboardShortcutsOptions {
   restsAfterSide: () => boolean;
   /** A dialog is open over the table. */
   isModalOpen: () => boolean;
+  /** The Import panel is open: the table only previews, its editing keys are held; the side and area moves stay. */
+  previewing?: () => boolean;
 
   // Actions
   handleSlotSwitch: (slot: 'A' | 'B') => void;
@@ -88,6 +90,9 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
 
     // In a side column the arrows and Tab move items and groups (Decision 58)
     if (SIDE_MOVES.includes(action) && options.sideMove(action as MoveAction, target)) return true;
+
+    // An open Import panel holds the table's own keys
+    if (options.previewing?.() && !['undo', 'redo', 'keyHelp', 'nextArea', 'prevArea'].includes(action)) return false;
 
     // Mark mode first: it takes keys that otherwise edit, step or act on the row selection.
     // A held mark key does its work once
