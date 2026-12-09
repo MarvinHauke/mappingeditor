@@ -14,9 +14,9 @@ function createPanelState() {
   localStorage.removeItem('nerdseq-paste-auto-advance');
 
   // Panel visibility state (controlled from Settings Panel)
-  // All on until turned off, but the MIDI Monitor (it asks for MIDI access)
+  // All on until turned off. The MIDI Monitor asks for MIDI access only once its tab is opened
   const showSelectionToolbar = ref(localStorage.getItem(SELECTION_TOOLBAR_VISIBLE_KEY) !== 'false');
-  const showMidiMonitor = ref(localStorage.getItem(MIDI_MONITOR_VISIBLE_KEY) === 'true');
+  const showMidiMonitor = ref(localStorage.getItem(MIDI_MONITOR_VISIBLE_KEY) !== 'false');
   const showVariableMonitor = ref(localStorage.getItem(VARIABLE_MONITOR_VISIBLE_KEY) !== 'false');
   const showLogMonitor = ref(localStorage.getItem(LOG_MONITOR_VISIBLE_KEY) !== 'false');
   const midiLearnAutoAdvance = ref(localStorage.getItem(MIDI_LEARN_AUTO_ADVANCE_KEY) !== 'false'); // Default: true

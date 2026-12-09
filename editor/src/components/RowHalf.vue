@@ -7,7 +7,8 @@ import type { FieldLine, ValueLine } from '../composables/selectionView';
 defineProps<{
   title: 'Source' | 'Destination';
   fields: FieldLine[];
-  value: ValueLine;
+  /** Null while the Values are folded. */
+  value: ValueLine | null;
   isLocked: boolean;
 }>();
 
@@ -23,7 +24,7 @@ const emit = defineEmits<{ field: [field: FieldName]; clear: [] }>();
     <button v-for="line in fields" :key="line.field" type="button" class="rh-field" :data-help="line.help + ' · click edits it'" @click="emit('field', line.field)">
       <span class="rh-name">{{ line.name }}</span><span class="rh-short">{{ line.short }}</span><span class="rh-long">{{ line.long }}</span>
     </button>
-    <div class="rh-value" :data-help="value.help ?? title + ' value: what the row holds without running'">
+    <div v-if="value" class="rh-value" :data-help="value.help ?? title + ' value: what the row holds without running'">
       <span class="rh-text">{{ value.text }}</span>
       <span class="rh-bar"><span :style="{ width: value.percent + '%' }"></span></span>
     </div>

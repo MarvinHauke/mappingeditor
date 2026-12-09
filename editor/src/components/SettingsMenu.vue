@@ -31,7 +31,7 @@ const showLog = defineModel<boolean>('showLogMonitor', { required: true });
 
       <div class="sm-heading">Panels</div>
       <label data-help="Selection: shows or hides the panel of row actions"><input v-model="showSelection" type="checkbox" /> Selection</label>
-      <label data-help="MIDI Monitor: shows or hides the panel of incoming MIDI messages"><input v-model="showMidi" type="checkbox" /> MIDI Monitor</label>
+      <label data-help="Connections: shows or hides the tab with the incoming MIDI messages"><input v-model="showMidi" type="checkbox" /> Connections</label>
       <label data-help="Variable Monitor: shows or hides the panel of variables A to P"><input v-model="showVariables" type="checkbox" /> Variable Monitor</label>
       <label data-help="Log Monitor: shows or hides the panel of log and undo history"><input v-model="showLog" type="checkbox" /> Log Monitor</label>
 

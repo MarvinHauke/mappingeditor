@@ -32,24 +32,6 @@ const recentMessages = computed(() => {
   return messageHistory.value.filter(msg => filterByType.value.has(msg.type))
 })
 
-// Dynamic sizing: stop automatic growth after 4 messages
-const MESSAGE_THRESHOLD = 4;
-const shouldLockHeight = computed(() => recentMessages.value.length > MESSAGE_THRESHOLD);
-
-// Messages list style - lock automatic growth when threshold exceeded
-const messagesListStyle = computed(() => {
-  if (shouldLockHeight.value) {
-    return {
-      flex: '1 1 auto',      // Fill available space when resizable
-      overflowY: 'auto'      // Enable scrolling
-    } as const
-  }
-  return {
-    flex: '0 1 auto',        // Grow naturally with content
-    overflow: 'visible'
-  } as const
-});
-
 function formatMessage(msg: ParsedMidiMessage): string {
   switch (msg.type) {
     case 'note':
@@ -99,12 +81,9 @@ onMounted(async () => {
 <template>
   <BasePanel
     title="MIDI Monitor"
-    help="MIDI Monitor: the MIDI messages the editor receives · fold it with a click"
+    help="MIDI Monitor: the MIDI messages the editor receives"
     storage-key="midi-monitor-expanded"
-    :resizable="shouldLockHeight"
-    :min-height="100"
-    :max-height="600"
-    :default-height="170"
+    fill
   >
     <template #header-extra>
       <span v-if="showActivity" class="activity-dot"></span>
@@ -167,7 +146,7 @@ onMounted(async () => {
         No MIDI messages received
       </div>
 
-      <div v-else class="messages-list panel-scrollable" :style="messagesListStyle">
+      <div v-else class="messages-list panel-scrollable">
         <div
           v-for="(msg, idx) in recentMessages"
           :key="`${msg.timestamp}-${idx}`"
@@ -206,14 +185,15 @@ onMounted(async () => {
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  overflow: visible;
 }
 
 .messages-list {
+  flex: 1 1 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  overflow-x: hidden;
+  overflow: hidden auto;
   padding: 2px;
 }
 

@@ -11,6 +11,8 @@ import { MappingDocument, Row as MappingRow, type Variable } from '@/core';
 import MidiMonitor from './MidiMonitor.vue';
 import VariablesPanel from './VariablesPanel.vue';
 import SelectionPanel from './SelectionPanel.vue';
+import LeftColumn from './LeftColumn.vue';
+import { useLeftColumn } from '../composables/useLeftColumn';
 import SettingsMenu from './SettingsMenu.vue';
 import FileMenu from './FileMenu.vue';
 import AppHeader from './AppHeader.vue';
@@ -20,7 +22,6 @@ import PresetLibraryModal from './PresetLibraryModal.vue';
 import LocalImportModal from './LocalImportModal.vue';
 import MappingTable from './MappingTable.vue';
 import ToastNotifications from './ToastNotifications.vue';
-import { useMidi } from '../composables/useMidi';
 import { useRowActions } from '../composables/useRowActions';
 import { useBlockActions } from '../composables/useBlockActions';
 import { useStaticAnalyzer } from '../composables/useStaticAnalyzer';
@@ -113,7 +114,8 @@ const {
 } = usePanelState();
 
 
-const { isSupported: midiSupported } = useMidi();
+const leftColumn = useLeftColumn(showSelectionToolbar, showMidiMonitor);
+const { tabs: leftTabs, splitHeight } = leftColumn;
 
 // Static Logic Analyzer
 const {
@@ -558,6 +560,7 @@ watch(showSelectionToolbar, (shown) => { if (!shown) learn.stop(); });
 async function openLearn(row: number, side: Side): Promise<void> {
   if (!showSelectionToolbar.value) return showHelpResult('LRN: turn the Selection panel on under Settings → Panels');
   if (isCurrentLocked.value) return showHelpError('Slot is locked');
+  if (leftTabs.value.pinned !== 'selection') leftColumn.wanted.value = 'selection';
   if (selectedRowIndex.value !== row) clearRowSelection();
   await nextTick();
   selectionPanel.value?.focusLearn(side);
@@ -609,7 +612,9 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
   />
 
   <AppShell
-    :left-empty="!showSelectionToolbar && !(midiSupported && showMidiMonitor)"
+    :left-empty="leftTabs.shown.length === 0"
+    :pinned="leftTabs.pinned"
+    :split-height="splitHeight"
     :right-empty="!showVariableMonitor && !showLogMonitor"
   >
     <template #header>
@@ -644,38 +649,49 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
       </AppHeader>
     </template>
 
-    <template #left>
-      <!-- Selection -->
-      <SelectionPanel
-        v-if="showSelectionToolbar && panelRow"
-        ref="selectionPanel"
-        :learn="learn"
-        :shown="panelShows"
-        :mark="tableMark"
-        :row="panelRow"
-        :version="mappingDocument.header"
-        :mapping="doc()"
-        :display-row-index-as-hex="displayRowIndexAsHex"
-        :comment="rowComments[panelRow.index] ?? ''"
-        :color="rowColors.get(panelRow.index)"
-        :warnings="getRowWarnings(panelRow.index)"
-        :uses="usesText(uses.rows[panelRow.index], panelRow.index)"
-        :is-locked="isCurrentLocked"
-        :has-block="blocks.clipboard.value !== null"
-        :can-move-up="canMoveUp"
-        :can-move-down="canMoveDown"
-        @field="(row, side, field) => mappingTable?.openAt(row, side, field)"
-        @clear-half="clearHalf"
-        @comment="setRowComment"
-        @color="setRowColor"
-        @notice="handleNoticeWarning"
-        @block="(command) => mappingTable?.runBlock(command)"
-        @move="handleMove"
-        @deselect="endMark"
-      />
-
-      <!-- MIDI Monitor -->
-      <MidiMonitor v-if="midiSupported && showMidiMonitor" />
+    <template #left="{ split, folds }">
+      <LeftColumn
+        :tabs="leftTabs"
+        :split="split"
+        :dragged="splitHeight !== null"
+        @open="(tab) => leftColumn.wanted.value = tab"
+        @pin="(tab) => leftColumn.pin.value = tab"
+        @resize="(height) => splitHeight = height"
+      >
+        <template #selection>
+          <SelectionPanel
+            v-if="panelRow"
+            :folds="folds"
+            ref="selectionPanel"
+            :learn="learn"
+            :shown="panelShows"
+            :mark="tableMark"
+            :row="panelRow"
+            :version="mappingDocument.header"
+            :mapping="doc()"
+            :display-row-index-as-hex="displayRowIndexAsHex"
+            :comment="rowComments[panelRow.index] ?? ''"
+            :color="rowColors.get(panelRow.index)"
+            :warnings="getRowWarnings(panelRow.index)"
+            :uses="usesText(uses.rows[panelRow.index], panelRow.index)"
+            :is-locked="isCurrentLocked"
+            :has-block="blocks.clipboard.value !== null"
+            :can-move-up="canMoveUp"
+            :can-move-down="canMoveDown"
+            @field="(row, side, field) => mappingTable?.openAt(row, side, field)"
+            @clear-half="clearHalf"
+            @comment="setRowComment"
+            @color="setRowColor"
+            @notice="handleNoticeWarning"
+            @block="(command) => mappingTable?.runBlock(command)"
+            @move="handleMove"
+            @deselect="endMark"
+          />
+        </template>
+        <template #connections>
+          <MidiMonitor />
+        </template>
+      </LeftColumn>
     </template>
 
     <template #right="{ variablesForm }">

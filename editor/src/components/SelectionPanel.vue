@@ -4,13 +4,15 @@
  * row, else the cursor row. A row's six fields with long names, values, readers, warnings, comment and
  * colour; below them the actions (SelectionActions).
  */
-import { computed, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { calcResult, tripletOf, type FieldName, type MappingDocument, type Mark, type Row, type Side, type Version } from '@/core';
 import RowHalf from './RowHalf.vue';
 import RowCommentBox from './RowCommentBox.vue';
 import ColorSwatches from './ColorSwatches.vue';
 import SelectionActions from './SelectionActions.vue';
 import LearnSection from './LearnSection.vue';
+import FoldTitle from './FoldTitle.vue';
+import type { SelectionFolds } from '../composables/layoutRule';
 import { extraControlOf } from '../composables/fieldChoices';
 import type { MidiLearn } from '../composables/useMidiLearn';
 import { fieldLines, markScope, valueLine, type Shown } from '../composables/selectionView';
@@ -37,6 +39,8 @@ const props = defineProps<{
   uses: string;
   isLocked: boolean;
   learn: MidiLearn;
+  /** What the layout rule folds for lack of height (Decision 22). */
+  folds: SelectionFolds;
   hasBlock: boolean;
   canMoveUp: boolean;
   canMoveDown: boolean;
@@ -77,6 +81,11 @@ const halves = computed(() => (['source', 'destination'] as const).map((side) =>
     value: valueLine(value, skipShownValue(side, view), fields[0].long === '—', calcResult(side, triplet, props.mapping)),
   };
 }));
+// A folded section opens on a click, until the rule's answer changes
+const opened = reactive<SelectionFolds>({ warnings: false, values: false, comment: false });
+const folded = (section: keyof SelectionFolds): boolean => props.folds[section] && !opened[section];
+watch(() => Object.values(props.folds).join(), () => Object.assign(opened, { warnings: false, values: false, comment: false }));
+
 const learnSides = computed(() => (props.mark ? [] : (['source', 'destination'] as const)
   .filter((side) => extraControlOf(side, tripletOf(props.row[side])) === 'learn')));
 const learnSection = ref<InstanceType<typeof LearnSection> | null>(null);
@@ -95,23 +104,26 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
     <template v-if="!mark">
       <RowHalf
         v-for="half in halves" :key="half.side"
-        :title="half.title" :fields="half.fields" :value="half.value" :is-locked="isLocked"
+        :title="half.title" :fields="half.fields" :value="folded('values') ? null : half.value" :is-locked="isLocked"
         @field="(field) => emit('field', row.index, half.side, field)"
         @clear="emit('clearHalf', row.index, half.side)"
       />
-      <div class="sp-uses">{{ uses || 'No row reads this row' }}</div>
+      <FoldTitle v-if="folds.values" title="Values" :folded="folded('values')" @toggle="opened.values = !opened.values" />
+      <div v-if="!folded('values')" class="sp-uses">{{ uses || 'No row reads this row' }}</div>
 
       <template v-if="warnings.length">
-        <div class="sp-heading">Warnings ({{ warnings.length }})</div>
-        <div v-for="warning in warnings.slice(0, 3)" :key="warning.id" class="sp-warning" :data-help="[warning.message, warning.details].filter(Boolean).join(' · ')">
+        <FoldTitle v-if="folds.warnings" :title="'Warnings (' + warnings.length + ')'" :folded="folded('warnings')" @toggle="opened.warnings = !opened.warnings" />
+        <div v-else class="sp-heading">Warnings ({{ warnings.length }})</div>
+        <div v-for="warning in folded('warnings') ? [] : warnings.slice(0, 3)" :key="warning.id" class="sp-warning" :data-help="[warning.message, warning.details].filter(Boolean).join(' · ')">
           <span>! {{ warning.message }}</span>
           <button type="button" aria-label="Acknowledge this warning" data-help="Acknowledge: hides this warning here; the Log can show it again" @click="emit('notice', warning.id)">✓</button>
         </div>
-        <div v-if="warnings.length > 3" class="sp-uses">{{ warnings.length - 3 }} more: acknowledge one to see the next</div>
+        <div v-if="warnings.length > 3 && !folded('warnings')" class="sp-uses">{{ warnings.length - 3 }} more: acknowledge one to see the next</div>
       </template>
 
-      <div class="sp-heading">Comment</div>
-      <RowCommentBox :row="row.index" :text="comment" :is-locked="isLocked" @change="(at, text) => emit('comment', at, text)" />
+      <FoldTitle v-if="folds.comment" :title="comment ? 'Comment: ' + comment : 'Comment'" :folded="folded('comment')" @toggle="opened.comment = !opened.comment" />
+      <div v-else class="sp-heading">Comment</div>
+      <RowCommentBox v-if="!folded('comment')" :row="row.index" :text="comment" :is-locked="isLocked" @change="(at, text) => emit('comment', at, text)" />
     </template>
 
     <div class="sp-heading">Colour</div>
