@@ -1,5 +1,8 @@
 import { ref, readonly } from 'vue'
 import { useWarningLog } from './useWarningLog'
+import {
+  INPUT_KEY, applyMessage, parseSelectedInput, type MonitorInput, type MonitorLine,
+} from './monitorLines'
 
 // Type Definitions
 export interface ParsedMidiMessage {
@@ -32,6 +35,10 @@ const lastMessage = ref<ParsedMidiMessage | null>(null)
 const messageHistory = ref<ParsedMidiMessage[]>([])
 const isLearning = ref<boolean>(false)
 const learningCallback = ref<((msg: ParsedMidiMessage) => boolean) | null>(null)
+// The monitor's lines (one per input, channel, type and number) and the input it shows (plan 0006)
+const monitorLines = ref<MonitorLine[]>([])
+const storage = (globalThis as { localStorage?: { getItem(key: string): string | null; setItem(key: string, value: string): void } }).localStorage ?? null
+const selectedInput = ref<MonitorInput | null>(parseSelectedInput(storage?.getItem(INPUT_KEY) ?? null))
 const learningTimeout = ref<number | null>(null)
 // Tells the cell that was listening that another one took over (there is one learn at a time)
 let learningReplaced: (() => void) | null = null
@@ -246,6 +253,8 @@ export function useMidi() {
 
     lastMessage.value = parsed
     addToHistory(parsed)
+    const source = event.currentTarget as MIDIInput | null
+    monitorLines.value = applyMessage(monitorLines.value, parsed, { id: source?.id ?? '', name: source?.name ?? 'Unknown input' }, Date.now())
 
     // If learning, call callback and only stop if message was accepted
     if (isLearning.value && learningCallback.value) {
@@ -347,6 +356,16 @@ export function useMidi() {
   function clearHistory(): void {
     messageHistory.value = []
     lastMessage.value = null
+    monitorLines.value = []
+  }
+
+  /** The input the monitor shows; null: all inputs. Kept across reloads. */
+  function selectInput(input: MonitorInput | null): void {
+    selectedInput.value = input
+    try {
+      if (input) storage?.setItem(INPUT_KEY, JSON.stringify(input))
+      else storage?.setItem(INPUT_KEY, '')
+    } catch { /* storage refused: the choice is just not kept */ }
   }
 
   return {
@@ -356,6 +375,8 @@ export function useMidi() {
     inputs: readonly(inputs),
     lastMessage: readonly(lastMessage),
     messageHistory: readonly(messageHistory),
+    monitorLines: readonly(monitorLines),
+    selectedInput: readonly(selectedInput),
     isLearning: readonly(isLearning),
 
     // Methods
@@ -363,6 +384,7 @@ export function useMidi() {
     disableMidi,
     startLearning,
     stopLearning,
-    clearHistory
+    clearHistory,
+    selectInput
   }
 }

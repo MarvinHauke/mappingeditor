@@ -1,12 +1,19 @@
 <script setup lang="ts">
+/**
+ * The Connections tab (plan 0006 step 1): the MIDI the editor receives, one line per message (input,
+ * channel, type and number) that changes in place and flashes; an input to listen to, a status line.
+ */
 import { ref, computed, watch, onMounted } from 'vue'
-import { useMidi, type ParsedMidiMessage } from '../composables/useMidi'
+import { useMidi } from '../composables/useMidi'
 import PanelFrame from './PanelFrame.vue'
 import ClearButton from './ClearButton.vue'
-import { toggleHelp } from '../composables/logView'
+import { toggleHelp, formatTimestamp } from '../composables/logView'
 import { MIDI_FILTERS, filterWhat } from '../composables/midiFilters'
+import { inputChoices, lineHelp, lineParts, statusText, visibleLines } from '../composables/monitorLines'
 
-const { isSupported, isEnabled, messageHistory, lastMessage, enableMidi, clearHistory: clearHistoryComposable } = useMidi()
+const {
+  isSupported, isEnabled, inputs, monitorLines, selectedInput, lastMessage, enableMidi, clearHistory, selectInput,
+} = useMidi()
 
 const showActivity = ref(false)
 
@@ -19,42 +26,22 @@ watch(lastMessage, () => {
 // Message type filter
 const filterByType = ref<Set<string>>(new Set(['note', 'cc', 'nrpn', 'pitchbend', 'aftertouch']))
 
-// Toggle message type filter
 function toggleTypeFilter(type: string): void {
-  if (filterByType.value.has(type)) {
-    filterByType.value.delete(type)
-  } else {
-    filterByType.value.add(type)
-  }
+  if (filterByType.value.has(type)) filterByType.value.delete(type)
+  else filterByType.value.add(type)
   filterByType.value = new Set(filterByType.value)
 }
 
-// Display all messages (newest at bottom), filtered by type
-const recentMessages = computed(() => {
-  return messageHistory.value.filter(msg => filterByType.value.has(msg.type))
-})
+const known = computed(() => inputs.value.map((i) => ({ id: i.id, name: i.name || 'MIDI input' })))
+const choices = computed(() => inputChoices(known.value, selectedInput.value))
+const lines = computed(() => visibleLines(monitorLines.value, selectedInput.value?.id ?? null, filterByType.value))
+const status = computed(() => statusText(selectedInput.value, known.value, isEnabled.value, lines.value.length))
 
-function formatMessage(msg: ParsedMidiMessage): string {
-  switch (msg.type) {
-    case 'note':
-      const noteName = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][msg.note! % 12]
-      const octave = Math.floor(msg.note! / 12) - 1
-      return `Note ${noteName}${octave} Ch${msg.channel + 1} Vel${msg.velocity}`
-    case 'cc':
-      return `CC #${msg.cc} Ch${msg.channel + 1} Val${msg.value}`
-    case 'nrpn':
-      return `NRPN ${msg.nrpn} Ch${msg.channel + 1} Val${msg.nrpnValue}`
-    case 'pitchbend':
-      return `Bend Ch${msg.channel + 1} Val${msg.value}`
-    case 'aftertouch':
-      return `AT Ch${msg.channel + 1} Val${msg.value}`
-    default:
-      return 'Unknown'
-  }
-}
-
-function clearHistory(): void {
-  clearHistoryComposable()
+function pickInput(event: Event): void {
+  const id = (event.target as HTMLSelectElement).value
+  // The unplugged choice is not among the known inputs: it stays what it was
+  const chosen = known.value.find((i) => i.id === id) ?? (selectedInput.value?.id === id ? { id: selectedInput.value.id, name: selectedInput.value.name } : null)
+  selectInput(id === '' ? null : chosen)
 }
 
 // Auto-enable MIDI on mount if supported
@@ -70,12 +57,20 @@ onMounted(async () => {
 </script>
 
 <template>
-  <PanelFrame title="MIDI Monitor" help="MIDI Monitor: the MIDI messages the editor receives">
+  <PanelFrame title="MIDI Monitor" help="MIDI Monitor: the MIDI messages the editor receives, one line for each">
     <template #header-extra>
       <span v-if="showActivity" class="activity-dot"></span>
     </template>
 
     <div class="midi-content">
+      <div class="mm-input" data-group="input">
+        <select
+          class="ui-input mm-select" aria-label="MIDI input" :value="selectedInput?.id ?? ''"
+          data-help="Input: which MIDI input the lines show · kept across reloads" @change="pickInput"
+        >
+          <option v-for="c in choices" :key="c.value" :value="c.value">{{ c.label }}</option>
+        </select>
+      </div>
       <div class="filter-bar" data-group="filters">
         <div class="filter-group">
           <button
@@ -84,19 +79,25 @@ onMounted(async () => {
             :data-help="toggleHelp(filterWhat(t), filterByType.has(t.type))" @click="toggleTypeFilter(t.type)"
           >{{ t.letter }}</button>
         </div>
-        <ClearButton @click="clearHistory" data-help="Clear: empties the message list" />
+        <ClearButton :disabled="monitorLines.length === 0" data-help="Clear: empties the lines" @click="clearHistory" />
       </div>
+      <div class="mm-status" data-help="Status: the input shown, whether the editor listens to it, and how many lines">{{ status }}</div>
 
       <div v-if="!isSupported" class="empty-state mm-error">MIDI not supported in this browser</div>
-      <div v-else-if="recentMessages.length === 0" class="empty-state">No MIDI messages received</div>
+      <div v-else-if="lines.length === 0" class="empty-state">No MIDI messages received</div>
 
-      <div v-else class="entries-list panel-scrollable">
+      <div v-else class="entries-list panel-scrollable" data-group="list">
         <div
-          v-for="(msg, idx) in recentMessages"
-          :key="`${msg.timestamp}-${idx}`"
-          class="mm-message"
+          v-for="line in lines" :key="line.key" class="mm-line" data-item
+          :class="line.hits % 2 ? 'mm-flash-a' : 'mm-flash-b'" :aria-label="lineHelp(line)" :data-help="lineHelp(line)"
         >
-          <span class="mm-text">{{ formatMessage(msg) }}</span>
+          <span class="mm-input-name">{{ line.input.name }}</span>
+          <span class="mm-channel">{{ lineParts(line).channel }}</span>
+          <span class="mm-what">{{ lineParts(line).what }}</span>
+          <span class="mm-value">{{ lineParts(line).value }}</span>
+          <span class="mm-time">{{ formatTimestamp(line.time) }}</span>
+          <!-- The mapping rows that listen to this message (step 3) -->
+          <span class="mm-rows"></span>
         </div>
       </div>
     </div>
@@ -119,13 +120,30 @@ onMounted(async () => {
 
 .midi-content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .mm-error { color: var(--danger); }
-.mm-message {
-  padding: 3px 8px;
-  border-bottom: 1px solid var(--line);
+.mm-input { padding: 2px 8px; flex: none; }
+.mm-select { width: 100%; }
+.mm-status { padding: 2px 8px; flex: none; color: var(--dim); font-size: var(--text-tiny); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* One line per message: input, channel, what, value, time, then room for the rows that listen */
+.mm-line {
   display: flex;
   align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--line);
   color: var(--fg);
   font-size: var(--text-small);
+  white-space: nowrap;
 }
-.mm-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-input-name { flex: 0 1 8ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--dim); }
+.mm-channel { flex: none; width: 5ch; color: var(--dim); }
+.mm-what { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mm-value { flex: none; min-width: 5ch; text-align: right; color: var(--accent); }
+.mm-time { flex: none; color: var(--dim); font-size: var(--text-tiny); }
+.mm-rows { flex: none; display: flex; gap: 2px; }
+/* A new value flashes the line; two names, so the same animation can start again */
+.mm-flash-a { animation: mm-flash-a 0.5s ease-out; }
+.mm-flash-b { animation: mm-flash-b 0.5s ease-out; }
+@keyframes mm-flash-a { from { background: color-mix(in srgb, var(--accent) 35%, transparent); } to { background: transparent; } }
+@keyframes mm-flash-b { from { background: color-mix(in srgb, var(--accent) 35%, transparent); } to { background: transparent; } }
 </style>
