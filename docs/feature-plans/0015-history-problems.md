@@ -38,6 +38,10 @@ debugging; the user needs the history and the problems of the mapping.
 6. **Compact history lines** (architect, 2026-12-10, from the step 1 check): more than about 8 rows
    show as range badges ("00–45", "00–18 · 20", Row Index Format), a click jumps to the first row;
    the "E" badge goes (no filters left); notices carry the level colour.
+7. **Variables' `!` stays on the core's `usesOf`** (architect, 2026-12-10, nerd-ui's question): it is a
+   fact of the Uses table (read but never written, set but never read); the Problems tab lists the
+   analyzer's row-based problems; the Selection panel reads the analyzer. The two variable rule sets
+   can disagree today: STATUS item to put the analyzer's variable checks on `usesOf`.
 
 ## Steps
 
@@ -47,8 +51,8 @@ debugging; the user needs the history and the problems of the mapping.
    own). Browser list. Done: 24a78f4, checked (no "Auto-restored", no filter row, edits listed).
 2. **Problems tab** — nerd-ui · blocked by: 1 · History | Problems tabs with count; the analyzer runs
    after each change (debounced), its result replaces the list; click jumps to the row; Analyze
-   button and noticed bookkeeping removed; Variables' `!` and the Selection warnings read the same
-   result. Browser list.
+   button and noticed bookkeeping removed; the Selection warnings read the same result (the `!`:
+   Decision 7). Browser list.
 3. **Debug tab** — nerd-ui · blocked by: 1 · the left column's Debug tab lists the debug lines (time,
    source, text), newest last; the ↓ download holds history, notices and debug lines. Browser list.
 
