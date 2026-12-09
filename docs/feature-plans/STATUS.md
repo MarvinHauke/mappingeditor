@@ -264,12 +264,15 @@ Items a reserved plan will settle name it.
 
 **Import**
 
-- [needs-triage] Overhaul the imports (user, 2026-12-09, "a bit"): what exactly is open; grill it
-  together with the items below before building.
+- [needs-triage] Overhaul the imports (user, 2026-12-09): the dialog is too cluttered; an import
+  mostly replaces the slot's mapping, merging stays possible but second; the dialog must not cover
+  the table, it stays at the side so the import can be seen. Being grilled; likely its own plan.
 
-- [needs-triage] The MIDI monitor adds a new line for every message; it should keep one line per
-  message (interface, channel, type, number) and change its value in place (user, 2026-12-09).
-  Belongs to plan 0006 (Connections and the MIDI monitor), not written yet.
+- [needs-triage] MIDI monitor, one line per message (user, 2026-12-09, Q1 yes; build before the
+  PR, Q2 yes): a line per interface, channel, type and number; its value and time change in place
+  and flash; lines in order of first arrival; an input drop-down. Plan 0006, with the map's
+  2026-12-02 notes (keyed rows, input picker, clock filtered, status line, Clear, NRPN as one row,
+  the rows that listen named and lit). Being grilled.
 
 - [ready-for-agent] The import dialog appends by default ("Insert at" = first empty row), so a
   file that doesn't fit after the existing rows can't be imported until "Insert at" is set to 0 by
@@ -347,6 +350,8 @@ Findings planned into steps 3 and 4 are in the plan; these are left, all judgeme
 - [idea: not device-related] Simulation and debugger: engine, transport, running light, breakpoints,
   mock inputs, execution history. Draft stub 0007.
 - [idea: not device-related] Virtual MIDI ports (editor ⇄ DAW) and MIDI test injection (old 5.2, 5.3).
+- [idea: not device-related] MIDI outputs in Connections, to test a mapping from the browser without
+  the NerdSEQ (user, 2026-12-09; with the simulator, 0007).
 - [idea: not device-related] Dependency graph of the mapping, exportable as SVG/PNG (old 6.2).
 - [idea: not device-related] Per-row cost profiler in the simulator (old 6.3).
 - [idea: not device-related] Community-contributed analyzer rules (old open question 5).
