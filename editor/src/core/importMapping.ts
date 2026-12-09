@@ -40,9 +40,11 @@ export interface ImportResult {
  * Imports rows (and for a whole file: header, name and variables) from `from` into `into`.
  * Each row is copied with all 10 words. Throws an error naming the field and value for a bad range.
  * A whole-file import is meant for an empty slot (GLOSSARY); the app decides when to offer it, this
- * function takes the whole file whatever `into` holds.
+ * function takes the whole file whatever `into` holds. `rowName` words row numbers in the warnings (hex by default).
  */
-export function importMapping(into: MappingWithAnnotations, from: MappingWithAnnotations, choice: ImportChoice): ImportResult {
+export function importMapping(
+  into: MappingWithAnnotations, from: MappingWithAnnotations, choice: ImportChoice, rowName: RowName = hexRow,
+): ImportResult {
   if (choice.kind === 'whole-file') {
     const document = new MappingDocument(
       copyHeader(from.document.header),
@@ -68,7 +70,7 @@ export function importMapping(into: MappingWithAnnotations, from: MappingWithAnn
   const i2cWarnings: string[] = []
   const imported = Array.from({ length: Math.max(count, 0) }, (_, n) => {
     const copy = copyRow(from.document.rows[first + n], at + n)
-    const converted = convertOldI2c(copy, from.document.header, into.document.header)
+    const converted = convertOldI2c(copy, from.document.header, into.document.header, rowName)
     if (converted) i2cWarnings.push(converted)
     return copy
   })
@@ -81,7 +83,7 @@ export function importMapping(into: MappingWithAnnotations, from: MappingWithAnn
   const outside: string[] = []
   imported.forEach((row) => {
     for (const target of referencesOf(row).rows) {
-      if (!rowMoves.has(target)) outside.push(`Row ${hexRow(row.index)} refers to row ${hexRow(target)}, which was not imported; check it by hand`)
+      if (!rowMoves.has(target)) outside.push(`Row ${rowName(row.index)} refers to row ${rowName(target)}, which was not imported; check it by hand`)
     }
     rewriteRow(row, renamed, rowMoves, into.document.header)
   })

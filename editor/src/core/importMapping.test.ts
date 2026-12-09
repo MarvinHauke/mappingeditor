@@ -108,6 +108,13 @@ describe('importMapping, block: the rows only', () => {
     expect(result.warnings).toEqual(['Row 05 refers to row 0C, which was not imported; check it by hand']);
   });
 
+  it("names the rows in the warning as the caller's rowName does", () => {
+    const bytes = bytesOf('bounce/BOUNCE1.map');
+    setWord(bytes, 2, 3, 8); setWord(bytes, 2, 4, 16 + 12); setWord(bytes, 2, 5, 0); // row 2: SETV row 0C
+    const result = importMapping(into(), mapping(bytes), block(2, 2, 5), (n) => `#${n}`);
+    expect(result.warnings).toEqual(['Row #5 refers to row #12, which was not imported; check it by hand']);
+  });
+
   it('does not warn about a row reference inside a block imported at the same rows', () => {
     const bytes = bytesOf('bounce/BOUNCE1.map');
     setWord(bytes, 2, 0, 9); setWord(bytes, 2, 1, 16 + 2); setWord(bytes, 2, 2, 0); // row 2: VAR source, row 02
@@ -365,6 +372,11 @@ describe('importMapping: old-form I2C in a block import (plan 0002, Decision 17 
     const result = importMapping(empty(), mapping(bytesOf('device-tests/OLDV22.MAP')), block(2, 2, 40));
     expect(i2cWord(result.document, 40)).toBe(0x3105);
     expect(result.warnings).toContain('Row 28: I2C extra 0005 → 3105, as the NerdSEQ converts files below 3.03');
+  });
+
+  it("names that row as the caller's rowName does", () => {
+    const result = importMapping(empty(), mapping(bytesOf('device-tests/OLDV22.MAP')), block(2, 2, 40), (n) => `#${n}`);
+    expect(result.warnings).toContain('Row #40: I2C extra 0005 → 3105, as the NerdSEQ converts files below 3.03');
   });
 
   it('NEWV33 rows: unchanged, no warning', () => {
