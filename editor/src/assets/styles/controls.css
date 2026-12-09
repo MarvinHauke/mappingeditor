@@ -17,6 +17,8 @@
 /* The button that does the dialog's job */
 .ui-btn-primary { border-color: var(--accent); color: var(--accent); }
 .ui-btn-primary:hover:not(:disabled), .ui-btn-primary:focus-visible { background: var(--selection); }
+/* A primary button that cannot act looks like any other disabled one */
+.ui-btn-primary:disabled { border-color: var(--line); color: var(--dim); }
 
 .ui-input {
   padding: 2px 4px;

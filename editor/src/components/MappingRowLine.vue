@@ -29,6 +29,10 @@ const props = defineProps<{
   /** The help text of the row number. */
   numberHelp: string;
   color?: string;
+  /** The number to show, when the line is a preview of another row's content. */
+  shownIndex?: number;
+  /** An import preview line: inert, no stops, no help, not lit. */
+  preview?: boolean;
   /** The first and last marked stop of this row (plan 0012). */
   marked?: [number, number] | null;
 }>();
@@ -58,8 +62,8 @@ const runHelp = computed(() => (props.skippedBy === null
 
 // displayRowIndexAsHex is read so the number follows the setting
 // A variable pointed at in the Variables panel lights the numbers of the rows it uses
-const lit = computed(() => litRows.value.has(props.row.index));
-const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.row.index)));
+const lit = computed(() => !props.preview && litRows.value.has(props.row.index));
+const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.shownIndex ?? props.row.index)));
 </script>
 
 <template>
@@ -67,9 +71,9 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
     <span
       class="mrl-stop mrl-num"
       :class="{ 'mrl-cursor': cursorCol === 0, 'mrl-selected': selected, 'mrl-warning': warning, 'mrl-marked': isMarked(0), 'mrl-lit': lit }"
-      :data-stop="row.index + ':0'"
-      :data-help="numberHelp"
-      :tabindex="cursorCol === 0 ? 0 : -1"
+      :data-stop="preview ? undefined : row.index + ':0'"
+      :data-help="preview ? undefined : numberHelp"
+      :tabindex="preview ? undefined : cursorCol === 0 ? 0 : -1"
       @click="emit('number', $event)"
     >{{ number }}<span v-if="warning" class="mrl-mark">!</span></span>
 
@@ -78,15 +82,15 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
         v-if="c.col === 4"
         class="mrl-run"
         :class="{ 'mrl-skipped': skippedBy !== null }"
-        :data-help="runHelp"
+        :data-help="preview ? undefined : runHelp"
       >{{ skippedBy !== null ? 'X' : '>' }}</span>
       <span class="mrl-slot">
         <span
           class="mrl-stop"
           :class="['mrl-' + c.field, { 'mrl-cursor': cursorCol === c.col, 'mrl-empty': c.cell.empty, 'mrl-unknown': !c.cell.known, 'mrl-marked': isMarked(c.col) }]"
-          :data-stop="row.index + ':' + c.col"
-          :data-help="c.help"
-          :tabindex="cursorCol === c.col ? 0 : -1"
+          :data-stop="preview ? undefined : row.index + ':' + c.col"
+          :data-help="preview ? undefined : c.help"
+          :tabindex="preview ? undefined : cursorCol === c.col ? 0 : -1"
           @click="emit('field', c.col, $event)"
         ><template v-for="(v, i) in c.cell.values" :key="i"><span v-if="i > 0 && c.cell.divider" class="mrl-divider">|</span><span :class="{ 'mrl-inverted': v.inverted }">{{ v.text }}</span></template></span>
         <slot v-if="openCol === c.col" name="popup" :col="c.col" />

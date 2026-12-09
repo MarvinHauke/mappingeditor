@@ -1,5 +1,5 @@
 import { readMap, readJson } from '@/core';
-import type { MappingDocument } from '@/core';
+import type { MappingDocument, Row } from '@/core';
 import { ROW_COUNT, isRowInUse } from '@/core';
 import type { RowWordsView } from '@/core';
 
@@ -25,14 +25,15 @@ export interface PresetManifestEntry {
 }
 
 export interface GhostRow {
+  /** The row of the file this ghost is. */
   srcIndex: number;
-  sourceType: string;
-  sourceFunc: string;
-  destType: string;
-  destFunc: string;
+  /** The incoming row, drawn as the table draws a row. */
+  row: Row;
 }
 
 export interface ImportPreview {
+  /** The file the rows come from (its version and start values read the cells). */
+  document: MappingDocument;
   targetIndex: number;
   blockSize: number;
   ghostRows: GhostRow[];
@@ -52,14 +53,8 @@ export async function loadLocalFile(file: File): Promise<LoadedFileResult> {
   throw new Error(`Unsupported file type: ${file.name}`);
 }
 
-// Structural interface to handle both real class instances and Vue's UnwrapRef versions
-interface GhostRowLike {
-  source: { type: { key: number; abbr: string }; function: { abbr: string } };
-  destination: { type: { abbr: string }; function: { abbr: string } };
-}
-
 export function buildGhostRows(
-  sourceRows: GhostRowLike[],
+  sourceRows: Row[],
   startLine: number,
   endLine: number,
   targetIndex: number
@@ -70,13 +65,7 @@ export function buildGhostRows(
     const srcRow = sourceRows[startLine + i];
     if (!srcRow) { cutCount++; continue; }
     if (targetIndex + i >= ROW_COUNT) { cutCount++; continue; }
-    ghostRows.push({
-      srcIndex: startLine + i,
-      sourceType: srcRow.source.type.abbr,
-      sourceFunc: srcRow.source.function.abbr,
-      destType: srcRow.destination.type.abbr,
-      destFunc: srcRow.destination.function.abbr,
-    });
+    ghostRows.push({ srcIndex: startLine + i, row: srcRow });
   }
   return { ghostRows, cutCount };
 }

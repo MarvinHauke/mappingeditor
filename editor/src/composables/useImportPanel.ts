@@ -3,8 +3,10 @@
  * Replace: the whole mapping of the slot swapped for it as one undo step. Opening the panel shows all
  * 70 incoming rows dimmed in the table (the preview); closing it puts the table back.
  */
-import { computed, ref, shallowRef } from 'vue';
-import { ROW_COUNT, type Annotations, type MappingDocument } from '@/core';
+import { computed, reactive, ref, shallowRef, watch } from 'vue';
+import { ROW_COUNT, type Annotations, type ImportChoice, type ImportResult, type MappingDocument, type MappingWithAnnotations } from '@/core';
+import { useImportRange } from './useImportRange';
+import type { SlotRowLike } from './usePresetImport';
 import { ImportMappingCommand, type ImportTarget } from '../commands';
 import type { Command, CommandResult } from '../commands/Command';
 import {
@@ -40,6 +42,10 @@ export interface UseImportPanelOptions {
   showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error', duration?: number) => void;
   /** Saves the slot now, not after its wait. */
   saveNow: () => void;
+  /** The slot's rows, for the first free row. */
+  slotRows: () => SlotRowLike[];
+  /** Imports a block (the core's importMapping, one undo step); null when nothing was imported. */
+  importInto: (from: MappingWithAnnotations, choice: ImportChoice, label: string) => ImportResult | null;
   /** Brings the left column to the panel (the Selection tab, a folded column's drawer). */
   reveal: () => void;
 }
@@ -52,6 +58,19 @@ export function useImportPanel(o: UseImportPanelOptions) {
   const presets = ref<PresetManifestEntry[]>([]);
   const presetsError = ref('');
   const { fetchPresetManifest, loadPreset } = usePresetImport();
+
+  // Add rows instead…: a block of the source at a row of the slot (the folded options)
+  const adding = ref(false);
+  const range = useImportRange(() => source.value?.doc.rows ?? null, o.slotRows);
+  const rowComments = ref(false);
+  const rowColors = ref(false);
+  // A new source: its used rows as the block, the file's annotations on when it has them
+  watch(source, (from) => {
+    if (!from) return;
+    range.resetFor(from.doc.rows);
+    rowComments.value = Object.keys(from.annotations.rowComments).length > 0;
+    rowColors.value = Object.keys(from.annotations.rowColors).length > 0;
+  });
 
   function show(which: ImportTab): void {
     tab.value = which;
@@ -72,6 +91,7 @@ export function useImportPanel(o: UseImportPanelOptions) {
   function close(): void {
     open.value = false;
     source.value = null;
+    adding.value = false;
   }
 
   function setTab(which: ImportTab): void {
@@ -138,12 +158,45 @@ export function useImportPanel(o: UseImportPanelOptions) {
     return true;
   }
 
-  /** The table's preview: all incoming rows as ghosts, from row 0. */
-  const preview = computed<ImportPreview | null>(() => {
-    if (!open.value || !source.value) return null;
-    const { ghostRows, cutCount } = buildGhostRows(source.value.doc.rows, 0, ROW_COUNT - 1, 0);
-    return { targetIndex: 0, blockSize: ROW_COUNT, ghostRows, cutCount };
+  /** Adds the chosen block to the slot's rows: one undo step, saved at once. */
+  function addRows(): boolean {
+    const from = source.value;
+    if (!from) return false;
+    if (o.isLocked()) {
+      o.showToast(lockedText.value, 'warning');
+      return false;
+    }
+    const result = o.importInto(
+      { document: from.doc, annotations: from.annotations },
+      range.choice({ rowComments: rowComments.value, rowColors: rowColors.value, globalComment: false }),
+      from.label,
+    );
+    if (!result) return false;
+    o.saveNow();
+    close();
+    return true;
+  }
+
+  /** The Add rows form as one object (reactive: the template reads it without .value). */
+  const add = reactive({
+    open: adding,
+    startLine: range.startLine, endLine: range.endLine, targetRow: range.targetRow,
+    count: range.selectedRangeCount, lastTargetRow: range.lastTargetRow, lastRow: range.LAST_ROW,
+    rowCount: computed(() => source.value?.doc.rows.length ?? 0),
+    rowComments, rowColors,
+    setStart: range.clampStart, setEnd: range.clampEnd, setTarget: range.clampTargetRow,
+    firstFree: () => range.clampTargetRow(range.freeStart()),
+    toggle: () => { adding.value = !adding.value; },
+    run: addRows,
   });
 
-  return { open, tab, source, loading, presets, presetsError, show, close, setTab, chooseFile, choosePreset, replace, preview };
+  /** The table's preview: all incoming rows as ghosts, from row 0; with Add rows, where the block lands. */
+  const preview = computed<ImportPreview | null>(() => {
+    if (!open.value || !source.value) return null;
+    if (adding.value) return range.preview.value && { ...range.preview.value, document: source.value.doc };
+    const { ghostRows, cutCount } = buildGhostRows(source.value.doc.rows, 0, ROW_COUNT - 1, 0);
+    return { document: source.value.doc, targetIndex: 0, blockSize: ROW_COUNT, ghostRows, cutCount };
+  });
+
+  return { open, tab, source, loading, presets, presetsError, show, close, setTab, chooseFile, choosePreset, replace, add, preview };
 }

@@ -1,41 +1,36 @@
 <script setup lang="ts">
-/** The incoming row over a table row during an import preview. */
+/**
+ * The incoming row in place of a table row during an import preview (plan 0014): the same line the
+ * table draws, from the file's row, dimmed. Pointer and focus pass it by (inert).
+ */
+import type { MappingDocument } from '@/core';
+import MappingRowLine from './MappingRowLine.vue';
 import type { GhostRow } from '../composables/usePresetImport';
 
-defineProps<{ ghost: GhostRow; cutCount: number | null }>();
+defineProps<{
+  ghost: GhostRow;
+  /** The table row it covers. */
+  index: number;
+  document: MappingDocument;
+  displayRowIndexAsHex: boolean;
+  cutCount: number | null;
+}>();
 </script>
 
 <template>
-  <div class="go-overlay" aria-hidden="true">
-    <span class="go-src">← {{ ghost.srcIndex }}</span>
-    <span class="go-content">{{ ghost.sourceType }}/{{ ghost.sourceFunc }} → {{ ghost.destType }}/{{ ghost.destFunc }}</span>
+  <div class="go-overlay" inert aria-hidden="true">
+    <MappingRowLine
+      class="go-line" :row="ghost.row" :shown-index="index" :version="document.header" :document="document"
+      :display-row-index-as-hex="displayRowIndexAsHex" :cursor-col="null" :open-col="null" :selected="false"
+      :warning="false" :skipped-by="null" number-help="" preview
+    />
     <span v-if="cutCount" class="go-cut">↕ {{ cutCount }} cut</span>
   </div>
 </template>
 
 <style scoped>
-.go-overlay {
-  position: absolute;
-  /* Starts after the row number */
-  left: 5ch;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 10px;
-  pointer-events: none;
-  font-size: var(--text-tiny);
-  font-weight: bold;
-  color: var(--fg);
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
-  overflow: hidden;
-  white-space: nowrap;
-  z-index: 2;
-  letter-spacing: 0.02em;
-}
-.go-src { color: var(--dim); flex-shrink: 0; font-size: var(--text-tiny); font-weight: normal; }
-.go-content { overflow: hidden; text-overflow: ellipsis; flex: 1; }
-.go-cut { margin-left: auto; padding: 1px 5px; border: 1px solid var(--danger); color: var(--danger); font-size: var(--text-tiny); font-weight: bold; flex-shrink: 0; letter-spacing: 0; }
+/* Opaque, so the current row beneath does not show; the incoming row in it is dimmed */
+.go-overlay { position: absolute; inset: 0; z-index: 2; background: var(--bg); }
+.go-line { opacity: 0.55; }
+.go-cut { position: absolute; right: 1ch; top: 0; line-height: var(--row-height); padding: 0 5px; border: 1px solid var(--danger); color: var(--danger); font-size: var(--text-tiny); font-weight: bold; }
 </style>

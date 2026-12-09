@@ -1,6 +1,6 @@
-import { computed, type Ref } from 'vue';
+import type { Ref } from 'vue';
 import {
-  importMapping, isEmptyMapping,
+  importMapping,
   type MappingDocument, type MappingWithAnnotations, type ImportChoice, type ImportResult,
 } from '@/core';
 import { ImportMappingCommand, type ImportTarget } from '../commands';
@@ -56,9 +56,6 @@ export function useMappingImport(options: UseMappingImportOptions) {
       'warning', 8000,
     );
   }
-
-  /** "Empty slot" (GLOSSARY): no row in use; the dialogs then offer the whole-file import. */
-  const slotIsEmpty = computed(() => isEmptyMapping(doc()));
 
   const target: ImportTarget = {
     read: () => ({
@@ -141,5 +138,5 @@ export function useMappingImport(options: UseMappingImportOptions) {
     return result;
   }
 
-  return { slotIsEmpty, importIntoSlot, reportWarnings, target };
+  return { importIntoSlot, reportWarnings, target };
 }

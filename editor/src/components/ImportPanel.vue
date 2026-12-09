@@ -6,6 +6,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { ImportSource, ImportTab } from '../composables/useImportPanel';
 import type { PresetManifestEntry } from '../composables/usePresetImport';
+import ImportRangeForm from './ImportRangeForm.vue';
 
 const props = defineProps<{
   tab: ImportTab;
@@ -13,11 +14,20 @@ const props = defineProps<{
   loading: boolean;
   presets: PresetManifestEntry[];
   presetsError: string;
+  /** The Add rows form (useImportPanel's `add`). */
+  add: {
+    open: boolean; startLine: number; endLine: number; targetRow: number; count: number; lastTargetRow: number;
+    lastRow: number; rowCount: number; rowComments: boolean; rowColors: boolean;
+    setStart: (row: number) => void; setEnd: (row: number) => void; setTarget: (row: number) => void; firstFree: () => void;
+    toggle: () => void; run: () => void;
+  };
   isLocked: boolean;
   /** "1" or "2". */
   slotNumber: string;
   /** Something else is open over the table (a field popup, the key help): it takes the Esc first. */
   defer?: () => boolean;
+  /** Why a refusing slot refuses (slotLock's text). */
+  lockText: string;
 }>();
 
 const emit = defineEmits<{
@@ -25,7 +35,6 @@ const emit = defineEmits<{
   file: [file: File];
   preset: [entry: PresetManifestEntry];
   replace: [];
-  addRows: [];
   close: [];
 }>();
 
@@ -86,13 +95,28 @@ onBeforeUnmount(() => document.removeEventListener('keydown', escape, true));
     </div>
     <div v-else class="ip-note">{{ tab === 'file' ? 'Choose a .MAP or .JSON file to replace the slot with.' : 'Choose a preset to replace the slot with.' }}</div>
 
+    <div v-if="source && add.open" class="ip-add" data-group="add">
+      <ImportRangeForm
+        :row-count="add.rowCount" :last-row="add.lastRow" :start-line="add.startLine" :end-line="add.endLine" :target-row="add.targetRow"
+        :selected-count="add.count" :last-target-row="add.lastTargetRow"
+        @start="add.setStart" @end="add.setEnd" @target="add.setTarget" @first-free="add.firstFree"
+      />
+      <label class="ui-check" data-help="Row comments: brings the file's row comments along"><input v-model="add.rowComments" type="checkbox" /> Row comments</label>
+      <label class="ui-check" data-help="Row colours: brings the file's row colours along"><input v-model="add.rowColors" type="checkbox" /> Row colours</label>
+      <button
+        type="button" class="ui-btn ui-btn-primary" :disabled="isLocked || add.count < 1"
+        :data-help="isLocked ? lockText + ' · Add rows is refused' : 'Add rows: puts the chosen rows in at the insert row, the other rows stay · Undo brings it back'"
+        @click="add.run()"
+      >Add {{ add.count }} row{{ add.count === 1 ? '' : 's' }} at row {{ add.targetRow }}</button>
+    </div>
+
     <div class="ip-actions" data-group="actions">
       <button
         type="button" class="ui-btn ui-btn-primary" :disabled="!source || isLocked"
-        :data-help="isLocked ? 'Replace: the slot is locked or could not be read · it stays as it is' : 'Replace: swaps the whole mapping of slot ' + slotNumber + ' for this one · Undo brings the old one back'"
+        :data-help="isLocked ? lockText + ' · Replace is refused' : 'Replace: swaps the whole mapping of slot ' + slotNumber + ' for this one · Undo brings the old one back'"
         @click="emit('replace')"
       >Replace slot {{ slotNumber }}</button>
-      <button type="button" class="ip-link" :disabled="!source" data-help="Add rows instead: puts some of its rows into the mapping and keeps the rest" @click="emit('addRows')">Add rows instead…</button>
+      <button type="button" class="ip-link" :disabled="!source" :aria-expanded="add.open" data-help="Add rows instead: puts some of its rows into the mapping and keeps the rest · the table shows where they land" @click="add.toggle()">{{ add.open ? 'Hide' : 'Add rows instead…' }}</button>
       <button type="button" class="ui-btn" data-help="Cancel: closes the panel without importing · Esc" @click="emit('close')">Cancel</button>
     </div>
   </section>
@@ -117,6 +141,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', escape, true));
 .ip-label { color: var(--accent); word-break: break-all; }
 .ip-name, .ip-desc { color: var(--dim); }
 .ip-desc { white-space: pre-wrap; word-break: break-word; max-height: 8em; overflow-y: auto; }
+.ip-add { display: flex; flex-direction: column; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); }
 .ip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .ip-link { background: transparent; border: 0; padding: 0 2px; color: var(--dim); font: inherit; text-decoration: underline; cursor: pointer; }
 .ip-link:hover:not(:disabled), .ip-link:focus-visible { color: var(--fg); }

@@ -10,7 +10,6 @@ import FileMenu from './FileMenu.vue';
 import AppHeader from './AppHeader.vue';
 import SlotSwitch from './SlotSwitch.vue';
 import LogMonitor from './LogMonitor.vue';
-import ImportDialogs from './ImportDialogs.vue';
 import GhostOverlay from './GhostOverlay.vue';
 import ImportPanel from './ImportPanel.vue';
 import { useImportPanel } from '../composables/useImportPanel';
@@ -155,7 +154,7 @@ const editing = useRowEditing({
   mappingDocument, doc, executeCommand, stepCommand: history.stepCommand, endStepRun: history.endStepRun,
   rowComments, rowColors, globalComment, showToast,
 });
-const { slotIsEmpty, importIntoSlot: importInto, reportWarnings, target: slotTarget } = useMappingImport({
+const { importIntoSlot: importInto, reportWarnings, target: slotTarget } = useMappingImport({
   doc, rowComments, rowColors, globalComment, executeCommand, analyze: runAnalysis, showToast,
   notify: (message, type, duration) => toasts.value?.show(message, type, duration),
 });
@@ -171,12 +170,12 @@ const importIntoSlot: typeof importInto = (...args) => {
 const { setVariableValue } = useVariableEdit(doc, executeCommand);
 const blocks = useBlockActions(slotTarget, executeCommand);
 const importPanel = useImportPanel({
+  slotRows: () => doc().rows, importInto: importIntoSlot,
   target: slotTarget, executeCommand, isLocked: () => isLocked.value,
   slotNumber: () => (activeSlot.value === 'A' ? '1' : '2'), reportWarnings, showToast,
   saveNow: () => saveNow(), reveal: () => shell.value?.openDrawer('left'),
 });
-const { importPreview, previewRowMap, cutAt, rowClass } = useImportPreview(() => importPanel.preview.value);
-const importDialogs = ref<InstanceType<typeof ImportDialogs> | null>(null);
+const { previewRowMap, cutAt, rowClass } = useImportPreview(() => importPanel.preview.value);
 
 // The mapping table: its cursor takes the keys, its popups edit
 const mappingTable = ref<InstanceType<typeof MappingTable> | null>(null);
@@ -188,7 +187,7 @@ const { moveArea } = useAreaFocus(() => void mappingTable.value?.focusCursor(), 
 useKeyboardShortcuts({
   selectedRowIndex, vimKeys, table: () => mappingTable.value, moveArea, focusTable: () => void mappingTable.value?.focusCursor(),
   sideMove: sideNav.move, restsAfterSide: sideNav.restsAfterSide,
-  isModalOpen: () => !!importDialogs.value?.isOpen() || keyHelpOpen.value,
+  isModalOpen: () => keyHelpOpen.value,
   previewing: () => importPanel.open.value,
   handleSlotSwitch, undo, redo, clearRowSelection,
 });
@@ -211,14 +210,6 @@ const side = useSidePanels({
   shell, table: mappingTable, selectionPanel,
 });
 
-/** Step 1: the old dialogs still do the merge; step 2 folds their options into the panel. */
-function addRowsInstead(): void {
-  const from = importPanel.source.value;
-  importPanel.close();
-  if (from?.file) void importDialogs.value?.openLocalFile(from.file);
-  else importDialogs.value?.openPresetLibrary();
-}
-
 const SAVE = {
   map: editing.downloadMap,
   json: editing.downloadJson,
@@ -231,12 +222,6 @@ const SAVE = {
 <template>
   <ToastNotifications ref="toasts" />
   <HelpLine :text="helpLineText" :serial="helpSerial" :error="helpIsError" :vim-keys="vimKeys" />
-  <ImportDialogs
-    ref="importDialogs" v-model:preview="importPreview"
-    :mapping-document="mappingDocument" :slot-is-empty="slotIsEmpty" :is-locked="isCurrentLocked"
-    :import-into-slot="importIntoSlot" :report-warnings="reportWarnings" :show-toast="showToast"
-  />
-
   <AppShell
     ref="shell"
     :left-empty="leftTabs.shown.length === 0 && !importPanel.open.value"
@@ -273,9 +258,9 @@ const SAVE = {
         v-if="importPanel.open.value"
         :tab="importPanel.tab.value" :source="importPanel.source.value" :loading="importPanel.loading.value"
         :presets="importPanel.presets.value" :presets-error="importPanel.presetsError.value"
-        :is-locked="isLocked" :slot-number="activeSlot === 'A' ? '1' : '2'" :defer="() => keyHelpOpen || (mappingTable?.isEditing() ?? false)"
+        :is-locked="isLocked" :slot-number="activeSlot === 'A' ? '1' : '2'" :add="importPanel.add" :lock-text="lockedText" :defer="() => keyHelpOpen || (mappingTable?.isEditing() ?? false)"
         @tab="importPanel.setTab" @file="importPanel.chooseFile" @preset="importPanel.choosePreset"
-        @replace="importPanel.replace" @add-rows="addRowsInstead" @close="importPanel.close"
+        @replace="importPanel.replace" @close="importPanel.close"
       />
       <LeftColumn
         v-show="!importPanel.open.value"
@@ -358,19 +343,13 @@ const SAVE = {
       @learn-field="side.openLearn"
     >
       <template #overlay="{ row }">
-        <GhostOverlay v-if="previewRowMap.has(row.index)" :ghost="previewRowMap.get(row.index)!" :cut-count="cutAt(row.index)" />
+        <GhostOverlay
+          v-if="previewRowMap.has(row.index) && importPanel.preview.value"
+          :ghost="previewRowMap.get(row.index)!" :index="row.index" :document="importPanel.preview.value.document"
+          :display-row-index-as-hex="displayRowIndexAsHex" :cut-count="cutAt(row.index)"
+        />
       </template>
     </MappingTable>
   </AppShell>
 </template>
 
-<style scoped>
-/* Import preview: the rows an import would take */
-:deep(.row--preview-insert) {
-  outline: 2px dashed var(--dim);
-}
-
-:deep(.row--preview-replace) {
-  outline: 2px dashed var(--warn);
-}
-</style>
