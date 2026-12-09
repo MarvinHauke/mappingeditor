@@ -51,7 +51,9 @@ The monitor in the Connections tab, after the UC4 editor's live view (map Q3–Q
 1. **Monitor lines** — nerd-ui · blocked by: none · one line per message, in place, flash, order of
    first arrival; input drop-down (kept, unplugged marked); clock hidden; status line; Clear; NRPN
    one line. What the lines hold in a plain-TS module with tests. Browser test list with a fake MIDI
-   input.
+   input. Done: 4d7734f, 6236ef5 (core `noteName`), checked with two fake inputs (in place, first
+   arrival, own line per input, C-3 / C-5, NRPN one line, clock hidden, Pad kept and "not
+   connected", toggles, Clear, groups input · filters · list).
 2. **Listening rows in the core** — nerd-core · blocked by: none · one core function: the rows whose
    source half reacts to a message (Decision 4), through the front door; tests on EDTEST and edge
    cases built in memory. Done: dfda0af (`listeningRows(document, msg)`, 28 tests).
