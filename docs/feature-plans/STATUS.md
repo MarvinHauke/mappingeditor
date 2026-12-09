@@ -11,14 +11,14 @@ _Last updated: 2026-12-08 (0004 done)._
 - **2026-12-08.** Plan 0004 is done (last step 3a3ebab). 0012 step 3 (mouse marking, stepping a mark,
   the mark replaces the row selection, Decision 16) committed d48b83f, browser-checked, all pass
   (shots `.scratch/nerdseq-v303/shots-0012-step3/`). 0012 step 4 waits for the user's device checks
-  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); specified, next `/to-tickets`;
+  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, step 1 (nerd-ui);
   0006, 0009, 0011 are unwritten. Before a PR: nerd-reviewer reviews
   the whole `dev` branch. Dev server: pane `dev-server`, port 5174.
 
 - **0004 field display and picker: done (2026-12-08); 0012 mark mode: steps 1–3 done, 4 waits for the device.**
   Left over from 0004, not yet checked as fixed: the import-preview ghost may still draw old text with
   an outline across the page width (redraw as device cells); an open Logs panel covers the top rows'
-  destination half (0005). Q41 (vitest for plain-TS app logic) still open. Prototype handover note:
+  destination half (0005). Q41 settled: Vitest also runs plain-TS app logic (user, 2026-12-09, plan 0005 step 1). Prototype handover note:
   `.scratch/nerdseq-v303/prototype-0004/NOTES.md`.
 - **Wayfinder map `.scratch/nerdseq-v303/map.md`** (charted 2026-12-02): v3.03 parity, help line,
   device labels, layout, Connections + MIDI monitor. Frontier: ticket 10 (plan 0005, layout) once 0004 is built; ticket 09 closed 2026-12-07.

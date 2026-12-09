@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: specified (2026-12-09); next `/to-tickets`._
+_Stage: in work (2026-12-09): 9 steps; step 1 with nerd-ui._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -98,9 +98,8 @@ the left column, then the right, to a strip that opens as a drawer.
 
 - A good test drives behaviour from outside: window size and pins in, layout out; never a
   component's internals.
-- **Proposed:** the layout rule gets Vitest tests (widths 1920 / 1440 / 1100 / 860, short heights,
-  pins). This needs Vitest to cover plain-TS app logic too (STATUS Q41, open); else the rule is
-  checked only in the browser.
+- **Decided (Q41, user, 2026-12-09):** the layout rule gets Vitest tests (widths 1920 / 1440 / 1100 / 860, short heights,
+  pins). Vitest covers plain-TS app logic outside the core too.
 - The core is not touched; its 671 tests must still pass. Prior art for plain-TS tests: the core's
   `*.test.ts` in `editor/src/core/`.
 - **Browser checks** (architect, Claude in Chrome) per step at the prototype's sizes, with
@@ -197,7 +196,39 @@ None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-
 
 ## Steps
 
-Written by `/to-tickets` after the prototype round.
+Written by `/to-tickets` (2026-12-09), approved by the user. Owner nerd-ui throughout. Every step:
+`npm run build`, the core's tests, nerd-reviewer, then the architect's browser check at 1920 / 1440 /
+1100 / 860 px and a short window, with screenshots.
+
+1. **The new frame and its layout rule** — blocked by: none · header line (name only for now), left
+   column, the table in the middle scrolling in its own area, right column, help line; today's panels
+   move into the columns as they are; the floating panel tabs go; nothing covers the table. One
+   plain-TS layout rule (window size, pin, split height → column states and widths, Variables form,
+   Selection folds) with Vitest tests; Vitest now also runs plain-TS app logic outside the core (Q41,
+   user, 2026-12-09). Popup placement and the cursor row's scroll margin measure against the table's area.
+2. **Header** — blocked by: 1 · name with the description preview (opens the full text), slots and
+   lock, File menu (open, preset library, save MAP / JSON / HTML / MD), Settings menu; the Selection
+   panel's Slots and File sections go (Decisions 5, 6).
+3. **Right column** — blocked by: 1 · VariablesPanel without the Rows section; two columns, then one
+   line, in short windows; the Log takes the rest and scrolls (Decisions 12, 16, 20).
+4. **Selection panel: the cursor row** — blocked by: 1 · follows the mark, else the selected row,
+   else the cursor row; six fields with long names, a click moves the cursor there and opens the
+   field picker; values and readers, warnings, comment (one undo step on leaving the box), colour
+   swatches; a click on a row number opens nothing in the table; RowCommentSection goes (Decisions
+   7, 14, 15).
+5. **Selection panel: actions and the mark** — blocked by: 4 · Copy, Paste, Insert, Empty, Delete,
+   Move up/down on the mark, else the selected row, else the cursor row; the panel's mark view.
+6. **MIDI learn in the Selection panel** — blocked by: 4 · the learn controls move from beside the
+   table; a learn stays with its row when the cursor moves, the panel says which row listens.
+7. **Left tabs and pin** — blocked by: 4 · tabs Selection | Connections | Debug (reserved, plan 0007);
+   pin with a resizable split whose parts may scroll; the Selection panel folds Warnings, Values,
+   Comment when height is short (Decisions 12, 13, 21, 22, 24).
+8. **Narrow and wide windows** — blocked by: 3, 7 · strips and drawers (Esc, click outside), fold
+   when the three columns no longer fit; columns grow in wide windows up to a limit; table centred;
+   more generous spacing (Decisions 19, 23, 25, 26).
+9. **Clean-up** — blocked by: 2, 5, 6, 8 · BasePanel, usePanelLayout and the old panel state go;
+   EditorApp toward ~300 lines; CLAUDE.md's UI sections updated by the architect; final browser
+   check of every size; nerd-reviewer reviews the branch.
 
 ## Out of scope
 
