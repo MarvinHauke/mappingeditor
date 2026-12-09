@@ -75,7 +75,7 @@ onBeforeUnmount(() => before?.focus({ preventScroll: true }));
 .khelp-body { overflow-y: auto; padding: 8px 12px; columns: 2 420px; column-gap: 32px; outline: none; }
 .khelp-section { break-inside: avoid; margin-bottom: 12px; }
 .khelp-title { margin: 0 0 4px; font: inherit; color: var(--accent); }
-.khelp-line { display: grid; grid-template-columns: 19ch 1fr; gap: 1ch; align-items: baseline; padding: 1px 0; }
+.khelp-line { display: grid; grid-template-columns: 26ch 1fr; gap: 1ch; align-items: baseline; padding: 1px 0; }
 .khelp-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.khelp-chip { padding: 0 4px; background: var(--sunken); border: 1px solid var(--line); border-radius: 2px; color: var(--fg); font: inherit; font-size: var(--text-small); }
+.khelp-chip { padding: 0 4px; background: var(--sunken); border: 1px solid var(--line); border-radius: 2px; color: var(--fg); font: inherit; font-size: var(--text-small); white-space: nowrap; }
 </style>
