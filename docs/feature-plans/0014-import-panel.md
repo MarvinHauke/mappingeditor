@@ -1,6 +1,6 @@
 # 0014 — Import: replace first, a panel at the side
 
-_Stage: built (2026-12-09)._
+_Stage: built (2026-12-09); Decision 6 open._
 _Owner: nerd-ui (nerd-core for the save and comment fixes if needed) · Depends on: 0005, 0010_
 
 ## Problem
@@ -32,6 +32,12 @@ an import can lose it, and a `.MAP` keeps the previous mapping's global comment.
    block that does not fit after the used rows starts at row 0; the slot is saved right after an
    import; a `.MAP` import drops the old global comment.
 
+6. **"Add rows instead" sits above the buttons** (user, 2026-12-10: "out of place" beside Replace;
+   architect for the details): its own line under the file's name and description, a fold
+   (`▸ Add rows instead`, open `▾`) that opens the options below it. The button row is always last
+   and has one primary button: closed, "Replace slot N" · Cancel; open, "Add n rows at row X" ·
+   Cancel. No "Hide" button: the fold line closes it.
+
 ## Steps
 
 1. **Import panel, Replace** — nerd-ui · blocked by: none · the panel in the left column (File |
@@ -46,6 +52,7 @@ an import can lose it, and a `.MAP` keeps the previous mapping's global comment.
    at row 0 with "Rows 0–8 will be overwritten", ghosts only there; one Undo restores; locked:
    Replace greyed, help "Slot is locked · Replace is refused". Not checked: files from disk (user).
    Open: the form's row numbers are decimal, not Row Index Format (STATUS).
+3. **Fold line above the buttons** — nerd-ui · blocked by: 2 · Decision 6.
 
 ## Out of scope
 
