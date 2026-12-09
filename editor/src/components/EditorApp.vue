@@ -108,8 +108,9 @@ const history = useActionHistory({
 });
 const { executeCommand, undo, redo } = history;
 
-function reset(): void {
-  if (isCurrentLocked.value) return;
+/** An empty mapping; `force` also in a locked slot (a switch to an empty locked slot). */
+function reset(force = false): void {
+  if (isCurrentLocked.value && !force) return;
   mappingDocument.value = new MappingDocument();
   clearRowSelection();
   rowComments.value = {};
@@ -119,8 +120,15 @@ function reset(): void {
   analyzeDocument();
 }
 
+// Reset slot is the user's own word: an unreadable slot may be saved again
+function resetSlot(): void {
+  if (isCurrentLocked.value) return;
+  releaseSlot();
+  reset();
+}
+
 // Saving to the slot, restoring it, switching slots
-const { handleSlotSwitch } = useDocumentSerialization({
+const { handleSlotSwitch, releaseSlot } = useDocumentSerialization({
   mappingDocument, doc, rowColors, rowComments, globalComment, clearRowSelection, analyzeDocument, reset,
   logInfo, showToast, ...cache,
 });
@@ -132,10 +140,16 @@ const editing = useRowEditing({
   mappingDocument, doc, executeCommand, stepCommand: history.stepCommand, endStepRun: history.endStepRun,
   rowComments, rowColors, globalComment, showToast,
 });
-const { slotIsEmpty, importIntoSlot, reportWarnings, target: slotTarget } = useMappingImport({
+const { slotIsEmpty, importIntoSlot: importInto, reportWarnings, target: slotTarget } = useMappingImport({
   doc, rowComments, rowColors, globalComment, executeCommand, analyze: runAnalysis, showToast,
   notify: (message, type, duration) => toasts.value?.show(message, type, duration),
 });
+// An import is the user loading something: an unreadable slot may be saved again
+const importIntoSlot: typeof importInto = (...args) => {
+  const result = importInto(...args);
+  if (result) releaseSlot();
+  return result;
+};
 const blocks = useBlockActions(slotTarget, executeCommand);
 const { importPreview, previewRowMap, cutAt, rowClass } = useImportPreview();
 const importDialogs = ref<InstanceType<typeof ImportDialogs> | null>(null);
@@ -204,7 +218,7 @@ const SAVE = {
           @local-file="importDialogs?.openLocalFile($event)"
           @preset-library="importDialogs?.openPresetLibrary()"
           @save="(format) => SAVE[format]()"
-          @reset="reset"
+          @reset="resetSlot"
         />
         <SettingsMenu
           :header-text="mappingDocument.header.headerText"

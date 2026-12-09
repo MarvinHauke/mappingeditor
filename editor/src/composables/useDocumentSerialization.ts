@@ -4,6 +4,7 @@ import { waitForCacheReady, type CachedMapping, type CacheSlot } from './useMapp
 import { useWarningLog } from './useWarningLog';
 import { showHelpError } from './useHelpLine';
 import { pendingSave } from './pendingSave';
+import { slotGuard, unreadableText } from './slotGuard';
 
 export interface UseDocumentSerializationOptions {
   /** The active mapping; typed loosely for the same reason as in useRowEditing (UnwrapRef). */
@@ -16,7 +17,8 @@ export interface UseDocumentSerializationOptions {
   globalComment: Ref<string>;
   clearRowSelection: () => void;
   analyzeDocument: () => void;
-  reset: () => void;
+  /** Shows an empty mapping; `force` also when the slot is locked (nothing is saved there then). */
+  reset: (force?: boolean) => void;
   logInfo: (...args: any[]) => void;
   showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error', duration?: number) => void;
   // From useMappingCache
@@ -71,6 +73,13 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
   // (i.e. if the user clicks a slot button before auto-restore completes).
   let documentHasData = false;
 
+  // Slots whose stored bytes could not be read keep them: nothing is saved there
+  const guard = slotGuard();
+  const noteUnreadable = (slot: CacheSlot): void => {
+    guard.markUnreadable(slot);
+    showToast(unreadableText(slot), 'error', 8000);
+  };
+
   // Save current document to cache (debounced)
   const autoSave = pendingSave(() => { saveCurrent(); }, 1000);
 
@@ -93,6 +102,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
    * shows the toast, so the click never looks dead; the log line still comes once.
    */
   function saveCurrent(force = false): boolean {
+    if (!guard.maySave(activeSlot.value)) return true;
     let data: CachedMapping;
     try {
       data = serializeDocument();
@@ -151,7 +161,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
 
   function scheduleCacheSave(): void {
     if (isRestoring) return;
-    if (isCurrentLocked.value) return;
+    if (isCurrentLocked.value || !guard.maySave(activeSlot.value)) return;
 
     autoSave.schedule();
   }
@@ -175,7 +185,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     // this prevents overwriting good cached data with the empty initial document
     // during the startup race window before auto-restore completes.
     // A failed save stops the switch, so the mapping is not lost; the toast names the field.
-    if (!isCurrentLocked.value && (documentHasData || !loadFromSlot(activeSlot.value))) {
+    if (!isCurrentLocked.value && guard.maySave(activeSlot.value) && (documentHasData || !loadFromSlot(activeSlot.value))) {
       if (!saveCurrent(true)) return;
     }
 
@@ -191,8 +201,10 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     if (cached && deserializeToDocument(cached)) {
       logInfo('system', `Loaded mapping from slot ${slot === 'A' ? '1' : '2'}`);
     } else {
-      // No data in slot, reset to empty
-      reset();
+      // Nothing readable in the slot: an empty mapping, also when the slot is locked. Unreadable
+      // bytes are kept: the slot is not saved until the user loads or resets it
+      if (cached) noteUnreadable(slot);
+      reset(true);
       logInfo('system', `Slot ${slot === 'A' ? '1' : '2'} is empty`);
     }
   }
@@ -223,11 +235,15 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     const cached = loadFromSlot(activeSlot.value);
     if (cached && deserializeToDocument(cached)) {
       logInfo('system', `Auto-restored Slot ${activeSlot.value === 'A' ? '1' : '2'} from cache`);
+    } else if (cached) {
+      noteUnreadable(activeSlot.value);
     }
   });
   onUnmounted(() => window.removeEventListener('pagehide', leaving));
 
   return {
     handleSlotSwitch,
+    /** The user loaded something into the active slot or reset it: it is saved again. */
+    releaseSlot: (): void => guard.release(activeSlot.value),
   };
 }
