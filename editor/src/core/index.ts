@@ -24,6 +24,7 @@ export { halfSentence } from './sentence';
 export { listeningRows } from './listeningRows';
 export { skipOf, skipHolds, type Skip, type SkipCondition } from './skip';
 export { calcResult } from './calcResult';
+export { noteName } from './noteName';
 export { copyBlock, pasteBlock, emptyBlock, deleteRows, PasteFitError, RowsInUseError, type Mark, type Block, type BlockResult } from './blocks';
 export { cellText, type CellText, type CellValue } from './cellText';
 export { usesOf, type Uses, type DocumentUses } from './uses';

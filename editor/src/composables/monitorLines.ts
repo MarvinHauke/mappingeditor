@@ -4,6 +4,8 @@
  * can flash it; lines stay in order of first arrival. Plain TypeScript.
  */
 
+import { noteName } from '@/core';
+
 export type MonitorType = 'note' | 'cc' | 'nrpn' | 'pitchbend' | 'aftertouch';
 
 /** What the monitor needs of a parsed message (useMidi's ParsedMidiMessage has all of it). */
@@ -68,14 +70,6 @@ export function applyMessage(lines: readonly MonitorLine[], msg: MonitorMessage,
 /** The lines to show: of the chosen input (null: all) and of the message types switched on. */
 export function visibleLines(lines: readonly MonitorLine[], inputId: string | null, types: ReadonlySet<string>): MonitorLine[] {
   return lines.filter((l) => (inputId === null || l.input.id === inputId) && types.has(l.type));
-}
-
-const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-/** The note as the device writes it (C-0 = note 0, C#3 = 37); null above 119, where the device has no name. */
-export function noteName(note: number): string | null {
-  if (note > 119) return null;
-  const name = NOTE_NAMES[note % 12];
-  return `${name}${name.length === 1 ? '-' : ''}${Math.floor(note / 12)}`;
 }
 
 /** The parts of a line as the monitor draws them: "Ch 1", "CC 74", "64". */

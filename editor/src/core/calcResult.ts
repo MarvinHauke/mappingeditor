@@ -1,7 +1,8 @@
 // What a CALC row gives before anything runs: from the variables' start values and constants
 // (plan 0004 step 8, Decisions 24, 57). Only the functions that hold no state; guide §4.2.
 
-import { operandOf, unpackExtra, choicesFor, type Side, type Triplet } from './lookup.js';
+import { operandOf, unpackExtra, type Side, type Triplet } from './lookup.js';
+import { noteName } from './noteName.js';
 import { SOURCE_BASE, DESTINATION_BASE } from './bases.js';
 import { EMPTY_KEY } from './mapLayout.js';
 import type { MappingDocument } from './documentModel.js';
@@ -42,13 +43,6 @@ const FUNCTIONS: Record<number, (a: number, b: number) => number | null> = {
   56: (a, b) => Math.abs(a - b),
 };
 const PITCH_TO_NOTE = 42;
-
-/** The note's name as the device writes it (C-0 = note 0), from the MIDI source's note extras. */
-function noteName(note: number): string | null {
-  const c = choicesFor('source', 'extra', { base: SOURCE_BASE.MIDI, function: 0 });
-  const entry = c.kind === 'list' ? c.entries.find((e) => e.longName.startsWith('Selected Midi Note ' + note + ' ')) : undefined;
-  return entry ? entry.label.slice(0, -1) : null;
-}
 
 /**
  * "104 with start values" for a CALC half whose operands are both variables or constants and whose

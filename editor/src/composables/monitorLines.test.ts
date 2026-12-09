@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MAX_LINES, applyMessage, noteName, inputChoices, lineHelp, lineParts, parseSelectedInput, statusText, visibleLines,
+  MAX_LINES, applyMessage, inputChoices, lineHelp, lineParts, parseSelectedInput, statusText, visibleLines,
   type MonitorInput, type MonitorMessage,
 } from './monitorLines';
 
@@ -42,9 +42,6 @@ describe('monitor lines', () => {
     const [line] = applyMessage([], { type: 'note', channel: 0, note: 60, velocity: 100 }, kb, 1);
     expect(lineParts(line).what).toBe('Note 60 C-5');
     expect(lineHelp(line)).toBe('Keyboard · Ch 1 · Note 60 C-5 = 100');
-    expect(noteName(36)).toBe('C-3');
-    expect(noteName(37)).toBe('C#3');
-    expect(noteName(119)).toBe('B-9');
     // Above 119 the device has no name: the number alone
     const [high] = applyMessage([], { type: 'note', channel: 0, note: 125, velocity: 1 }, kb, 1);
     expect(lineParts(high).what).toBe('Note 125');
