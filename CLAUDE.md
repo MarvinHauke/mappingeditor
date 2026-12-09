@@ -125,6 +125,7 @@ It moved in step by step (plan 0001, "Steps").
 - **DialogFrame.vue**: the frame of every dialog (title, one ×, body). **ImportRangeForm.vue**: the import dialogs' row range form.
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
+- **ValueRow.vue**: one value as the device draws it (T/F, decimal, hex, thin bar); the Variables lines and the Selection panel's value line.
 - **SelectionPanel.vue**: the Selection panel (plan 0005 step 4): the mark, else the selected row, else the cursor row; **RowHalf.vue** (a half's three fields with long names, a click opens the field's editor, its value line, X clears after a second press), **RowCommentBox.vue** (one undo step on leaving the box), **ColorSwatches.vue**; what it shows from **selectionView.ts** (plain TS).
 - **SelectionActions.vue**: its actions on the mark, else the selected row, else the cursor row (plan 0005 story 14); the table's block actions do the work.
 
