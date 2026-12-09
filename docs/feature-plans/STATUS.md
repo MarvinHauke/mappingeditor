@@ -11,7 +11,7 @@ _Last updated: 2026-12-08 (0004 done)._
 - **2026-12-08.** Plan 0004 is done (last step 3a3ebab). 0012 step 3 (mouse marking, stepping a mark,
   the mark replaces the row selection, Decision 16) committed d48b83f, browser-checked, all pass
   (shots `.scratch/nerdseq-v303/shots-0012-step3/`). 0012 step 4 waits for the user's device checks
-  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, steps 1–4 done (e242303, 6fa2984, 2bfa22e, 2c1ab72, a4adb2d, 100c7ac, checked), step 7 (nerd-ui);
+  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, steps 1–4 done (e242303, 6fa2984, 2bfa22e, 2c1ab72, a4adb2d, 100c7ac, 89a978c + adc96ac, checked), step 8 (nerd-ui);
   0006, 0009, 0011 are unwritten. Before a PR: nerd-reviewer reviews
   the whole `dev` branch. Dev server: pane `dev-server`, port 5174.
 
@@ -229,11 +229,12 @@ Items a reserved plan will settle name it.
 
 **Analyzer, monitors, references**
 
-- [needs-info] Undo may not always reach the slot's saved copy (architect, 2026-12-09): after picking
-  LRN on row 13 (slot 1), two MIDI learns and three undos the table was back to `MIDI TC16 C-3N`,
-  but a later reload showed `MIDI LRN C-3N`. A plain pick + undo + reload is saved right. Suspect:
-  undoing a learn command. nerd-ui, with `diagnosing-bugs`.
-
+- Fixed (nerd-ui adc96ac, 2026-12-09): a reload or tab close within 1 s of the last change lost it
+  (the slot is saved 1 s after the last change); a waiting save now runs on page hide. A second open
+  tab of the app (the architect's test frames) also writes the same slot.
+- [needs-triage] The undo history is written to IndexedDB but never read back (no caller of
+  `loadHistoryFromIndexedDB`): after a reload, undo starts empty. Load it, or stop saving it. For
+  the user.
 - [needs-triage] The variables' start values (stored in the .MAP) cannot be edited anywhere; they
   could not before plan 0005 either (nerd-ui, 2026-12-09). VariablesPanel is the place. For the user.
 

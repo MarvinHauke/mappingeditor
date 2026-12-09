@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: in work (2026-12-09): steps 1–6 of 9 done; step 7 with nerd-ui._
+_Stage: in work (2026-12-09): steps 1–7 of 9 done; step 8 with nerd-ui._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -243,7 +243,9 @@ Written by `/to-tickets` (2026-12-09), approved by the user. Owner nerd-ui throu
    (shots `.scratch/nerdseq-v303/shots-0005-step6/`).
 7. **Left tabs and pin** — blocked by: 4 · tabs Selection | Connections | Debug (reserved, plan 0007);
    pin with a resizable split whose parts may scroll; the Selection panel folds Warnings, Values,
-   Comment when height is short (Decisions 12, 13, 21, 22, 24).
+   Comment when height is short (Decisions 12, 13, 21, 22, 24). Done: 89a978c with the fit fix
+   adc96ac (measured folds, compact spacing; Decision 30), browser-checked 2026-12-09 at 900 / 680 /
+   640 / 560 high: no scrolling (shots `.scratch/nerdseq-v303/shots-0005-step7/`).
 8. **Narrow and wide windows** — blocked by: 3, 7 · strips and drawers (Esc, click outside), fold
    when the three columns no longer fit; columns grow in wide windows up to a limit; table centred;
    more generous spacing (Decisions 19, 23, 25, 26).
