@@ -436,6 +436,16 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
       PageUp/PageDown stay 16 rows. The field picker's own walk (Tab = next field, Decision 14)
       stays. One focus look everywhere: a dashed accent outline.
     - The key table (keyTable.ts) holds every key; the `?` key help and the help line read it.
+    - Details (nerd-ui, architect, 2026-12-09): macOS takes Ctrl+←/→ for Spaces unless turned off,
+      so F6 / Shift+F6 move between areas too. Table groups: row number · source half ·
+      destination half; Tab stops at the ends (the help line says so). Side-column groups:
+      Selection: learn · source half · destination half · comment and colours · actions;
+      Connections: filters · list; the tab bar is one group; Variables: tabs and Analyze · the 16
+      lines; Log: heading (Undo/Redo) · toggles and ↓ × · list. The header, slot switch and menus
+      stay on the browser's Tab. Roving tabindex (the remembered item 0, the rest −1). In a text box
+      the arrows and Ctrl+←/→ stay with the text; Esc leaves the box first, a second Esc returns to
+      the table. Built in four steps: focus helper with table and focus look, Selection, the other
+      panels, key help.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
