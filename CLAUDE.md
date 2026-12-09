@@ -123,7 +123,7 @@ It moved in step by step (plan 0001, "Steps").
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
 - **SelectionPanel.vue**: the Selection panel (plan 0005 step 4): the mark, else the selected row, else the cursor row; **RowHalf.vue** (a half's three fields with long names, a click opens the field's editor, its value line, X clears), **RowCommentBox.vue** (one undo step on leaving the box), **ColorSwatches.vue**; what it shows from **selectionView.ts** (plain TS).
-- **SelectionActions.vue**: its actions on the mark, else on the selected row (plan 0012 Decision 16); the table's block actions do the work.
+- **SelectionActions.vue**: its actions on the mark, else the selected row, else the cursor row (plan 0005 story 14); the table's block actions do the work.
 
 #### Source/Destination Extra Components
 
@@ -221,7 +221,7 @@ Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any
   copy, paste over, insert, empty, delete rows and stepping work on it (`useTableMark`,
   `useBlockActions`). There is no Ctrl-click selection.
 - **Selected row**: a click on a row number selects one row; again lets it go; the Selection panel shows its details and comment.
-- **Selection panel actions** (SelectionActions.vue) work on the mark, else on the selected row:
+- **Selection panel actions** (SelectionActions.vue) work on the mark, else the selected row, else the cursor row:
   Copy, Paste, Insert, Empty, Delete, Move Up/Down, Colour (8 background colours), Deselect.
 - A locked slot allows marking and copying; changes are refused.
 
