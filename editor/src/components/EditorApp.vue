@@ -3,7 +3,7 @@ import _ from "lodash";
 import { ref, shallowRef, computed, nextTick, onMounted, onUnmounted, watch } from 'vue';
 import {
   usesOf,
-  type Mark, type Side,
+  type FieldName, type Mark, type Side,
 } from '@/core';
 import type { Annotations } from '@/core';
 import { MappingDocument, Row as MappingRow, type Variable } from '@/core';
@@ -13,6 +13,7 @@ import VariablesPanel from './VariablesPanel.vue';
 import SelectionPanel from './SelectionPanel.vue';
 import LeftColumn from './LeftColumn.vue';
 import { useLeftColumn } from '../composables/useLeftColumn';
+import { TAB_NAMES } from '../composables/leftTabs';
 import SettingsMenu from './SettingsMenu.vue';
 import FileMenu from './FileMenu.vue';
 import AppHeader from './AppHeader.vue';
@@ -568,6 +569,31 @@ const learn = useMidiLearn({
 const learnNote = computed(() => (learn.listening ? `${rowNumber(learn.listening.row)} ${learn.listening.left} s` : ''));
 
 const selectionPanel = ref<InstanceType<typeof SelectionPanel> | null>(null);
+
+// A column that does not fit is a strip of these names (plan 0005 step 8)
+const appShell = ref<InstanceType<typeof AppShell> | null>(null);
+const strips = computed(() => ({
+  left: leftTabs.value.shown.map((tab) => ({
+    id: tab,
+    label: tab === 'selection' && learnNote.value ? `${TAB_NAMES[tab]} · ${learnNote.value}` : TAB_NAMES[tab],
+  })),
+  right: [
+    ...(showVariableMonitor.value ? [{ id: 'variables', label: 'Variables' }] : []),
+    ...(showLogMonitor.value ? [{ id: 'log', label: 'Log' }] : []),
+  ],
+}));
+function openFromStrip(side: 'left' | 'right', id: string): void {
+  if (side === 'left' && (id === 'selection' || id === 'connections')) leftColumn.wanted.value = id;
+}
+/** A drawer would cover what it leads to: it closes first. */
+function editFromPanel(row: number, side: Side, field: FieldName): void {
+  appShell.value?.closeDrawer();
+  void mappingTable.value?.openAt(row, side, field);
+}
+function scrollFromPanel(row: number): void {
+  appShell.value?.closeDrawer();
+  handleScrollToRow(row);
+}
 // The learn's controls are the panel's: without it there is nothing to see or cancel
 watch(showSelectionToolbar, (shown) => { if (!shown) learn.stop(); });
 /** A LRN field was opened: the panel shows its row and the Learn button takes the focus. */
@@ -575,6 +601,7 @@ async function openLearn(row: number, side: Side): Promise<void> {
   if (!showSelectionToolbar.value) return showHelpResult('LRN: turn the Selection panel on under Settings → Panels');
   if (isCurrentLocked.value) return showHelpError('Slot is locked');
   if (leftTabs.value.pinned !== 'selection') leftColumn.wanted.value = 'selection';
+  appShell.value?.openDrawer('left');
   if (selectedRowIndex.value !== row) clearRowSelection();
   await nextTick();
   selectionPanel.value?.focusLearn(side);
@@ -629,6 +656,9 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
     :left-empty="leftTabs.shown.length === 0"
     :pinned="leftTabs.pinned"
     :split-height="splitHeight"
+    ref="appShell"
+    :strips="strips"
+    @strip="openFromStrip"
     :right-empty="!showVariableMonitor && !showLogMonitor"
   >
     <template #header>
@@ -693,7 +723,7 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
             :has-block="blocks.clipboard.value !== null"
             :can-move-up="canMoveUp"
             :can-move-down="canMoveDown"
-            @field="(row, side, field) => mappingTable?.openAt(row, side, field)"
+            @field="editFromPanel"
             @clear-half="clearHalf"
             @comment="setRowComment"
             @color="setRowColor"
@@ -719,7 +749,7 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
         :form="variablesForm"
         :warning-count="warningCount"
         :error-count="errorCount"
-        @scroll-to-row="handleScrollToRow"
+        @scroll-to-row="scrollFromPanel"
         @analyze="runAnalysis"
       />
 
@@ -735,7 +765,7 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
         :active-slot="activeSlot"
         @undo="undo"
         @redo="redo"
-        @scroll-to-row="handleScrollToRow"
+        @scroll-to-row="scrollFromPanel"
         @unnotice-warning="handleUnnoticeWarning"
       />
     </template>

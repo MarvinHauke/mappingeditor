@@ -13,7 +13,7 @@ const emit = defineEmits<{ toggle: [] }>();
 </template>
 
 <style scoped>
-.ft-title { flex: none; display: flex; gap: 8px; margin-top: 6px; padding: 0; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--dim); font: inherit; text-align: left; cursor: pointer; }
+.ft-title { flex: none; display: flex; gap: 8px; margin-top: 12px; padding: 0 0 2px; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--dim); font: inherit; text-align: left; cursor: pointer; }
 .ft-title:hover { color: var(--fg); }
 .ft-text { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 </style>

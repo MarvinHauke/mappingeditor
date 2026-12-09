@@ -15,12 +15,12 @@ describe('which row the panel shows', () => {
 });
 
 describe('what gives way for height', () => {
-  it('is Warnings, then Values, then Comment, then the spacing', () => {
+  it('is the spacing, then Warnings, Values and Comment', () => {
     const given = (step: number) => Object.entries(fitAt(step)).filter(([, on]) => on).map(([name]) => name);
     expect(given(0)).toEqual([]);
-    expect(given(1)).toEqual(['warnings']);
-    expect(given(3)).toEqual(['warnings', 'values', 'comment']);
-    expect(given(FIT_STEPS)).toEqual(['warnings', 'values', 'comment', 'compact']);
+    expect(given(1)).toEqual(['compact']);
+    expect(given(3)).toEqual(['compact', 'warnings', 'values']);
+    expect(given(FIT_STEPS)).toEqual(['compact', 'warnings', 'values', 'comment']);
   });
 });
 

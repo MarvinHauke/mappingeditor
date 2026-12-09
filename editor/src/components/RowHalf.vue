@@ -33,8 +33,8 @@ const emit = defineEmits<{ field: [field: FieldName]; clear: [] }>();
 
 <style scoped>
 .rh-half { display: flex; flex-direction: column; }
-.rh-title { display: flex; justify-content: space-between; align-items: center; height: 24px; color: var(--dim); border-bottom: 1px solid var(--line); }
-.rh-field { display: grid; grid-template-columns: 9ch 8ch 1fr; gap: 8px; align-items: center; height: 22px; padding: 0 4px; background: transparent; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.rh-title { display: flex; justify-content: space-between; align-items: center; height: 28px; color: var(--dim); border-bottom: 1px solid var(--line); }
+.rh-field { display: grid; grid-template-columns: 9ch 8ch 1fr; gap: 8px; align-items: center; height: 24px; padding: 0 4px; background: transparent; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .rh-field:hover, .rh-field:focus-visible { background: var(--line); }
 .rh-name { color: var(--dim); }
 .rh-short { white-space: pre; font-size: var(--text-small); }

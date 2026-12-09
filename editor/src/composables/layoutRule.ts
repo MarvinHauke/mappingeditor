@@ -44,8 +44,9 @@ export const STRIP_WIDTH = 32;
 export const COLUMN_MIN: Record<ColumnSide, number> = { left: 340, right: 280 };
 
 const WIDTHS = {
-  left: { min: COLUMN_MIN.left, max: 460, share: 0.25 },
-  right: { min: COLUMN_MIN.right, max: 380, share: 0.2 },
+  // The left column holds the long names: it takes more of the room left over (Decision 25)
+  left: { min: COLUMN_MIN.left, max: 560, share: 0.3 },
+  right: { min: COLUMN_MIN.right, max: 400, share: 0.2 },
 };
 
 const TAB_BAR = 32;

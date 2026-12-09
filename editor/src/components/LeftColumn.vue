@@ -87,7 +87,7 @@ function nudge(event: KeyboardEvent, by: number): void {
 .lc-rest { flex: 1 1 0; }
 
 /* 32px, as the layout rule counts the tab bar */
-.lc-tabs { flex: none; display: flex; align-items: stretch; gap: 2px; height: 32px; padding: 4px 8px 0; border-bottom: 1px solid var(--line); }
+.lc-tabs { flex: none; display: flex; align-items: stretch; gap: 2px; height: 32px; padding: 4px 14px 0; border-bottom: 1px solid var(--line); }
 .lc-tab, .lc-pin { padding: 0 10px; background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--dim); font: inherit; line-height: 24px; }
 button.lc-tab, .lc-pin { cursor: pointer; }
 .lc-tab.lc-on { color: var(--fg); border-bottom-color: var(--accent); }
@@ -97,7 +97,7 @@ button.lc-tab, .lc-pin { cursor: pointer; }
 button.lc-tab { white-space: nowrap; }
 button.lc-tab:hover:not([aria-disabled='true']), .lc-pin:hover { color: var(--fg); }
 
-.lc-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px 8px 8px; overflow: hidden auto; }
+.lc-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 14px 12px; overflow: hidden auto; }
 
 .lc-handle { flex: none; height: 7px; cursor: row-resize; touch-action: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
 .lc-handle:hover, .lc-handle:focus-visible { background: var(--accent); }

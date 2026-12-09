@@ -152,17 +152,17 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
 </template>
 
 <style scoped>
-.sp-panel { flex: none; display: flex; flex-direction: column; gap: 2px; font-family: var(--font-mono); }
+.sp-panel { flex: none; display: flex; flex-direction: column; gap: 4px; font-family: var(--font-mono); }
 .sp-title { display: flex; align-items: baseline; gap: 12px; font-size: var(--text-size); }
 .sp-title span, .sp-uses { color: var(--dim); font-size: 12px; }
-.sp-heading { margin-top: 6px; color: var(--dim); border-bottom: 1px solid var(--line); }
+.sp-heading { margin-top: 12px; padding-bottom: 2px; color: var(--dim); border-bottom: 1px solid var(--line); }
 .sp-warning { display: flex; align-items: center; gap: 8px; color: var(--warn); }
 .sp-warning span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sp-warning button { padding: 0 6px; background: transparent; border: 1px solid var(--line); color: var(--fg); cursor: pointer; }
 
 /* Tighter, for a short window */
 .sp-compact { gap: 1px; }
-.sp-compact .sp-heading { margin-top: 2px; }
+.sp-compact .sp-heading { margin-top: 2px; padding: 0; }
 .sp-compact .sp-colour { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
 .sp-compact .sp-colour .sp-heading { margin: 0; border: 0; }
 .sp-compact .sp-swatches { flex: 1; }

@@ -19,10 +19,10 @@ export function markScope(mark: Mark, rowName: (row: number) => string, size: st
   return `${rows} (${size})`;
 }
 
-/** What the Selection panel gives up for height, one step after the other (Decision 22), then tighter rows. */
+/** What the Selection panel gives up for height, one step after the other: first the spacing, then the sections (Decision 22). */
 export interface SelectionFit { warnings: boolean; values: boolean; comment: boolean; compact: boolean }
 export const FIT_STEPS = 4;
-export const fitAt = (step: number): SelectionFit => ({ warnings: step >= 1, values: step >= 2, comment: step >= 3, compact: step >= 4 });
+export const fitAt = (step: number): SelectionFit => ({ compact: step >= 1, warnings: step >= 2, values: step >= 3, comment: step >= 4 });
 
 export interface FieldLine {
   field: FieldName;
