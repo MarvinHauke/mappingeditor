@@ -229,6 +229,11 @@ Items a reserved plan will settle name it.
 
 **Analyzer, monitors, references**
 
+- [needs-info] Undo may not always reach the slot's saved copy (architect, 2026-12-09): after picking
+  LRN on row 13 (slot 1), two MIDI learns and three undos the table was back to `MIDI TC16 C-3N`,
+  but a later reload showed `MIDI LRN C-3N`. A plain pick + undo + reload is saved right. Suspect:
+  undoing a learn command. nerd-ui, with `diagnosing-bugs`.
+
 - [needs-triage] The variables' start values (stored in the .MAP) cannot be edited anywhere; they
   could not before plan 0005 either (nerd-ui, 2026-12-09). VariablesPanel is the place. For the user.
 

@@ -195,6 +195,13 @@ the left column, then the right, to a strip that opens as a drawer.
     values; inputs whose extra is a mode or a note (CV IN, TRIG, MIDI GATE …) and packed extras show
     "—" with a help line ("a live value"), never the stored word (architect, 2026-12-09).
 
+29. **A folded Selection section opens on a click** (and may then scroll), so a comment can be written
+    in a short window (architect, 2026-12-09, nerd-ui's proposal in step 7).
+30. **A learn shown while another tab is open**: the Selection tab's label carries the listening
+    countdown ("Selection · 0D 7 s"), so a learn is never invisible (architect, 2026-12-09).
+31. Connections is on by default; the browser asks for MIDI when that tab first opens (architect,
+    2026-12-09).
+
 ## Open questions
 
 None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-0005/`, shots in
