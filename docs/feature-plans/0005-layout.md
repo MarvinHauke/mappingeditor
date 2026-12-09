@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: grilling (round 1 answered 2026-12-09; round 2 open; a prototype comes before the final round)._
+_Stage: grilling (rounds 1–2 answered 2026-12-09; two questions open; prototype next, then the final round)._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -58,9 +58,36 @@ Logs, Variables, Settings on the right).
 11. Side panels do not scroll; only panels with a stream of new entries (Log, MIDI monitor) do
     (user, 2026-12-09, general remark).
 
+12. **Left side column**: tabs **Selection** and **Connections** (MIDI inputs, monitor), later
+    **Debug / Emulation** (plan 0007) as a third tab. **Right side column**: **Variables** and
+    **Log**, stacked; Variables fits without scrolling, the Log takes the rest and scrolls.
+    **Settings** stays a header menu (user, 2026-12-09, round 2 Q1).
+13. A tab can be **pinned**: it stays open in the upper part of its column, the other tabs share the
+    lower part; at most two panels per column (user, 2026-12-09, round 2 Q2).
+14. The **Selection panel** is modelled on the controls section on the left of the Faderfox UC4
+    editor: the row's details (comment, colour, warnings, values), the actions (Copy, Paste, Insert,
+    Empty, Delete, Move, Colour), the MIDI learn controls (which today float beside the table), and
+    the row's six fields as a form with long names; a click on a field moves the cursor there and
+    opens its field picker (user, 2026-12-09, round 2 Q3).
+15. With nothing marked, the Selection panel shows the **cursor row**; a mark or a selected row takes
+    over. A click on a row number selects the row but opens nothing in the table (user, 2026-12-09,
+    round 2 Q4).
+16. Too little height for Variables A–P: two columns (A–H, I–P), then fold to one line; never scroll
+    (user, 2026-12-09, round 2 Q5).
+17. The help line stays at the bottom, full width, under all three columns (user, 2026-12-09, round 2
+    Q7).
+18. The prototype shows 1920, 1440 and 1100 px wide, and one pinned tab (user, 2026-12-09, round 2
+    Q8).
+
 ## Open questions
 
-Round 2, asked 2026-12-09; see the conversation and the answers once recorded.
+- **Narrow windows** (round 2 Q6, not answered): below about 1200 px, the left column folds to a
+  strip of its tab names first, then the right one; a click on a strip opens the column as a drawer
+  over the table, Esc closes it. Architect recommends yes; the prototype uses it, provisional.
+- **The Variables panel's Rows section** (the user asked whether it is still needed): it lists all 70
+  rows with their value or their readers. The Selection panel shows the cursor row's value and
+  readers, the help line says who reads a row, so the list repeats the table and would scroll
+  (Decision 11). Architect recommends dropping it; the prototype leaves it out, provisional.
 
 ## Steps
 
