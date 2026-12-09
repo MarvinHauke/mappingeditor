@@ -104,7 +104,8 @@ const history = useActionHistory({
   activeSlot,
   isLockedA: computed(() => isLockedA.value || unreadable('A')),
   isLockedB: computed(() => isLockedB.value || unreadable('B')),
-  context: { rowColors: rowColors.value, rowComments: rowComments.value, mappingDocument: doc() } as DeserializationContext,
+  // Read when a stored history is rebuilt: the mapping and the comment record are replaced on a restore
+  context: () => ({ rowColors: rowColors.value, rowComments: rowComments.value, mappingDocument: doc(), importTarget: slotTarget }) as DeserializationContext,
   onExecute: (cmd, slot) => {
     logInfo('command', `[Slot ${slot === 'A' ? '1' : '2'}] ${cmd.getDescription()}`);
     showHelpResult(`Done: ${cmd.getDescription()} · Ctrl/⌘+Z undoes`); // plan 0003 Decision 11
@@ -142,7 +143,7 @@ function resetSlot(): void {
 // Saving to the slot, restoring it, switching slots
 const { handleSlotSwitch } = useDocumentSerialization({
   mappingDocument, doc, rowColors, rowComments, globalComment, clearRowSelection, analyzeDocument, reset,
-  guard, logInfo, showToast, ...cache,
+  guard, history, logInfo, showToast, ...cache,
 });
 onMounted(initDisplayPreferences);
 

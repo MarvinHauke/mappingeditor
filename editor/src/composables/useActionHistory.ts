@@ -5,9 +5,9 @@
 import { ref, computed, toRaw, type Ref, type ComputedRef } from 'vue';
 import type { CacheSlot } from './useMappingCache';
 import { useWarningLog } from './useWarningLog';
-import type { Command, CommandResult, CommandMetadata, SerializedCommand } from '../commands/Command';
+import type { Command, CommandResult, CommandMetadata } from '../commands/Command';
 import type { DeserializationContext } from '../commands/Command';
-import { deserializeCommand } from '../commands';
+import { packHistory, unpackHistory, type StoredHistory } from './historyStore';
 
 // Re-export DeserializationContext for external use
 export type { DeserializationContext } from '../commands/Command';
@@ -20,22 +20,13 @@ interface SlotHistory {
   redoStack: Command[];
 }
 
-/**
- * Serialized slot history for IndexedDB
- */
-interface SerializedSlotHistory {
-  slotId: CacheSlot;
-  undoStack: SerializedCommand[];
-  redoStack: SerializedCommand[];
-  lastModified: number;
-}
-
 export interface UseActionHistoryOptions {
   maxStackSize?: number;
   activeSlot: Ref<CacheSlot>;
   isLockedA: Ref<boolean>;
   isLockedB: Ref<boolean>;
-  context: DeserializationContext;
+  /** The live mapping, comments and colours, read when a stored history is rebuilt (they are replaced on a restore). */
+  context: () => DeserializationContext;
   onExecute?: (cmd: Command, slot: CacheSlot) => void;
   onUndo?: (cmd: Command, slot: CacheSlot) => void;
   onRedo?: (cmd: Command, slot: CacheSlot) => void;
@@ -58,6 +49,14 @@ export interface UseActionHistoryReturn {
   undo: () => void;
   redo: () => void;
 
+  // Persistence (plan: undo comes back after a reload). `key` is the stateKey of the slot's saved state.
+  /** The active slot was just saved with state `key`: store its history with that marker. */
+  persistHistory: (key: string) => void;
+  /** A slot switch is leaving `slot`: keep its history as data, out of the live stacks. */
+  parkHistory: (slot: CacheSlot) => void;
+  /** `slot` is loaded (state `key`; null: nothing in it): its history comes back when it belongs to it. */
+  activateHistory: (slot: CacheSlot, key: string | null) => Promise<void>;
+
   // Slot management
   clearSlotHistory: (slot: CacheSlot) => void;
   clearCurrentHistory: () => void;
@@ -74,121 +73,56 @@ const DB_NAME = 'nerdseq-undo-history';
 const STORE_NAME = 'history';
 const DB_VERSION = 1;
 
-/**
- * Open the IndexedDB database
- */
+/** One connection for the page's life: a save on page hide starts at once, without an open first. */
+let dbPromise: Promise<IDBDatabase> | null = null;
+
 function openDatabase(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onerror = () => { dbPromise = null; reject(new Error('Failed to open undo history database')); };
+      request.onsuccess = () => resolve(request.result);
+      request.onupgradeneeded = (event) => {
+        const db = (event.target as IDBOpenDBRequest).result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      };
+    });
+  }
+  return dbPromise;
+}
 
-    request.onerror = () => {
-      reject(new Error('Failed to open undo history database'));
-    };
-
-    request.onsuccess = () => {
-      resolve(request.result);
-    };
-
-    request.onupgradeneeded = (event) => {
-      const db = (event.target as IDBOpenDBRequest).result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME);
-      }
-    };
+/** One request on the store, awaited. */
+async function storeRequest<T>(mode: IDBTransactionMode, what: string, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  const db = await openDatabase();
+  return new Promise<T>((resolve, reject) => {
+    const request = run(db.transaction(STORE_NAME, mode).objectStore(STORE_NAME));
+    request.onerror = () => reject(new Error(what));
+    request.onsuccess = () => resolve(request.result);
   });
 }
 
-/**
- * Save slot history to IndexedDB
- */
-async function saveHistoryToIndexedDB(
-  slot: CacheSlot,
-  history: SlotHistory
-): Promise<void> {
+async function saveStored(slot: CacheSlot, stored: StoredHistory): Promise<void> {
   try {
-    // Plain data only: the stacks live in a ref, so the commands and every object their toJSON()
-    // hands back are Vue proxies, which IndexedDB cannot clone (DataCloneError)
-    const serialized: SerializedSlotHistory = JSON.parse(JSON.stringify({
-      slotId: slot,
-      undoStack: history.undoStack.map(cmd => toRaw(cmd).toJSON()),
-      redoStack: history.redoStack.map(cmd => toRaw(cmd).toJSON()),
-      lastModified: Date.now()
-    }));
-
-    const db = await openDatabase();
-
-    // Awaited, so a failing put lands in the catch below instead of an unhandled rejection
-    await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(STORE_NAME, 'readwrite');
-      const store = transaction.objectStore(STORE_NAME);
-      const request = store.put(serialized, `undo-history-${slot}`);
-
-      request.onerror = () => {
-        reject(new Error(`Failed to save undo history for Slot ${slot}`));
-      };
-
-      request.onsuccess = () => {
-        resolve();
-      };
-
-      transaction.oncomplete = () => {
-        db.close();
-      };
-    });
+    await storeRequest('readwrite', `Failed to save undo history for Slot ${slot}`, (s) => s.put(stored, `undo-history-${slot}`));
   } catch (error) {
-    const { addDebug } = useWarningLog();
-    addDebug('command', `Failed to save undo history for Slot ${slot}: ${error instanceof Error ? error.message : String(error)}`);
+    useWarningLog().addDebug('command', `${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
-/**
- * Load slot history from IndexedDB
- */
-async function loadHistoryFromIndexedDB(
-  slot: CacheSlot,
-  context: DeserializationContext
-): Promise<SlotHistory> {
+async function loadStored(slot: CacheSlot): Promise<unknown> {
   try {
-    const db = await openDatabase();
-
-    const serialized = await new Promise<SerializedSlotHistory | undefined>(
-      (resolve, reject) => {
-        const transaction = db.transaction(STORE_NAME, 'readonly');
-        const store = transaction.objectStore(STORE_NAME);
-        const request = store.get(`undo-history-${slot}`);
-
-        request.onerror = () => {
-          reject(new Error(`Failed to load undo history for Slot ${slot}`));
-        };
-
-        request.onsuccess = () => {
-          resolve(request.result);
-        };
-
-        transaction.oncomplete = () => {
-          db.close();
-        };
-      }
-    );
-
-    if (!serialized) {
-      return { undoStack: [], redoStack: [] };
-    }
-
-    // Reconstruct commands
-    const undoStack = serialized.undoStack
-      .map(s => deserializeCommand(s, context))
-      .filter((cmd): cmd is Command => cmd !== null);
-
-    const redoStack = serialized.redoStack
-      .map(s => deserializeCommand(s, context))
-      .filter((cmd): cmd is Command => cmd !== null);
-
-    return { undoStack, redoStack };
+    return await storeRequest('readonly', `Failed to load undo history for Slot ${slot}`, (s) => s.get(`undo-history-${slot}`));
   } catch (error) {
-    const { addDebug } = useWarningLog();
-    addDebug('command', `Failed to load undo history for Slot ${slot}`);
-    return { undoStack: [], redoStack: [] };
+    useWarningLog().addDebug('command', `${error instanceof Error ? error.message : String(error)}`);
+    return undefined;
+  }
+}
+
+async function deleteStored(slot: CacheSlot): Promise<void> {
+  try {
+    await storeRequest('readwrite', `Failed to delete undo history for Slot ${slot}`, (s) => s.delete(`undo-history-${slot}`));
+  } catch (error) {
+    useWarningLog().addDebug('command', `${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -223,20 +157,19 @@ export function useActionHistory(
     B: { undoStack: [], redoStack: [] }
   });
 
-  // Commands deserialized from IndexedDB would capture the initial empty MappingDocument
-  // in their constructor (via context.mappingDocument), producing stale references that
-  // silently mutate the wrong object on undo/redo. Start with empty stacks instead.
-  // Within-session history (including across slot switches) works correctly via the
-  // in-memory slotHistories ref.
-  async function initialize() {
-    slotHistories.value = {
-      A: { undoStack: [], redoStack: [] },
-      B: { undoStack: [], redoStack: [] }
-    };
-  }
+  // The history of a slot that is not shown, as data (rebuilt against the live mapping when the slot
+  // comes back), and the saved state each slot's history belongs to
+  const parked: Partial<Record<CacheSlot, StoredHistory>> = {};
+  const slotKeys: Record<CacheSlot, string | null> = { A: null, B: null };
+  // A slot's history is stored only once it has been restored (or started), so the start-up window
+  // cannot save an empty one over the stored one
+  const ready: Record<CacheSlot, boolean> = { A: false, B: false };
+  let edits = 0; // counts commands, so a restore that was waiting for the database yields to them
 
-  // Initialize async (non-blocking)
-  initialize();
+  function touched(slot: CacheSlot): void {
+    edits++;
+    ready[slot] = true;
+  }
 
   // Helper: Get active slot's history
   const getActiveHistory = (): SlotHistory => {
@@ -282,18 +215,6 @@ export function useActionHistory(
   const totalActions = computed(() => getActiveHistory().undoStack.length);
   const currentPosition = computed(() => getActiveHistory().undoStack.length);
 
-  // Auto-save debouncing
-  let saveTimeout: ReturnType<typeof setTimeout> | null = null;
-
-  function scheduleSave(slot: CacheSlot): void {
-    if (saveTimeout) clearTimeout(saveTimeout);
-
-    saveTimeout = setTimeout(() => {
-      const history = slotHistories.value[slot];
-      saveHistoryToIndexedDB(slot, history);
-    }, 500); // Debounce 500ms
-  }
-
   // The run of steps under way: its key and the entry it keeps in the undo stack (plan 0004 step 6)
   let stepRun: { key: string; slot: CacheSlot; command: Command } | null = null;
 
@@ -324,6 +245,7 @@ export function useActionHistory(
       return result;
     }
 
+    touched(activeSlot.value);
     history.undoStack.pop()!.undo();
     const command = build();
     if (command) {
@@ -333,7 +255,6 @@ export function useActionHistory(
     } else {
       stepRun = null;
     }
-    scheduleSave(activeSlot.value);
     return { success: true };
   }
 
@@ -351,6 +272,7 @@ export function useActionHistory(
     stepRun = null;
     try {
       cmd.execute();
+      touched(activeSlot.value);
 
       const history = getActiveHistory();
 
@@ -364,9 +286,6 @@ export function useActionHistory(
       if (history.undoStack.length > maxStackSize) {
         history.undoStack.shift();
       }
-
-      // Schedule persistence
-      scheduleSave(activeSlot.value);
 
       // Callback
       if (onExecute) {
@@ -399,6 +318,7 @@ export function useActionHistory(
 
     const history = getActiveHistory();
 
+    touched(activeSlot.value);
     history.undoStack.push(cmd);
     history.redoStack = [];
 
@@ -406,7 +326,6 @@ export function useActionHistory(
       history.undoStack.shift();
     }
 
-    scheduleSave(activeSlot.value);
 
     if (onExecute) {
       onExecute(cmd, activeSlot.value);
@@ -432,9 +351,6 @@ export function useActionHistory(
     try {
       cmd.undo();
       history.redoStack.push(cmd);
-
-      // Schedule persistence
-      scheduleSave(activeSlot.value);
 
       if (onUndo) {
         onUndo(cmd, activeSlot.value);
@@ -465,9 +381,6 @@ export function useActionHistory(
       cmd.execute();
       history.undoStack.push(cmd);
 
-      // Schedule persistence
-      scheduleSave(activeSlot.value);
-
       if (onRedo) {
         onRedo(cmd, activeSlot.value);
       }
@@ -480,15 +393,71 @@ export function useActionHistory(
   }
 
   /**
-   * Clear history for a specific slot
+   * Clear history for a specific slot (also what is stored for it)
    */
   function clearSlotHistory(slot: CacheSlot): void {
-    slotHistories.value[slot] = {
-      undoStack: [],
-      redoStack: []
-    };
-    // Persist the cleared state
-    scheduleSave(slot);
+    slotHistories.value[slot] = { undoStack: [], redoStack: [] };
+    delete parked[slot];
+    slotKeys[slot] = null;
+    ready[slot] = true;
+    void deleteStored(slot);
+  }
+
+  // Called after each slot save, so the stored history's key is the saved state's. An undo or redo that
+  // leaves the saved bytes and Annotations as they were saves nothing: after a reload the stacks are
+  // one no-op step behind with a matching key. Harmless; do not "fix" the key.
+  function persistHistory(key: string): void {
+    const slot = activeSlot.value;
+    slotKeys[slot] = key;
+    if (!ready[slot]) return;
+    const { undoStack, redoStack } = slotHistories.value[slot];
+    void saveStored(slot, packHistory(slot, key, undoStack, redoStack));
+  }
+
+  function parkHistory(slot: CacheSlot): void {
+    stepRun = null;
+    if (ready[slot]) {
+      const { undoStack, redoStack } = slotHistories.value[slot];
+      parked[slot] = packHistory(slot, slotKeys[slot] ?? '', undoStack, redoStack);
+    }
+    slotHistories.value[slot] = { undoStack: [], redoStack: [] };
+    ready[slot] = false;
+  }
+
+  const slotName = (slot: CacheSlot): string => (slot === 'A' ? '1' : '2');
+
+  async function activateHistory(slot: CacheSlot, key: string | null): Promise<void> {
+    const editsBefore = edits;
+    let stored: unknown = parked[slot];
+    delete parked[slot];
+    if (stored === undefined) stored = await loadStored(slot);
+    // The slot was switched away while the database answered: the live mapping is another one now,
+    // so nothing is rebuilt; the loaded history waits for the slot's next activation
+    if (activeSlot.value !== slot) {
+      if (stored !== undefined && stored !== null) parked[slot] = stored as StoredHistory;
+      return;
+    }
+    // A command came in while the database answered: the history starts with it, the stored one is not mixed in
+    if (edits !== editsBefore) return;
+    ready[slot] = true;
+    slotKeys[slot] = key;
+    if (stored === undefined || stored === null) return;
+    if (key === null) {
+      void deleteStored(slot);
+      return;
+    }
+    const { addInfo } = useWarningLog();
+    const result = unpackHistory(stored, key, context());
+    if (result.kind === 'none') return;
+    if (result.kind === 'dropped') {
+      addInfo('command', `Undo history of slot ${slotName(slot)} did not match; started fresh`);
+      void deleteStored(slot);
+      return;
+    }
+    slotHistories.value[slot] = { undoStack: result.undoStack, redoStack: result.redoStack };
+    if (result.lost > 0) {
+      addInfo('command', `Undo history of slot ${slotName(slot)}: ${result.lost} older step${result.lost === 1 ? '' : 's'} could not be restored`);
+    }
   }
 
   /**
@@ -522,6 +491,9 @@ export function useActionHistory(
     endStepRun,
     undo,
     redo,
+    persistHistory,
+    parkHistory,
+    activateHistory,
     clearSlotHistory,
     clearCurrentHistory,
     clearAllHistory,

@@ -3,6 +3,7 @@
  */
 
 import type { MappingDocument } from '@/core';
+import type { ImportTarget } from './ImportMappingCommand';
 
 export interface CommandMetadata {
   timestamp: number;
@@ -60,4 +61,6 @@ export interface DeserializationContext {
   rowComments: Record<number, string>;
   // Extended context for Phase 3 commands
   mappingDocument?: MappingDocument;
+  /** What an ImportMappingCommand writes into (the live mapping, in place). */
+  importTarget?: ImportTarget;
 }

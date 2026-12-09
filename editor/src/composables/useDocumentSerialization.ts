@@ -5,6 +5,7 @@ import { useWarningLog } from './useWarningLog';
 import { showHelpError } from './useHelpLine';
 import { pendingSave } from './pendingSave';
 import { unreadableText, type SlotGuard } from './slotGuard';
+import { stateKey } from './historyStore';
 
 export interface UseDocumentSerializationOptions {
   /** The active mapping; typed loosely for the same reason as in useRowEditing (UnwrapRef). */
@@ -21,6 +22,12 @@ export interface UseDocumentSerializationOptions {
   reset: (force?: boolean) => void;
   /** Slots whose bytes could not be read (made by the caller, which also reads it). */
   guard: SlotGuard;
+  /** The undo history follows the slot: stored with each save, parked on a switch, brought back with the slot. */
+  history: {
+    persistHistory: (key: string) => void;
+    parkHistory: (slot: CacheSlot) => void;
+    activateHistory: (slot: CacheSlot, key: string | null) => Promise<void>;
+  };
   logInfo: (...args: any[]) => void;
   showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error', duration?: number) => void;
   // From useMappingCache
@@ -50,6 +57,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     analyzeDocument,
     reset,
     guard,
+    history,
     logInfo,
     showToast,
     activeSlot,
@@ -120,6 +128,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     }
     lastSaveError = null;
     saveToActiveSlot(data);
+    history.persistHistory(stateKey(data));
     return true;
   }
 
@@ -191,6 +200,9 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
       if (!saveCurrent(true)) return;
     }
 
+    // Its undo history leaves with it (rebuilt against the new mapping when the slot comes back)
+    history.parkHistory(activeSlot.value);
+
     // Switch slot
     if (slot === 'A') {
       switchToA();
@@ -202,6 +214,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     const cached = loadFromSlot(slot);
     if (cached && deserializeToDocument(cached)) {
       logInfo('system', `Loaded mapping from slot ${slot === 'A' ? '1' : '2'}`);
+      void history.activateHistory(slot, stateKey(cached));
     } else {
       // Nothing readable in the slot: an empty mapping, also when the slot is locked. Unreadable
       // bytes are kept: the slot is not saved until the user loads or resets it
@@ -219,7 +232,7 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
 
   // Watch for slot switching (history automatically switches with activeSlot)
   watch(activeSlot, (newSlot, oldSlot) => {
-    if (newSlot !== oldSlot) logInfo('system', `Switched to Slot ${newSlot === 'A' ? '1' : '2'} (undo history preserved)`);
+    if (newSlot !== oldSlot) logInfo('system', `Switched to Slot ${newSlot === 'A' ? '1' : '2'} (undo history kept)`);
   });
 
   // A reload or a closed tab right after a change: save it now. The comment box is left first, so what
@@ -237,8 +250,11 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     const cached = loadFromSlot(activeSlot.value);
     if (cached && deserializeToDocument(cached)) {
       logInfo('system', `Auto-restored Slot ${activeSlot.value === 'A' ? '1' : '2'} from cache`);
+      void history.activateHistory(activeSlot.value, stateKey(cached));
     } else if (cached) {
       noteUnreadable(activeSlot.value);
+    } else {
+      void history.activateHistory(activeSlot.value, null); // nothing saved: no history to match
     }
   });
   onUnmounted(() => window.removeEventListener('pagehide', leaving));

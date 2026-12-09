@@ -3,8 +3,8 @@
  * after, put into the live mapping in place. A mark's paste and empty use it too (plan 0012).
  */
 
-import type { Command, CommandMetadata, SerializedCommand } from './Command';
-import { importMapping, type MappingWithAnnotations } from '@/core';
+import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
+import { importMapping, readMap, writeMap, type MappingWithAnnotations } from '@/core';
 
 /**
  * The live mapping an import changes. `write` puts a state into it in place (the document object,
@@ -22,6 +22,26 @@ export function copyMapping(state: MappingWithAnnotations): MappingWithAnnotatio
   return { document, annotations };
 }
 
+/** A state as data: the .MAP bytes (base64) and the Annotations; throws when writeMap refuses a value. */
+interface StoredState {
+  mapBytes: string;
+  annotations: MappingWithAnnotations['annotations'];
+}
+
+function storeState(state: MappingWithAnnotations): StoredState {
+  const bytes = writeMap(state.document);
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return { mapBytes: btoa(binary), annotations: state.annotations };
+}
+
+function loadState(stored: StoredState): MappingWithAnnotations {
+  const binary = atob(stored.mapBytes);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return { document: readMap(bytes).document, annotations: stored.annotations };
+}
+
 export class ImportMappingCommand implements Command {
   private before: MappingWithAnnotations;
   private after: MappingWithAnnotations;
@@ -32,9 +52,10 @@ export class ImportMappingCommand implements Command {
     after: MappingWithAnnotations,
     private description: string,
     private affectedRows: number[],
+    before?: MappingWithAnnotations,
   ) {
     this.timestamp = Date.now();
-    this.before = copyMapping(target.read());
+    this.before = copyMapping(before ?? target.read());
     this.after = copyMapping(after);
   }
 
@@ -60,13 +81,24 @@ export class ImportMappingCommand implements Command {
     };
   }
 
-  // Metadata only: the undo stacks are not restored after a reload (useActionHistory.initialize),
-  // so this command has no fromJSON; a stored one is skipped as an unknown type.
+  // Both states go as .MAP bytes plus Annotations (what a slot saves), so a stored history can undo
+  // and redo an import after a reload (the stored mapping is read back through the core's readMap)
   toJSON(): SerializedCommand {
     return {
       type: 'ImportMappingCommand',
       metadata: this.getMetadata(),
-      payload: { description: this.description, affectedRows: this.affectedRows },
+      payload: {
+        description: this.description,
+        affectedRows: this.affectedRows,
+        before: storeState(this.before),
+        after: storeState(this.after),
+      },
     };
+  }
+
+  static fromJSON(payload: unknown, context: DeserializationContext): ImportMappingCommand {
+    const p = payload as { description: string; affectedRows: number[]; before: StoredState; after: StoredState };
+    if (!context.importTarget) throw new Error('no import target');
+    return new ImportMappingCommand(context.importTarget, loadState(p.after), p.description, p.affectedRows, loadState(p.before));
   }
 }
