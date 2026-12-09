@@ -242,9 +242,9 @@ Items a reserved plan will settle name it.
 - Plan 0008 step 2 done (bb11d44 … f85485a, Bootstrap out, checked 2026-12-10). The 0005 prototype
   still runs for reference: http://localhost:5176/?w=1440&h=900 (pane `prototype-0005`; how in
   `.scratch/nerdseq-v303/prototype-0005/NOTES.md`).
-- [ready-for-agent] Next for nerd-ui: edit the variables' start values in the Variables panel
-  (user, 2026-12-10): click a value → the number box (decimal, hex ghost, steps), 0–4095, one undo
-  step, a locked slot refuses; a value above 4095 read from a file is kept and shown as unknown.
+- Variables' start values editable in the Variables panel: done (719c6a3; key help chips ff2d6f3),
+  browser-checked 2026-12-10: 64 → hex 040, History entry, undo; ↑ / Shift+↑ steps; 4096 refused
+  with the help-line reason. Not run: values above 4095 from a file, locked slot, narrow form.
 - Undo comes back after a reload: done, e9a9190 (user, 2026-12-10), browser-checked: three edits,
   reload, redo/undo all three, table identical. Not run: imports, slot switching, stale marker.
 - [ready-for-agent] The History list names a colour as "rgba(220, 53, 69, 0.35)"; say "red". With
