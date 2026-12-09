@@ -238,7 +238,8 @@ Items a reserved plan will settle name it.
   then "[Slot 1] Clear source of row 0" at 03:42:59; later the destination was empty too. Not the
   architect's checks, not nerd-ui (no browser). Asked the user; restore if it wasn't them.
   Branch review (2026-12-10): the Log line can only come from the X on the panel's Source title (one
-  click, no confirm); now asks twice (0005 Decision 33). Earlier lead: the open dev tab ran half-updated code during nerd-ui's edits (console, 12:53:
+  click, no confirm); now asks twice (0005 Decision 33; 5eb42c1, checked). Fix round also 3e0c8df, 7fd81f5 (locked empty
+  slot shows empty; an unreadable slot keeps its bytes), checked except the two slot cases. Earlier lead: the open dev tab ran half-updated code during nerd-ui's edits (console, 12:53:
   "deserializeToDocument is not a function", "scheduleCacheSave is not a function" in an HMR'd
   EditorApp). Rule for checks: reload the tab after a builder commits; don't keep a slot you care
   about open in the dev tab while builders edit.

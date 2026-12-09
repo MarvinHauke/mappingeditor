@@ -209,6 +209,10 @@ the left column, then the right, to a strip that opens as a drawer.
 33. **The X on a half asks for a second press** (architect, 2026-12-10, branch review must-fix): one
     click cleared a half, and after a reload it could not be undone.
 
+34. **An unreadable slot behaves as locked** until the user resets it or imports into it: edits are
+    refused with "Slot 2 could not be read; reset or import to use it", so nothing typed is lost
+    (architect, 2026-12-10, from the fix round).
+
 ## Open questions
 
 None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-0005/`, shots in
