@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: in work (2026-12-09): steps 1–8 of 9 done; step 9 with nerd-ui._
+_Stage: in work (2026-12-09): all 9 steps built and checked (2026-12-10); branch review by nerd-reviewer._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -253,7 +253,9 @@ Written by `/to-tickets` (2026-12-09), approved by the user. Owner nerd-ui throu
    900 high without scrolling (shots `.scratch/nerdseq-v303/shots-0005-step8/`).
 9. **Clean-up** — blocked by: 2, 5, 6, 8 · BasePanel, usePanelLayout and the old panel state go;
    EditorApp toward ~300 lines; CLAUDE.md's UI sections updated by the architect; final browser
-   check of every size; nerd-reviewer reviews the branch.
+   check of every size; nerd-reviewer reviews the branch. Done: 074a407 (EditorApp 868 → 313 lines;
+   BasePanel and useResize gone; Log and Connections frames in theme colours), browser-checked
+   2026-12-10 (shots `.scratch/nerdseq-v303/shots-0005-step9/`). Branch review: asked.
 
 ## Out of scope
 
