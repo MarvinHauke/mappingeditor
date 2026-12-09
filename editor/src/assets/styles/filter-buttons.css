@@ -43,7 +43,16 @@
   color: var(--accent);
 }
 
-.filter-btn.source-btn { font-size: var(--text-tiny); }
+.filter-btn:disabled { opacity: 0.4; cursor: default; }
+.filter-btn:disabled:hover { background: transparent; color: var(--dim); }
+
+/* The bar's right end (download, clear) */
+.filter-end { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.filter-bar .filter-end .cb-clear { margin-left: 0; }
+
+/* The lists under the bar: the panel's rest, scrolling */
+.entries-list { flex: 1 1 0; min-height: 0; overflow: hidden auto; }
+.empty-state { text-align: center; padding: 16px; color: var(--dim); font-size: var(--text-small); }
 
 .type-dot {
   width: 6px;

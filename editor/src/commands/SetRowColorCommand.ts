@@ -4,6 +4,7 @@
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
 import { rowNumber } from '../services/rowWords';
+import { ROW_COLORS } from '../constants/colors';
 
 export class SetRowColorCommand implements Command {
   private oldColor: string | null;
@@ -37,7 +38,9 @@ export class SetRowColorCommand implements Command {
     if (this.newColor === null) {
       return `Clear color for row ${rowNumber(this.rowIndex)}`;
     }
-    return `Set row ${rowNumber(this.rowIndex)} color to ${this.newColor}`;
+    // A toolbar colour by its name ("red"), not its rgba value
+    const name = ROW_COLORS.find((c) => c.value === this.newColor)?.name ?? this.newColor;
+    return `Set row ${rowNumber(this.rowIndex)} color to ${name}`;
   }
 
   getMetadata(): CommandMetadata {
