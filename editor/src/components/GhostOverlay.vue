@@ -26,7 +26,7 @@ defineProps<{ ghost: GhostRow; cutCount: number | null }>();
   gap: 10px;
   padding: 0 10px;
   pointer-events: none;
-  font-size: 11px;
+  font-size: var(--text-tiny);
   font-weight: bold;
   color: var(--fg);
   background: color-mix(in srgb, var(--bg) 80%, transparent);
@@ -35,7 +35,7 @@ defineProps<{ ghost: GhostRow; cutCount: number | null }>();
   z-index: 2;
   letter-spacing: 0.02em;
 }
-.go-src { color: var(--dim); flex-shrink: 0; font-size: 10px; font-weight: normal; }
+.go-src { color: var(--dim); flex-shrink: 0; font-size: var(--text-tiny); font-weight: normal; }
 .go-content { overflow: hidden; text-overflow: ellipsis; flex: 1; }
-.go-cut { margin-left: auto; padding: 1px 5px; border: 1px solid var(--danger); color: var(--danger); font-size: 9px; font-weight: bold; flex-shrink: 0; letter-spacing: 0; }
+.go-cut { margin-left: auto; padding: 1px 5px; border: 1px solid var(--danger); color: var(--danger); font-size: var(--text-tiny); font-weight: bold; flex-shrink: 0; letter-spacing: 0; }
 </style>

@@ -34,7 +34,7 @@ onBeforeUnmount(() => before?.focus({ preventScroll: true }));
     <div class="khelp-box" role="dialog" aria-modal="true" aria-label="Keys" @keydown="onKey">
       <div class="khelp-head">
         <span>Keys</span>
-        <button type="button" class="khelp-close" aria-label="Close" data-help="Close the key help (Esc)" @click="close">×</button>
+        <button type="button" class="ui-close" aria-label="Close" data-help="Close the key help (Esc)" @click="close">×</button>
       </div>
       <div ref="body" class="khelp-body" tabindex="0">
         <section v-for="section in sections" :key="section.title" class="khelp-section">
@@ -72,11 +72,10 @@ onBeforeUnmount(() => before?.focus({ preventScroll: true }));
   font-size: var(--text-small);
 }
 .khelp-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 12px; border-bottom: 1px solid var(--line); color: var(--accent); }
-.khelp-close { background: transparent; border: 0; color: var(--fg); font: inherit; font-size: 20px; cursor: pointer; }
 .khelp-body { overflow-y: auto; padding: 8px 12px; columns: 2 420px; column-gap: 32px; outline: none; }
 .khelp-section { break-inside: avoid; margin-bottom: 12px; }
 .khelp-title { margin: 0 0 4px; font: inherit; color: var(--accent); }
 .khelp-line { display: grid; grid-template-columns: 19ch 1fr; gap: 1ch; align-items: baseline; padding: 1px 0; }
 .khelp-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.khelp-chip { padding: 0 4px; background: var(--sunken); border: 1px solid var(--line); border-radius: 2px; color: var(--fg); font: inherit; font-size: 12px; }
+.khelp-chip { padding: 0 4px; background: var(--sunken); border: 1px solid var(--line); border-radius: 2px; color: var(--fg); font: inherit; font-size: var(--text-small); }
 </style>

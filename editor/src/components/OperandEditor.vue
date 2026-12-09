@@ -139,7 +139,7 @@ onMounted(() => {
     </div>
     <div class="oped-sentence">{{ sentence }}</div>
     <div class="oped-foot">
-      <button type="button" class="oped-btn" data-help="Clear: empties both operands (Shift+Backspace)" @click="emit('clear')">Clear</button>
+      <button type="button" class="ui-btn ui-btn-slim" data-help="Clear: empties both operands (Shift+Backspace)" @click="emit('clear')">Clear</button>
       <span class="oped-keys">Enter → Set · Tab → A / B · Esc → Close</span>
     </div>
   </div>
@@ -171,9 +171,7 @@ onMounted(() => {
 .oped-columns > * { background: var(--surface); }
 .oped-sentence { padding: 4px 8px; min-height: 28px; border-top: 1px solid var(--line); white-space: normal; }
 .oped-foot { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-top: 1px solid var(--line); }
-.oped-btn { padding: 0 8px; background: transparent; color: var(--fg); border: 1px solid var(--line); font: inherit; cursor: pointer; }
-.oped-btn:hover, .oped-btn:focus-visible { border-color: var(--accent); }
-.oped-keys { margin-left: auto; padding-left: 1ch; color: var(--dim); font-size: 12px; }
+.oped-keys { margin-left: auto; padding-left: 1ch; color: var(--dim); font-size: var(--text-small); }
 /* A locked slot greys what could change it; the lists stay readable */
 .oped-readonly .oped-foot button { opacity: 0.45; }
 </style>

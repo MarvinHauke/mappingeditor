@@ -234,5 +234,5 @@ onMounted(async () => {
 .fpick-current .fpick-label { color: var(--accent); }
 .fpick-unknown { color: var(--unknown); }
 .fpick-highlight { background: var(--selection); }
-.fpick-foot { padding: 2px 8px; border-top: 1px solid var(--line); color: var(--dim); font-size: 12px; }
+.fpick-foot { padding: 2px 8px; border-top: 1px solid var(--line); color: var(--dim); font-size: var(--text-small); }
 </style>

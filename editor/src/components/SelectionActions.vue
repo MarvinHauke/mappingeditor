@@ -62,7 +62,7 @@ const emit = defineEmits<{
   background-color: transparent;
   color: var(--fg);
   cursor: pointer;
-  font-size: 10px;
+  font-size: var(--text-tiny);
   font-weight: bold;
   transition: background-color 0.15s;
   text-align: center;

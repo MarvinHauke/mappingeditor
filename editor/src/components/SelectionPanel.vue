@@ -154,7 +154,7 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
 <style scoped>
 .sp-panel { flex: none; display: flex; flex-direction: column; gap: 4px; font-family: var(--font-mono); }
 .sp-title { display: flex; align-items: baseline; gap: 12px; font-size: var(--text-size); }
-.sp-title span, .sp-uses { color: var(--dim); font-size: 12px; }
+.sp-title span, .sp-uses { color: var(--dim); font-size: var(--text-small); }
 .sp-heading { margin-top: 12px; padding-bottom: 2px; color: var(--dim); border-bottom: 1px solid var(--line); }
 .sp-warning { display: flex; align-items: center; gap: 8px; color: var(--warn); }
 .sp-warning span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

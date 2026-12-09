@@ -59,7 +59,7 @@ defineExpose({
     >
       <div class="tn-head">
         <span class="tn-type">{{ toast.type.toUpperCase() }}</span>
-        <button type="button" class="tn-close" @click="dismiss(toast.id)" aria-label="Close">×</button>
+        <button type="button" class="ui-close" @click="dismiss(toast.id)" aria-label="Close">×</button>
       </div>
       <div class="tn-body">{{ toast.message }}</div>
     </div>
@@ -92,8 +92,6 @@ defineExpose({
 }
 .tn-head { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 0 10px; color: var(--dim); }
 .tn-body { padding: 2px 10px 8px; overflow-wrap: anywhere; }
-.tn-close { background: none; border: 0; color: var(--dim); font: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
-.tn-close:hover { color: var(--fg); }
 .tn-warning { border-left-color: var(--warn); }
 .tn-warning .tn-type { color: var(--warn); }
 .tn-error { border-left-color: var(--danger); }

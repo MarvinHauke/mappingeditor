@@ -115,9 +115,9 @@ onMounted(() => {
       <span class="nbox-unit">dec</span>
     </div>
     <div class="nbox-foot">
-      <button type="button" class="nbox-btn" data-help="Set: writes the typed number (Enter)" @click="set">Set</button>
-      <button v-if="limits?.takesSrc" type="button" class="nbox-btn" data-help="SRC: takes the value from the variable or row instead of a number" @click="setSrc">SRC</button>
-      <button type="button" class="nbox-btn" data-help="Clear: empties the extra (Shift+Backspace)" @click="emit('clear')">Clear</button>
+      <button type="button" class="ui-btn ui-btn-slim" data-help="Set: writes the typed number (Enter)" @click="set">Set</button>
+      <button v-if="limits?.takesSrc" type="button" class="ui-btn ui-btn-slim" data-help="SRC: takes the value from the variable or row instead of a number" @click="setSrc">SRC</button>
+      <button type="button" class="ui-btn ui-btn-slim" data-help="Clear: empties the extra (Shift+Backspace)" @click="emit('clear')">Clear</button>
       <span class="nbox-keys">Enter → Set · Esc → Abort</span>
     </div>
   </div>
@@ -159,9 +159,7 @@ onMounted(() => {
 .nbox-ghost, .nbox-unit, .nbox-keys { color: var(--dim); }
 .nbox-refused { color: var(--danger); }
 .nbox-foot { display: flex; align-items: center; gap: 6px; padding: 4px 8px; }
-.nbox-btn { padding: 0 8px; background: transparent; color: var(--fg); border: 1px solid var(--line); font: inherit; cursor: pointer; }
-.nbox-btn:hover, .nbox-btn:focus-visible { border-color: var(--accent); }
-.nbox-keys { margin-left: auto; padding-left: 1ch; font-size: 12px; }
+.nbox-keys { margin-left: auto; padding-left: 1ch; font-size: var(--text-small); }
 /* A locked slot greys what could change it, as the popup does */
 .nbox-readonly :is(.nbox-field, .nbox-foot) { opacity: 0.45; }
 </style>

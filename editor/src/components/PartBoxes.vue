@@ -168,7 +168,7 @@ onMounted(() => {
         v-for="mode in [false, true]"
         :key="String(mode)"
         type="button"
-        class="pbox-btn"
+        class="ui-btn ui-btn-slim"
         :class="{ 'pbox-on': mode === isEvent }"
         :aria-pressed="mode === isEvent"
         :data-help="(mode ? 'Event: acts on one value of the controller' : 'Level: follows the controller value') + ' · Ctrl/⌘+Shift+Up/Down switches'"
@@ -196,8 +196,8 @@ onMounted(() => {
       </label>
     </div>
     <div class="pbox-foot">
-      <button type="button" class="pbox-btn" data-help="Set: writes the typed values and closes" @click="set">Set</button>
-      <button type="button" class="pbox-btn" data-help="Clear: empties the whole extra (Shift+Backspace)" @click="emit('clear')">Clear</button>
+      <button type="button" class="ui-btn ui-btn-slim" data-help="Set: writes the typed values and closes" @click="set">Set</button>
+      <button type="button" class="ui-btn ui-btn-slim" data-help="Clear: empties the whole extra (Shift+Backspace)" @click="emit('clear')">Clear</button>
       <span class="pbox-keys">Enter → Set · Esc → Close</span>
     </div>
   </div>
@@ -236,10 +236,8 @@ onMounted(() => {
 .pbox-input { flex: 1; width: 8ch; background: transparent; color: var(--fg); border: 0; outline: none; font: inherit; }
 .pbox-ghost { min-height: 20px; }
 .pbox-refused { color: var(--danger); }
-.pbox-btn { padding: 0 8px; background: transparent; color: var(--fg); border: 1px solid var(--line); font: inherit; cursor: pointer; }
-.pbox-btn:hover, .pbox-btn:focus-visible { border-color: var(--accent); }
 .pbox-on { background: var(--selection); border-color: var(--accent); }
-.pbox-keys { margin-left: auto; padding-left: 1ch; font-size: 12px; }
+.pbox-keys { margin-left: auto; padding-left: 1ch; font-size: var(--text-small); }
 /* A locked slot greys what could change it, as the popup does */
 .pbox-readonly :is(.pbox-modes, .pbox-fields, .pbox-foot) { opacity: 0.45; }
 </style>
