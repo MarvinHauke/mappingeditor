@@ -441,7 +441,7 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
       destination half; Tab stops at the ends (the help line says so). Side-column groups:
       Selection: learn · source half · destination half · values (when folded) · warnings ·
       comment and colours · actions;
-      Connections: filters · list; the tab bar is one group; Variables: tabs and Analyze · the 16
+      Connections: input · filters · list; the tab bar is one group; Variables: tabs and Analyze · the 16
       lines; Log: heading (Undo/Redo) · toggles and ↓ × · list. The header, slot switch and menus
       stay on the browser's Tab. Roving tabindex (the remembered item 0, the rest −1). In a text box
       the arrows and Ctrl+←/→ stay with the text; Esc leaves the box first, a second Esc returns to

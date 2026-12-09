@@ -39,7 +39,11 @@ The monitor in the Connections tab, after the UC4 editor's live view (map Q3–Q
    same channel counts. Revisit with Assign. The core gets one function for it (step 2).
 5. **MCC event rows** (architect, 2026-12-09): a row that fires on one CC value is named for any value
    of its controller; the badge does not change with the value (no flicker). Revisit if it misleads.
-6. **MIDI outputs** in Connections, to test a mapping without the NerdSEQ (user, 2026-12-09), are
+6. **Monitor details** (architect, 2026-12-09, from the step 1 review): every message flashes its
+   line, a repeated value too (it shows activity); at most 200 lines; notes are named as the device
+   names them (`C-3` = note 36), through a core `noteName` (calcResult's, exported; nerd-ui moves it
+   with nerd-reviewer's OK, as nerd-core is stopped).
+7. **MIDI outputs** in Connections, to test a mapping without the NerdSEQ (user, 2026-12-09), are
    later: STATUS ideas, with the simulator (0007).
 
 ## Steps
