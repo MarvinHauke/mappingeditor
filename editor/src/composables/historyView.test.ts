@@ -28,6 +28,10 @@ describe('stepHelp', () => {
 });
 
 describe('logView', () => {
+  it('writes the debug lines too', () => {
+    const debugLine: LogEntry = { id: 1, timestamp: new Date(0), type: 'debug', source: 'system', message: 'Switched to Slot 2' };
+    expect(sessionLogText([debugLine], [], [], 'A', new Date(0))).toMatch(/DEBUG\s+system\s+— Switched to Slot 2/);
+  });
   it('writes the session log with the undo and redo history', () => {
     const text = sessionLogText([], [meta(1)], [], 'B', new Date(0));
     expect(text).toContain('Undo History — Slot 2 (1 action)');

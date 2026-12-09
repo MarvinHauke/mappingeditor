@@ -23,6 +23,8 @@ export interface UseSidePanelsOptions {
   scrollToRow: (row: number) => void;
   leftTabs: Ref<LeftTabs>;
   wanted: Ref<LeftTab>;
+  /** The left column's Debug view: closed by every request for a tab. */
+  debug: Ref<boolean>;
   panels: { selection: Ref<boolean>; variables: Ref<boolean>; log: Ref<boolean> };
   shell: Ref<{ openDrawer: (side: 'left' | 'right') => void; closeDrawer: () => void } | null>;
   table: Ref<{ openAt: (row: number, side: Side, field: FieldName) => Promise<void> } | null>;
@@ -60,7 +62,10 @@ export function useSidePanels(o: UseSidePanelsOptions) {
   }));
 
   function openFromStrip(side: 'left' | 'right', id: string): void {
-    if (side === 'left' && (id === 'selection' || id === 'connections')) o.wanted.value = id;
+    if (side === 'left' && (id === 'selection' || id === 'connections')) {
+      o.wanted.value = id;
+      o.debug.value = false;
+    }
   }
 
   function editFromPanel(row: number, side: Side, field: FieldName): void {
@@ -77,6 +82,7 @@ export function useSidePanels(o: UseSidePanelsOptions) {
   async function openLearn(row: number, side: Side): Promise<void> {
     if (!o.panels.selection.value) return showHelpResult('LRN: turn the Selection panel on under Settings → Panels');
     if (o.isLocked.value) return showHelpError(lockedText.value);
+    o.debug.value = false;
     if (o.leftTabs.value.pinned !== 'selection') o.wanted.value = 'selection';
     o.shell.value?.openDrawer('left');
     if (o.selectedRowIndex.value !== row) o.clearRowSelection();

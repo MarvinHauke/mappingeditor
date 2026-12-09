@@ -5,6 +5,7 @@ import MidiMonitor from './MidiMonitor.vue';
 import VariablesPanel from './VariablesPanel.vue';
 import SelectionPanel from './SelectionPanel.vue';
 import LeftColumn from './LeftColumn.vue';
+import DebugLines from './DebugLines.vue';
 import SettingsMenu from './SettingsMenu.vue';
 import FileMenu from './FileMenu.vue';
 import AppHeader from './AppHeader.vue';
@@ -205,7 +206,7 @@ const selectionPanel = ref<InstanceType<typeof SelectionPanel> | null>(null);
 const side = useSidePanels({
   rows: () => doc().rows, activeSlot, isLocked, autoAdvance: midiLearnAutoAdvance,
   applyLearn: (row, side, learned) => (side === 'source' ? editing.applySourceLearn : editing.applyDestinationLearn)(row, learned),
-  selectedRowIndex, clearRowSelection, scrollToRow: handleScrollToRow, leftTabs, wanted: leftColumn.wanted,
+  selectedRowIndex, clearRowSelection, scrollToRow: handleScrollToRow, leftTabs, wanted: leftColumn.wanted, debug: leftColumn.debug,
   panels: { selection: showSelectionToolbar, variables: showVariableMonitor, log: showLogMonitor },
   shell, table: mappingTable, selectionPanel,
 });
@@ -265,7 +266,8 @@ const SAVE = {
       <LeftColumn
         v-show="!importPanel.open.value"
         :tabs="leftTabs" :split="split" :dragged="splitHeight !== null" :notes="{ selection: side.learnNote.value }"
-        @open="(tab) => leftColumn.wanted.value = tab"
+        :debug="leftColumn.debug.value"
+        @open="(tab) => leftColumn.wanted.value = tab" @debug="(open) => leftColumn.debug.value = open"
         @pin="(tab) => leftColumn.pin.value = tab"
         @resize="(height) => splitHeight = height"
       >
@@ -298,6 +300,7 @@ const SAVE = {
             @deselect="target.endMark"
           />
         </template>
+        <template #debug><DebugLines /></template>
         <template #connections><MidiMonitor :mapping="doc()" @scroll-to-row="handleScrollToRow" /></template>
       </LeftColumn>
     </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The left side column (plan 0005 Decisions 12, 13, 21): the tabs Selection, Connections and, reserved
- * for plan 0007, Debug. A pinned tab stays on top, as high as it needs or as dragged; the others share
+ * Debug (plan 0015 step 3: the debug lines; the simulator of plan 0007 later). A pinned tab stays on top, as high as it needs or as dragged; the others share
  * the rest, and there both parts may scroll.
  */
 import { computed, ref } from 'vue';
@@ -15,10 +15,13 @@ const props = defineProps<{
   dragged: boolean;
   /** Said on a tab that is not open: a learn listening in the Selection panel (Decision 30). */
   notes?: Partial<Record<LeftTab, string>>;
+  /** The Debug view shows over the rest part. */
+  debug: boolean;
 }>();
 
 const emit = defineEmits<{
   open: [tab: LeftTab];
+  debug: [open: boolean];
   pin: [tab: LeftTab | null];
   /** Null: back to what the pinned tab needs. */
   resize: [height: number | null];
@@ -28,6 +31,13 @@ const emit = defineEmits<{
 const topStyle = computed(() => (props.split === null ? {}
   : props.tabs.pinned === 'selection' && !props.dragged ? { maxHeight: props.split + 'px' } : { height: props.split + 'px' }));
 const rest = computed(() => props.tabs.shown.filter((tab) => tab !== props.tabs.pinned));
+
+/** Debug is a view of its own over the rest part: any other tab closes it (the state is the app's, so its own tab requests close it too). */
+const debugOpen = computed(() => props.debug);
+function openTab(tab: LeftTab): void {
+  emit('debug', false);
+  emit('open', tab);
+}
 
 const top = ref<HTMLElement | null>(null);
 function drag(event: PointerEvent): void {
@@ -66,16 +76,19 @@ function nudge(event: KeyboardEvent, by: number): void {
     <section class="lc-part lc-rest">
       <div class="lc-tabs" role="tablist" data-group="tabs">
         <button
-          v-for="tab in rest" :key="tab" type="button" role="tab" class="lc-tab" :class="{ 'lc-on': tabs.open === tab }"
-          :aria-selected="tabs.open === tab" :data-help="TAB_NAMES[tab] + ' tab'" @click="emit('open', tab)"
-        >{{ TAB_NAMES[tab] }}<span v-if="tabs.open !== tab && notes?.[tab]" class="lc-note"> · {{ notes[tab] }}</span></button>
-        <button type="button" role="tab" class="lc-tab" aria-selected="false" aria-disabled="true" data-help="Debug: reserved for the simulator (plan 0007)">Debug</button>
+          v-for="tab in rest" :key="tab" type="button" role="tab" class="lc-tab" :class="{ 'lc-on': !debugOpen && tabs.open === tab }"
+          :aria-selected="!debugOpen && tabs.open === tab" :data-help="TAB_NAMES[tab] + ' tab'" @click="openTab(tab)"
+        >{{ TAB_NAMES[tab] }}<span v-if="(debugOpen || tabs.open !== tab) && notes?.[tab]" class="lc-note"> · {{ notes[tab] }}</span></button>
+        <button type="button" role="tab" class="lc-tab" :class="{ 'lc-on': debugOpen }" :aria-selected="debugOpen" data-help="Debug tab: what the editor did behind the scenes" @click="emit('debug', true)">Debug</button>
         <button
-          v-if="!tabs.pinned && tabs.shown.length > 1 && tabs.open" type="button" class="lc-pin" aria-pressed="false"
+          v-if="!debugOpen && !tabs.pinned && tabs.shown.length > 1 && tabs.open" type="button" class="lc-pin" aria-pressed="false"
           data-help="Pin: keeps this tab open on top, the others below it" @click="emit('pin', tabs.open)"
         >Pin</button>
       </div>
-      <div class="lc-body"><slot v-if="tabs.open" :name="tabs.open" /></div>
+      <div class="lc-body">
+        <slot v-if="debugOpen" name="debug" />
+        <slot v-else-if="tabs.open" :name="tabs.open" />
+      </div>
     </section>
   </div>
 </template>
