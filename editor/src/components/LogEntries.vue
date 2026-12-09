@@ -6,6 +6,7 @@ import ClearButton from './ClearButton.vue';
 import { useWarningLog, type LogEntry } from '../composables/useWarningLog';
 import { formatTime, formatTimestamp, typeColor, sessionLogText } from '../composables/logView';
 import { logLines } from '../composables/historyView';
+import { rowRuns } from '../composables/rowRanges';
 import type { CommandMetadata } from '../commands/Command';
 
 const props = defineProps<{
@@ -70,11 +71,9 @@ function downloadLog(): void {
         :data-help="line.undone ? 'Taken back: ' + line.item.description + ' · Redo does it again' : line.item.description"
       >
         <div class="le-head">
-          <span class="le-type" style="background: var(--line)"></span>
           <span class="le-time">{{ formatTimestamp(line.item.timestamp) }}</span>
-          <span class="le-source">E</span>
           <span v-if="line.item.affectedRows.length > 0" class="le-row le-rows">
-            <RowRefBadge v-for="rowIdx in line.item.affectedRows" :key="rowIdx" :row-index="rowIdx" @click="handleRowClick($event)" />
+            <RowRefBadge v-for="run in rowRuns(line.item.affectedRows)" :key="run.from" :row-index="run.from" :to="run.to" @click="handleRowClick($event)" />
           </span>
         </div>
         <div class="le-message">{{ line.item.description }}</div>
@@ -92,7 +91,7 @@ function downloadLog(): void {
           <span class="le-source">{{ line.entry.source.charAt(0).toUpperCase() }}</span>
           <RowRefBadge v-if="line.entry.rowIndex !== undefined" class="le-row" :row-index="line.entry.rowIndex" @click="handleRowClick($event)" />
         </div>
-        <div class="le-message">{{ line.entry.message }}</div>
+        <div class="le-message" :class="'le-' + line.entry.type">{{ line.entry.message }}</div>
         <div v-if="isExpanded(line.entry) && line.entry.details" class="le-details">{{ line.entry.details }}</div>
         <div v-if="isExpanded(line.entry) && line.entry.children && line.entry.children.length" class="le-children">
           <div v-for="(child, idx) in line.entry.children" :key="idx" class="le-child">
@@ -118,6 +117,8 @@ function downloadLog(): void {
 .le-row { margin-left: auto; }
 .le-message { color: var(--fg); font-size: var(--text-small); line-height: 1.3; word-break: break-word; }
 .le-details { margin-top: 3px; padding: 3px 4px; background: var(--sunken); color: var(--dim); font-size: var(--text-tiny); line-height: 1.4; }
+.le-warning { color: var(--warn); }
+.le-error { color: var(--danger); }
 .le-undone { opacity: 0.5; }
 .le-undone .le-message { text-decoration: line-through; }
 .le-rows { display: flex; flex-wrap: wrap; gap: 2px; white-space: nowrap; }
