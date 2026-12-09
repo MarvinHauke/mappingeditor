@@ -53,7 +53,7 @@ function handleColorSelect(colorName: string | null): void {
     </div>
     <div class="button-row">
       <button class="action-btn btn-danger" :disabled="isLocked" data-help="Empty: empties the marked fields or the selected row, and copies them · Ctrl/⌘+X" @click="emit('block', 'empty')">Empty</button>
-      <button class="action-btn btn-danger" :disabled="isLocked" data-help="Delete: removes the marked or selected rows, and copies them; rows below move up · Ctrl/⌘+Shift+Backspace" @click="emit('block', 'delete')">Delete</button>
+      <button class="action-btn btn-danger" :disabled="isLocked" data-help="Delete: empties the marked or selected rows whole, and copies them; no row moves · Ctrl/⌘+Shift+Backspace" @click="emit('block', 'delete')">Delete</button>
     </div>
     <div class="button-row">
       <button class="action-btn" :disabled="!canMoveUp || isLocked" data-help="Move up: moves the marked or selected rows one row up" @click="emit('moveUp')">Move Up</button>

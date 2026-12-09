@@ -79,12 +79,12 @@ export function useBlockActions(target: ImportTarget, executeCommand: (cmd: Comm
     }
   }
 
-  /** Delete is a cut of whole rows, whatever fields the mark has (Decision 10). */
+  /** Delete is a cut of whole rows, whatever fields the mark has; no row moves (Decisions 10, 21). */
   function remove(mark: Mark): BlockOutcome {
     copy({ ...mark, firstColumn: 0, lastColumn: LAST_COLUMN });
     const where = rowSpan(mark.firstRow, mark.lastRow);
     const whole = isWholeRows(mark) ? '' : ', whole rows';
-    return apply(deleteRows(target.read(), mark, rowNumber), `Delete ${where}`, `Deleted ${where}${whole} · rows below moved up`);
+    return apply(deleteRows(target.read(), mark, rowNumber), `Delete ${where}`, `Deleted ${where}${whole} · no row moved`);
   }
 
   /** Empty is a cut: the mark is copied first. */

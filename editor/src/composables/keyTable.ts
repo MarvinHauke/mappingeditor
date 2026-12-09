@@ -130,7 +130,7 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'markEmpty', area: 'mark', chips: ['x'], what: 'Empty the mark or the selected row (also copies it)', chords: [{ key: 'x' }], vim: true },
   { action: 'blockInsert', area: 'mark', chips: ['Ctrl/⌘+Shift+V'], what: 'Insert the copied rows at the cursor\'s row; rows below move down', chords: [{ key: 'v', mod: true, shift: true }] },
   { action: 'blockInsert', area: 'mark', chips: ['P'], what: 'As Ctrl/⌘+Shift+V', chords: [{ key: 'p', shift: true }], vim: true },
-  { action: 'blockDelete', area: 'mark', chips: ['Ctrl/⌘+Shift+Backspace'], what: 'Delete the marked rows (also copies them); rows below move up', chords: [{ key: 'Backspace', mod: true, shift: true }, { key: 'Delete', mod: true, shift: true }] },
+  { action: 'blockDelete', area: 'mark', chips: ['Ctrl/⌘+Shift+Backspace'], what: 'Delete the marked rows: empties them whole (also copies them); no row moves', chords: [{ key: 'Backspace', mod: true, shift: true }, { key: 'Delete', mod: true, shift: true }] },
   { action: 'rowEmpty', area: 'mark', chips: ['dd'], what: 'Empty the cursor\'s row (also copies it)', chords: [{ key: 'd', twice: true, outsideMark: true }], vim: true },
   { action: 'blockDelete', area: 'mark', chips: ['d'], what: 'In a mark: as Ctrl/⌘+Shift+Backspace', chords: [{ key: 'd' }], vim: true },
 
