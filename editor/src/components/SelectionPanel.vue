@@ -109,7 +109,7 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
     <template v-if="!mark">
       <RowHalf
         v-for="half in halves" :key="half.side"
-        :title="half.title" :fields="half.fields" :value="folded('values') ? null : half.value" :is-locked="isLocked"
+        :title="half.title" :row="row.index" :fields="half.fields" :value="folded('values') ? null : half.value" :is-locked="isLocked"
         @field="(field) => emit('field', row.index, half.side, field)"
         @clear="emit('clearHalf', row.index, half.side)"
       />

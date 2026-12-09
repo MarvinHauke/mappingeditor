@@ -1,11 +1,16 @@
 <script setup lang="ts">
 /** One half of a row in the Selection panel: its three fields, a click edits one; its value below. */
 import type { FieldName } from '@/core';
+import { onBeforeUnmount, ref, watch } from 'vue';
 import ClearButton from './ClearButton.vue';
+import { askAgain } from '../composables/askAgain';
+import { showHelpResult } from '../composables/useHelpLine';
 import type { FieldLine, ValueLine } from '../composables/selectionView';
 
-defineProps<{
+const props = defineProps<{
   title: 'Source' | 'Destination';
+  /** The row shown: another row forgets a question. */
+  row: number;
   fields: FieldLine[];
   /** Null while the Values are folded. */
   value: ValueLine | null;
@@ -13,13 +18,37 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{ field: [field: FieldName]; clear: [] }>();
+
+// Clearing a half asks for a second press (it may not be undoable after a reload); Esc, another row
+// or 4 s forget the question
+const asking = ref(false);
+const ask = askAgain(4000, (value) => {
+  asking.value = value;
+  if (value) window.addEventListener('keydown', onKey, true);
+  else window.removeEventListener('keydown', onKey, true);
+});
+function onKey(event: KeyboardEvent): void {
+  if (event.key !== 'Escape') return;
+  // One Esc does one thing: the mark, the selection and the drawer skip a prevented key
+  event.preventDefault();
+  ask.cancel();
+}
+function pressClear(event: MouseEvent): void {
+  // A double click or a held Enter is no answer
+  if (event.detail > 1) return;
+  const side = props.title.toLowerCase();
+  if (ask.press()) emit('clear');
+  else showHelpResult(`Clear ${side}? press the button again to empty this half · Esc cancels`);
+}
+watch(() => props.row, () => ask.cancel());
+onBeforeUnmount(() => ask.cancel());
 </script>
 
 <template>
   <div class="rh-half">
     <div class="rh-title">
       <span>{{ title }}</span>
-      <ClearButton :disabled="isLocked || fields[0].long === '—'" :data-help="'Clear ' + title.toLowerCase() + ': empties this half of the row'" :aria-label="'Clear ' + title.toLowerCase()" @click="emit('clear')">X</ClearButton>
+      <ClearButton :disabled="isLocked || fields[0].long === '—'" :data-help="asking ? 'Clear ' + title.toLowerCase() + '? press again to empty this half · Esc cancels' : 'Clear ' + title.toLowerCase() + ': empties this half of the row · asks to press again'" :aria-label="asking ? 'Clear ' + title.toLowerCase() + '? press again' : 'Clear ' + title.toLowerCase()" @click="pressClear" @keydown.enter="(e: KeyboardEvent) => e.repeat && e.preventDefault()">{{ asking ? 'Clear?' : 'X' }}</ClearButton>
     </div>
     <button v-for="line in fields" :key="line.field" type="button" class="rh-field" :data-help="line.help + ' · click edits it'" @click="emit('field', line.field)">
       <span class="rh-name">{{ line.name }}</span><span class="rh-short">{{ line.short }}</span><span class="rh-long">{{ line.long }}</span>
