@@ -242,6 +242,8 @@ Items a reserved plan will settle name it.
 - Plan 0008 step 2 done (bb11d44 … f85485a, Bootstrap out, checked 2026-12-10). The 0005 prototype
   still runs for reference: http://localhost:5176/?w=1440&h=900 (pane `prototype-0005`; how in
   `.scratch/nerdseq-v303/prototype-0005/NOTES.md`).
+- Plan 0008 step 2b (Decision 8: Variables Values | Uses like the device, flat Selection panel and
+  side panels, one filter toggle style) with nerd-ui. PR after it.
 - Variables' start values editable in the Variables panel: done (719c6a3; key help chips ff2d6f3),
   browser-checked 2026-12-10: 64 → hex 040, History entry, undo; ↑ / Shift+↑ steps; 4096 refused
   with the help-line reason. Not run: values above 4095 from a file, locked slot, narrow form.

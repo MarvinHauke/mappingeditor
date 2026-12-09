@@ -1,6 +1,6 @@
 # 0008 — Themes: the prototype look, xor.eu, Bootstrap out
 
-_Stage: in work: steps 1, 2 and 4 done (2026-12-10); step 3 (theme setting, xor.eu themes) open._
+_Stage: in work: steps 1, 2 and 4 done; step 2b (Decision 8, flat side columns) with nerd-ui; step 3 (themes) open._
 _Owner: nerd-ui · Depends on: 0004 step 1 (done); step 2 goes with 0005_
 
 ## Problem
@@ -55,6 +55,24 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
    compact, in grey/amber, explained by the help line (the user may want the small buttons back);
    the two import dialogs share one frame. The 0005 prototype (running again, see STATUS) is the
    reference for the look.
+8. **The side columns flat, like the prototype and the device** (user, 2026-12-10, after step 2):
+   - **Variables, Values tab:** one line per variable as on the device: letter, `T`/`F`, decimal,
+     hex, a thin bar for 0–4095 (`A  T  2747  ABB  ▬▬▬`). The DEC/HEX/BIN/BOOL row goes; binary in
+     the help line. A click still edits the start value.
+   - **Variables, Uses tab:** Writers and Readers become one tab, "Uses": per variable who writes
+     and who reads it (`C  writes 04 · reads 05 0B`, row badges clickable), unused ones dim. Added by
+     the architect (the user asked for ideas): the analyzer's finding on the line (`!` in the warn
+     colour: read but never written, written but never read; the text in the help line), and
+     pointing at a variable lights its rows' numbers in the table.
+   - **Selection panel:** headings small dim capitals with no line under them; no empty value bar
+     (the value line is plain text, a thin bar only when there is a value; nothing when there is no
+     value, e.g. a destination `INC^`); the comment box flat, its line only while typing; action
+     buttons flat, grey fill on hover, Empty/Delete in red text.
+   - **Log, History, MIDI monitor:** no framed boxes or title bars; the same small capital headings.
+   - **Filter toggles:** one size for all (the Log's coloured dots and letters, the MIDI types); a
+     colour means one thing across the app (amber attention, red error/unknown, dim off), so the MIDI
+     types become letters (N note, C CC, R NRPN, P pitchbend, A aftertouch) with the help line naming
+     each, not coloured dots that reuse the Log's warning and error colours.
 
 ## Steps
 
