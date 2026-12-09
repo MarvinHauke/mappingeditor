@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: in work (2026-12-09): steps 1–2 of 9 done; step 3 with nerd-ui._
+_Stage: in work (2026-12-09): steps 1–3 of 9 done; step 4 with nerd-ui._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -214,7 +214,8 @@ Written by `/to-tickets` (2026-12-09), approved by the user. Owner nerd-ui throu
    `.scratch/nerdseq-v303/shots-0005-step2/`). Reset slot asks for a second press (architect,
    2026-12-09: it cannot be undone; no browser dialog).
 3. **Right column** — blocked by: 1 · VariablesPanel without the Rows section; two columns, then one
-   line, in short windows; the Log takes the rest and scrolls (Decisions 12, 16, 20).
+   line, in short windows; the Log takes the rest and scrolls (Decisions 12, 16, 20). Done: 2bfa22e
+   (Reset second press 3cb46b2), browser-checked 2026-12-09 (shots `.scratch/nerdseq-v303/shots-0005-step3/`).
 4. **Selection panel: the cursor row** — blocked by: 1 · follows the mark, else the selected row,
    else the cursor row; six fields with long names, a click moves the cursor there and opens the
    field picker; values and readers, warnings, comment (one undo step on leaving the box), colour

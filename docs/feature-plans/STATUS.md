@@ -11,7 +11,7 @@ _Last updated: 2026-12-08 (0004 done)._
 - **2026-12-08.** Plan 0004 is done (last step 3a3ebab). 0012 step 3 (mouse marking, stepping a mark,
   the mark replaces the row selection, Decision 16) committed d48b83f, browser-checked, all pass
   (shots `.scratch/nerdseq-v303/shots-0012-step3/`). 0012 step 4 waits for the user's device checks
-  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, steps 1–2 done (e242303, 6fa2984, checked), step 3 (nerd-ui);
+  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, steps 1–3 done (e242303, 6fa2984, 2bfa22e, checked), step 4 (nerd-ui);
   0006, 0009, 0011 are unwritten. Before a PR: nerd-reviewer reviews
   the whole `dev` branch. Dev server: pane `dev-server`, port 5174.
 
@@ -228,6 +228,9 @@ Items a reserved plan will settle name it.
 - [needs-triage] Drag-and-drop to move a single row, plus Alt+Up/Down (old 4.4).
 
 **Analyzer, monitors, references**
+
+- [needs-triage] The variables' start values (stored in the .MAP) cannot be edited anywhere; they
+  could not before plan 0005 either (nerd-ui, 2026-12-09). VariablesPanel is the place. For the user.
 
 - [needs-triage] Warnings with several references fold out (old 1.2).
 - [needs-triage] References: count per row/variable, click to jump from the Row and Variable monitors
