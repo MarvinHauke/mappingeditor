@@ -36,7 +36,10 @@ an import can lose it, and a `.MAP` keeps the previous mapping's global comment.
 
 1. **Import panel, Replace** — nerd-ui · blocked by: none · the panel in the left column (File |
    Presets), Replace with the dimmed whole-table preview, one undo step, locked refuses, saved at once,
-   the global comment from the file (empty for a `.MAP`). Browser test list.
+   the global comment from the file (empty for a `.MAP`). Browser test list. Built: e057ac4; checked:
+   panel at the side, Replace (preset ONE), kept after a reload, one Undo restores, locked refuses,
+   Esc closes. Sent back: the preview draws the old ghost text over the current rows instead of the
+   incoming rows as the table draws them; a refused Replace looks enabled and does not say why.
 2. **Add rows instead…** — nerd-ui · blocked by: 1 · the folded options, ghost rows, start at row 0
    when the block does not fit; the old dialogs removed.
 
