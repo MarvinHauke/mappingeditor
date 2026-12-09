@@ -82,7 +82,8 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
    give a cleaner look"): in the side columns each section (Selection: the row heading, Source,
    Destination, readers, Comment, Colour, Actions; right column: Variables, Logs) is set apart by one
    1px `--line` rule above its heading, full width, with space on both sides; no shadows, no boxes,
-   no sunken bars (architect: the same rule in both columns).
+   no sunken bars (architect: the same rule in both columns). Done: 8d807ad, checked at 1568 × 745 and
+   1440 × 560 (only the table scrolls; in the compact form Colour and Actions share one rule).
 
 ## Steps
 
