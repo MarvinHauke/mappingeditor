@@ -49,6 +49,12 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
    panel colours, the MIDI monitor, the X (clear source / destination) buttons; plus everything else
    still in the old style. Step 2 starts with an audit (every leftover listed, with a screenshot by
    the architect), then restyles all of it on the names.
+7. **Step 2's answers** (user, 2026-12-10): one design style for everything from here on, Bootstrap
+   and the Lux theme out in this step; the X a plain grey "×" (red on hover, "Clear?" in amber on the
+   second press); three text sizes, 15 / 13 / 11 px, nothing smaller; the Log filters stay, small and
+   compact, in grey/amber, explained by the help line (the user may want the small buttons back);
+   the two import dialogs share one frame. The 0005 prototype (running again, see STATUS) is the
+   reference for the look.
 
 ## Steps
 

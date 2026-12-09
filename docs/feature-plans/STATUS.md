@@ -248,6 +248,9 @@ Items a reserved plan will settle name it.
 - Fixed (nerd-ui adc96ac, 2026-12-09): a reload or tab close within 1 s of the last change lost it
   (the slot is saved 1 s after the last change); a waiting save now runs on page hide. A second open
   tab of the app (the architect's test frames) also writes the same slot.
+- Plan 0008 step 2 (finish the new look) with nerd-ui, answers in Decision 7. The 0005 prototype runs
+  again for reference: http://localhost:5176/?w=1440&h=900 (pane `prototype-0005`; how in
+  `.scratch/nerdseq-v303/prototype-0005/NOTES.md`).
 - Undo comes back after a reload: done, e9a9190 (user, 2026-12-10), browser-checked: three edits,
   reload, redo/undo all three, table identical. Not run: imports, slot switching, stale marker.
 - [ready-for-agent] The History list names a colour as "rgba(220, 53, 69, 0.35)"; say "red". With
