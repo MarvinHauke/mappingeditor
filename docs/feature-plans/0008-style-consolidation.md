@@ -1,6 +1,6 @@
 # 0008 — Themes: the prototype look, xor.eu, Bootstrap out
 
-_Stage: in work: steps 1, 2 and 4 done; step 2b (Decision 8, flat side columns) with nerd-ui; step 3 (themes) open._
+_Stage: in work: steps 1, 2 and 4 done; step 2b (Decision 8, flat side columns) done; step 3 (themes) open._
 _Owner: nerd-ui · Depends on: 0004 step 1 (done); step 2 goes with 0005_
 
 ## Problem
@@ -77,6 +77,7 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
      (shots `.scratch/nerdseq-v303/shots-0008-step2b/`). Follow-ups (architect): the Variables head
      like the Log's (small capitals, Values | Uses as plain words, Analyze flat); the Selection
      panel's value line in the Variables line's form (`T  100  064  ▬▬▬`, binary in the help line).
+     Done: 860e7b7 (ValueRow), checked; at 1440 × 600 only the table scrolls.
 
 ## Steps
 
