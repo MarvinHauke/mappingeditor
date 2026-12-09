@@ -1,5 +1,6 @@
 import { ref, readonly } from 'vue'
 import { useWarningLog } from './useWarningLog'
+import { createNrpnAssembler, isNrpnCC } from './nrpnAssembler'
 import {
   INPUT_KEY, applyMessage, parseSelectedInput, type MonitorInput, type MonitorLine,
 } from './monitorLines'
@@ -18,14 +19,6 @@ export interface ParsedMidiMessage {
   rawData: Uint8Array
 }
 
-interface NrpnBuffer {
-  msb: number | null
-  lsb: number | null
-  dataMsb: number | null
-  dataLsb: number | null
-  lastUpdate: number
-}
-
 // Check Web MIDI API support immediately
 const isSupported = ref<boolean>('requestMIDIAccess' in navigator)
 const isEnabled = ref<boolean>(false)
@@ -42,14 +35,8 @@ const learningTimeout = ref<number | null>(null)
 // Tells the cell that was listening that another one took over (there is one learn at a time)
 let learningReplaced: (() => void) | null = null
 
-// NRPN buffers (one per channel)
-const nrpnBuffers: NrpnBuffer[] = Array(16).fill(null).map(() => ({
-  msb: null,
-  lsb: null,
-  dataMsb: null,
-  dataLsb: null,
-  lastUpdate: 0
-}))
+// NRPN assembly (one state per channel)
+const nrpnAssembler = createNrpnAssembler()
 
 
 /**
@@ -147,8 +134,13 @@ export function useMidi() {
         const value = data[2]
 
         // Check if this is NRPN-related
-        if ([99, 98, 6, 38].includes(cc)) {
-          return handleNrpnCC(channel, cc, value, timestamp, data)
+        if (isNrpnCC(cc)) {
+          const step = nrpnAssembler.feed(channel, cc, value, timestamp)
+          if (step.kind === 'hold') return null // the NRPN number being selected
+          if (step.kind === 'nrpn') {
+            return { type: 'nrpn', channel, nrpn: step.nrpn, nrpnValue: step.value, timestamp, rawData: data }
+          }
+          // 'pass': not part of an NRPN, a plain CC
         }
 
         return {
@@ -201,55 +193,6 @@ export function useMidi() {
       default:
         return null // Unsupported message type
     }
-  }
-
-  // Handle NRPN CC messages and assemble NRPN
-  function handleNrpnCC(channel: number, cc: number, value: number, timestamp: number, data: Uint8Array): ParsedMidiMessage | null {
-    const buffer = nrpnBuffers[channel]
-
-    // Clear buffer if too old (>100ms)
-    if (timestamp - buffer.lastUpdate > 100) {
-      buffer.msb = buffer.lsb = buffer.dataMsb = buffer.dataLsb = null
-    }
-
-    buffer.lastUpdate = timestamp
-
-    switch (cc) {
-      case 99:
-        buffer.msb = value
-        break // NRPN MSB
-      case 98:
-        buffer.lsb = value
-        break // NRPN LSB
-      case 6:
-        buffer.dataMsb = value
-        break // Data Entry MSB
-      case 38:
-        buffer.dataLsb = value
-        break // Data Entry LSB
-    }
-
-    // If we have MSB, LSB, and Data MSB, emit NRPN message
-    if (buffer.msb !== null && buffer.lsb !== null && buffer.dataMsb !== null) {
-      const nrpn = (buffer.msb << 7) | buffer.lsb
-      const nrpnValue = buffer.dataLsb !== null
-        ? (buffer.dataMsb << 7) | buffer.dataLsb
-        : buffer.dataMsb
-
-      // Clear buffer
-      buffer.msb = buffer.lsb = buffer.dataMsb = buffer.dataLsb = null
-
-      return {
-        type: 'nrpn',
-        channel,
-        nrpn,
-        nrpnValue,
-        timestamp,
-        rawData: data
-      }
-    }
-
-    return null // Incomplete NRPN sequence
   }
 
   // MIDI message event handler
