@@ -3,10 +3,12 @@
   // test of app logic lists the module it covers here (a composite project must), which must do
   // without Vue and DOM.
   "extends": "./tsconfig.core.json",
-  "include": ["src/core/**/*.ts", "src/**/*.test.ts", "src/composables/layoutRule.ts", "src/composables/popupFit.ts", "src/composables/variableView.ts"],
+  "include": ["src/core/**/*.ts", "src/**/*.test.ts", "src/composables/layoutRule.ts", "src/composables/popupFit.ts", "src/composables/variableView.ts", "src/composables/selectionView.ts"],
   "exclude": [],
   "compilerOptions": {
     "types": ["node"],
+    // For tested app modules; the core may not use it (tsconfig.core.json and layerGuard.test.ts)
+    "paths": { "@/*": ["./src/*"] },
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.vitest.tsbuildinfo"
   }
 }

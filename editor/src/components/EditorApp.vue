@@ -2,8 +2,8 @@
 import _ from "lodash";
 import { ref, shallowRef, computed, onMounted, watch } from 'vue';
 import {
-  EMPTY_KEY, usesOf,
-  type Mark, type Side, type Triplet, type Version,
+  usesOf,
+  type Mark, type Side, type Triplet,
 } from '@/core';
 import type { Annotations } from '@/core';
 import { MappingDocument, Row as MappingRow, type Variable } from '@/core';
@@ -11,8 +11,7 @@ import { MappingDocument, Row as MappingRow, type Variable } from '@/core';
 import MidiMonitor from './MidiMonitor.vue';
 import VariablesPanel from './VariablesPanel.vue';
 import MidiLearnExtra from './MidiLearnExtra.vue';
-import RowCommentSection from './RowCommentSection.vue';
-import SelectionToolbar from './SelectionToolbar.vue';
+import SelectionPanel from './SelectionPanel.vue';
 import SettingsMenu from './SettingsMenu.vue';
 import FileMenu from './FileMenu.vue';
 import AppHeader from './AppHeader.vue';
@@ -50,7 +49,7 @@ import { COLOR_PALETTE } from '../constants/colors';
 import { useRowEditing } from '../composables/useRowEditing';
 import { extraControlOf } from '../composables/fieldChoices';
 import { tripletOf, rowNumber, rowsText, setRowNumberFormat, type TripletView } from '../services/rowWords';
-import { sourceShownValue, destinationShownValue, skipShownValue } from '../services/rowValues';
+import { shownBy } from '../composables/selectionView';
 
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
 // Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type
@@ -75,11 +74,10 @@ const globalComment = ref('');
 // Row selection composable
 const {
   selectedRowIndex,
-  expandedCommentRowIndex,
   handleRowClick,
   handleScrollToRow,
   clearRowSelection
-} = useRowSelection(rowComments);
+} = useRowSelection();
 
 // Row colors storage (keyed by row index)
 const rowColors = ref<Map<number, string>>(new Map());
@@ -150,7 +148,7 @@ const helpLineText = computed(() => helpText.value ?? idleLine(doc(), uses.value
 /** The row number's help: who uses its result, its warnings, how to select it ("Row 1F · read by row 24 · selects it …"). */
 const rowIndexHelp = (index: number): string => {
   const warnings = rowHasWarnings(index) ? [getRowWarnings(index).map((w) => w.message).join('; ')] : [];
-  return [`Row ${rowNumber(index)}`, ...warnings, usesText(uses.value.rows[index], index), 'selects it (again: comment)', 'Shift+click or drag marks rows']
+  return [`Row ${rowNumber(index)}`, ...warnings, usesText(uses.value.rows[index], index), 'selects it (again: lets go)', 'Shift+click or drag marks rows']
     .filter(Boolean).join(' · ');
 };
 // Warning Log
@@ -275,8 +273,6 @@ const sourceTriplet = (row: { source: TripletView }): Triplet => tripletOf(row.s
 /** A source or destination waiting for a MIDI learn: its Learn control shows under the row. */
 const isLearn = (row: Record<Side, TripletView>, side: Side): boolean => extraControlOf(side, tripletOf(row[side])) === 'learn';
 const destinationTriplet = (row: { destination: TripletView }): Triplet => tripletOf(row.destination);
-/** The mapping's version: I2C extras read differently below 3.03 (Decision 16). */
-const mappingVersion = (): Version => mappingDocument.value.header;
 
 // Helper function for MIDI learn source function update
 function handleMidiLearned(side: Side, rowIndex: number, result: { function: number; extra: number }): void {
@@ -304,7 +300,6 @@ function handleMidiLearnComplete(currentRowIndex: number): void {
   // If found, select that row and trigger auto-start
   if (nextLearnRowIndex !== -1) {
     selectedRowIndex.value = nextLearnRowIndex;
-    expandedCommentRowIndex.value = null;
     
     // Set the auto-start flag for the next row
     midiLearnAutoStartRow.value = nextLearnRowIndex;
@@ -343,6 +338,18 @@ function handleMove(direction: -1 | 1): void {
   else selectedRowIndex.value = result.newIndices[0] ?? null;
   handleMoveWarnings(result.referenceUpdateResult);
 }
+
+// What the Selection panel shows: the mark, else the selected row, else the cursor row
+const cursorRow = ref(0);
+const panelShows = computed(() => shownBy(tableMark.value, selectedRowIndex.value, cursorRow.value));
+// Before the first mapping is loaded there are no rows yet
+const panelRow = computed(() => mappingDocument.value.rows[panelShows.value.rows[0]] as MappingRow | undefined);
+
+function setRowComment(rowIndex: number, text: string): void {
+  if (text !== (rowComments.value[rowIndex] ?? '')) executeCommand(new SetRowCommentCommand(rowIndex, text, rowComments.value));
+}
+
+const clearHalf = (rowIndex: number, side: Side): void => (side === 'source' ? clearSource : clearDestination)(rowIndex);
 
 function endMark(): void {
   mappingTable.value?.endMark();
@@ -415,11 +422,13 @@ function handleUnnoticeWarning(analyzerWarningId: string): void {
   unnoticeAnalyzerWarning(analyzerWarningId);
 }
 
+/** The swatches colour the rows the Selection panel shows. */
 function setRowColor(color: string | null): void {
   const colorValue = color && COLOR_PALETTE[color] ? COLOR_PALETTE[color] : null;
-  const commands = targetRows.value.map((idx) => new SetRowColorCommand(idx, colorValue, rowColors.value));
+  const rows = panelShows.value.rows;
+  const commands = rows.map((idx) => new SetRowColorCommand(idx, colorValue, rowColors.value));
   if (commands.length === 1) executeCommand(commands[0]);
-  else if (commands.length > 1) executeCommand(new BatchCommand(commands, `Colour ${rowsText(targetRows.value)}`));
+  else executeCommand(new BatchCommand(commands, `Colour ${rowsText(rows)}`));
   // Note: Vue 3 tracks Map operations, no need to create new Map
 }
 
@@ -664,19 +673,31 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
 
     <template #left>
       <!-- Selection -->
-      <SelectionToolbar
-        v-if="showSelectionToolbar"
-        :row-count="targetRows.length"
-        :is-marked="tableMark !== null"
+      <SelectionPanel
+        v-if="showSelectionToolbar && panelRow"
+        :shown="panelShows"
+        :mark="tableMark"
+        :row="panelRow"
+        :version="mappingDocument.header"
+        :variables="mappingDocument.variables"
+        :display-row-index-as-hex="displayRowIndexAsHex"
+        :comment="rowComments[panelRow.index] ?? ''"
+        :color="rowColors.get(panelRow.index)"
+        :warnings="getRowWarnings(panelRow.index)"
+        :uses="usesText(uses.rows[panelRow.index], panelRow.index)"
+        :is-locked="isCurrentLocked"
+        :action-rows="targetRows.length"
         :has-block="blocks.clipboard.value !== null"
         :can-move-up="canMoveUp"
         :can-move-down="canMoveDown"
-        :is-locked="isCurrentLocked"
+        @field="(row, side, field) => mappingTable?.openAt(row, side, field)"
+        @clear-half="clearHalf"
+        @comment="setRowComment"
+        @color="setRowColor"
+        @notice="handleNoticeWarning"
         @block="(command) => mappingTable?.runBlock(command)"
-        @move-up="handleMove(-1)"
-        @move-down="handleMove(1)"
-        @set-color="setRowColor"
-        @cancel="endMark"
+        @move="handleMove"
+        @deselect="endMark"
       />
 
       <!-- MIDI Monitor -->
@@ -733,6 +754,7 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
         @clear-row="clearRow"
         @mark-start="clearRowSelection"
         @mark-change="tableMark = $event"
+        @cursor-row="cursorRow = $event"
       >
         <template #beside="{ row }">
           <MidiLearnExtra
@@ -754,26 +776,6 @@ const save = (format: keyof typeof SAVE): void => SAVE[format]();
             :last-learned-message="lastLearnedMidiMessage"
             @update-last-message="(msg: string) => lastLearnedMidiMessage = msg"
             @learned="(r) => handleMidiLearned('destination', row.index, r)"
-          />
-        </template>
-        <template #detail="{ row }">
-          <!-- Comment section (unfolds only when single row is selected) -->
-          <RowCommentSection
-            v-if="expandedCommentRowIndex === row.index"
-            :row-index="row.index"
-            :source-empty="row.source.type.key === EMPTY_KEY"
-            :destination-empty="row.destination.type.key === EMPTY_KEY"
-            :warnings="getRowWarnings(row.index)"
-            :source-value="sourceShownValue(row.source, mappingDocument.variables)"
-            :destination-value="destinationShownValue(row.destination, mappingDocument.variables, mappingVersion())"
-            :source-skip="skipShownValue('source', row.source)"
-            :destination-skip="skipShownValue('destination', row.destination)"
-            :is-locked="isCurrentLocked"
-            :model-value="rowComments[row.index] || ''"
-            @update:model-value="(val) => executeCommand(new SetRowCommentCommand(row.index, val, rowComments))"
-            @clear-source="clearSource"
-            @clear-destination="clearDestination"
-            @notice-warning="(warningId: string) => handleNoticeWarning(warningId)"
           />
         </template>
         <template #overlay="{ row }">

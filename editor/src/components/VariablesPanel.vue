@@ -93,7 +93,7 @@ onBeforeUnmount(() => {
         type="button" class="vp-button" :class="{ 'vp-warns': warningCount > 0, 'vp-errors': errorCount > 0 }"
         data-help="Analyze: checks the mapping for unused variables, reads before writes and conflicts"
         @click="emit('analyze')"
-      >Analyze<span v-if="warningCount > 0"> {{ warningCount }}</span></button>
+      >Analyze<span v-if="warningCount > 0">&nbsp;{{ warningCount }}</span></button>
     </div>
 
     <button

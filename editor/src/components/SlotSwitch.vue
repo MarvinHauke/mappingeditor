@@ -23,11 +23,18 @@ const slots = computed(() => (['A', 'B'] as const).map((slot) => {
   return { slot, num, active, locked, help, hasData: slot === 'A' ? props.hasDataA : props.hasDataB };
 }));
 const active = computed(() => slots.value.find((s) => s.active)!);
+
+/**
+ * The table's cursor keeps the focus. A text box is left first, so what was typed in it goes into the
+ * slot it was typed in.
+ */
+function keepCursor(event: MouseEvent): void {
+  if (document.activeElement?.hasAttribute('data-stop')) event.preventDefault();
+}
 </script>
 
 <template>
-  <!-- mousedown.prevent: the table's cursor keeps the focus -->
-  <div class="ss-slots" @mousedown.prevent>
+  <div class="ss-slots" @mousedown="keepCursor">
     <button
       v-for="s in slots" :key="s.slot" type="button"
       class="ss-button" :class="{ 'ss-active': s.active, 'ss-locked': s.locked, 'ss-empty': !s.hasData }"

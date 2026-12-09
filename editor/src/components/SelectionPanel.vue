@@ -1,0 +1,131 @@
+<script setup lang="ts">
+/**
+ * The Selection panel (plan 0005 Decisions 7, 14, 15): the mark if there is one, else the selected
+ * row, else the cursor row. A row's six fields with long names, values, readers, warnings, comment and
+ * colour; below them the actions (SelectionActions).
+ */
+import { computed } from 'vue';
+import { tripletOf, type FieldName, type Mark, type Row, type Side, type Version } from '@/core';
+import RowHalf from './RowHalf.vue';
+import RowCommentBox from './RowCommentBox.vue';
+import ColorSwatches from './ColorSwatches.vue';
+import SelectionActions from './SelectionActions.vue';
+import { fieldLines, valueLine, type Shown } from '../composables/selectionView';
+import { markText } from '../composables/tableMark';
+import type { BlockCommand } from '../composables/useTableMark';
+import type { AnalyzerWarning } from '../composables/useStaticAnalyzer';
+import { sourceShownValue, destinationShownValue, skipShownValue } from '../services/rowValues';
+import { rowNumber } from '../services/rowWords';
+
+const props = defineProps<{
+  shown: Shown;
+  mark: Mark | null;
+  /** The first row shown. */
+  row: Row;
+  version: Version;
+  variables: { value: number }[];
+  /** Row numbers follow the setting. */
+  displayRowIndexAsHex: boolean;
+  comment: string;
+  color?: string;
+  warnings: AnalyzerWarning[];
+  /** Who reads and writes this row's result. */
+  uses: string;
+  isLocked: boolean;
+  /** The actions still take only a mark or a selected row (until step 5). */
+  actionRows: number;
+  hasBlock: boolean;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+}>();
+
+const emit = defineEmits<{
+  field: [row: number, side: Side, field: FieldName];
+  clearHalf: [row: number, side: Side];
+  comment: [row: number, text: string];
+  color: [name: string | null];
+  notice: [warningId: string];
+  block: [command: BlockCommand];
+  move: [direction: -1 | 1];
+  deselect: [];
+}>();
+
+const title = computed(() => {
+  void props.displayRowIndexAsHex;
+  return props.mark ? 'Mark' : 'Row ' + rowNumber(props.row.index);
+});
+const scope = computed(() => {
+  void props.displayRowIndexAsHex;
+  if (props.mark) return markText(props.mark);
+  return props.shown.kind === 'selected' ? 'selected row' : 'cursor row';
+});
+
+const halves = computed(() => (['source', 'destination'] as const).map((side) => {
+  const view = props.row[side];
+  const triplet = tripletOf(view);
+  const value = side === 'source'
+    ? sourceShownValue(props.row.source, props.variables)
+    : destinationShownValue(props.row.destination, props.variables, props.version);
+  const fields = fieldLines(side, triplet, props.version, props.row.index);
+  return {
+    side,
+    title: side === 'source' ? 'Source' as const : 'Destination' as const,
+    fields,
+    value: valueLine(value, skipShownValue(side, view), fields[0].long === '—'),
+  };
+}));
+</script>
+
+<template>
+  <section class="sp-panel" aria-label="Selection">
+    <div class="sp-title"><b>{{ title }}</b><span>{{ scope }}</span></div>
+
+    <template v-if="!mark">
+      <RowHalf
+        v-for="half in halves" :key="half.side"
+        :title="half.title" :fields="half.fields" :value="half.value" :is-locked="isLocked"
+        @field="(field) => emit('field', row.index, half.side, field)"
+        @clear="emit('clearHalf', row.index, half.side)"
+      />
+      <div class="sp-uses">{{ uses || 'No row reads this row' }}</div>
+
+      <template v-if="warnings.length">
+        <div class="sp-heading">Warnings ({{ warnings.length }})</div>
+        <div v-for="warning in warnings.slice(0, 3)" :key="warning.id" class="sp-warning" :data-help="[warning.message, warning.details].filter(Boolean).join(' · ')">
+          <span>! {{ warning.message }}</span>
+          <button type="button" aria-label="Acknowledge this warning" data-help="Acknowledge: hides this warning here; the Log can show it again" @click="emit('notice', warning.id)">✓</button>
+        </div>
+        <div v-if="warnings.length > 3" class="sp-uses">{{ warnings.length - 3 }} more: acknowledge one to see the next</div>
+      </template>
+
+      <div class="sp-heading">Comment</div>
+      <RowCommentBox :row="row.index" :text="comment" :is-locked="isLocked" @change="(at, text) => emit('comment', at, text)" />
+    </template>
+
+    <div class="sp-heading">Colour</div>
+    <ColorSwatches :current="mark ? undefined : color" :is-locked="isLocked" @pick="(name) => emit('color', name)" />
+
+    <div class="sp-heading">Actions</div>
+    <SelectionActions
+      :row-count="actionRows"
+      :has-block="hasBlock"
+      :can-move-up="canMoveUp"
+      :can-move-down="canMoveDown"
+      :is-locked="isLocked"
+      @block="(command) => emit('block', command)"
+      @move-up="emit('move', -1)"
+      @move-down="emit('move', 1)"
+      @cancel="emit('deselect')"
+    />
+  </section>
+</template>
+
+<style scoped>
+.sp-panel { flex: none; display: flex; flex-direction: column; gap: 2px; font-family: var(--font-mono); }
+.sp-title { display: flex; align-items: baseline; gap: 12px; font-size: var(--text-size); }
+.sp-title span, .sp-uses { color: var(--dim); font-size: 12px; }
+.sp-heading { margin-top: 6px; color: var(--dim); border-bottom: 1px solid var(--line); }
+.sp-warning { display: flex; align-items: center; gap: 8px; color: var(--warn); }
+.sp-warning span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sp-warning button { padding: 0 6px; background: transparent; border: 1px solid var(--line); color: var(--fg); cursor: pointer; }
+</style>

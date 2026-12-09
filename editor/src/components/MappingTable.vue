@@ -8,7 +8,7 @@
 import { nextTick, ref, watch } from 'vue';
 import {
   EMPTY_KEY,
-  cellText, type FieldName, type Mark, type Row, type Version,
+  cellText, columnOf, type FieldName, type Mark, type Row, type Side, type Version,
 } from '@/core';
 import MappingRowLine from './MappingRowLine.vue';
 import FieldEditor from './FieldEditor.vue';
@@ -44,6 +44,7 @@ const emit = defineEmits<{
   clearRow: [index: number];
   markStart: [];
   markChange: [mark: Mark | null];
+  cursorRow: [index: number];
 }>();
 
 const root = ref<HTMLElement | null>(null);
@@ -52,6 +53,7 @@ const open = ref<CursorPos | null>(null);
 
 // Leaving a field ends its run of steps: coming back starts a new undo entry
 watch(cursor, () => props.editing.endStepRun());
+watch(() => cursor.value.row, (row) => emit('cursorRow', row), { immediate: true });
 
 const cellElement = (pos: CursorPos): HTMLElement | null =>
   root.value?.querySelector(`[data-stop="${pos.row}:${pos.col}"]`) ?? null;
@@ -114,6 +116,15 @@ function openField(pos: CursorPos): void {
   const reason = nothingToEdit(pos);
   if (reason) void endWalk(pos, reason);
   else open.value = { ...pos };
+}
+
+/** The Selection panel's field click: the cursor goes there and the field opens. */
+async function openAt(row: number, side: Side, field: FieldName): Promise<void> {
+  marking.end();
+  open.value = null;
+  cursor.value = { row, col: columnOf(side, field) + 1 };
+  await focusCursor();
+  openField(cursor.value);
 }
 
 const SLOT_LOCKED = 'Slot is locked';
@@ -209,7 +220,7 @@ watch(mark, (now) => {
 });
 
 defineExpose({
-  move, open: openAtCursor, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
+  move, open: openAtCursor, openAt, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
   isEditing: () => open.value !== null,
   isMarking: () => mark.value !== null,
   runBlock: marking.run, shiftMark: marking.shift, endMark: marking.end,
@@ -253,7 +264,6 @@ defineExpose({
         <slot name="overlay" :row="row" />
       </MappingRowLine>
       <div class="mt-learn"><slot name="beside" :row="row" /></div>
-      <slot name="detail" :row="row" />
     </div>
   </div>
 </template>
@@ -275,12 +285,6 @@ defineExpose({
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-/* The row's detail keeps the page's width and may be selected and typed into */
-.mt-row > :deep(.row-comment-section) {
-  align-self: stretch;
-  user-select: text;
 }
 
 /* The Learn controls under their row, until they move to the Selection panel (plan 0005 step 6) */

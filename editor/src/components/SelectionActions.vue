@@ -3,9 +3,7 @@
  * The Selection panel's actions (plan 0012 Decision 16): on the mark, else on the selected row. It
  * only reports what was asked; the table's block actions do the work, as for the keys.
  */
-import { computed, ref, watch } from 'vue';
-import { ROW_COLORS } from '../constants/colors';
-import { rowColorName } from '../composables/rowColorName';
+import { computed } from 'vue';
 import type { BlockCommand } from '../composables/useTableMark';
 
 const props = defineProps<{
@@ -21,7 +19,6 @@ const emit = defineEmits<{
   block: [command: BlockCommand];
   moveUp: [];
   moveDown: [];
-  setColor: [color: string | null];
   cancel: [];
 }>();
 
@@ -29,14 +26,6 @@ const hint = computed(() => (props.hasBlock
   ? 'Copied: click a row number, then Paste or Insert'
   : 'Click a row number; Shift+click or drag marks'));
 
-const showColorPicker = ref(false);
-// A locked slot takes no colour: the picker goes (its button is disabled)
-watch(() => props.isLocked, (locked) => { if (locked) showColorPicker.value = false; });
-
-function handleColorSelect(colorName: string | null): void {
-  emit('setColor', colorName);
-  showColorPicker.value = false;
-}
 </script>
 
 <template>
@@ -60,21 +49,7 @@ function handleColorSelect(colorName: string | null): void {
       <button class="action-btn" :disabled="!canMoveDown || isLocked" data-help="Move down: moves the marked or selected rows one row down" @click="emit('moveDown')">Move Down</button>
     </div>
     <div class="button-row">
-      <button class="action-btn color-btn" :disabled="isLocked" data-help="Color: gives the marked or selected rows a background colour" @click="showColorPicker = !showColorPicker">Color</button>
       <button class="action-btn btn-cancel" data-help="Deselect: ends the mark or lets the selected row go · Esc" @click="emit('cancel')">Deselect</button>
-    </div>
-
-    <div v-if="showColorPicker" class="color-picker">
-      <button
-        v-for="color in ROW_COLORS"
-        :key="color.name"
-        class="color-swatch"
-        :style="{ backgroundColor: rowColorName(color.value) }"
-        :data-help="'Color ' + color.name + ': gives the marked or selected rows this colour'"
-        :aria-label="color.name"
-        @click="handleColorSelect(color.name)"
-      ></button>
-      <button class="color-swatch color-none" data-help="No color: takes the colour off these rows" aria-label="No colour" @click="handleColorSelect(null)">X</button>
     </div>
   </div>
 </template>
@@ -150,40 +125,6 @@ function handleColorSelect(colorName: string | null): void {
 
 .action-btn.btn-cancel:hover:not(:disabled) {
   background-color: var(--line);
-  color: var(--fg);
-}
-
-.color-picker {
-  margin-top: 4px;
-  padding: 6px;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
-}
-
-.color-swatch {
-  width: 100%;
-  aspect-ratio: 1;
-  border: 1px solid var(--line);
-  cursor: pointer;
-  transition: transform 0.1s ease;
-  min-height: 24px;
-}
-
-.color-swatch:hover {
-  transform: scale(1.1);
-  border-color: var(--accent);
-}
-
-.color-none {
-  background-color: var(--surface) !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  font-weight: bold;
   color: var(--fg);
 }
 </style>
