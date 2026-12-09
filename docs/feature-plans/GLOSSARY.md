@@ -101,7 +101,7 @@ hold, label and long name per entry, in the manner of the NerdSEQ's Mapping Sele
 _Avoid_: dropdown, select, menu; "Mapping Selector" (the device's own screen)
 
 **Mark**:
-A rectangle of cells chosen in mark mode, to copy, paste, insert, empty or delete, as on the
+A rectangle of cells chosen in mark mode, to copy, paste, insert or clear, as on the
 NerdSEQ. A **row mark** takes whole rows.
 _Avoid_: selection, highlight
 
@@ -123,3 +123,7 @@ _Avoid_: sidebar, drawer, floating panel
 **Assign**:
 Giving a mapping row a received MIDI message as its source (channel, type and number).
 _Avoid_: map, learn (reserved for the NerdSEQ's own MIDI Learn interface)
+
+**Clear**:
+Empty the fields of a mark, a selected row or the cursor row; whole rows lose comment and colour too.
+Rows never move. _Avoid_: empty, delete (kept for command mode's delete-and-close-the-gap).

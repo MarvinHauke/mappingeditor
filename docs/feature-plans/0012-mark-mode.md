@@ -223,6 +223,15 @@ first/last row or field.
     actions take the mark, else the selected row, else the cursor row; replaces Decision 16's "else
     the selected row".
 
+23. **One action, "Clear"** (user, 2026-12-10): Empty and Delete merge, since Delete no longer moves
+    rows (Decision 21). Clear empties what it acts on (mark, else selected row, else cursor row);
+    whole rows lose comment and colour too; it warns for every row that reads a cleared row. The
+    button names its target: "Clear row 4", "Clear rows 4–7", "Clear fields". Keys `x`, `dd`,
+    Delete / Backspace, Ctrl/⌘+Shift+Backspace all clear; key help, help line and Log say "Clear"
+    ("Clear rows 4–7"). "Delete" stays free for command mode's delete-and-close-the-gap (plan 0013).
+    Replaces "empty" and "delete rows" in Decisions 17 and 21 for the user-facing words; the core's
+    `emptyBlock` / `deleteRows` may stay as they are.
+
 ## Open questions
 
 None.
