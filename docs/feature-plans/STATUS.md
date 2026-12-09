@@ -65,10 +65,13 @@ user chose a fix round before grilling 0005.
   - [needs-triage] A row with both halves on LRN auto-starts only the destination.
   - [needs-triage] An MCC source learn of CC 6/38/98/99 is read as NRPN and not taken.
 - **Later:** rowWords `operandsOf` repeats the core's `operandPair` (not exported).
-- [ready-for-agent] 0012 Decisions 20–21 (user, 2026-12-09): a six-field mark is a row mark; Delete
-  never moves rows (empties them and warns for readers). nerd-core (`deleteRows`), then nerd-ui.
-- [ready-for-agent] EDTEST.MAP / EDTEST.md become test files (user, 2026-12-09), with real test value:
-  every row reads as the cells EDTEST.md lists, and the file saves back byte for byte. nerd-core.
+- 0012 Decisions 20–21: core done (nerd-core 540011c, reviewed; D20 was already so, tests only).
+  [ready-for-agent] nerd-ui: the Delete texts still say rows below move up (block action message,
+  key table, Selection actions help); after 0005 step 1. Then the architect's browser check (Delete
+  rows a later row reads: nothing moves, warning, one undo).
+- EDTEST.MAP / EDTEST.md are test files (nerd-core b338b4e): every row's cells and a byte-for-byte
+  round trip; 697 tests. EDTEST.md's table is loose about dividers (rows 01–03, 06–07) and spacing
+  (`V  B`); the core follows the file's own divider line. The user's file, left unchanged.
 - **No push or PR until the new UI (plan 0005) is done** (user, 2026-12-09).
 - **Kept, decided by the architect:** PasteRow/Source/DestinationCommand stay so saved undo histories
   still replay; drop them with a history format version later.
