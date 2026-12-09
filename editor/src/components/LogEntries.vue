@@ -136,7 +136,7 @@ const SOURCES: { source: LogEntrySource; letter: string; label: string; what: st
 
 <style scoped>
 .le-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.le-entry { padding: 3px 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.le-entry { padding: 3px 8px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .le-entry:hover { background: var(--line); }
 .le-open { background: var(--surface); }
 .le-head { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: var(--text-tiny); }

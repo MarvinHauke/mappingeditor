@@ -69,8 +69,10 @@ const historyCount = computed(() => props.undoHistory.length - historyHidden.cou
 
 <style scoped>
 .lm-content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.lm-tabs { display: flex; gap: 2px; padding: 4px 4px 0; }
-.lm-tab { flex: 1; gap: 6px; }
+/* Tabs as plain words: amber when open */
+.lm-tabs { display: flex; gap: 2px; padding: 2px 8px 0; }
+.lm-tab { flex: none; gap: 6px; padding: 2px 8px; border-color: transparent; }
+.lm-tab.active { border-color: transparent; }
 .lm-count { color: var(--dim); }
 .lm-tab.active .lm-count { color: inherit; }
 .lm-badge { padding: 0 5px; border-radius: 6px; font-size: var(--text-tiny); color: var(--bg); white-space: nowrap; }

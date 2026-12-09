@@ -18,8 +18,9 @@ defineProps<{
 </template>
 
 <style scoped>
-.pf-panel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--bg); }
-.pf-title { flex: none; display: flex; align-items: center; gap: 8px; padding: 3px 10px; background: var(--surface); border-bottom: 1px solid var(--line); color: var(--fg); font-weight: bold; white-space: nowrap; }
+/* Flat (plan 0008 Decision 8): no frame, no title bar, a heading in small dim capitals */
+.pf-panel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.pf-title { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 8px 2px; color: var(--dim); font-size: var(--text-tiny); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
 .pf-text { flex: 1; }
 .pf-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 </style>

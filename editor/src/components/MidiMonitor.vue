@@ -140,7 +140,7 @@ onMounted(async () => {
 .midi-content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .mm-error { color: var(--danger); }
 .mm-message {
-  padding: 3px 6px;
+  padding: 3px 8px;
   border-left: 2px solid var(--dim);
   border-bottom: 1px solid var(--line);
   display: flex;

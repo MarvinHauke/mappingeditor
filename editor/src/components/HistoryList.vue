@@ -97,7 +97,7 @@ const handleRowClick = (rowIndex: number | undefined): void => {
 <style scoped>
 .hl-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .hl-slot { color: var(--dim); font-size: var(--text-tiny); padding: 0 4px; }
-.hl-entry { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+.hl-entry { display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-bottom: 1px solid var(--line); }
 .hl-redo { color: var(--dim); font-style: italic; }
 .hl-hidden { opacity: 0.4; }
 .hl-index, .hl-time { flex: none; color: var(--dim); font-size: var(--text-tiny); }
