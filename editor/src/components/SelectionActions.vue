@@ -30,15 +30,15 @@ const emit = defineEmits<{
       <button class="action-btn" :disabled="!hasBlock || isLocked" data-help="Insert: puts the copied rows in at the first of these rows; rows below move down · Ctrl/⌘+Shift+V" @click="emit('block', 'insert')">Insert</button>
     </div>
     <div class="button-row">
-      <button class="action-btn btn-danger" :disabled="isLocked" data-help="Empty: empties these rows or the marked fields, and copies them · Ctrl/⌘+X" @click="emit('block', 'empty')">Empty</button>
-      <button class="action-btn btn-danger" :disabled="isLocked" data-help="Delete: empties these rows whole, and copies them; no row moves · Ctrl/⌘+Shift+Backspace with a mark or selected row" @click="emit('block', 'delete')">Delete</button>
+      <button class="action-btn sa-danger" :disabled="isLocked" data-help="Empty: empties these rows or the marked fields, and copies them · Ctrl/⌘+X" @click="emit('block', 'empty')">Empty</button>
+      <button class="action-btn sa-danger" :disabled="isLocked" data-help="Delete: empties these rows whole, and copies them; no row moves · Ctrl/⌘+Shift+Backspace with a mark or selected row" @click="emit('block', 'delete')">Delete</button>
     </div>
     <div class="button-row">
       <button class="action-btn" :disabled="!canMoveUp || isLocked" data-help="Move up: moves these rows one row up" @click="emit('moveUp')">Move Up</button>
       <button class="action-btn" :disabled="!canMoveDown || isLocked" data-help="Move down: moves these rows one row down" @click="emit('moveDown')">Move Down</button>
     </div>
     <div class="button-row">
-      <button class="action-btn btn-cancel" :disabled="!canDeselect" data-help="Deselect: ends the mark or lets the selected row go · Esc" @click="emit('cancel')">Deselect</button>
+      <button class="action-btn sa-cancel" :disabled="!canDeselect" data-help="Deselect: ends the mark or lets the selected row go · Esc" @click="emit('cancel')">Deselect</button>
     </div>
   </div>
 </template>
@@ -77,23 +77,23 @@ const emit = defineEmits<{
   cursor: not-allowed;
 }
 
-.action-btn.btn-danger {
+.action-btn.sa-danger {
   background-color: color-mix(in srgb, var(--danger) 10%, transparent);
   border-color: var(--danger);
   color: var(--danger);
 }
 
-.action-btn.btn-danger:hover:not(:disabled) {
+.action-btn.sa-danger:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--danger) 25%, transparent);
 }
 
-.action-btn.btn-cancel {
+.action-btn.sa-cancel {
   background-color: transparent;
   border-color: var(--line);
   color: var(--dim);
 }
 
-.action-btn.btn-cancel:hover:not(:disabled) {
+.action-btn.sa-cancel:hover:not(:disabled) {
   background-color: var(--line);
   color: var(--fg);
 }
