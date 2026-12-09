@@ -267,9 +267,13 @@ Items a reserved plan will settle name it.
 - Done (68d0332, checked with a fake input): the monitor shows poly aftertouch ("Poly 60 C-5", under
   A) and program change ("Program", its own toggle G). [needs-info] Device check: is PGMC's program
   number 0-based, as the editor assumes?
-- [needs-triage] NRPN values are 7-bit: useMidi emits the NRPN on Data Entry MSB (CC 6) and drops a
-  following LSB (CC 38), so 06 10 + 26 05 reads 16, not 2053 (found 2026-12-09, older than 0006). What
-  does the NerdSEQ read: 7 or 14 bits? Appendix A / device check first.
+- [needs-triage] CC 6, 38, 98 and 99 never reach the monitor as CCs (useMidi.ts:150 always hands
+  them to the NRPN assembler). (1) In an NRPN the value is emitted on CC 6 and the buffer cleared, so
+  a following CC 38 (fine value) is dropped: values are 7-bit (06 10 + 26 05 reads 16, not 2053).
+  (2) Outside an NRPN, a plain CC 6/38/98/99 is swallowed: no line, no lit MCC rows. (3) RPN
+  (CC 101/100 + 6) is swallowed too. Proposed: pass them through as CCs unless an NRPN number was
+  just sent; update the NRPN line in place when CC 38 follows. Device check: 7 or 14 bits, and does
+  the NerdSEQ treat a plain CC 6/38 as MCC? (found 2026-12-09/10, older than 0006)
 
 - Done (plan 0014, 13b5bef): Add rows starts at row 0 when the block doesn't fit; an import is saved
   at once, so a reload right after keeps it.
