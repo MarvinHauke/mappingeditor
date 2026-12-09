@@ -5,6 +5,7 @@
  */
 import { computed, ref } from 'vue';
 import { ROW_COLORS } from '../constants/colors';
+import { rowColorName } from '../composables/rowColorName';
 import type { BlockCommand } from '../composables/useTableMark';
 
 const props = defineProps<{
@@ -66,7 +67,7 @@ function handleColorSelect(colorName: string | null): void {
         v-for="color in ROW_COLORS"
         :key="color.name"
         class="color-swatch"
-        :style="{ backgroundColor: color.value }"
+        :style="{ backgroundColor: rowColorName(color.value) }"
         :data-help="'Color ' + color.name + ': gives the marked or selected rows this colour'"
         :aria-label="color.name"
         @click="handleColorSelect(color.name)"
@@ -86,13 +87,13 @@ function handleColorSelect(colorName: string | null): void {
 }
 
 .empty-message {
-  color: #34cc99;
+  color: var(--fg);
   font-weight: bold;
   font-size: 11px;
 }
 
 .hint {
-  color: rgba(52, 204, 153, 0.6);
+  color: var(--dim);
   font-size: 10px;
 }
 
@@ -110,9 +111,9 @@ function handleColorSelect(colorName: string | null): void {
 .action-btn {
   flex: 1;
   padding: 4px 6px;
-  border: 1px solid #34cc99;
-  background-color: rgba(52, 204, 153, 0.1);
-  color: #34cc99;
+  border: 1px solid var(--line);
+  background-color: transparent;
+  color: var(--fg);
   cursor: pointer;
   font-size: 10px;
   font-weight: bold;
@@ -121,7 +122,7 @@ function handleColorSelect(colorName: string | null): void {
 }
 
 .action-btn:hover:not(:disabled) {
-  background-color: rgba(52, 204, 153, 0.35);
+  background-color: var(--line);
 }
 
 .action-btn:disabled {
@@ -130,31 +131,31 @@ function handleColorSelect(colorName: string | null): void {
 }
 
 .action-btn.btn-danger {
-  background-color: rgba(220, 53, 69, 0.15);
-  border-color: #dc3545;
-  color: #dc3545;
+  background-color: color-mix(in srgb, var(--danger) 10%, transparent);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .action-btn.btn-danger:hover:not(:disabled) {
-  background-color: rgba(220, 53, 69, 0.35);
+  background-color: color-mix(in srgb, var(--danger) 25%, transparent);
 }
 
 .action-btn.btn-cancel {
-  background-color: rgba(52, 204, 153, 0.05);
-  border-color: rgba(52, 204, 153, 0.4);
-  color: rgba(52, 204, 153, 0.6);
+  background-color: transparent;
+  border-color: var(--line);
+  color: var(--dim);
 }
 
 .action-btn.btn-cancel:hover:not(:disabled) {
-  background-color: rgba(52, 204, 153, 0.2);
-  color: #34cc99;
+  background-color: var(--line);
+  color: var(--fg);
 }
 
 .color-picker {
   margin-top: 4px;
   padding: 6px;
-  background-color: rgba(52, 204, 153, 0.1);
-  border: 1px solid #34cc99;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 4px;
@@ -163,7 +164,7 @@ function handleColorSelect(colorName: string | null): void {
 .color-swatch {
   width: 100%;
   aspect-ratio: 1;
-  border: 1px solid #34cc99;
+  border: 1px solid var(--line);
   cursor: pointer;
   transition: transform 0.1s ease;
   min-height: 24px;
@@ -171,16 +172,16 @@ function handleColorSelect(colorName: string | null): void {
 
 .color-swatch:hover {
   transform: scale(1.1);
-  border-color: #F1F700;
+  border-color: var(--accent);
 }
 
 .color-none {
-  background-color: #333 !important;
+  background-color: var(--surface) !important;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 10px;
   font-weight: bold;
-  color: #34cc99;
+  color: var(--fg);
 }
 </style>

@@ -54,21 +54,10 @@
   --form-font-size: 12px;
   --form-line-height: 18px;
 
-  /* ========== Buttons ========== */
-
-  /* Padding */
-  --button-padding: 0 6px;
-  --button-font-size: 10px;
-
   /* ========== Layout ========== */
 
   /* Grid */
   --grid-gap: 2px;
-
-  /* Extra Components */
-  --extras-checkbox-size: 1.2em;
-  --extras-label-padding-left: 1em;
-  --extras-checkbox-padding-right: 1.5em;
 
   /* ========== Effects ========== */
 

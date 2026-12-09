@@ -300,9 +300,9 @@ function onExpandedChange(expanded: boolean): void {
   width: 100%;
   font-size: 10px;
   padding: 4px 6px;
-  background-color: rgba(52, 204, 153, 0.15);
-  border: 1px solid #34cc99;
-  color: #34cc99;
+  background-color: transparent;
+  border: 1px solid var(--line);
+  color: var(--fg);
   font-weight: bold;
   cursor: pointer;
   transition: background-color 0.15s;
@@ -310,11 +310,11 @@ function onExpandedChange(expanded: boolean): void {
 }
 
 .file-btn:hover {
-  background-color: rgba(52, 204, 153, 0.35);
+  background-color: var(--line);
 }
 
 .save-label {
-  color: #34cc99;
+  color: var(--fg);
   font-size: 10px;
   font-weight: 500;
   margin-top: 6px;
@@ -330,16 +330,16 @@ function onExpandedChange(expanded: boolean): void {
 .save-btn {
   font-size: 10px;
   padding: 3px 2px;
-  background-color: rgba(52, 204, 153, 0.1);
-  border: 1px solid rgba(52, 204, 153, 0.5);
-  color: #34cc99;
+  background-color: transparent;
+  border: 1px solid var(--line);
+  color: var(--fg);
   cursor: pointer;
   transition: background-color 0.15s;
   text-align: center;
 }
 
 .save-btn:hover {
-  background-color: rgba(52, 204, 153, 0.3);
+  background-color: var(--line);
 }
 
 /* Slots subsection — first section, so suppress the CollapsibleSection header's top border */
@@ -363,9 +363,9 @@ function onExpandedChange(expanded: boolean): void {
   width: 100%;
   margin-top: 4px;
   padding: 3px 6px;
-  background-color: rgba(220, 53, 69, 0.15);
-  border: 1px solid #dc3545;
-  color: #dc3545;
+  background-color: color-mix(in srgb, var(--danger) 10%, transparent);
+  border: 1px solid var(--danger);
+  color: var(--danger);
   font-size: 10px;
   font-weight: bold;
   cursor: pointer;
@@ -373,7 +373,7 @@ function onExpandedChange(expanded: boolean): void {
 }
 
 .reset-btn:hover:not(:disabled) {
-  background-color: rgba(220, 53, 69, 0.35);
+  background-color: color-mix(in srgb, var(--danger) 25%, transparent);
 }
 
 .reset-btn:disabled {
@@ -384,9 +384,9 @@ function onExpandedChange(expanded: boolean): void {
 .slot-btn {
   flex: 1;
   padding: 4px 6px;
-  background-color: rgba(52, 204, 153, 0.2);
-  border: 1px solid #34cc99;
-  color: #34cc99;
+  background-color: transparent;
+  border: 1px solid var(--line);
+  color: var(--fg);
   font-size: 10px;
   font-weight: bold;
   cursor: pointer;
@@ -394,13 +394,13 @@ function onExpandedChange(expanded: boolean): void {
 }
 
 .slot-btn:hover {
-  background-color: rgba(52, 204, 153, 0.4);
+  background-color: var(--line);
 }
 
 .slot-btn--active {
-  background-color: #F1F700;
-  color: #000;
-  border-color: #F1F700;
+  background-color: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
 }
 
 .slot-btn--no-data {
@@ -409,14 +409,14 @@ function onExpandedChange(expanded: boolean): void {
 }
 
 .slot-btn--locked:not(.slot-btn--active) {
-  border-color: #dc3545;
+  border-color: var(--danger);
   border-style: solid;
-  color: #dc3545;
+  color: var(--danger);
 }
 
 .slot-btn--active.slot-btn--locked {
-  box-shadow: 0 0 8px 2px #dc3545, inset 0 0 4px rgba(220, 53, 69, 0.3);
-  border-color: #dc3545;
+  box-shadow: 0 0 8px 2px var(--danger), inset 0 0 4px color-mix(in srgb, var(--danger) 30%, transparent);
+  border-color: var(--danger);
 }
 
 .filename-row {
@@ -427,26 +427,26 @@ function onExpandedChange(expanded: boolean): void {
 }
 
 .filename-label {
-  color: rgba(52, 204, 153, 0.7);
+  color: var(--dim);
   font-size: 9px;
 }
 
 .filename-input {
   width: 100%;
-  background-color: rgba(52, 204, 153, 0.05);
-  border: 1px solid rgba(52, 204, 153, 0.4);
-  color: #34cc99;
+  background-color: var(--sunken);
+  border: 1px solid var(--line);
+  color: var(--fg);
   font-size: 10px;
   padding: 2px 4px;
   box-sizing: border-box;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 1px 3px var(--shadow);
   cursor: text;
 }
 
 .filename-input:focus {
   outline: none;
-  border-color: #F1F700;
-  color: #F1F700;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .filename-input.input-locked {
@@ -458,7 +458,7 @@ function onExpandedChange(expanded: boolean): void {
   overflow-y: auto;
   overflow-x: hidden;
   margin-top: 4px;
-  background-color: #000;
+  background-color: var(--sunken);
 }
 
 .description-wrapper::-webkit-scrollbar {
@@ -466,16 +466,16 @@ function onExpandedChange(expanded: boolean): void {
 }
 
 .description-wrapper::-webkit-scrollbar-track {
-  background: rgba(52, 204, 153, 0.05);
+  background: var(--sunken);
 }
 
 .description-wrapper::-webkit-scrollbar-thumb {
-  background: rgba(52, 204, 153, 0.4);
+  background: var(--line);
   border-radius: 3px;
 }
 
 .description-wrapper::-webkit-scrollbar-thumb:hover {
-  background: #34cc99;
+  background: var(--dim);
 }
 
 .description-textarea {
@@ -483,8 +483,8 @@ function onExpandedChange(expanded: boolean): void {
   width: 100%;
   min-height: 100%;
   background-color: transparent;
-  border: 1px solid rgba(52, 204, 153, 0.25);
-  color: #34cc99;
+  border: 1px solid var(--line);
+  color: var(--fg);
   font-size: 10px;
   padding: 4px;
   resize: none;
@@ -495,7 +495,7 @@ function onExpandedChange(expanded: boolean): void {
 
 .description-textarea:focus {
   outline: none;
-  border-color: rgba(52, 204, 153, 0.6);
+  border-color: var(--accent);
 }
 
 .description-textarea:disabled {
@@ -510,25 +510,25 @@ function onExpandedChange(expanded: boolean): void {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
-  border-top: 1px solid rgba(52, 204, 153, 0.3);
+  background: var(--sunken);
+  border-top: 1px solid var(--line);
   transition: background-color 0.2s;
   flex-shrink: 0;
 }
 
 .resize-handle:hover {
-  background: rgba(52, 204, 153, 0.2);
+  background: var(--line);
 }
 
 .resize-indicator {
   width: 40px;
   height: 3px;
-  background: rgba(52, 204, 153, 0.6);
+  background: var(--dim);
   border-radius: 2px;
   transition: background-color 0.2s;
 }
 
 .resize-handle:hover .resize-indicator {
-  background: #34cc99;
+  background: var(--fg);
 }
 </style>
