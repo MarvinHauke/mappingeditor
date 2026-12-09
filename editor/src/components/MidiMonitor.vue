@@ -160,7 +160,8 @@ onMounted(async () => {
 .mm-what { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .mm-value { flex: none; min-width: 5ch; text-align: right; color: var(--accent); }
 .mm-time { flex: none; color: var(--dim); font-size: var(--text-tiny); }
-.mm-rows { flex: none; display: flex; align-items: center; gap: 2px; }
+/* A fixed cell, there on every line: value and time sit in the same place whether rows listen or not */
+.mm-rows { flex: none; width: 13ch; display: flex; align-items: center; justify-content: flex-end; gap: 2px; overflow: hidden; }
 .mm-more { color: var(--dim); font-size: var(--text-tiny); }
 /* A new value flashes the line; two names, so the same animation can start again */
 .mm-flash-a { animation: mm-flash-a 0.5s ease-out; }
