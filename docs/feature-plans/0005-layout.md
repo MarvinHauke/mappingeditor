@@ -1,6 +1,6 @@
 # 0005 — Layout: header, side columns, the table in the middle
 
-_Stage: in work (2026-12-09): step 1 of 9 done; step 2 with nerd-ui._
+_Stage: in work (2026-12-09): steps 1–2 of 9 done; step 3 with nerd-ui._
 _Owner: nerd-ui · Depends on: 0004 (the table), 0012 (mark actions)_
 
 ## Problem
@@ -210,7 +210,9 @@ Written by `/to-tickets` (2026-12-09), approved by the user. Owner nerd-ui throu
    `.scratch/nerdseq-v303/shots-0005-step1/`).
 2. **Header** — blocked by: 1 · name with the description preview (opens the full text), slots and
    lock, File menu (open, preset library, save MAP / JSON / HTML / MD), Settings menu; the Selection
-   panel's Slots and File sections go (Decisions 5, 6).
+   panel's Slots and File sections go (Decisions 5, 6). Done: 6fa2984, browser-checked 2026-12-09 (shots
+   `.scratch/nerdseq-v303/shots-0005-step2/`). Reset slot asks for a second press (architect,
+   2026-12-09: it cannot be undone; no browser dialog).
 3. **Right column** — blocked by: 1 · VariablesPanel without the Rows section; two columns, then one
    line, in short windows; the Log takes the rest and scrolls (Decisions 12, 16, 20).
 4. **Selection panel: the cursor row** — blocked by: 1 · follows the mark, else the selected row,

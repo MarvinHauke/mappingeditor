@@ -11,7 +11,7 @@ _Last updated: 2026-12-08 (0004 done)._
 - **2026-12-08.** Plan 0004 is done (last step 3a3ebab). 0012 step 3 (mouse marking, stepping a mark,
   the mark replaces the row selection, Decision 16) committed d48b83f, browser-checked, all pass
   (shots `.scratch/nerdseq-v303/shots-0012-step3/`). 0012 step 4 waits for the user's device checks
-  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, step 1 done (e242303, checked), step 2 (nerd-ui);
+  (EDTEST.md). nerd-ui's queue is empty; nerd-core stopped. Plan 0005 (layout) grilled 2026-12-09 (Decisions 1–26, prototype on port 5176); in work, steps 1–2 done (e242303, 6fa2984, checked), step 3 (nerd-ui);
   0006, 0009, 0011 are unwritten. Before a PR: nerd-reviewer reviews
   the whole `dev` branch. Dev server: pane `dev-server`, port 5174.
 
@@ -226,8 +226,6 @@ Items a reserved plan will settle name it.
 - [needs-triage] Status column between source and destination: `>` runs, `X` skip type, from static
   analysis first (old 0.11, 3.1); later the breakpoint column of 0007.
 - [needs-triage] Drag-and-drop to move a single row, plus Alt+Up/Down (old 4.4).
-- [needs-triage] Merge the global comment window with the filename field; shortcut to switch windows
-  (old 0.12). Goes into 0005.
 
 **Analyzer, monitors, references**
 
