@@ -146,7 +146,7 @@ It moved in step by step (plan 0001, "Steps").
 - **askAgain.ts**: the second-press rule (Reset slot, the X on a half): ask, then act within 4 s; Esc cancels. Plain TS.
 - **slotGuard.ts**: a slot whose stored bytes cannot be read is kept as is and not saved over; it is held like a locked slot until Reset slot or an import (plan 0005 Decision 34). **slotLock.ts**: the one text every refusal reads ("Slot is locked", "Slot 2 could not be read; reset or import to use it"). Plain TS.
 - **useMappingCache.ts**: A/B slot caching with IndexedDB persistence and lock state; a slot is saved 1 s after the last change, and a waiting save runs on page hide (**pendingSave.ts**).
-- **useMidi.ts**: Web MIDI API integration, NRPN assembly, learn mode (10s timeout).
+- **useMidi.ts**: Web MIDI API integration, learn mode (10s timeout); NRPN assembly in **nrpnAssembler.ts** (plain TS: CC 6/38/98/99 outside an NRPN stay CCs; CC 38 adds the fine value).
 - **useStaticAnalyzer.ts**: Logic validation and warning generation (unused vars, read-before-write, conflicts).
 - **useWarningLog.ts**: Centralized warning log management.
 - **keyTable.ts**: the one key table: the handlers dispatch from it, the `?` key help reads it (Vim keys only with the setting).
