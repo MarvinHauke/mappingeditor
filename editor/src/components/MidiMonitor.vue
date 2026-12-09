@@ -76,7 +76,7 @@ onMounted(async () => {
     </template>
 
     <div class="midi-content">
-      <div class="filter-bar">
+      <div class="filter-bar" data-group="filters">
         <div class="filter-group">
           <button
             v-for="t in MIDI_FILTERS" :key="t.type" type="button" class="filter-btn"

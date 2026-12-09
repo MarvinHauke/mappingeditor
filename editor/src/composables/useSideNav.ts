@@ -16,7 +16,9 @@ const DIRECTION: Partial<Record<MoveAction, Direction>> = { cursorUp: 'up', curs
 const visible = (el: HTMLElement): boolean => el.getClientRects().length > 0;
 
 export function useSideNav() {
+  /** Keyed by area and group name (two areas may use one name). */
   const remembered = new Map<string, HTMLElement>();
+  const keyOf = (el: Element, name: string): string => `${areaOf(el)?.dataset.area ?? ''}:${name}`;
   /** The area the focus was last in: Esc after a text box (the focus then on the page) knows where it came from. */
   let lastArea: string | null = null;
   let pending = false;
@@ -38,21 +40,30 @@ export function useSideNav() {
 
   /** The item a group is entered at: where it was left, else its first. */
   const entry = (name: string, items: HTMLElement[]): HTMLElement => {
-    const kept = remembered.get(name);
+    const kept = remembered.get(keyOf(items[0], name));
     return kept && items.includes(kept) ? kept : items[0];
   };
 
   /** Roving tabindex: one tab stop per group. */
   function refresh(): void {
     pending = false;
+    const current = new Set<HTMLElement>();
     document.querySelectorAll<HTMLElement>(SIDE).forEach((area) => {
       groupsIn(area).forEach((items, name) => {
         const stop = entry(name, items);
         for (const item of items) {
+          current.add(item);
           const want = item === stop ? '0' : '-1';
           if (item.getAttribute('tabindex') !== want) item.setAttribute('tabindex', want);
+          item.dataset.roving = '';
         }
       });
+    });
+    // What was an item and no longer is (a line after the mode changed) leaves the tab order
+    document.querySelectorAll<HTMLElement>('[data-roving]').forEach((el) => {
+      if (current.has(el)) return;
+      el.removeAttribute('tabindex');
+      delete el.dataset.roving;
     });
   }
   function later(): void {
@@ -66,7 +77,7 @@ export function useSideNav() {
     lastArea = areaOf(el)?.dataset.area ?? lastArea;
     const name = groupName(el);
     if (name && areaOf(el)?.matches(SIDE)) {
-      remembered.set(name, el);
+      remembered.set(keyOf(el, name), el);
       later();
     }
   }

@@ -80,7 +80,7 @@ const SOURCES: { source: LogEntrySource; letter: string; label: string; what: st
 
 <template>
   <div class="le-view">
-    <div class="filter-bar">
+    <div class="filter-bar" data-group="toggles">
       <div class="filter-group">
         <button
           v-for="t in TYPES" :key="t.type" type="button" class="filter-btn"
@@ -109,7 +109,7 @@ const SOURCES: { source: LogEntrySource; letter: string; label: string; what: st
       </div>
     </div>
 
-    <div class="entries-list panel-scrollable">
+    <div class="entries-list panel-scrollable" data-group="list">
       <div v-if="lines.length === 0" class="empty-state">
         <span v-if="entryCount === 0 && undoHistory.length + redoHistory.length === 0">No log entries</span>
         <span v-else>No entries match filters</span>
@@ -117,7 +117,8 @@ const SOURCES: { source: LogEntrySource; letter: string; label: string; what: st
 
       <template v-for="line in lines" :key="line.key">
       <div
-        v-if="line.kind === 'edit'" class="le-entry le-edit" :class="{ 'le-undone': line.undone }"
+        v-if="line.kind === 'edit'" class="le-entry le-edit" data-item role="button" :class="{ 'le-undone': line.undone }"
+        @keydown.enter.space.prevent="line.item.affectedRows.length && emit('scrollToRow', line.item.affectedRows[0])"
         :data-help="line.undone ? 'Taken back: ' + line.item.description + ' · Redo does it again' : line.item.description"
       >
         <div class="le-head">
@@ -132,7 +133,8 @@ const SOURCES: { source: LogEntrySource; letter: string; label: string; what: st
       </div>
       <div
         v-else
-        class="le-entry"
+        class="le-entry" data-item role="button"
+        @keydown.enter.space.prevent="line.entry.rowIndex !== undefined && !line.entry.children?.length ? handleRowClick(line.entry.rowIndex) : toggleExpanded(line.entry)"
         :class="{ 'le-open': isExpanded(line.entry), 'le-noticed': line.entry.noticed }" :data-help="line.entry.message" @click="toggleExpanded(line.entry)"
       >
         <div class="le-head">

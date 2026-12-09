@@ -80,6 +80,9 @@ const cells = computed<Cell[]>(() => {
   if (props.form === 'full') return [{ head: true, key: 'head' }, ...all];
   return [{ head: true, key: 'head1' }, ...all.slice(0, 8), { head: true, key: 'head2' }, ...all.slice(8)];
 });
+/** Enter on a Uses line: the first row that writes the variable, else the first that reads it. */
+const usedFirst = (item: { uses: { writes: { rows: number[] }; reads: { rows: number[] } } }): number | undefined =>
+  item.uses.writes.rows[0] ?? item.uses.reads.rows[0];
 const summary = computed(() => foldedSummary(props.variables.map((v, i) => variableNumber(props.variableUsage[i], v.value))));
 
 // The start value being edited: which variable, and where its value is on screen
@@ -131,7 +134,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section ref="root" class="vp-panel" aria-label="Variables">
-    <div class="vp-title">
+    <div class="vp-title" data-group="tabs">
       <span class="vp-heading">Variables</span>
       <button
         type="button" class="vp-flat" :class="{ 'vp-warns': warningCount > 0, 'vp-errors': errorCount > 0 }"
@@ -141,7 +144,7 @@ onBeforeUnmount(() => {
     </div>
 
     <button
-      v-if="form === 'line'" type="button" class="vp-button vp-line" :aria-expanded="unfolded"
+      v-if="form === 'line'" data-group="tabs" type="button" class="vp-button vp-line" :aria-expanded="unfolded"
       data-help="Variables, folded for lack of height: unfolds them over the Log · Esc folds"
       @click="unfolded = !unfolded"
     >
@@ -149,16 +152,17 @@ onBeforeUnmount(() => {
     </button>
 
     <div v-if="form !== 'line' || unfolded" :class="{ 'vp-over': form === 'line' }">
-      <div class="vp-choices">
+      <div class="vp-choices" data-group="tabs">
         <button v-for="m in MODES" :key="m.id" type="button" class="vp-tab" :class="{ 'vp-on': show === m.id }" :aria-pressed="show === m.id" :data-help="m.help" @click="show = m.id">{{ m.label }}</button>
       </div>
-      <div class="vp-grid" :class="[form === 'full' ? 'vp-one' : 'vp-two', { 'vp-uses': show === 'uses' }]">
+      <div class="vp-grid" data-group="lines" :class="[form === 'full' ? 'vp-one' : 'vp-two', { 'vp-uses': show === 'uses' }]">
         <template v-for="cell in cells" :key="cell.key">
           <div v-if="cell.head" class="vp-variable vp-head" aria-hidden="true">
             <b></b><span class="vp-col" data-help="WRITES: the rows that write the variable">Writes</span><span class="vp-col" data-help="READS: the rows that read the variable">Reads</span><span class="vp-finding"></span>
           </div>
           <div
-            v-else class="vp-variable" :class="{ 'vp-unused': !cell.item.used }" :data-help="cell.item.help"
+            v-else class="vp-variable" :data-item="show === 'uses' || undefined" :aria-label="show === 'uses' ? 'Variable ' + cell.item.letter + ': its rows' : undefined"
+            @keydown.enter="show === 'uses' && usedFirst(cell.item) !== undefined && ($event.preventDefault(), emit('scrollToRow', usedFirst(cell.item)!))" :class="{ 'vp-unused': !cell.item.used }" :data-help="cell.item.help"
             @pointerenter="lightRows(cell.item.lit)" @pointerleave="dimRows" @focusin="lightRows(cell.item.lit)" @focusout="dimRows"
           >
             <b>{{ cell.item.letter }}</b>

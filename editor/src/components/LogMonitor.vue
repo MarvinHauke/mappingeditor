@@ -33,8 +33,8 @@ const panelTitle = computed(() => (entryCount.value === 0 ? 'Log' : `Log (${entr
     <template #header-extra>
       <span v-if="warningCount > 0" class="lm-badge lm-warn" data-help="Warnings in the log">{{ warningCount }}</span>
       <span v-if="errorCount > 0" class="lm-badge lm-error" data-help="Errors in the log">{{ errorCount }}</span>
-      <button type="button" class="lm-step" :disabled="!canUndo" :data-help="stepHelp('Undo', undoDescription)" @click="emit('undo')">Undo</button>
-      <button type="button" class="lm-step" :disabled="!canRedo" :data-help="stepHelp('Redo', redoDescription)" @click="emit('redo')">Redo</button>
+      <button type="button" class="lm-step" data-group="heading" :disabled="!canUndo" :data-help="stepHelp('Undo', undoDescription)" @click="emit('undo')">Undo</button>
+      <button type="button" class="lm-step" data-group="heading" :disabled="!canRedo" :data-help="stepHelp('Redo', redoDescription)" @click="emit('redo')">Redo</button>
     </template>
 
     <LogEntries
