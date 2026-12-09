@@ -78,6 +78,11 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
      like the Log's (small capitals, Values | Uses as plain words, Analyze flat); the Selection
      panel's value line in the Variables line's form (`T  100  064  ▬▬▬`, binary in the help line).
      Done: 860e7b7 (ValueRow), checked; at 1440 × 600 only the table scrolls.
+9. **Sections separated by a thin line** (user, 2026-12-10: "the grey barriers are missing which would
+   give a cleaner look"): in the side columns each section (Selection: the row heading, Source,
+   Destination, readers, Comment, Colour, Actions; right column: Variables, Logs) is set apart by one
+   1px `--line` rule above its heading, full width, with space on both sides; no shadows, no boxes,
+   no sunken bars (architect: the same rule in both columns).
 
 ## Steps
 
