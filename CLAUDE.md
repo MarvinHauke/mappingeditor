@@ -168,6 +168,7 @@ It moved in step by step (plan 0001, "Steps").
 - **usePanelState.ts**: which panels show. **useSidePanels.ts**: the side columns' wiring. **useSelectionTarget.ts**: what the Selection panel and its actions act on (mark, selected row, cursor row). **useAnalysisLog.ts**: the analyzer's run and its Log entries. **useImportPreview.ts**: the ghost rows of an import.
 - **useVariableUsage.ts**: reads and writes per variable for the Variables panel (a candidate to fold into the core's `usesOf`).
 - **tableCursor.ts**: where a cursor move lands (one stop per field plus the row number). Plain TypeScript.
+- **focusZones.ts**: the three step sizes of moving (plan 0004 Decision 58): the table's groups (row number, source, destination; each half remembers its field) and the screen's areas. Plain TypeScript. **useAreaFocus.ts**: Ctrl/⌘+←/→ and F6 between the areas (`data-area`), each returning to its last focused item.
 - **useHelpLine.ts** / **helpLine.ts**: what the help line shows (mouse > focus > idle; notices: `showHelpError`, `showHelpResult`) and its texts (idle line, who reads/writes).
 
 ### Services (`editor/src/services/`)
