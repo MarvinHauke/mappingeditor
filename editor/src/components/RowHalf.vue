@@ -48,7 +48,7 @@ onBeforeUnmount(() => ask.cancel());
   <div class="rh-half">
     <div class="rh-title">
       <span>{{ title }}</span>
-      <ClearButton :disabled="isLocked || fields[0].long === '—'" :data-help="asking ? 'Clear ' + title.toLowerCase() + '? press again to empty this half · Esc cancels' : 'Clear ' + title.toLowerCase() + ': empties this half of the row · asks to press again'" :aria-label="asking ? 'Clear ' + title.toLowerCase() + '? press again' : 'Clear ' + title.toLowerCase()" @click="pressClear" @keydown.enter="(e: KeyboardEvent) => e.repeat && e.preventDefault()">{{ asking ? 'Clear?' : 'X' }}</ClearButton>
+      <ClearButton :asking="asking" :disabled="isLocked || fields[0].long === '—'" :data-help="asking ? 'Clear ' + title.toLowerCase() + '? press again to empty this half · Esc cancels' : 'Clear ' + title.toLowerCase() + ': empties this half of the row · asks to press again'" :aria-label="asking ? 'Clear ' + title.toLowerCase() + '? press again' : 'Clear ' + title.toLowerCase()" @click="pressClear" @keydown.enter="(e: KeyboardEvent) => e.repeat && e.preventDefault()"/>
     </div>
     <button v-for="line in fields" :key="line.field" type="button" class="rh-field" :data-help="line.help + ' · click edits it'" @click="emit('field', line.field)">
       <span class="rh-name">{{ line.name }}</span><span class="rh-short">{{ line.short }}</span><span class="rh-long">{{ line.long }}</span>

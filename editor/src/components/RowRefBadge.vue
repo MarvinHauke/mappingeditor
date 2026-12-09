@@ -20,19 +20,17 @@ const emit = defineEmits<{
 
 <style scoped>
 .row-ref-badge {
-  font-size: 10px;
-  /* font-weight: bold; */
-  color: #F1F700;
-  background: rgba(241, 247, 0, 0.2);
-  padding: 0 1px;
+  font-size: var(--text-tiny);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  padding: 0 2px;
   border-radius: 2px;
   cursor: pointer;
   display: inline-block;
   margin: 0 1px;
-  transition: background 0.15s ease;
 }
 
 .row-ref-badge:hover {
-  background: rgba(241, 247, 0, 0.4);
+  background: color-mix(in srgb, var(--accent) 36%, transparent);
 }
 </style>

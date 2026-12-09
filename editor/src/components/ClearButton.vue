@@ -1,29 +1,31 @@
 <script setup lang="ts">
+/**
+ * The × that clears something (plan 0008 step 2): a plain grey ×, red under the pointer; `asking` (the
+ * second-press rule) shows "Clear?" in amber. The same everywhere.
+ */
 defineOptions({ inheritAttrs: false })
+defineProps<{ asking?: boolean }>()
 </script>
 
 <template>
-  <button class="clear-btn" v-bind="$attrs">
-    <slot>Clear</slot>
+  <button type="button" class="cb-clear" :class="{ 'cb-asking': asking }" aria-label="Clear" v-bind="$attrs">
+    <template v-if="asking">Clear?</template>
+    <template v-else>×</template>
   </button>
 </template>
 
 <style scoped>
-.clear-btn {
-  font-size: 10px;
-  padding: 2px 6px;
-  background: rgba(52, 204, 153, 0.1);
-  border: 1px solid rgba(52, 204, 153, 0.3);
-  color: #34cc99;
-  border-radius: 3px;
+.cb-clear {
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+  color: var(--dim);
+  font: inherit;
+  font-size: var(--text-size);
+  line-height: 1;
   cursor: pointer;
 }
-.clear-btn:hover:not(:disabled) {
-  background: rgba(52, 204, 153, 0.2);
-  color: #34cc99;
-}
-.clear-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
+.cb-clear:hover:not(:disabled), .cb-clear:focus-visible { color: var(--danger); }
+.cb-clear.cb-asking, .cb-clear.cb-asking:hover:not(:disabled) { color: var(--warn); font-size: var(--text-small); }
+.cb-clear:disabled { opacity: 0.4; cursor: default; }
 </style>

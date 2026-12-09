@@ -1,16 +1,19 @@
-/* Shared filter and control styles for all monitors */
+/* The monitors' filter bar and its toggles (plan 0008 step 2): quiet grey, amber when on.
+   Small and compact on purpose: the size is the .filter-btn rule, a CSS change to make it bigger. */
 
-/* Filter bar (used in LogMonitor, MidiMonitor) */
 .filter-bar {
   display: flex;
+  align-items: center;
   gap: 8px;
   padding: 4px;
-  background: rgba(52, 204, 153, 0.1);
-  border-bottom: 1px solid #34cc99;
+  background: var(--sunken);
+  border-bottom: 1px solid var(--line);
   flex-shrink: 0;
 }
 
-/* Group of related buttons (2px spacing between buttons) */
+/* The clear × sits at the bar's end */
+.filter-bar .cb-clear { margin-left: auto; }
+
 .filter-group {
   display: flex;
   gap: 2px;
@@ -20,61 +23,31 @@
   min-width: 20px;
   min-height: 20px;
   padding: 2px 5px;
-  background: rgba(52, 204, 153, 0.05);
-  border: 1px solid rgba(52, 204, 153, 0.2);
-  color: rgba(52, 204, 153, 0.6);
-  border-radius: 3px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--dim);
+  border-radius: 2px;
   cursor: pointer;
-  font-size: 9px;
+  font: inherit;
+  font-size: var(--text-tiny);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  transition: all 0.15s ease;
 }
 
-.filter-btn:hover {
-  background: rgba(52, 204, 153, 0.1);
-}
+.filter-btn:hover { background: var(--line); color: var(--fg); }
 
 .filter-btn.active {
-  background: rgba(52, 204, 153, 0.15);
-  border-color: rgba(52, 204, 153, 0.5);
-  color: #34cc99;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
-.filter-btn.source-btn {
-  font-size: 10px;
-  font-weight: bold;
-  color: #34cc99;
-}
+.filter-btn.source-btn { font-size: var(--text-tiny); }
 
 .type-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   display: inline-block;
-}
-
-.clear-btn {
-  margin-left: auto;
-  padding: 2px 8px;
-  font-size: 10px;
-  font-weight: bold;
-  border: 1px solid #34cc99;
-  background: #000;
-  color: #34cc99;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.clear-btn:hover:not(:disabled) {
-  background: #cc8534;
-  color: #000;
-  border-color: #cc8534;
-}
-
-.clear-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }

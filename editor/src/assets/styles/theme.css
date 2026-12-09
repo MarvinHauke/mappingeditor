@@ -33,6 +33,8 @@
   --font-mono: 'SFMono-Regular', Menlo, Consolas, ui-monospace, monospace;
   --text-size: 15px;
   --text-small: 13px;
+  /* The smallest text anywhere */
+  --text-tiny: 11px;
   --row-height: 24px;
   /* Room a cell or editor keeps to the edge of the table's area when scrolled into view */
   --scroll-room: 4px;
