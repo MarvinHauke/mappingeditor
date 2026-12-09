@@ -40,3 +40,41 @@ export function neighbourArea(present: readonly Area[], current: Area, direction
   const shown = AREAS.filter((a) => present.includes(a) || a === current);
   return shown[shown.indexOf(current) + direction] ?? null;
 }
+
+/** An item's box on screen. */
+export interface Box { left: number; top: number; right: number; bottom: number }
+export type Direction = 'up' | 'down' | 'left' | 'right';
+
+/**
+ * The item one step from `from` in a direction, by where the boxes lie (a line, a column of buttons):
+ * left and right stay on the same line, up and down go to another line, the nearest one, the more
+ * across the better. Null at the edge (nothing wraps).
+ */
+export function nearestItem(boxes: readonly Box[], from: number, direction: Direction): number | null {
+  const a = boxes[from];
+  if (!a) return null;
+  const centre = (b: Box): { x: number; y: number } => ({ x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 });
+  const ca = centre(a);
+  let best: number | null = null;
+  let bestScore = Infinity;
+  boxes.forEach((b, i) => {
+    if (i === from) return;
+    const c = centre(b);
+    const sameLine = b.top < a.bottom && b.bottom > a.top;
+    let along: number;
+    let across: number;
+    if (direction === 'left' || direction === 'right') {
+      if (!sameLine) return;
+      along = direction === 'right' ? c.x - ca.x : ca.x - c.x;
+      across = Math.abs(c.y - ca.y);
+    } else {
+      if (sameLine) return;
+      along = direction === 'down' ? c.y - ca.y : ca.y - c.y;
+      across = Math.abs(c.x - ca.x);
+    }
+    if (along <= 0) return;
+    const score = along + 2 * across;
+    if (score < bestScore) { best = i; bestScore = score; }
+  });
+  return best;
+}

@@ -19,7 +19,7 @@ const props = defineProps<{
   strips: Record<ColumnSide, { id: string; label: string }[]>;
 }>();
 
-const emit = defineEmits<{ strip: [side: ColumnSide, id: string] }>();
+const emit = defineEmits<{ strip: [side: ColumnSide, id: string]; table: [] }>();
 
 const size = reactive({ width: window.innerWidth, height: window.innerHeight });
 const resized = (): void => { size.width = window.innerWidth; size.height = window.innerHeight; };
@@ -36,6 +36,8 @@ const root = ref<HTMLElement | null>(null);
 const drawerElement = (): HTMLElement | null => root.value?.querySelector<HTMLElement>('.as-drawer') ?? null;
 // The strip button the drawer was opened from, to give the focus back to
 let opener: HTMLElement | null = null;
+// Opened by an area key (F6, Ctrl/⌘+←/→): Esc then returns to the table, not to a strip button
+let byAreaKey = false;
 
 async function toggle(side: ColumnSide, id: string, event: MouseEvent): Promise<void> {
   if (drawer.value === side && opener === event.currentTarget) {
@@ -43,6 +45,7 @@ async function toggle(side: ColumnSide, id: string, event: MouseEvent): Promise<
     return;
   }
   opener = event.currentTarget as HTMLElement;
+  byAreaKey = false;
   drawer.value = side;
   emit('strip', side, id);
   // Opened by key: the focus goes into the drawer
@@ -66,7 +69,9 @@ function escape(event: KeyboardEvent): void {
   if (!drawer.value || event.defaultPrevented || event.key !== 'Escape' || (event.target as Element).matches('input, textarea, select')) return;
   event.preventDefault();
   drawer.value = null;
-  opener?.focus();
+  if (byAreaKey) emit('table');
+  else opener?.focus();
+  byAreaKey = false;
 }
 
 onMounted(() => {
@@ -88,6 +93,13 @@ defineExpose({
   /** Brings a folded column's panels into view; nothing to do for an open one. */
   openDrawer(side: ColumnSide): void {
     if (folded(side)) drawer.value = side;
+  },
+  /** An area key opens a folded column: true when there was one to open. Esc then returns to the table. */
+  openDrawerByKey(side: ColumnSide): boolean {
+    if (!folded(side)) return false;
+    byAreaKey = true;
+    drawer.value = side;
+    return true;
   },
   closeDrawer(): void {
     drawer.value = null;

@@ -40,8 +40,7 @@ defineExpose({
 </script>
 
 <template>
-  <!-- data-table-keys: the arrows keep walking the table from these buttons -->
-  <div ref="root" class="ln-learn" data-table-keys>
+  <div ref="root" class="ln-learn" data-group="learn">
     <div v-for="side in sides" :key="side" class="ln-line">
       <span class="ln-name">{{ NAMES[side] }} learn</span>
       <select

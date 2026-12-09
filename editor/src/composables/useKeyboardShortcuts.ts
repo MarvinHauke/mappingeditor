@@ -34,6 +34,10 @@ export interface UseKeyboardShortcutsOptions {
   moveArea: (direction: 1 | -1) => boolean;
   /** Esc in a side column: back to the table's cursor. */
   focusTable: () => void;
+  /** An item or group step in a side column; false when the key is not about one. */
+  sideMove: (action: MoveAction, target: HTMLElement) => boolean;
+  /** The focus last was in a side column and rests on the page (a text box was left with Esc). */
+  restsAfterSide: () => boolean;
   /** A dialog is open over the table. */
   isModalOpen: () => boolean;
 
@@ -44,13 +48,15 @@ export interface UseKeyboardShortcutsOptions {
   clearRowSelection: () => void;
 }
 
+const SIDE_MOVES: KeyAction[] = ['cursorUp', 'cursorDown', 'cursorLeft', 'cursorRight', 'nextGroup', 'prevGroup'];
+
 /** The one keydown listener: keys are looked up in the key table and dispatched here. */
 export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
   const match = createKeyMatcher();
 
   /** Moves also work from inside the table, from the Learn buttons and after ticking a setting. */
   const movesFrom = (target: HTMLElement): boolean =>
-    onTableOrPage(target) || target.closest('.mt-table') !== null || target.matches('[data-table-keys] button, input[type="checkbox"]');
+    onTableOrPage(target) || target.closest('.mt-table') !== null || target.matches('input[type="checkbox"]');
 
   /** Enter and Tab belong to the focused control, unless the focus is on the table or nowhere. */
   const onTableOrPage = (target: HTMLElement): boolean =>
@@ -80,6 +86,9 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
     // A dialog over the table keeps rows, slots and cursor as they are; undo and redo stay global
     if (options.isModalOpen() && action !== 'undo' && action !== 'redo') return false;
 
+    // In a side column the arrows and Tab move items and groups (Decision 58)
+    if (SIDE_MOVES.includes(action) && options.sideMove(action as MoveAction, target)) return true;
+
     // Mark mode first: it takes keys that otherwise edit, step or act on the row selection.
     // A held mark key does its work once
     if (event.repeat && isMarkAction(action)) return true;
@@ -105,7 +114,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
       // Esc without a mark: the selected row is let go
       case 'endMark': {
         // From a side column, with nothing open (a popup or a box took the Esc before): back to the table
-        if (target.closest('[data-area="left"], [data-area="right"]')) {
+        if (target.closest('[data-area="left"], [data-area="right"], .as-strip') || (target === document.body && options.restsAfterSide())) {
           options.focusTable();
           return true;
         }

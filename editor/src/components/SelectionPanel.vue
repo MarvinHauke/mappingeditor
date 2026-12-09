@@ -113,36 +113,37 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
 
     <template v-if="!mark">
       <RowHalf
-        v-for="half in halves" :key="half.side"
+        v-for="half in halves" :key="half.side" :data-group="half.side"
         :title="half.title" :row="row.index" :fields="half.fields" :value="folded('values') ? null : half.value" :is-locked="isLocked"
         @field="(field) => emit('field', row.index, half.side, field)"
         @clear="emit('clearHalf', row.index, half.side)"
       />
-      <FoldTitle v-if="folds.values" title="Values" :folded="folded('values')" @toggle="opened.values = !opened.values" />
+      <FoldTitle v-if="folds.values" data-group="values" title="Values" :folded="folded('values')" @toggle="opened.values = !opened.values" />
       <div v-if="!folded('values')" class="sp-uses" :class="{ 'sp-ruled': !folds.values }">{{ uses || 'No row reads this row' }}</div>
 
       <template v-if="warnings.length">
-        <FoldTitle v-if="folds.warnings" :title="'Warnings (' + warnings.length + ')'" :folded="folded('warnings')" @toggle="opened.warnings = !opened.warnings" />
+        <FoldTitle v-if="folds.warnings" data-group="warnings" :title="'Warnings (' + warnings.length + ')'" :folded="folded('warnings')" @toggle="opened.warnings = !opened.warnings" />
         <div v-else class="sp-heading">Warnings ({{ warnings.length }})</div>
-        <div v-for="warning in folded('warnings') ? [] : warnings.slice(0, 3)" :key="warning.id" class="sp-warning" :data-help="[warning.message, warning.details].filter(Boolean).join(' · ')">
+        <div v-for="warning in folded('warnings') ? [] : warnings.slice(0, 3)" :key="warning.id" class="sp-warning" data-group="warnings" :data-help="[warning.message, warning.details].filter(Boolean).join(' · ')">
           <span>! {{ warning.message }}</span>
           <button type="button" aria-label="Acknowledge this warning" data-help="Acknowledge: hides this warning here; the Log can show it again" @click="emit('notice', warning.id)">✓</button>
         </div>
         <div v-if="warnings.length > 3 && !folded('warnings')" class="sp-uses">{{ warnings.length - 3 }} more: acknowledge one to see the next</div>
       </template>
 
-      <FoldTitle v-if="folds.comment" :title="comment ? 'Comment: ' + comment : 'Comment'" :folded="folded('comment')" @toggle="opened.comment = !opened.comment" />
+      <FoldTitle v-if="folds.comment" data-group="notes" :title="comment ? 'Comment: ' + comment : 'Comment'" :folded="folded('comment')" @toggle="opened.comment = !opened.comment" />
       <div v-else class="sp-heading">Comment</div>
-      <RowCommentBox v-if="!folded('comment')" :row="row.index" :text="comment" :is-locked="isLocked" @change="(at, text) => emit('comment', at, text)" />
+      <RowCommentBox v-if="!folded('comment')" data-group="notes" :row="row.index" :text="comment" :is-locked="isLocked" @change="(at, text) => emit('comment', at, text)" />
     </template>
 
     <div class="sp-colour">
       <div class="sp-heading">Colour</div>
-      <ColorSwatches class="sp-swatches" :current="mark ? undefined : color" :is-locked="isLocked" @pick="(name) => emit('color', name)" />
+      <ColorSwatches class="sp-swatches" data-group="notes" :current="mark ? undefined : color" :is-locked="isLocked" @pick="(name) => emit('color', name)" />
     </div>
 
     <div v-if="!folds.compact" class="sp-heading">Actions</div>
     <SelectionActions
+      data-group="actions"
       :can-deselect="shown.kind !== 'cursor'"
       :has-block="hasBlock"
       :can-move-up="canMoveUp"

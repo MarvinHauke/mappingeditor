@@ -2,12 +2,13 @@
  * Moving between the screen's areas (plan 0004 Decision 58): Ctrl/⌘+←/→, F6. Each area returns to the
  * item that last had the focus in it. The areas are the elements marked `data-area` (AppShell).
  */
-import { onBeforeUnmount, onMounted } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted } from 'vue';
 import { AREAS, neighbourArea, type Area } from './focusZones';
 
 const FOCUSABLE = '[tabindex="0"], button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)';
 
-export function useAreaFocus(focusTable: () => void) {
+/** `folded`: a column folded to a strip opens as a drawer (side), or is closed again. */
+export function useAreaFocus(focusTable: () => void, folded: { open: (side: 'left' | 'right') => boolean; close: () => void }) {
   const last = new Map<Area, HTMLElement>();
 
   const container = (area: Area): HTMLElement | null => document.querySelector<HTMLElement>(`[data-area="${area}"]`);
@@ -24,6 +25,7 @@ export function useAreaFocus(focusTable: () => void) {
   /** Focus goes to the area's last item, or its first one. */
   function enter(area: Area): boolean {
     if (area === 'table') {
+      folded.close();
       focusTable();
       return true;
     }
@@ -37,9 +39,16 @@ export function useAreaFocus(focusTable: () => void) {
   /** One area to the right (+1) or left (-1); false when there is none. */
   function moveArea(direction: 1 | -1): boolean {
     const here = areaOf(document.activeElement) ?? 'table';
-    const present = AREAS.filter((a) => container(a) !== null);
+    const strip = (a: Area): boolean => document.querySelector(`.as-strip.as-${a}`) !== null;
+    const present = AREAS.filter((a) => container(a) !== null || strip(a));
     const next = neighbourArea(present, here, direction);
-    return next !== null && enter(next);
+    if (next === null) return false;
+    if (next !== 'table' && container(next) === null && folded.open(next)) {
+      // A folded column opens as a drawer, and the focus goes in once it is there
+      void nextTick(() => enter(next));
+      return true;
+    }
+    return enter(next);
   }
 
   return { moveArea };

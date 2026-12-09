@@ -33,6 +33,7 @@ import { useRowSelection } from '../composables/useRowSelection';
 import { usePanelState } from '../composables/usePanelState';
 import { useKeyboardShortcuts } from '../composables/useKeyboardShortcuts';
 import { useAreaFocus } from '../composables/useAreaFocus';
+import { useSideNav } from '../composables/useSideNav';
 import { useDocumentSerialization } from '../composables/useDocumentSerialization';
 import { useMappingImport } from '../composables/useMappingImport';
 import { useImportPreview } from '../composables/useImportPreview';
@@ -172,9 +173,14 @@ const importDialogs = ref<InstanceType<typeof ImportDialogs> | null>(null);
 
 // The mapping table: its cursor takes the keys, its popups edit
 const mappingTable = ref<InstanceType<typeof MappingTable> | null>(null);
-const { moveArea } = useAreaFocus(() => void mappingTable.value?.focusCursor());
+const sideNav = useSideNav();
+const { moveArea } = useAreaFocus(() => void mappingTable.value?.focusCursor(), {
+  open: (side) => shell.value?.openDrawerByKey(side) ?? false,
+  close: () => shell.value?.closeDrawer(),
+});
 useKeyboardShortcuts({
   selectedRowIndex, vimKeys, table: () => mappingTable.value, moveArea, focusTable: () => void mappingTable.value?.focusCursor(),
+  sideMove: sideNav.move, restsAfterSide: sideNav.restsAfterSide,
   isModalOpen: () => !!importDialogs.value?.isOpen() || keyHelpOpen.value,
   handleSlotSwitch, undo, redo, clearRowSelection,
 });
@@ -223,6 +229,7 @@ const SAVE = {
     :split-height="splitHeight"
     :strips="side.strips.value"
     @strip="side.openFromStrip"
+    @table="mappingTable?.focusCursor()"
   >
     <template #header>
       <AppHeader v-model:name="mappingDocument.header.fileName" v-model:description="globalComment" :is-locked="isLocked">

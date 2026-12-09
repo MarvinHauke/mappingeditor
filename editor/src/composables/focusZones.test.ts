@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupOfCol, moveGroup, neighbourArea, newGroupMemory, rememberGroup } from './focusZones';
+import { nearestItem, groupOfCol, moveGroup, neighbourArea, newGroupMemory, rememberGroup } from './focusZones';
 
 describe('table groups', () => {
   it('Tab goes number → source → destination and stops there', () => {
@@ -37,5 +37,25 @@ describe('areas', () => {
   it('skip an area that is not on screen', () => {
     expect(neighbourArea(['table', 'right'], 'table', -1)).toBeNull();
     expect(neighbourArea(['left', 'table'], 'left', 1)).toBe('table');
+  });
+});
+
+describe('items in a side column', () => {
+  // a line of three buttons, a line of two under them, and a single one below
+  const box = (left: number, top: number): { left: number; top: number; right: number; bottom: number } => ({ left, top, right: left + 40, bottom: top + 20 });
+  const boxes = [box(0, 0), box(50, 0), box(100, 0), box(0, 30), box(50, 30), box(0, 60)];
+  it('left and right stay on the line and stop at its ends', () => {
+    expect(nearestItem(boxes, 0, 'right')).toBe(1);
+    expect(nearestItem(boxes, 2, 'left')).toBe(1);
+    expect(nearestItem(boxes, 2, 'right')).toBeNull();
+    expect(nearestItem(boxes, 3, 'left')).toBeNull();
+  });
+  it('up and down go to the nearest line, the one most across', () => {
+    expect(nearestItem(boxes, 0, 'down')).toBe(3);
+    expect(nearestItem(boxes, 1, 'down')).toBe(4);
+    expect(nearestItem(boxes, 2, 'down')).toBe(4);
+    expect(nearestItem(boxes, 5, 'up')).toBe(3);
+    expect(nearestItem(boxes, 0, 'up')).toBeNull();
+    expect(nearestItem(boxes, 5, 'down')).toBeNull();
   });
 });

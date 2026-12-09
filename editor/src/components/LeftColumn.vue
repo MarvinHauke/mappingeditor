@@ -49,7 +49,7 @@ function nudge(event: KeyboardEvent, by: number): void {
   <div class="lc-column" data-fit-column>
     <template v-if="tabs.pinned">
       <section ref="top" class="lc-part lc-top" :style="topStyle">
-        <div class="lc-tabs">
+        <div class="lc-tabs" data-group="tabs">
           <span class="lc-tab lc-on">{{ TAB_NAMES[tabs.pinned] }}</span>
           <button type="button" class="lc-pin lc-on" aria-pressed="true" data-help="Unpin: the tabs share the whole column again" @click="emit('pin', null)">Unpin</button>
         </div>
@@ -64,7 +64,7 @@ function nudge(event: KeyboardEvent, by: number): void {
     </template>
 
     <section class="lc-part lc-rest">
-      <div class="lc-tabs" role="tablist">
+      <div class="lc-tabs" role="tablist" data-group="tabs">
         <button
           v-for="tab in rest" :key="tab" type="button" role="tab" class="lc-tab" :class="{ 'lc-on': tabs.open === tab }"
           :aria-selected="tabs.open === tab" :data-help="TAB_NAMES[tab] + ' tab'" @click="emit('open', tab)"
