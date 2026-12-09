@@ -102,3 +102,22 @@ describe('the message of a line', () => {
     expect(lineHelp(line)).toBe('Keyboard · Ch 1 · CC 74 = 5 · no row reads it');
   });
 });
+
+describe('poly aftertouch and program change', () => {
+  it('is one line per note for poly aftertouch, one per channel for program change', () => {
+    let lines = applyMessage([], { type: 'polyaftertouch', channel: 0, note: 60, value: 30 }, kb, 1);
+    lines = applyMessage(lines, { type: 'polyaftertouch', channel: 0, note: 61, value: 40 }, kb, 2);
+    lines = applyMessage(lines, { type: 'polyaftertouch', channel: 0, note: 60, value: 50 }, kb, 3);
+    lines = applyMessage(lines, { type: 'program', channel: 0, value: 7 }, kb, 4);
+    expect(lines.map((l) => [l.type, l.number, l.value])).toEqual([['polyaftertouch', 60, 50], ['polyaftertouch', 61, 40], ['program', null, 7]]);
+    expect(lineParts(lines[0])).toEqual({ channel: 'Ch 1', what: 'Poly 60 C-5', value: '50' });
+    expect(lineParts(lines[2])).toEqual({ channel: 'Ch 1', what: 'Program', value: '7' });
+    expect(lineMessage(lines[0])).toEqual({ type: 'polyaftertouch', channel: 0, note: 60 });
+    expect(lineMessage(lines[2])).toEqual({ type: 'program', channel: 0 });
+  });
+  it('shows poly aftertouch under the aftertouch toggle', () => {
+    const lines = applyMessage(applyMessage([], { type: 'polyaftertouch', channel: 0, note: 60, value: 1 }, kb, 1), { type: 'program', channel: 0, value: 1 }, kb, 2);
+    expect(visibleLines(lines, null, new Set(['aftertouch'])).map((l) => l.type)).toEqual(['polyaftertouch']);
+    expect(visibleLines(lines, null, new Set(['program'])).map((l) => l.type)).toEqual(['program']);
+  });
+});

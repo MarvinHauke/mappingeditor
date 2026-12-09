@@ -31,7 +31,7 @@ watch(lastMessage, () => {
 })
 
 // Message type filter
-const filterByType = ref<Set<string>>(new Set(['note', 'cc', 'nrpn', 'pitchbend', 'aftertouch']))
+const filterByType = ref<Set<string>>(new Set(MIDI_FILTERS.map((f) => f.type)))
 
 function toggleTypeFilter(type: string): void {
   if (filterByType.value.has(type)) filterByType.value.delete(type)

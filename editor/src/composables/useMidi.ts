@@ -6,7 +6,7 @@ import {
 
 // Type Definitions
 export interface ParsedMidiMessage {
-  type: 'note' | 'cc' | 'nrpn' | 'pitchbend' | 'aftertouch'
+  type: 'note' | 'cc' | 'nrpn' | 'pitchbend' | 'aftertouch' | 'polyaftertouch' | 'program'
   channel: number        // 0-15
   note?: number          // 0-127 for note messages
   velocity?: number      // 0-127 for note messages
@@ -166,6 +166,25 @@ export function useMidi() {
           type: 'pitchbend',
           channel,
           value: bend,
+          timestamp,
+          rawData: data
+        }
+
+      case 0xA0: // Polyphonic Aftertouch (key pressure): the note and its pressure
+        return {
+          type: 'polyaftertouch',
+          channel,
+          note: data[1],
+          value: data[2],
+          timestamp,
+          rawData: data
+        }
+
+      case 0xC0: // Program Change
+        return {
+          type: 'program',
+          channel,
+          value: data[1],
           timestamp,
           rawData: data
         }

@@ -6,7 +6,10 @@
 
 import { noteName } from '@/core';
 
-export type MonitorType = 'note' | 'cc' | 'nrpn' | 'pitchbend' | 'aftertouch';
+export type MonitorType = 'note' | 'cc' | 'nrpn' | 'pitchbend' | 'aftertouch' | 'polyaftertouch' | 'program';
+
+/** The filter toggle a type belongs to: poly aftertouch goes with the channel aftertouch (A). */
+export const filterKeyOf = (type: MonitorType): string => (type === 'polyaftertouch' ? 'aftertouch' : type);
 
 /** What the monitor needs of a parsed message (useMidi's ParsedMidiMessage has all of it). */
 export interface MonitorMessage {
@@ -30,7 +33,7 @@ export interface MonitorLine {
   input: MonitorInput;
   channel: number;
   type: MonitorType;
-  /** The note, CC or NRPN number; null for pitch bend and aftertouch. */
+  /** The note (also of a poly aftertouch), CC or NRPN number; null for pitch bend, aftertouch and program change. */
   number: number | null;
   value: number;
   /** When the value last changed (ms, Date.now). */
@@ -43,7 +46,7 @@ export interface MonitorLine {
 export const MAX_LINES = 200;
 
 const numberOf = (msg: MonitorMessage): number | null =>
-  msg.type === 'note' ? msg.note ?? 0 : msg.type === 'cc' ? msg.cc ?? 0 : msg.type === 'nrpn' ? msg.nrpn ?? 0 : null;
+  msg.type === 'note' || msg.type === 'polyaftertouch' ? msg.note ?? 0 : msg.type === 'cc' ? msg.cc ?? 0 : msg.type === 'nrpn' ? msg.nrpn ?? 0 : null;
 
 const valueOf = (msg: MonitorMessage): number =>
   msg.type === 'note' ? msg.velocity ?? 0 : msg.type === 'nrpn' ? msg.nrpnValue ?? 0 : msg.value ?? 0;
@@ -69,7 +72,7 @@ export function applyMessage(lines: readonly MonitorLine[], msg: MonitorMessage,
 
 /** The lines to show: of the chosen input (null: all) and of the message types switched on. */
 export function visibleLines(lines: readonly MonitorLine[], inputId: string | null, types: ReadonlySet<string>): MonitorLine[] {
-  return lines.filter((l) => (inputId === null || l.input.id === inputId) && types.has(l.type));
+  return lines.filter((l) => (inputId === null || l.input.id === inputId) && types.has(filterKeyOf(l.type)));
 }
 
 /** The parts of a line as the monitor draws them: "Ch 1", "CC 74", "64". */
@@ -81,13 +84,15 @@ export function lineParts(line: MonitorLine): { channel: string; what: string; v
     case 'nrpn': return { channel, what: `NRPN ${line.number}`, value: String(line.value) };
     case 'pitchbend': return { channel, what: 'Bend', value: String(line.value) };
     case 'aftertouch': return { channel, what: 'Aftertouch', value: String(line.value) };
+    case 'polyaftertouch': return { channel, what: `Poly ${line.number}${noteName(line.number ?? 0) ? ' ' + noteName(line.number ?? 0) : ''}`, value: String(line.value) };
+    case 'program': return { channel, what: 'Program', value: String(line.value) };
   }
 }
 
 /** The message a line stands for, as the core's listeningRows takes it. */
 export function lineMessage(line: MonitorLine): { type: MonitorType; channel: number; note?: number; cc?: number; nrpn?: number } {
   const base = { type: line.type, channel: line.channel };
-  if (line.type === 'note') return { ...base, note: line.number ?? 0 };
+  if (line.type === 'note' || line.type === 'polyaftertouch') return { ...base, note: line.number ?? 0 };
   if (line.type === 'cc') return { ...base, cc: line.number ?? 0 };
   if (line.type === 'nrpn') return { ...base, nrpn: line.number ?? 0 };
   return base;
