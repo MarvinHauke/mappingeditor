@@ -73,6 +73,10 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
      colour means one thing across the app (amber attention, red error/unknown, dim off), so the MIDI
      types become letters (N note, C CC, R NRPN, P pitchbend, A aftertouch) with the help line naming
      each, not coloured dots that reuse the Log's warning and error colours.
+   - Built: da04f03, de18a71, 1a13581, fa8b73f and the toggles commit; browser-checked 2026-12-10
+     (shots `.scratch/nerdseq-v303/shots-0008-step2b/`). Follow-ups (architect): the Variables head
+     like the Log's (small capitals, Values | Uses as plain words, Analyze flat); the Selection
+     panel's value line in the Variables line's form (`T  100  064  ▬▬▬`, binary in the help line).
 
 ## Steps
 
