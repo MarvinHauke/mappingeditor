@@ -113,7 +113,7 @@ It moved in step by step (plan 0001, "Steps").
 - **GhostOverlay.vue**: the import preview's ghost rows over the table. **ImportDialogs.vue**: the local file and preset library dialogs together.
 - **MidiMonitor.vue**: the Connections tab (on by default): MIDI message monitoring and live trace.
 - **VariablesPanel.vue**: variables A–P (values, writers, readers; DEC/HEX/BIN/BOOL) in the right column; two columns, then one line, when height is short (plan 0005 step 3); what it shows comes from **variableView.ts** (plain TS).
-- **LogMonitor.vue**: Centralized log and validation message display.
+- **LogMonitor.vue**: the Logs panel: Log and History tabs, filter toggles, badges; **LogEntries.vue** and **HistoryList.vue** draw the two lists; what they say from **logView.ts** / **historyView.ts** (plain TS).
 - **HelpLine.vue**: the help line at the bottom (plan 0003); elements speak through `data-help`, no `title` tooltips; its `?` button opens the key help.
 
 #### UI Components
@@ -121,7 +121,8 @@ It moved in step by step (plan 0001, "Steps").
 - **LocalImportModal.vue** / **PresetLibraryModal.vue**: open a local file / a preset: the row range, where it goes, annotations (plan 0010).
 - **RowRefBadge.vue**: a row number badge (Row Index Format) that names a reading or writing row.
 - **ConfirmEntry.vue**: a menu entry that asks for a second press (Reset slot).
-- **ClearButton.vue**: the small X that clears a half or a value.
+- **ClearButton.vue**: the plain grey × that clears (red on hover; on a half it asks "Clear?" first).
+- **DialogFrame.vue**: the frame of every dialog (title, one ×, body). **ImportRangeForm.vue**: the import dialogs' row range form.
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
 - **SelectionPanel.vue**: the Selection panel (plan 0005 step 4): the mark, else the selected row, else the cursor row; **RowHalf.vue** (a half's three fields with long names, a click opens the field's editor, its value line, X clears after a second press), **RowCommentBox.vue** (one undo step on leaving the box), **ColorSwatches.vue**; what it shows from **selectionView.ts** (plain TS).
@@ -181,7 +182,7 @@ It moved in step by step (plan 0001, "Steps").
 
 ### Theme (`editor/src/assets/styles/theme.css`, plan 0008)
 
-Colours and a few sizes named by what they are for (`--bg`, `--surface`, `--fg`, `--dim`, …); Graphite's values. Components read these names and never write a colour value.
+Colours and a few sizes named by what they are for (`--bg`, `--surface`, `--fg`, `--dim`, …); Graphite's values. Components read these names and never write a colour value. Three text sizes only: `--text-size` 15, `--text-small` 13, `--text-tiny` 11. Shared controls in `controls.css` (`.ui-btn`, `.ui-input`, `.ui-check`), browser defaults in `reset.css`. No Bootstrap: never use its class names.
 
 ### Binary Format Reference
 
@@ -234,7 +235,6 @@ Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any
 - Vue.js 3.4 with Composition API
 - TypeScript 5.3 (strict mode)
 - Vite 5.0
-- Bootstrap 5.3 (Bootswatch Lux dark theme)
 - AJV for JSON schema validation
 - IndexedDB for client-side persistence
 
