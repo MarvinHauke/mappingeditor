@@ -100,10 +100,15 @@ It moved in step by step (plan 0001, "Steps").
 - **NumberBox.vue**: the decimal number box of a number extra, with the ghost "64 → hex 40" (plan 0004 step 3).
 - **PartBoxes.vue**: the two-value editor for I2C (address + port) and MIDI CC source (Level/Event, controller + value), side by side, Clear (plan 0004 step 4; core `partBoxes`, `typedPart`).
 
+#### Frame and header (plan 0005)
+
+- **AppShell.vue**: the frame: header, left side column, the table in its own scroll area, right side column, help line; sizes from `layoutRule.ts`.
+- **AppHeader.vue**: logo, mapping name, description preview (opens the full text), SlotSwitch, FileMenu, SettingsMenu.
+- **SlotSwitch.vue**: slots 1 / 2 and Lock. **HeaderMenu.vue**: the header's keyboard-driven menu; **FileMenu.vue** (open, preset library, the saves, Reset slot) and **SettingsMenu.vue** (row numbers, keys, auto-advance, panels, file info) use it.
+
 #### Panel Components (BasePanel-based)
 
 - **BasePanel.vue**: Unified foldable panel container with consistent styling and animations.
-- **SettingsPanel.vue**: Settings and info display.
 - **MidiMonitor.vue**: MIDI message monitoring and live trace.
 - **VariableMonitor.vue**: Variable A-P display with values.
 - **LogMonitor.vue**: Centralized log and validation message display.
@@ -113,11 +118,10 @@ It moved in step by step (plan 0001, "Steps").
 
 - **LocalImportModal.vue** / **PresetLibraryModal.vue**: open a local file / a preset: the row range, where it goes, annotations (plan 0010).
 - **RowRefBadge.vue**: a row number badge (Row Index Format) that names a reading or writing row.
-- **CollapsibleSection.vue**: a foldable section header with its state in localStorage.
 - **ClearButton.vue**: the small X that clears a half or a value.
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
-- **SelectionToolbar.vue**: the Selection panel: slots, file, actions, description.
+- **SelectionToolbar.vue**: the Selection panel: the actions (until plan 0005 steps 4–5).
 - **SelectionActions.vue**: its actions on the mark, else on the selected row (plan 0012 Decision 16); the table's block actions do the work.
 - **RowCommentSection.vue**: Expanded row details, warnings, and comments.
 
