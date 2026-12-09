@@ -85,6 +85,8 @@ It moved in step by step (plan 0001, "Steps").
 
 - **core/fieldHelp.ts** / **core/uses.ts**: `fieldHelp(side, field, triplet, version, row?)`, the help-line text of a mapping field: the half's sentence, then the field's effect (plan 0004 Decision 43); `pickHelp` and `operandHelp`, the help line in an open picker (Decision 22); `scalingOf`, how a destination maps the value (guide §11); `usesOf(document)`, who reads and writes each variable and row (plan 0003).
 
+- **core/listeningRows.ts**: `listeningRows(document, msg)`, the rows whose source half reacts to a MIDI message (type, channel, number; the port is not matched; plan 0006 Decision 4).
+
 ### UI Components (`editor/src/components/`)
 
 #### Main Application
