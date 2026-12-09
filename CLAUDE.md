@@ -19,10 +19,11 @@ npm run dev        # Start Vite dev server (http://localhost:5173)
 npm run build      # Production build (runs type-check + build-only)
 npm run type-check # TypeScript strict mode validation
 npm run preview    # Preview production build
-npm test           # Vitest on the core (core/**/*.test.ts)
+npm test           # Vitest (src/**/*.test.ts): the core and plain-TS app logic
 ```
 
-Tests cover the core only and go in through its front door (`@/core`): file in, file out, compare.
+Tests cover the core and plain-TS app logic (plan 0005, Q41), never Vue components; they go in
+through the front door (`@/core`, or the module's exported functions): input in, output out, compare.
 Fixtures are the device's files in `examples/`, read in place with their real names
 (`bounce/BOUNCE1.map`); edge cases are built in memory.
 
