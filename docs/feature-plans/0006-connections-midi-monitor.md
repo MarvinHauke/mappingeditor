@@ -43,7 +43,9 @@ The monitor in the Connections tab, after the UC4 editor's live view (map Q3–Q
    line, a repeated value too (it shows activity); at most 200 lines; notes are named as the device
    names them (`C-3` = note 36), through a core `noteName` (calcResult's, exported; nerd-ui moves it
    with nerd-reviewer's OK, as nerd-core is stopped).
-7. **MIDI outputs** in Connections, to test a mapping without the NerdSEQ (user, 2026-12-09), are
+7. **NRPN parts** (user, 2026-12-10): CC 6, 38, 98, 99 outside an NRPN are plain CCs; an NRPN is
+   shown on CC 6 and updated in place when CC 38 adds the fine value. Done: d789434, checked.
+8. **MIDI outputs** in Connections, to test a mapping without the NerdSEQ (user, 2026-12-09), are
    later: STATUS ideas, with the simulator (0007).
 
 ## Steps
