@@ -16,10 +16,9 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'scrollToRow', rowIndex: number): void;
-  (e: 'unnoticeWarning', analyzerWarningId: string): void;
 }>();
 
-const { entries, notices, clearLog, entryCount, unnoticeEntry } = useWarningLog();
+const { entries, notices, clearLog, entryCount } = useWarningLog();
 
 const lines = computed(() => logLines(notices.value, props.undoHistory, props.redoHistory));
 
@@ -27,13 +26,8 @@ const lines = computed(() => logLines(notices.value, props.undoHistory, props.re
 const expandedEntryIds = ref<Set<number>>(new Set());
 const isExpanded = (entry: LogEntry): boolean => expandedEntryIds.value.has(entry.id);
 
-/** A click on a noticed entry un-notices it (it shows in its row again); else it opens or closes. */
+/** A click opens or closes an entry's children and details. */
 function toggleExpanded(entry: LogEntry): void {
-  if (entry.noticed && entry.analyzerWarningId) {
-    emit('unnoticeWarning', entry.analyzerWarningId);
-    unnoticeEntry(entry.id);
-    return;
-  }
   if (expandedEntryIds.value.has(entry.id)) expandedEntryIds.value.delete(entry.id);
   else expandedEntryIds.value.add(entry.id);
   expandedEntryIds.value = new Set(expandedEntryIds.value);
@@ -89,12 +83,11 @@ function downloadLog(): void {
         v-else
         class="le-entry" data-item role="button"
         @keydown.enter.space.prevent="line.entry.rowIndex !== undefined && !line.entry.children?.length ? handleRowClick(line.entry.rowIndex) : toggleExpanded(line.entry)"
-        :class="{ 'le-open': isExpanded(line.entry), 'le-noticed': line.entry.noticed }" :data-help="line.entry.message" @click="toggleExpanded(line.entry)"
+        :class="{ 'le-open': isExpanded(line.entry) }" :data-help="line.entry.message" @click="toggleExpanded(line.entry)"
       >
         <div class="le-head">
           <span class="le-type" :style="{ background: typeColor(line.entry.type) }"></span>
-          <span v-if="line.entry.noticed" class="le-check" data-help="Noticed: this warning is hidden in its row · click shows it again">✓</span>
-          <span v-if="line.entry.children?.length" class="le-arrow" :class="{ 'le-arrow-open': isExpanded(line.entry) }">▶</span>
+            <span v-if="line.entry.children?.length" class="le-arrow" :class="{ 'le-arrow-open': isExpanded(line.entry) }">▶</span>
           <span class="le-time">{{ formatTime(line.entry.timestamp) }}</span>
           <span class="le-source">{{ line.entry.source.charAt(0).toUpperCase() }}</span>
           <RowRefBadge v-if="line.entry.rowIndex !== undefined" class="le-row" :row-index="line.entry.rowIndex" @click="handleRowClick($event)" />
@@ -128,9 +121,6 @@ function downloadLog(): void {
 .le-undone { opacity: 0.5; }
 .le-undone .le-message { text-decoration: line-through; }
 .le-rows { display: flex; flex-wrap: wrap; gap: 2px; white-space: nowrap; }
-.le-noticed { opacity: 0.5; }
-.le-noticed:hover { opacity: 0.8; }
-.le-check { color: var(--accent); }
 .le-arrow { font-size: var(--text-tiny); transition: transform 0.15s ease; }
 .le-arrow-open { transform: rotate(90deg); }
 .le-children { margin-top: 3px; padding-left: 8px; border-left: 1px solid var(--line); }

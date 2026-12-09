@@ -25,13 +25,11 @@ const props = defineProps<{
   /** Who reads and writes each variable (the core's usesOf). */
   uses: DocumentUses;
   form: VariablesForm;
-  warningCount: number;
-  errorCount: number;
   /** The slot refuses changes (locked, or unreadable): a click on a value says why. */
   isLocked: boolean;
 }>();
 
-const emit = defineEmits<{ scrollToRow: [rowIndex: number]; analyze: []; setValue: [index: number, value: number] }>();
+const emit = defineEmits<{ scrollToRow: [rowIndex: number]; setValue: [index: number, value: number] }>();
 
 const MODES: { id: ShowMode; label: string; help: string }[] = [
   { id: 'values', label: 'Values', help: 'Values: what each variable holds, as far as the rows tell without running' },
@@ -136,16 +134,11 @@ onBeforeUnmount(() => {
   <section ref="root" class="vp-panel" aria-label="Variables">
     <div class="vp-title" data-group="tabs">
       <span class="vp-heading">Variables</span>
-      <button
-        type="button" class="vp-flat" :class="{ 'vp-warns': warningCount > 0, 'vp-errors': errorCount > 0 }"
-        data-help="Analyze: checks the mapping for unused variables, reads before writes and conflicts"
-        @click="emit('analyze')"
-      >Analyze<span v-if="warningCount > 0">&nbsp;{{ warningCount }}</span></button>
     </div>
 
     <button
       v-if="form === 'line'" data-group="tabs" type="button" class="vp-button vp-line" :aria-expanded="unfolded"
-      data-help="Variables, folded for lack of height: unfolds them over the Log · Esc folds"
+      data-help="Variables, folded for lack of height: unfolds them over the History · Esc folds"
       @click="unfolded = !unfolded"
     >
       <span class="vp-summary">{{ summary.join(' · ') || 'all 0' }}</span><span>{{ unfolded ? '▴' : '▾' }}</span>
@@ -202,15 +195,12 @@ onBeforeUnmount(() => {
 .vp-choices { display: flex; gap: 2px; height: 24px; align-items: center; }
 /* The head as the Log's: small dim capitals, tabs as plain words (amber when open), flat buttons */
 .vp-heading { font-size: var(--text-tiny); letter-spacing: 0.08em; text-transform: uppercase; }
-.vp-tab, .vp-flat { height: 20px; padding: 0 8px; background: transparent; border: 0; color: var(--dim); font: inherit; line-height: 20px; cursor: pointer; }
-.vp-tab:hover, .vp-tab:focus-visible, .vp-flat:hover, .vp-flat:focus-visible { background: var(--line); color: var(--fg); }
+.vp-tab { height: 20px; padding: 0 8px; background: transparent; border: 0; color: var(--dim); font: inherit; line-height: 20px; cursor: pointer; }
+.vp-tab:hover, .vp-tab:focus-visible { background: var(--line); color: var(--fg); }
 .vp-tab.vp-on { color: var(--accent); background: transparent; }
-.vp-flat { color: var(--accent); }
 
 .vp-button { height: 20px; padding: 0 8px; background: transparent; border: 1px solid var(--line); color: var(--fg); font: inherit; line-height: 18px; cursor: pointer; }
 .vp-button:hover:not(:disabled) { background: var(--line); }
-.vp-warns { color: var(--warn); }
-.vp-errors { color: var(--danger); }
 
 .vp-line { display: flex; width: 100%; gap: 8px; }
 .vp-summary { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }

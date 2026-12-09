@@ -20,7 +20,7 @@ import AppShell from './AppShell.vue';
 import { useRowActions } from '../composables/useRowActions';
 import { useBlockActions } from '../composables/useBlockActions';
 import { useStaticAnalyzer } from '../composables/useStaticAnalyzer';
-import { useAnalysisLog } from '../composables/useAnalysisLog';
+import { useAnalysisRun } from '../composables/useAnalysisRun';
 import { useWarningLog } from '../composables/useWarningLog';
 import { useMappingCache } from '../composables/useMappingCache';
 import { useActionHistory, type DeserializationContext } from '../composables/useActionHistory';
@@ -67,12 +67,10 @@ const { tabs: leftTabs, splitHeight } = leftColumn;
 
 // Analysis, variable usage, who reads and writes what
 const {
-  warnings: analyzerWarnings, warningCount, errorCount, analyzeDocument, getRowWarnings, rowHasWarnings,
-  noticeWarning, unnoticeWarning,
+  problems, analyzeDocument, getRowWarnings, rowHasWarnings,
 } = useStaticAnalyzer(mappingDocument);
 const { variableUsage } = useVariableUsage(mappingDocument);
 const uses = computed(() => usesOf(doc()));
-const { runAnalysis, notice, unnotice } = useAnalysisLog({ analyzerWarnings, analyzeDocument, noticeWarning, unnoticeWarning });
 watchDisplayRowIndexAsHex(() => analyzeDocument());
 
 // Help line (plan 0003): the hovered or focused element's data-help, else the idle line
@@ -121,6 +119,8 @@ const history = useActionHistory({
   },
 });
 const { executeCommand, undo, redo } = history;
+// Problems: the analyzer runs after each change, debounced (plan 0015)
+useAnalysisRun({ analyzeDocument, undoHistory: history.history, redoHistory: history.redoHistory, problemCount: () => problems.value.length });
 
 /** An empty mapping; `force` also in a locked slot (a switch to an empty locked slot). */
 function reset(force = false): void {
@@ -155,7 +155,7 @@ const editing = useRowEditing({
   rowComments, rowColors, globalComment, showToast,
 });
 const { importIntoSlot: importInto, reportWarnings, target: slotTarget } = useMappingImport({
-  doc, rowComments, rowColors, globalComment, executeCommand, analyze: runAnalysis, showToast,
+  doc, rowComments, rowColors, globalComment, executeCommand, analyze: analyzeDocument, showToast,
   notify: (message, type, duration) => toasts.value?.show(message, type, duration),
 });
 // An import is the user loading something: an unreadable slot may be saved again
@@ -293,7 +293,6 @@ const SAVE = {
             @clear-half="target.clearHalf"
             @comment="target.setComment"
             @color="target.setColor"
-            @notice="notice"
             @block="(command) => mappingTable?.runBlock(command)"
             @move="target.move"
             @deselect="target.endMark"
@@ -307,16 +306,16 @@ const SAVE = {
       <VariablesPanel
         v-if="showVariableMonitor"
         :variables="mappingDocument.variables" :variable-usage="variableUsage" :uses="uses" :form="variablesForm"
-        :warning-count="warningCount" :error-count="errorCount" :is-locked="isLocked"
-        @scroll-to-row="side.scrollFromPanel" @analyze="runAnalysis" @set-value="setVariableValue"
+        :is-locked="isLocked"
+        @scroll-to-row="side.scrollFromPanel" @set-value="setVariableValue"
       />
       <LogMonitor
         v-if="showLogMonitor"
         :undo-history="history.history.value" :redo-history="history.redoHistory.value"
         :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
         :undo-description="history.undoDescription.value" :redo-description="history.redoDescription.value"
-        :active-slot="activeSlot"
-        @undo="undo" @redo="redo" @scroll-to-row="side.scrollFromPanel" @unnotice-warning="unnotice"
+        :active-slot="activeSlot" :problems="problems"
+        @undo="undo" @redo="redo" @scroll-to-row="side.scrollFromPanel"
       />
     </template>
 

@@ -12,7 +12,7 @@ defineProps<{
 <template>
   <section class="pf-panel">
     <div class="pf-title" :class="{ 'pf-ruled': ruled }" :data-help="help">
-      <span class="pf-text">{{ title }}</span>
+      <span class="pf-text"><slot name="title">{{ title }}</slot></span>
       <slot name="header-extra" />
     </div>
     <div class="pf-body"><slot /></div>

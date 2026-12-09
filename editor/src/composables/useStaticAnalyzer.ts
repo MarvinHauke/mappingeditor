@@ -227,7 +227,7 @@ function getSkipCount(row: RowLike): number {
  * ```typescript
  * const {
  *   warnings,
- *   warningCount,
+ *   problems,
  *   analyzeDocument,
  *   getRowWarnings,
  *   rowHasWarnings
@@ -237,7 +237,7 @@ function getSkipCount(row: RowLike): number {
  * analyzeDocument();
  *
  * // Check results
- * console.log('Total warnings:', warningCount.value);
+ * console.log('Total problems:', problems.value.length);
  *
  * // Get warnings for specific row
  * const row5Warnings = getRowWarnings(5);
@@ -260,115 +260,18 @@ export function useStaticAnalyzer(
   const warnings = ref<RowWarningsMap>(new Map());
   const lastAnalyzedTimestamp = ref<number>(0);
 
-  // Noticed warnings state - persisted in localStorage
-  const NOTICED_STORAGE_KEY = 'analyzer-noticed-warnings';
-  const noticedWarningIds = ref<Set<string>>(loadNoticedIds());
+  // The noticed bookkeeping of the old Log is gone (plan 0015); drop its stored ids once
+  try { localStorage.removeItem('analyzer-noticed-warnings'); } catch { /* no storage (tests) */ }
 
-  function loadNoticedIds(): Set<string> {
-    try {
-      const stored = localStorage.getItem(NOTICED_STORAGE_KEY);
-      if (stored) {
-        return new Set(JSON.parse(stored));
-      }
-    } catch {
-      // Ignore parse errors
-    }
-    return new Set();
-  }
+  /** Every problem, by row, then in the order found: the Problems list. */
+  const problems = computed<AnalyzerWarning[]>(() =>
+    [...warnings.value.entries()].sort((x, y) => x[0] - y[0]).flatMap(([, rowWarnings]) => rowWarnings));
 
-  function persistNoticedIds(): void {
-    localStorage.setItem(NOTICED_STORAGE_KEY, JSON.stringify([...noticedWarningIds.value]));
-  }
-
-  /**
-   * Mark a warning as "noticed" — removes it from row display.
-   * Returns the warning object if found, undefined otherwise.
-   */
-  function noticeWarning(id: string): AnalyzerWarning | undefined {
-    // Find the warning across all rows
-    for (const rowWarnings of warnings.value.values()) {
-      const warning = rowWarnings.find(w => w.id === id);
-      if (warning) {
-        noticedWarningIds.value = new Set([...noticedWarningIds.value, id]);
-        persistNoticedIds();
-        return warning;
-      }
-    }
-    return undefined;
-  }
-
-  /**
-   * Un-notice a warning — restores it to row display.
-   */
-  function unnoticeWarning(id: string): void {
-    const newSet = new Set(noticedWarningIds.value);
-    newSet.delete(id);
-    noticedWarningIds.value = newSet;
-    persistNoticedIds();
-  }
-
-  /**
-   * Prune noticed IDs that no longer match any current warning
-   */
-  function pruneNoticedIds(): void {
-    const allWarningIds = new Set<string>();
-    for (const rowWarnings of warnings.value.values()) {
-      for (const w of rowWarnings) {
-        allWarningIds.add(w.id);
-      }
-    }
-    const pruned = new Set<string>();
-    for (const id of noticedWarningIds.value) {
-      if (allWarningIds.has(id)) {
-        pruned.add(id);
-      }
-    }
-    if (pruned.size !== noticedWarningIds.value.size) {
-      noticedWarningIds.value = pruned;
-      persistNoticedIds();
-    }
-  }
-
-  /**
-   * Total count of all non-noticed warnings
-   */
-  const warningCount = computed(() => {
-    let count = 0;
-    for (const rowWarnings of warnings.value.values()) {
-      count += rowWarnings.filter(w => !noticedWarningIds.value.has(w.id)).length;
-    }
-    return count;
-  });
-
-  /**
-   * Count of noticed warnings
-   */
-  const noticedCount = computed(() => {
-    return noticedWarningIds.value.size;
-  });
-
-  /**
-   * Count of error-severity non-noticed warnings
-   */
-  const errorCount = computed(() => {
-    let count = 0;
-    for (const rowWarnings of warnings.value.values()) {
-      count += rowWarnings.filter(w => w.severity === 'error' && !noticedWarningIds.value.has(w.id)).length;
-    }
-    return count;
-  });
-
-  /**
-   * Get non-noticed warnings for a specific row
-   */
+  /** The problems of one row */
   function getRowWarnings(rowIndex: number): AnalyzerWarning[] {
-    const rowWarnings = warnings.value.get(rowIndex) || [];
-    return rowWarnings.filter(w => !noticedWarningIds.value.has(w.id));
+    return warnings.value.get(rowIndex) || [];
   }
 
-  /**
-   * Check if a row has any non-noticed warnings
-   */
   function rowHasWarnings(rowIndex: number): boolean {
     return getRowWarnings(rowIndex).length > 0;
   }
@@ -668,8 +571,6 @@ export function useStaticAnalyzer(
     // Force reactivity update
     warnings.value = new Map(warnings.value);
 
-    // Prune noticed IDs that no longer match any current warning
-    pruneNoticedIds();
   }
 
   /**
@@ -682,17 +583,13 @@ export function useStaticAnalyzer(
   return {
     // State
     warnings,
-    warningCount,
-    errorCount,
-    noticedCount,
+    problems,
     lastAnalyzedTimestamp,
 
     // Methods
     analyzeDocument,
     getRowWarnings,
     rowHasWarnings,
-    clearWarnings,
-    noticeWarning,
-    unnoticeWarning
+    clearWarnings
   };
 }

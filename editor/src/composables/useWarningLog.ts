@@ -11,7 +11,7 @@ export type LogEntryType = 'info' | 'warning' | 'error' | 'debug';
 export type LogEntrySource = 'analyzer' | 'reference' | 'system' | 'midi' | 'command';
 
 /**
- * A child entry within a summary log entry (no id/timestamp/noticed state)
+ * A child entry within a summary log entry (no id/timestamp)
  */
 export interface LogChildEntry {
   type: LogEntryType;
@@ -31,8 +31,6 @@ export interface LogEntry {
   message: string;
   rowIndex?: number;
   details?: string;
-  noticed?: boolean;
-  analyzerWarningId?: string;
   children?: LogChildEntry[];
 }
 
@@ -57,8 +55,6 @@ export interface UseWarningLogReturn {
   entryCount: ComputedRef<number>;
   warningCount: ComputedRef<number>;
   errorCount: ComputedRef<number>;
-  noticeEntry: (id: number) => void;
-  unnoticeEntry: (id: number) => void;
 }
 
 // Maximum number of entries to keep
@@ -126,17 +122,17 @@ export function useWarningLog(): UseWarningLogReturn {
   const entryCount = computed(() => notices.value.length);
 
   /**
-   * Count of warning-type non-noticed entries
+   * Count of warning notices
    */
   const warningCount = computed(() =>
-    entries.value.filter(e => e.type === 'warning' && !e.noticed).length
+    entries.value.filter(e => e.type === 'warning').length
   );
 
   /**
-   * Count of error-type non-noticed entries
+   * Count of error notices
    */
   const errorCount = computed(() =>
-    entries.value.filter(e => e.type === 'error' && !e.noticed).length
+    entries.value.filter(e => e.type === 'error').length
   );
 
   /**
@@ -192,23 +188,6 @@ export function useWarningLog(): UseWarningLogReturn {
   }
 
   /**
-   * Mark a log entry as noticed
-   */
-  function noticeEntry(id: number): void {
-    const entry = entries.value.find(e => e.id === id);
-    if (entry) {
-      entry.noticed = true;
-    }
-  }
-
-  /**
-   * Un-notice a log entry and remove it from the log
-   */
-  function unnoticeEntry(id: number): void {
-    entries.value = entries.value.filter(e => e.id !== id);
-  }
-
-  /**
    * Clear the notices; the debug lines stay (plan 0015)
    */
   function clearLog(): void {
@@ -227,9 +206,7 @@ export function useWarningLog(): UseWarningLogReturn {
     notices,
     entryCount,
     warningCount,
-    errorCount,
-    noticeEntry,
-    unnoticeEntry
+    errorCount
   };
 
   return instance!;

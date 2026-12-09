@@ -51,7 +51,6 @@ const emit = defineEmits<{
   clearHalf: [row: number, side: Side];
   comment: [row: number, text: string];
   color: [name: string | null];
-  notice: [warningId: string];
   block: [command: BlockCommand];
   move: [direction: -1 | 1];
   deselect: [];
@@ -126,9 +125,8 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
         <div v-else class="sp-heading">Warnings ({{ warnings.length }})</div>
         <div v-for="warning in folded('warnings') ? [] : warnings.slice(0, 3)" :key="warning.id" class="sp-warning" data-group="warnings" :data-help="[warning.message, warning.details].filter(Boolean).join(' · ')">
           <span>! {{ warning.message }}</span>
-          <button type="button" aria-label="Acknowledge this warning" data-help="Acknowledge: hides this warning here; the Log can show it again" @click="emit('notice', warning.id)">✓</button>
         </div>
-        <div v-if="warnings.length > 3 && !folded('warnings')" class="sp-uses">{{ warnings.length - 3 }} more: acknowledge one to see the next</div>
+        <div v-if="warnings.length > 3 && !folded('warnings')" class="sp-uses">{{ warnings.length - 3 }} more in Problems</div>
       </template>
 
       <FoldTitle v-if="folds.comment" data-group="notes" :title="comment ? 'Comment: ' + comment : 'Comment'" :folded="folded('comment')" @toggle="opened.comment = !opened.comment" />
@@ -168,8 +166,6 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
 .sp-colour .sp-heading { margin: 0; padding: 0; border: 0; }
 .sp-warning { display: flex; align-items: center; gap: 8px; color: var(--warn); }
 .sp-warning span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.sp-warning button { padding: 0 6px; background: transparent; border: 0; color: var(--dim); cursor: pointer; }
-.sp-warning button:hover, .sp-warning button:focus-visible { background: var(--line); color: var(--fg); }
 
 /* Tighter, for a short window */
 .sp-compact { gap: 1px; }
