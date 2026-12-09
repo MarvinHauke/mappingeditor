@@ -8,6 +8,7 @@ import { ROW_COLORS } from '../constants/colors';
 
 export class SetRowColorCommand implements Command {
   private oldColor: string | null;
+  private timestamp = Date.now();
 
   constructor(
     private rowIndex: number,
@@ -45,7 +46,7 @@ export class SetRowColorCommand implements Command {
 
   getMetadata(): CommandMetadata {
     return {
-      timestamp: Date.now(),
+      timestamp: this.timestamp,
       type: 'SetRowColorCommand',
       affectedRows: [this.rowIndex],
       description: this.getDescription()

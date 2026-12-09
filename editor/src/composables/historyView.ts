@@ -1,35 +1,38 @@
 /**
- * The History list: which undo entries show (the ones before a "clear" are hidden, and can be shown
- * again). Plain TypeScript; the per-slot state lives here so the panel's tab can count what shows.
+ * The Log list with the edits in it (plan 0008 Decision 11): the log entries and the slot's undo and
+ * redo steps as one list, newest first. An undone step stays in its place, marked, until a new edit
+ * drops it. Plain TypeScript.
  */
 
-import { reactive } from 'vue';
+import { ref } from 'vue';
 import type { CommandMetadata } from '../commands/Command';
+import type { LogEntry } from './useWarningLog';
 
-type Slot = 'A' | 'B';
+/** The E toggle: whether the edits show in the list. */
+export const showEdits = ref(true);
 
-/** Per slot: how many of the oldest undo entries are hidden, and whether they show anyway. */
-export const historyHidden = reactive({
-  count: { A: 0, B: 0 } as Record<Slot, number>,
-  show: { A: false, B: false } as Record<Slot, boolean>,
-});
-
-export interface ShownEntry {
-  item: CommandMetadata;
-  /** In the hidden (pre-clear) region, shown dimmed. */
-  wasHidden: boolean;
-  /** The entry's number in the undo stack (the oldest is 1). */
-  stackNum: number;
-}
+export type LogLine =
+  | { kind: 'entry'; key: string; time: number; entry: LogEntry }
+  | { kind: 'edit'; key: string; time: number; item: CommandMetadata; /** Taken back: on the redo stack. */ undone: boolean };
 
 /**
- * The undo entries newest first, each numbered: the visible ones from 1 (after a clear the list starts
- * again), with the hidden ones shown the whole stack's numbers. Hidden entries only when `showHidden`.
+ * `entries` (already filtered, newest first) and, with `withEdits`, the undo and redo steps, in time
+ * order, newest first; equal times keep entries before edits, the undo stack newest first.
  */
-export function shownUndo(undo: CommandMetadata[], hiddenCount: number, showHidden: boolean): ShownEntry[] {
-  const all = [...undo].reverse();
-  const n = undo.length;
-  const visible = n - hiddenCount;
-  if (!showHidden) return all.slice(0, visible).map((item, i) => ({ item, wasHidden: false, stackNum: visible - i }));
-  return all.map((item, i) => ({ item, wasHidden: i >= visible, stackNum: n - i }));
+export function logLines(
+  entries: LogEntry[], undo: CommandMetadata[], redo: CommandMetadata[], withEdits: boolean,
+): LogLine[] {
+  const lines: LogLine[] = entries.map((entry) => ({ kind: 'entry', key: 'e' + entry.id, time: entry.timestamp.getTime(), entry }));
+  if (withEdits) {
+    undo.forEach((item, i) => lines.push({ kind: 'edit', key: 'u' + i, time: item.timestamp, item, undone: false }));
+    redo.forEach((item, i) => lines.push({ kind: 'edit', key: 'r' + i, time: item.timestamp, item, undone: true }));
+  }
+  // Ties: entries keep their order; between edits the later one in the stack is newer (undo stack: oldest first; redo stack: last is the most recently undone)
+  return lines.map((line, index) => ({ line, index })).sort((a, b) => b.line.time - a.line.time || (a.line.kind === 'edit' && b.line.kind === 'edit' ? b.index - a.index : a.index - b.index)).map((x) => x.line);
+}
+
+/** The help line of the Undo / Redo words: the step, or that there is none. */
+export function stepHelp(verb: 'Undo' | 'Redo', description: string | null): string {
+  const keys = verb === 'Undo' ? 'Ctrl/⌘+Z' : 'Ctrl/⌘+Y';
+  return description ? `${verb}: ${description} · ${keys}` : `${verb}: nothing to ${verb === 'Undo' ? 'take back' : 'do again'} · ${keys}`;
 }

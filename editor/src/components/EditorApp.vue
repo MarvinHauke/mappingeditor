@@ -107,16 +107,13 @@ const history = useActionHistory({
   isLockedB: computed(() => isLockedB.value || unreadable('B')),
   // Read when a stored history is rebuilt: the mapping and the comment record are replaced on a restore
   context: () => ({ rowColors: rowColors.value, rowComments: rowComments.value, mappingDocument: doc(), importTarget: slotTarget }) as DeserializationContext,
-  onExecute: (cmd, slot) => {
-    logInfo('command', `[Slot ${slot === 'A' ? '1' : '2'}] ${cmd.getDescription()}`);
+  onExecute: (cmd) => {
     showHelpResult(`Done: ${cmd.getDescription()} · Ctrl/⌘+Z undoes`); // plan 0003 Decision 11
   },
-  onUndo: (cmd, slot) => {
-    logInfo('command', `[Slot ${slot === 'A' ? '1' : '2'}] Undid: ${cmd.getDescription()}`);
+  onUndo: (cmd) => {
     showHelpResult(`Undone: ${cmd.getDescription()}`);
   },
-  onRedo: (cmd, slot) => {
-    logInfo('command', `[Slot ${slot === 'A' ? '1' : '2'}] Redid: ${cmd.getDescription()}`);
+  onRedo: (cmd) => {
     showHelpResult(`Redone: ${cmd.getDescription()}`);
   },
 });

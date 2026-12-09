@@ -6,6 +6,7 @@ import type { Command, CommandMetadata, SerializedCommand, DeserializationContex
 import { rowNumber } from '../services/rowWords';
 
 export class SetRowCommentCommand implements Command {
+  private timestamp = Date.now();
   private oldComment: string | null;
 
   constructor(
@@ -42,7 +43,7 @@ export class SetRowCommentCommand implements Command {
 
   getMetadata(): CommandMetadata {
     return {
-      timestamp: Date.now(),
+      timestamp: this.timestamp,
       type: 'SetRowCommentCommand',
       affectedRows: [this.rowIndex],
       description: this.getDescription()
