@@ -34,7 +34,7 @@
   gap: 2px;
 }
 
-.filter-btn:hover { background: var(--line); color: var(--fg); }
+.filter-btn:hover, .filter-btn:focus-visible { background: var(--line); color: var(--fg); }
 
 .filter-btn.active {
   border-color: var(--accent);
@@ -43,6 +43,9 @@
 
 .filter-btn:disabled { opacity: 0.4; cursor: default; }
 .filter-btn:disabled:hover { background: transparent; color: var(--dim); }
+
+/* One style for every toggle: dim when off, amber when on; a dot is dimmed too when off */
+.filter-btn:not(.active) .type-dot { opacity: 0.35; }
 
 /* The bar's right end (download, clear) */
 .filter-end { margin-left: auto; display: flex; align-items: center; gap: 4px; }

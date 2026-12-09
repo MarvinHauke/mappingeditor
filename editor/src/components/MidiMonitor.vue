@@ -4,6 +4,7 @@ import { useMidi, type ParsedMidiMessage } from '../composables/useMidi'
 import PanelFrame from './PanelFrame.vue'
 import ClearButton from './ClearButton.vue'
 import { toggleHelp } from '../composables/logView'
+import { MIDI_FILTERS, filterWhat } from '../composables/midiFilters'
 
 const { isSupported, isEnabled, messageHistory, lastMessage, enableMidi, clearHistory: clearHistoryComposable } = useMidi()
 
@@ -52,26 +53,6 @@ function formatMessage(msg: ParsedMidiMessage): string {
   }
 }
 
-/** The theme colour a message type is drawn in (its dot, its left edge). */
-function getMessageColor(type: string): string {
-  const colors: Record<string, string> = {
-    note: 'var(--fg)',
-    cc: 'var(--accent)',
-    nrpn: 'var(--unknown)',
-    pitchbend: 'var(--dim)',
-    aftertouch: 'var(--info)'
-  }
-  return colors[type] || 'var(--fg)'
-}
-
-const TYPES = [
-  { type: 'note', label: 'Note messages' },
-  { type: 'cc', label: 'CC messages' },
-  { type: 'nrpn', label: 'NRPN messages' },
-  { type: 'pitchbend', label: 'Pitchbend messages' },
-  { type: 'aftertouch', label: 'Aftertouch messages' },
-]
-
 function clearHistory(): void {
   clearHistoryComposable()
 }
@@ -98,10 +79,10 @@ onMounted(async () => {
       <div class="filter-bar">
         <div class="filter-group">
           <button
-            v-for="t in TYPES" :key="t.type" type="button" class="filter-btn"
-            :class="{ active: filterByType.has(t.type) }" :aria-pressed="filterByType.has(t.type)" :aria-label="t.label"
-            :data-help="toggleHelp(t.label, filterByType.has(t.type))" @click="toggleTypeFilter(t.type)"
-          ><span class="type-dot" :style="{ background: getMessageColor(t.type) }"></span></button>
+            v-for="t in MIDI_FILTERS" :key="t.type" type="button" class="filter-btn"
+            :class="{ active: filterByType.has(t.type) }" :aria-pressed="filterByType.has(t.type)" :aria-label="t.name"
+            :data-help="toggleHelp(filterWhat(t), filterByType.has(t.type))" @click="toggleTypeFilter(t.type)"
+          >{{ t.letter }}</button>
         </div>
         <ClearButton @click="clearHistory" data-help="Clear: empties the message list" />
       </div>
@@ -114,7 +95,6 @@ onMounted(async () => {
           v-for="(msg, idx) in recentMessages"
           :key="`${msg.timestamp}-${idx}`"
           class="mm-message"
-          :style="{ borderLeftColor: getMessageColor(msg.type) }"
         >
           <span class="mm-text">{{ formatMessage(msg) }}</span>
         </div>
@@ -127,7 +107,7 @@ onMounted(async () => {
 .activity-dot {
   width: 8px;
   height: 8px;
-  background-color: var(--danger);
+  background-color: var(--accent);
   border-radius: 50%;
   animation: blink 0.2s ease;
 }
@@ -141,7 +121,6 @@ onMounted(async () => {
 .mm-error { color: var(--danger); }
 .mm-message {
   padding: 3px 8px;
-  border-left: 2px solid var(--dim);
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
