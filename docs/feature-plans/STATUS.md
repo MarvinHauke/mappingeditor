@@ -42,7 +42,7 @@ _Last updated: 2026-12-08 (0004 done)._
 From nerd-reviewer's branch review and the `/code-review` (Standards, Spec) of origin/dev..dev. The
 user chose a fix round before grilling 0005.
 
-- **nerd-core, first:**
+- **nerd-core: done** (C1 bfd7b07, C2 326846c, C3 ba1a12d; reviewed, 671 tests).
   - C1 `skipOf(triplet)` (rows, condition, operands; `skipHolds` for the constants-only rule) from the
     core, so the app stops decoding SKIP (EditorApp.vue:794, useSkipAnalysis.ts).
   - C2 export `hexRow` and one `tripletOf` (now in blocks.ts, references.ts, rowWords.ts, a test) and
