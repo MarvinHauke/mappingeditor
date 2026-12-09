@@ -84,6 +84,13 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
    1px `--line` rule above its heading, full width, with space on both sides; no shadows, no boxes,
    no sunken bars (architect: the same rule in both columns). Done: 8d807ad, checked at 1568 × 745 and
    1440 × 560 (only the table scrolls; in the compact form Colour and Actions share one rule).
+10. **A value sits on the panel's columns** (user, 2026-12-10: the value line's texts, numbers and
+    bar are "too mixed up"; architect's form): the value line is one more row of the half's grid:
+    the label column says `Value`, the value column holds `T/F`, decimal (4 places, right-aligned)
+    and hex (3 places) at fixed widths, the bar starts where the long names start and runs to the
+    right edge. The Variables lines use the same fixed widths, so letter, T/F, decimal, hex and bar
+    line up under each other in every line and in both panels. The bar's empty track is visible
+    (a 1px `--line`), its fill `--accent`.
 
 ## Steps
 
