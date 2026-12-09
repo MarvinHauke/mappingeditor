@@ -37,7 +37,9 @@ The monitor in the Connections tab, after the UC4 editor's live view (map Q3–Q
    pitch bend, aftertouch by channel). The browser cannot tell which NerdSEQ port (TRS, USB host,
    USB device) a message would arrive on, so the port is not matched: a row on any port with the
    same channel counts. Revisit with Assign. The core gets one function for it (step 2).
-5. **MIDI outputs** in Connections, to test a mapping without the NerdSEQ (user, 2026-12-09), are
+5. **MCC event rows** (architect, 2026-12-09): a row that fires on one CC value is named for any value
+   of its controller; the badge does not change with the value (no flicker). Revisit if it misleads.
+6. **MIDI outputs** in Connections, to test a mapping without the NerdSEQ (user, 2026-12-09), are
    later: STATUS ideas, with the simulator (0007).
 
 ## Steps
@@ -48,7 +50,7 @@ The monitor in the Connections tab, after the UC4 editor's live view (map Q3–Q
    input.
 2. **Listening rows in the core** — nerd-core · blocked by: none · one core function: the rows whose
    source half reacts to a message (Decision 4), through the front door; tests on EDTEST and edge
-   cases built in memory.
+   cases built in memory. Done: dfda0af (`listeningRows(document, msg)`, 28 tests).
 3. **Rows on the lines** — nerd-ui · blocked by: 1, 2 · each line names its rows (RowRefBadge), click
    jumps, pointing or focus lights them; the lines are items of the Connections list group
    (plan 0004 Decision 58).

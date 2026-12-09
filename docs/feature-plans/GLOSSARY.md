@@ -127,3 +127,7 @@ _Avoid_: map, learn (reserved for the NerdSEQ's own MIDI Learn interface)
 **Clear**:
 Empty the fields of a mark, a selected row or the cursor row; whole rows lose comment and colour too.
 Rows never move. _Avoid_: empty, delete (kept for command mode's delete-and-close-the-gap).
+
+**Listening rows**:
+The rows whose source half reacts to a MIDI message (type, channel, number; the port is not matched,
+plan 0006 Decision 4). The MIDI monitor names them on each line. _Avoid_: listeners, matches.

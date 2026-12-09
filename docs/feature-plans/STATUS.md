@@ -266,6 +266,9 @@ Items a reserved plan will settle name it.
 
 - Imports overhaul and the MIDI monitor lines: decided (user, 2026-12-09), plans 0014 and 0006.
 
+- [ready-for-agent] useMidi does not parse poly aftertouch (0xA0) or program change (0xC0) yet, so
+  the monitor cannot show them and `listeningRows` never gets them (nerd-core, 2026-12-09). nerd-ui.
+
 - [ready-for-agent] The import dialog appends by default ("Insert at" = first empty row), so a
   file that doesn't fit after the existing rows can't be imported until "Insert at" is set to 0 by
   hand (user, 2026-12-04: there is no row after 69). Improvement: when the selected rows don't fit,
