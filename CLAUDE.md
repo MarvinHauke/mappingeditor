@@ -161,7 +161,7 @@ It moved in step by step (plan 0001, "Steps").
 - **stepKeys.ts** / **fieldChoices.ts**: which value a step key turns and by how much; the table's choices and picked labels from the core. Plain TypeScript.
 - **useRowEditing.ts**: setting and stepping a field, what a MIDI learn writes, download helpers.
 - **useRowSelection.ts**: the one selected row.
-- **useActionHistory.ts**: per-slot undo/redo over the `commands/`, kept in IndexedDB.
+- **useActionHistory.ts**: per-slot undo/redo over the `commands/`, kept in IndexedDB and loaded back on reload and slot switch (park/activate); a stored history carries a `stateKey` of the slot it belongs to and is dropped with a Log line when it doesn't match. **historyStore.ts**: storing and rebuilding a history. Plain TS.
 - **useDocumentSerialization.ts** (saving; the auto-save watches, the page-hide flush, restoring a slot) / **useMappingImport.ts** / **useImportRange.ts** / **usePresetImport.ts**: saving, importing (whole file or block), the import dialogs' row range, the preset library.
 - **usePanelState.ts**: which panels show. **useSidePanels.ts**: the side columns' wiring. **useSelectionTarget.ts**: what the Selection panel and its actions act on (mark, selected row, cursor row). **useAnalysisLog.ts**: the analyzer's run and its Log entries. **useImportPreview.ts**: the ghost rows of an import.
 - **useVariableUsage.ts**: reads and writes per variable for the Variables panel (a candidate to fold into the core's `usesOf`).
