@@ -32,7 +32,7 @@ export function markOf({ anchor, rows }: MarkState, cursor: CursorPos): Mark {
 /** A move stretches the mark: left and right stay in the row's fields, so the mark stays a rectangle. */
 export function moveMark(cursor: CursorPos, action: MoveAction): CursorPos {
   const next = moveCursor(cursor, action) ?? cursor;
-  const across = action === 'cursorLeft' || action === 'prevStop' ? -1 : action === 'cursorRight' || action === 'nextStop' ? 1 : 0;
+  const across = action === 'cursorLeft' || action === 'prevGroup' ? -1 : action === 'cursorRight' || action === 'nextGroup' ? 1 : 0;
   if (!across) return next;
   return { row: cursor.row, col: Math.min(Math.max(cursor.col + across, 1), STOPS - 1) };
 }

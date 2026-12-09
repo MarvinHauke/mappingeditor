@@ -108,16 +108,16 @@ defineExpose({
         >{{ item.label }}</button>
       </nav>
       <aside
-        v-if="drawn('left')" class="as-column as-left" :class="{ 'as-drawer': drawer === 'left' }" aria-label="Left panels"
+        v-if="drawn('left')" data-area="left" class="as-column as-left" :class="{ 'as-drawer': drawer === 'left' }" aria-label="Left panels"
         :style="{ width: layout.left.width + 'px', left: drawer === 'left' ? STRIP_WIDTH + 'px' : undefined }"
       >
         <slot name="left" :split="layout.split" />
       </aside>
-      <main class="as-table" data-scroll-area :style="{ minWidth: TABLE_WIDTH + 'px' }">
+      <main class="as-table" data-area="table" data-scroll-area :style="{ minWidth: TABLE_WIDTH + 'px' }">
         <slot />
       </main>
       <aside
-        v-if="drawn('right')" class="as-column as-right" :class="{ 'as-drawer': drawer === 'right' }" aria-label="Right panels"
+        v-if="drawn('right')" data-area="right" class="as-column as-right" :class="{ 'as-drawer': drawer === 'right' }" aria-label="Right panels"
         :style="{ width: layout.right.width + 'px', right: drawer === 'right' ? STRIP_WIDTH + 'px' : undefined }"
       >
         <slot name="right" :variables-form="layout.variables" />

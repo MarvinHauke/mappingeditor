@@ -24,8 +24,7 @@ export function fieldAt(col: number): FieldStop | null {
 const clamp = (n: number, max: number): number => Math.min(Math.max(n, 0), max);
 
 /**
- * Where a move lands. Left/Right and Tab walk on into the next row; Up/Down keep the column.
- * Tab past either end returns null, so the browser can take the focus out of the table.
+ * Where an item move lands. Left/Right walk on into the next row; Up/Down keep the column.
  */
 export function moveCursor(pos: CursorPos, action: MoveAction): CursorPos | null {
   const row = (r: number): CursorPos => ({ row: clamp(r, ROW_COUNT - 1), col: pos.col });
@@ -39,8 +38,8 @@ export function moveCursor(pos: CursorPos, action: MoveAction): CursorPos | null
     case 'cursorDown': return row(pos.row + 1);
     case 'cursorLeft': return linear(-1) ?? pos;
     case 'cursorRight': return linear(1) ?? pos;
-    case 'nextStop': return linear(1);
-    case 'prevStop': return linear(-1);
+    // Groups have their own memory (focusZones.moveGroup, MappingTable.move)
+    case 'nextGroup': case 'prevGroup': return null;
     case 'pageUp': return row(pos.row - PAGE_ROWS);
     case 'pageDown': return row(pos.row + PAGE_ROWS);
     case 'firstRow': return row(0);

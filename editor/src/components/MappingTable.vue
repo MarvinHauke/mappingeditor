@@ -13,6 +13,7 @@ import {
 import MappingRowLine from './MappingRowLine.vue';
 import FieldEditor from './FieldEditor.vue';
 import { fieldAt, moveCursor, type CursorPos } from '../composables/tableCursor';
+import { moveGroup, newGroupMemory, rememberGroup } from '../composables/focusZones';
 import type { MoveAction } from '../composables/keyTable';
 import { useTableStepping } from '../composables/useTableStepping';
 import { useMarkMouse } from '../composables/useMarkMouse';
@@ -54,8 +55,10 @@ const root = ref<HTMLElement | null>(null);
 const cursor = ref<CursorPos>({ row: 0, col: 1 });
 const open = ref<CursorPos | null>(null);
 
+// Each half remembers the field it was left on; Tab comes back to it (Decision 58)
+const groups = newGroupMemory();
 // Leaving a field ends its run of steps: coming back starts a new undo entry
-watch(cursor, () => props.editing.endStepRun());
+watch(cursor, (pos) => { rememberGroup(groups, pos); props.editing.endStepRun(); });
 watch(() => cursor.value.row, (row) => emit('cursorRow', row), { immediate: true });
 
 const cellElement = (pos: CursorPos): HTMLElement | null =>
@@ -74,7 +77,9 @@ const { mark, markedStops } = marking;
 
 function move(action: MoveAction): boolean {
   if (marking.stretch(action)) return true;
-  const next = moveCursor(cursor.value, action);
+  const next = action === 'nextGroup' || action === 'prevGroup'
+    ? moveGroup(cursor.value, action === 'nextGroup' ? 1 : -1, groups)
+    : moveCursor(cursor.value, action);
   if (!next) return false;
   cursor.value = next;
   void focusCursor();
@@ -236,7 +241,7 @@ function shiftRows(rows: number): void {
 }
 
 defineExpose({
-  move, open: openAtCursor, openAt, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
+  move, focusCursor, open: openAtCursor, openAt, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
   isEditing: () => open.value !== null,
   isMarking: () => mark.value !== null,
   runBlock: marking.run, shiftRows, endMark: marking.end,

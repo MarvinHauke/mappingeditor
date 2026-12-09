@@ -27,7 +27,7 @@
   font: inherit;
   font-size: var(--text-small);
 }
-.ui-input:focus { outline: 1px solid var(--accent); outline-offset: 0; }
+.ui-input:focus { outline: 1px dashed var(--accent); outline-offset: 0; }
 .ui-input::placeholder { color: var(--dim); }
 select.ui-input { height: auto; }
 

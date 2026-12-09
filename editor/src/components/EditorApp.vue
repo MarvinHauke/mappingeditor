@@ -32,6 +32,7 @@ import { useSkipAnalysis } from '../composables/useSkipAnalysis';
 import { useRowSelection } from '../composables/useRowSelection';
 import { usePanelState } from '../composables/usePanelState';
 import { useKeyboardShortcuts } from '../composables/useKeyboardShortcuts';
+import { useAreaFocus } from '../composables/useAreaFocus';
 import { useDocumentSerialization } from '../composables/useDocumentSerialization';
 import { useMappingImport } from '../composables/useMappingImport';
 import { useImportPreview } from '../composables/useImportPreview';
@@ -171,8 +172,9 @@ const importDialogs = ref<InstanceType<typeof ImportDialogs> | null>(null);
 
 // The mapping table: its cursor takes the keys, its popups edit
 const mappingTable = ref<InstanceType<typeof MappingTable> | null>(null);
+const { moveArea } = useAreaFocus(() => void mappingTable.value?.focusCursor());
 useKeyboardShortcuts({
-  selectedRowIndex, vimKeys, table: () => mappingTable.value,
+  selectedRowIndex, vimKeys, table: () => mappingTable.value, moveArea, focusTable: () => void mappingTable.value?.focusCursor(),
   isModalOpen: () => !!importDialogs.value?.isOpen() || keyHelpOpen.value,
   handleSlotSwitch, undo, redo, clearRowSelection,
 });

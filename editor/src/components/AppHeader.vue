@@ -55,7 +55,7 @@ const enter = (event: KeyboardEvent): void => (event.target as HTMLInputElement)
   font-family: var(--font-mono);
   font-size: var(--text-size);
 }
-.ah-name:focus { outline: 1px solid var(--accent); }
+.ah-name:focus { outline: 1px dashed var(--accent); }
 .ah-name:disabled { opacity: 0.5; }
 
 /* Takes the room that is left and gives it up first */

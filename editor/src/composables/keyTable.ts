@@ -7,8 +7,11 @@
  * Bindings marked `vim` work only with Settings → Vim keys on (Decision 47).
  */
 
+/** Between the areas: left column, table, right column (plan 0004 Decision 58). */
+export type AreaAction = 'nextArea' | 'prevArea';
+
 export type MoveAction =
-  | 'cursorUp' | 'cursorDown' | 'cursorLeft' | 'cursorRight' | 'nextStop' | 'prevStop'
+  | 'cursorUp' | 'cursorDown' | 'cursorLeft' | 'cursorRight' | 'nextGroup' | 'prevGroup'
   | 'pageUp' | 'pageDown' | 'firstRow' | 'lastRow' | 'firstField' | 'lastField';
 
 /** What the keys do inside an open field picker. */
@@ -30,7 +33,7 @@ export type MarkAction = (typeof MARK_ACTIONS)[number];
 export const isMarkAction = (action: KeyAction): action is MarkAction => (MARK_ACTIONS as readonly string[]).includes(action);
 
 export type KeyAction =
-  | MoveAction
+  | MoveAction | AreaAction
   | 'open' | 'clearField' | 'ccMode'
   | PickAction | StepAction | MarkAction
   | 'slotA' | 'slotB' | 'undo' | 'redo' | 'keyHelp'
@@ -72,8 +75,12 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'cursorDown', area: 'moving', chips: ['↓'], what: 'Row down', chords: [{ key: 'ArrowDown' }] },
   { action: 'cursorLeft', area: 'moving', chips: ['←'], what: 'Field left', chords: [{ key: 'ArrowLeft' }] },
   { action: 'cursorRight', area: 'moving', chips: ['→'], what: 'Field right', chords: [{ key: 'ArrowRight' }] },
-  { action: 'nextStop', area: 'moving', chips: ['Tab'], what: 'Next field', chords: [{ key: 'Tab' }] },
-  { action: 'prevStop', area: 'moving', chips: ['Shift+Tab'], what: 'Previous field', chords: [{ key: 'Tab', shift: true }] },
+  { action: 'nextGroup', area: 'moving', chips: ['Tab'], what: 'Next group: the other half of the row (row number first); stops at the end', chords: [{ key: 'Tab' }] },
+  { action: 'prevGroup', area: 'moving', chips: ['Shift+Tab'], what: 'Previous group; stops at the row number', chords: [{ key: 'Tab', shift: true }] },
+  { action: 'nextArea', area: 'moving', chips: ['Ctrl/⌘+→', 'F6'], what: 'Next area: left column, table, right column', chords: [{ key: 'ArrowRight', mod: true }, { key: 'F6' }] },
+  { action: 'prevArea', area: 'moving', chips: ['Ctrl/⌘+←', 'Shift+F6'], what: 'Previous area', chords: [{ key: 'ArrowLeft', mod: true }, { key: 'F6', shift: true }] },
+  { action: 'nextArea', area: 'moving', chips: ['Ctrl+l'], what: 'Next area', chords: [{ key: 'l', mod: true }], vim: true },
+  { action: 'prevArea', area: 'moving', chips: ['Ctrl+h'], what: 'Previous area', chords: [{ key: 'h', mod: true }], vim: true },
   { action: 'pageUp', area: 'moving', chips: ['PageUp'], what: '16 rows up', chords: [{ key: 'PageUp' }] },
   { action: 'pageDown', area: 'moving', chips: ['PageDown'], what: '16 rows down', chords: [{ key: 'PageDown' }] },
   { action: 'cursorLeft', area: 'moving', chips: ['h'], what: 'Field left', chords: [{ key: 'h' }], vim: true },

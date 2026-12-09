@@ -1,10 +1,11 @@
 import { onMounted, onUnmounted, type Ref } from 'vue';
 import { keyHelpOpen } from './keyHelp';
+import { showHelpResult } from './useHelpLine';
 import { createKeyMatcher, isMarkAction, isPickAction, isStepAction, type KeyAction, type MoveAction, type StepAction } from './keyTable';
 
 /** What the keys need of the mapping table. */
 export interface TableKeys {
-  /** Moves the cursor; false when it can't (Tab past the table's end). */
+  /** Moves the cursor; false when it can't (Tab at the table's end). */
   move: (action: MoveAction) => boolean;
   /** Opens the field under the cursor (Enter). */
   open: (event: KeyboardEvent) => void;
@@ -29,6 +30,10 @@ export interface UseKeyboardShortcutsOptions {
   selectedRowIndex: Ref<number | null>;
   vimKeys: Ref<boolean>;
   table: () => TableKeys | null;
+  /** Moves to the next or previous area (left column, table, right column); false when there is none. */
+  moveArea: (direction: 1 | -1) => boolean;
+  /** Esc in a side column: back to the table's cursor. */
+  focusTable: () => void;
   /** A dialog is open over the table. */
   isModalOpen: () => boolean;
 
@@ -91,10 +96,19 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
       case 'slotB': options.handleSlotSwitch('B'); return true;
       case 'undo': options.undo(); return true;
       case 'redo': options.redo(); return true;
+      case 'nextArea': case 'prevArea': {
+        if (!options.moveArea(action === 'nextArea' ? 1 : -1)) showHelpResult(action === 'nextArea' ? 'No area to the right' : 'No area to the left');
+        return true;
+      }
       // Not taken by the table (no table, or nothing to act on): the browser keeps these
       case 'copyRows': case 'cutRows': case 'pasteRows': case 'clearRows': return false;
       // Esc without a mark: the selected row is let go
       case 'endMark': {
+        // From a side column, with nothing open (a popup or a box took the Esc before): back to the table
+        if (target.closest('[data-area="left"], [data-area="right"]')) {
+          options.focusTable();
+          return true;
+        }
         const selected = options.selectedRowIndex.value !== null;
         if (selected) options.clearRowSelection();
         return selected;
@@ -121,8 +135,13 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
       table.step(action);
       return true;
     }
-    const allowed = action === 'nextStop' || action === 'prevStop' ? onTableOrPage(target) : movesFrom(target);
-    return allowed && table.move(action);
+    if (action === 'nextGroup' || action === 'prevGroup') {
+      if (!onTableOrPage(target)) return false;
+      // Nothing wraps: Tab at the end stays in the table and says so
+      if (!table.move(action)) showHelpResult(action === 'nextGroup' ? 'Last group of the row · Ctrl/⌘+→ or F6 for the right column' : 'First group of the row · Ctrl/⌘+← or Shift+F6 for the left column (then Shift+Tab reaches the header)');
+      return true;
+    }
+    return movesFrom(target) && table.move(action);
   }
 
   function handleKeyDown(event: KeyboardEvent): void {
