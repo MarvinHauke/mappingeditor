@@ -60,7 +60,7 @@ describe('pinned split', () => {
 
   it('is as tall as the pinned tab needs', () => {
     expect(at(1440, 1080, { pinned: 'connections' }).split).toBe(292);
-    expect(at(1440, 1080, { pinned: 'selection' }).split).toBe(618);
+    expect(at(1440, 1080, { pinned: 'selection' }).split).toBe(630 + 32); // NEED.selection (raised for the section rules, plan 0008 Decision 9) + tab bar
   });
 
   it('leaves the part below its least height', () => {

@@ -114,7 +114,7 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
         @clear="emit('clearHalf', row.index, half.side)"
       />
       <FoldTitle v-if="folds.values" title="Values" :folded="folded('values')" @toggle="opened.values = !opened.values" />
-      <div v-if="!folded('values')" class="sp-uses">{{ uses || 'No row reads this row' }}</div>
+      <div v-if="!folded('values')" class="sp-uses" :class="{ 'sp-ruled': !folds.values }">{{ uses || 'No row reads this row' }}</div>
 
       <template v-if="warnings.length">
         <FoldTitle v-if="folds.warnings" :title="'Warnings (' + warnings.length + ')'" :folded="folded('warnings')" @toggle="opened.warnings = !opened.warnings" />
@@ -155,8 +155,10 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
 .sp-panel { flex: none; display: flex; flex-direction: column; gap: 4px; font-family: var(--font-mono); }
 .sp-title { display: flex; align-items: baseline; gap: 12px; font-size: var(--text-size); }
 .sp-title span, .sp-uses { color: var(--dim); font-size: var(--text-small); }
-/* Headings: small dim capitals, no line under them */
-.sp-heading { margin-top: 12px; color: var(--dim); font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: 0.08em; }
+/* Headings: small dim capitals; one thin rule above each section, the column's full width (plan 0008 Decision 9) */
+.sp-heading { color: var(--dim); font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: 0.08em; }
+.sp-heading, .sp-colour, .sp-ruled { margin: 8px -14px 0; padding: 8px 14px 0; border-top: 1px solid var(--line); }
+.sp-colour .sp-heading { margin: 0; padding: 0; border: 0; }
 .sp-warning { display: flex; align-items: center; gap: 8px; color: var(--warn); }
 .sp-warning span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sp-warning button { padding: 0 6px; background: transparent; border: 0; color: var(--dim); cursor: pointer; }
@@ -164,13 +166,13 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
 
 /* Tighter, for a short window */
 .sp-compact { gap: 1px; }
-.sp-compact .sp-heading { margin-top: 2px; }
-.sp-compact .sp-colour { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
-.sp-compact .sp-colour .sp-heading { margin: 0; }
+.sp-compact .sp-heading, .sp-compact .sp-colour, .sp-compact .sp-ruled { margin-top: 2px; padding-top: 2px; }
+.sp-compact .sp-colour { display: flex; align-items: center; gap: 8px; }
+.sp-compact .sp-colour .sp-heading { margin: 0; padding: 0; }
 .sp-compact .sp-swatches { flex: 1; }
-.sp-compact :deep(.rh-title) { height: 18px; }
+.sp-compact :deep(.rh-title) { height: 18px; margin-top: 2px; }
 .sp-compact :deep(.rh-field) { height: 18px; }
-.sp-compact :deep(.ft-title) { margin-top: 2px; }
+.sp-compact :deep(.ft-title) { margin-top: 2px; padding-top: 2px; }
 /* Two groups of buttons on a line */
 .sp-compact :deep(.selection-actions) { flex-direction: row; flex-wrap: wrap; gap: 2px; }
 .sp-compact :deep(.button-row) { flex: 1 1 45%; }

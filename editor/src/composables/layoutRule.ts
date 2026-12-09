@@ -51,7 +51,7 @@ const WIDTHS = {
 
 const TAB_BAR = 32;
 /** What a pinned tab takes when not dragged, without its tab bar. */
-const NEED: Record<PinnedTab, number> = { selection: 586, connections: 260 };
+const NEED: Record<PinnedTab, number> = { selection: 630, connections: 260 };
 /** The least a part of a split left column can be dragged to. */
 const PART_MIN = 120;
 

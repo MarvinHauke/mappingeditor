@@ -62,8 +62,8 @@ onBeforeUnmount(() => ask.cancel());
 
 <style scoped>
 .rh-half { display: flex; flex-direction: column; }
-/* A heading: small dim capitals, no line under it */
-.rh-title { display: flex; justify-content: space-between; align-items: center; height: 28px; color: var(--dim); font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: 0.08em; }
+/* A heading: small dim capitals, a thin rule above it across the column (plan 0008 Decision 9) */
+.rh-title { display: flex; justify-content: space-between; align-items: center; height: 28px; margin: 4px -14px 0; padding: 0 14px; border-top: 1px solid var(--line); color: var(--dim); font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: 0.08em; }
 .rh-field { display: grid; grid-template-columns: 9ch 8ch 1fr; gap: 8px; align-items: center; height: 24px; padding: 0 4px; background: transparent; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .rh-field:hover, .rh-field:focus-visible { background: var(--line); }
 .rh-name { color: var(--dim); }

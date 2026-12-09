@@ -38,7 +38,7 @@ const historyCount = computed(() => props.undoHistory.length - historyHidden.cou
 </script>
 
 <template>
-  <PanelFrame :title="panelTitle" help="Log: what the editor noticed and did, with the undo history">
+  <PanelFrame ruled :title="panelTitle" help="Log: what the editor noticed and did, with the undo history">
     <template #header-extra>
       <span v-if="warningCount > 0" class="lm-badge lm-warn" data-help="Warnings in the log">{{ warningCount }}</span>
       <span v-if="errorCount > 0" class="lm-badge lm-error" data-help="Errors in the log">{{ errorCount }}</span>
