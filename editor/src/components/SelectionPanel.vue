@@ -175,8 +175,8 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
 .sp-heading { color: var(--dim); font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: 0.08em; }
 .sp-heading, .sp-colour { margin: 8px -14px 0; padding: 8px 14px 0; border-top: 1px solid var(--line); }
 .sp-colour .sp-heading { margin: 0; padding: 0; border: 0; }
-/* Value lines on the fields' grid: label, then the value's columns (Decisions 10, 15, 17) */
-.sp-value { --vr-gap: 4px; --vr-pad: 1ch; --vr-colgap: 8px; display: grid; grid-template-columns: 9ch 1fr; gap: 8px; align-items: center; height: 24px; padding: 0 4px; }
+/* Value lines: label, then the value's columns with the Variables tab's gaps (Decision 17; they no longer sit on the fields' third column) */
+.sp-value { display: grid; grid-template-columns: 9ch 1fr; gap: 8px; align-items: center; height: 24px; padding: 0 4px; }
 .sp-valuehead { height: 18px; }
 .sp-name { color: var(--dim); }
 .sp-warning { display: flex; align-items: center; gap: 8px; color: var(--warn); }
