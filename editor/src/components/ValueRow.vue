@@ -34,11 +34,11 @@ defineProps<{
 </template>
 
 <style scoped>
-/* Fixed columns (plan 0008 Decision 10): T/F 1ch, decimal 4ch, a space, hex 3ch with 4px between = 9ch + 8px, then
+/* Fixed columns (plan 0008 Decision 10): T/F 1ch, decimal 4ch, a space, a 1ch gap after the flag, hex 3ch with 4px between = 10ch + 8px, then
    the bar; every line, and the Selection panel's grid, lines up on it */
-.vr-row { flex: 1; min-width: 0; display: grid; grid-template-columns: calc(9ch + 8px) minmax(8px, 1fr); column-gap: 8px; align-items: center; }
+.vr-row { flex: 1; min-width: 0; display: grid; grid-template-columns: calc(10ch + 8px) minmax(8px, 1fr); column-gap: 8px; align-items: center; }
 .vr-nums { display: flex; gap: 4px; white-space: pre; }
-.vr-flag { width: 1ch; }
+.vr-flag { width: 1ch; margin-right: 1ch; }
 .vr-dec { width: 4ch; text-align: right; }
 .vr-text { grid-column: 1 / -1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .vr-hex { width: 3ch; margin-left: 1ch; color: var(--dim); }
@@ -47,8 +47,6 @@ defineProps<{
 .vr-dim .vr-bar span { background: var(--dim); }
 /* The columns keep the row's font size (their widths are in ch); only the words are small */
 .vr-head { color: var(--dim); }
-/* T/F is wider than its one-character column: centred over it, clear of DEC */
-.vr-head .vr-flag .vr-word { position: relative; left: -6px; }
 .vr-word { font-size: var(--text-tiny); letter-spacing: 0.08em; white-space: nowrap; }
 .vr-bar span { display: block; height: 100%; background: var(--accent); }
 </style>
