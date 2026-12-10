@@ -124,7 +124,8 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     16 in f2323d1; both checked 2026-12-10.
 17. **Values breathes** (user, 2026-12-10, after the wider right column): about 2ch between the
     columns (letter · T/F · DEC · HEX · bar), lines at the Uses line height or a little more, the
-    bar no taller; the Selection panel's value line keeps its columns (Decision 15). The letter
+    bar no taller; the Selection panel's value line takes the same gaps (b593a3f: the Variables
+    spacing wins over lining up with the field lines' third column). The letter
     column gets its head `VAR`, in Values and in Uses (user, 2026-12-10). Done: 8c64fa5, e09e620,
     checked 2026-12-10.
 18. **The Selection panel as the mockup** (user, 2026-12-10, from the 0005 prototype):
@@ -133,8 +134,8 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     - the row's values get their own section **VALUES**, headed as SOURCE and DESTINATION: the value
       line under the head `T/F DEC HEX 0–FFF` of the Variables tab (Decision 17), then who reads
       the row ("read by rows 3C, 3E" / "No row reads this row").
-    Done: 90d8188, checked 2026-12-10 (labels "Source" / "Dest."). Fix asked: T/F | DEC gap as in
-    the Variables tab.
+    Done: 90d8188, checked 2026-12-10 (labels "Source" / "Dest."). T/F | DEC gap as in the Variables
+    tab: b593a3f, checked.
 
 ## Steps
 
