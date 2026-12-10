@@ -264,10 +264,7 @@ Items a reserved plan will settle name it.
 
 - Imports overhaul and the MIDI monitor lines: decided (user, 2026-12-09), plans 0014 and 0006.
 
-- [needs-info] The row-number cursor stop and the "selected row" (user's question, 2026-12-10): a
-  leftover beside mark mode; proposal to the user: drop the stop and the selected row, a click on a
-  row number marks the row (as `V`), the panel shows mark else cursor row; the row number keeps `!`,
-  colour, help. Waiting for the user's answer. Plans 0004, 0005, 0012.
+- [ready-for-agent] No selected row, no row-number stop: plan 0012 Decision 24 (user, 2026-12-10). nerd-ui.
 - [needs-triage] One shared tab style: VariablesPanel `vp-tab`, LogMonitor `lm-tab` and ImportPanel
   `ip-tab` are copies; one `.ui-tab` in controls.css (nerd-reviewer, 2026-12-10). nerd-ui.
 - [needs-triage] Two variable rule sets: the Variables `!` comes from the core's `usesOf` (read but

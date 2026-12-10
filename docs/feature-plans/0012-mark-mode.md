@@ -233,6 +233,13 @@ first/last row or field.
     `emptyBlock` / `deleteRows` may stay as they are. Done: c6b90f3, checked (Clear row 4, Log
     "Clear row 4", one undo restores the table and the row colour). Clear still copies first, like Cut (user, 2026-12-09: keep it, as Vim's `x` and `dd`).
 
+24. **No selected row, no row-number cursor stop** (user, 2026-12-10): the cursor moves over the six
+    fields only (← from the source base stops there); a click on a row number marks that row (as `V`),
+    Shift+click or a drag extends it; the Selection panel shows the mark, else the cursor row
+    ("Deselect" becomes "End mark"); a click on a problem or a row badge moves the cursor to the row.
+    The row number keeps its `!`, colour and help line (Q2). Replaces the selected row of Decisions
+    16 and 22 and plan 0004's row-number stop.
+
 ## Open questions
 
 None.
