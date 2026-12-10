@@ -7,7 +7,8 @@
 export type ColumnSide = 'left' | 'right';
 export type ColumnState = 'open' | 'strip' | 'drawer' | 'hidden';
 export type PinnedTab = 'selection' | 'connections';
-export type VariablesForm = 'full' | 'two' | 'line';
+/** One column always (plan 0005 Decision 36): it scrolls; folded to one line only where very little height is left. */
+export type VariablesForm = 'full' | 'line';
 
 export interface LayoutInput {
   width: number;
@@ -15,7 +16,9 @@ export interface LayoutInput {
   pinned?: PinnedTab | null;
   /** The height the user dragged the pinned part to; null or absent: what the tab needs. */
   splitHeight?: number | null;
-  /** The height the user dragged the Variables panel to; null or absent: what its form needs (plan 0015 Decision 9). */
+  /** A History or Problems tab is pinned below Variables (plan 0005 Decision 36). */
+  rightPinned?: boolean;
+  /** The height the user dragged the right column's main part to (with the tab bar); null or absent: what Variables needs (plan 0015 Decision 9). */
   variablesHeight?: number | null;
   /** The folded column the user opened from its strip. */
   drawer?: ColumnSide | null;
@@ -35,9 +38,9 @@ export interface Layout {
   variables: VariablesForm;
   /** The pinned part's height in the left column; null without a pin. */
   split: number | null;
-  /** The Variables panel's height when dragged (kept between its range); null: as high as its form is. */
+  /** The main part's height with a pinned tab below it (kept between its range); null without a pin. */
   variablesHeight: number | null;
-  /** What the bar between Variables and the History can drag it to; null: no room for a bar. */
+  /** What the bar between the main part and the pinned tab can drag it to; null: no pin or no room for a bar. */
   variablesRange: { min: number; max: number } | null;
 }
 
@@ -61,11 +64,14 @@ const NEED: Record<PinnedTab, number> = { selection: 630, connections: 260 };
 /** The least a part of a split left column can be dragged to. */
 const PART_MIN = 120;
 
-/** The Variables panel's height with the column's padding (VariablesPanel's styles; the Uses table's head line counted for both tabs, so switching does not move the Log). */
-const VARIABLES_HEIGHT = { full: 412, two: 252 };
+/** What the Variables list needs below its tab bar: the Values | Uses line, the head line and 16 variables (VariablesPanel's styles), with the body's padding. */
+const VARIABLES_NEED = 24 + 4 + 17 * 20 + 22;
+/** The least a pinned tab keeps below the bar (its tab bar and a few lines), the least of the main part's body, and below which Variables folds to its line. */
 const LOG_MIN = 180;
-/** What VARIABLES_HEIGHT holds besides the panel itself: the column's padding and gap. */
-const VARIABLES_OVERHEAD = 20;
+const MAIN_BODY_MIN = 60;
+const LINE_BELOW = 100;
+/** The resize bar. */
+const BAR = 7;
 
 const clamp = (n: number, low: number, high: number): number => Math.max(low, Math.min(high, n));
 
@@ -108,20 +114,22 @@ export function layoutFor(input: LayoutInput): Layout {
     ? clamp(splitHeight ?? NEED[pinned] + TAB_BAR, PART_MIN, Math.max(PART_MIN, columnHeight - PART_MIN))
     : null;
 
-  const fits = (variables: number): boolean => columnHeight - variables >= LOG_MIN;
-  const automatic: VariablesForm = fits(VARIABLES_HEIGHT.full) ? 'full' : fits(VARIABLES_HEIGHT.two) ? 'two' : 'line';
-
-  // The bar drags the Variables panel between its compact form (two columns) and what leaves the History its least
-  const min = VARIABLES_HEIGHT.two - VARIABLES_OVERHEAD;
-  const max = columnHeight - LOG_MIN - VARIABLES_OVERHEAD;
-  const variablesRange = max >= min ? { min, max } : null;
-  const dragged = variablesRange && input.variablesHeight != null ? clamp(input.variablesHeight, min, max) : null;
-  const variables: VariablesForm = dragged === null ? automatic : dragged >= VARIABLES_HEIGHT.full - VARIABLES_OVERHEAD ? 'full' : 'two';
+  // A pinned tab sits below the main part, with the bar between; the bar sizes the main part, tab bar included
+  let variablesHeight: number | null = null;
+  let variablesRange: { min: number; max: number } | null = null;
+  if (input.rightPinned) {
+    const min = TAB_BAR + MAIN_BODY_MIN;
+    const max = columnHeight - BAR - TAB_BAR - LOG_MIN;
+    variablesRange = max >= min ? { min, max } : null;
+    variablesHeight = variablesRange ? clamp(input.variablesHeight ?? TAB_BAR + VARIABLES_NEED, min, max) : null;
+  }
+  const body = (variablesHeight ?? columnHeight) - TAB_BAR;
+  const variables: VariablesForm = body < LINE_BELOW ? 'line' : 'full';
   return {
     ...columns(input),
     variables,
     split,
-    variablesHeight: dragged,
+    variablesHeight,
     variablesRange,
   };
 }

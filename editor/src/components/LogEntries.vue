@@ -53,6 +53,7 @@ function downloadLog(): void {
 <template>
   <div class="le-view">
     <div class="filter-bar" data-group="tools">
+      <slot name="tools" />
       <div class="filter-end">
         <button type="button" class="filter-btn" aria-label="Download the history" data-help="Download: saves the history, the notices and the debug lines as a text file" @click="downloadLog">↓</button>
         <ClearButton data-help="Clear: empties the notices · your edits stay, the undo history is not touched" :disabled="entryCount === 0" @click="clearLog" />

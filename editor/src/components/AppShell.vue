@@ -15,7 +15,9 @@ const props = defineProps<{
   /** The left column's pinned tab and the height it was dragged to. */
   pinned: PinnedTab | null;
   splitHeight: number | null;
-  /** The right column's Variables panel, as dragged. */
+  /** A History or Problems tab is pinned below Variables in the right column. */
+  rightPinned: boolean;
+  /** The right column's main part, as dragged. */
   variablesHeight: number | null;
   /** What a folded column's strip names. */
   strips: Record<ColumnSide, { id: string; label: string }[]>;
@@ -28,7 +30,7 @@ const resized = (): void => { size.width = window.innerWidth; size.height = wind
 
 const drawer = ref<ColumnSide | null>(null);
 const layout = computed(() => layoutFor({
-  ...size, pinned: props.pinned, splitHeight: props.splitHeight, variablesHeight: props.variablesHeight, drawer: drawer.value,
+  ...size, pinned: props.pinned, splitHeight: props.splitHeight, rightPinned: props.rightPinned, variablesHeight: props.variablesHeight, drawer: drawer.value,
   empty: { left: props.leftEmpty, right: props.rightEmpty },
 }));
 // A window grown wide enough has the column back: no drawer
@@ -214,8 +216,8 @@ defineExpose({
 }
 /* Its tabs lay themselves out (LeftColumn) */
 .as-left { border-right: 1px solid var(--line); padding: 0; overflow: hidden; }
-/* Variables never scrolls and the Log scrolls itself (plan 0005 Decisions 11, 12) */
-.as-right { border-left: 1px solid var(--line); overflow: hidden; }
+/* Its tabs lay themselves out (RightColumn); Variables scrolls in its own body (plan 0005 Decision 36) */
+.as-right { border-left: 1px solid var(--line); padding: 0; overflow: hidden; }
 
 .as-table {
   flex: 1;

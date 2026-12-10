@@ -10,8 +10,9 @@ import SettingsMenu from './SettingsMenu.vue';
 import FileMenu from './FileMenu.vue';
 import AppHeader from './AppHeader.vue';
 import SlotSwitch from './SlotSwitch.vue';
-import LogMonitor from './LogMonitor.vue';
-import SplitHandle from './SplitHandle.vue';
+import RightColumn from './RightColumn.vue';
+import HistoryPanel from './HistoryPanel.vue';
+import ProblemsList from './ProblemsList.vue';
 import { useRightColumn } from '../composables/useRightColumn';
 import GhostOverlay from './GhostOverlay.vue';
 import ImportPanel from './ImportPanel.vue';
@@ -41,6 +42,7 @@ import { useDocumentSerialization } from '../composables/useDocumentSerializatio
 import { useMappingImport } from '../composables/useMappingImport';
 import { useImportPreview } from '../composables/useImportPreview';
 import { useRowEditing } from '../composables/useRowEditing';
+import { useProblemsSeen } from '../composables/useProblemsSeen';
 import { useLeftColumn } from '../composables/useLeftColumn';
 import { useSelectionTarget } from '../composables/useSelectionTarget';
 import { slotGuard, refusedText } from '../composables/slotGuard';
@@ -65,7 +67,7 @@ const {
 watch(displayRowIndexAsHex, (asHex) => setRowNumberFormat(asHex), { immediate: true });
 const leftColumn = useLeftColumn(showSelectionToolbar, showMidiMonitor);
 const { tabs: leftTabs, splitHeight } = leftColumn;
-const rightColumn = useRightColumn();
+const rightColumn = useRightColumn(showVariableMonitor, showLogMonitor);
 
 // Analysis, variable usage, who reads and writes what
 const {
@@ -123,6 +125,10 @@ const history = useActionHistory({
 const { executeCommand, undo, redo } = history;
 // Problems: the analyzer runs after each change, debounced (plan 0015)
 useAnalysisRun({ analyzeDocument, undoHistory: history.history, redoHistory: history.redoHistory, problemCount: () => problems.value.length });
+// The Problems tab: its lines with their seen marks, and the count on the tab ("5" and "· 2 seen" dim)
+const problemsSeen = useProblemsSeen(problems, activeSlot);
+const problemLines = problemsSeen.lines;
+const problemsCount = computed(() => (problems.value.length === 0 ? null : problemsSeen.counts.value));
 
 /** An empty mapping; `force` also in a locked slot (a switch to an empty locked slot). */
 function reset(force = false): void {
@@ -206,7 +212,7 @@ const selectionPanel = ref<InstanceType<typeof SelectionPanel> | null>(null);
 const side = useSidePanels({
   rows: () => doc().rows, activeSlot, isLocked, autoAdvance: midiLearnAutoAdvance,
   applyLearn: (row, side, learned) => (side === 'source' ? editing.applySourceLearn : editing.applyDestinationLearn)(row, learned),
-  leftTabs, wanted: leftColumn.wanted, debug: leftColumn.debug,
+  leftTabs, wanted: leftColumn.wanted, rightTabs: rightColumn.tabs, rightWanted: rightColumn.wanted, debug: leftColumn.debug,
   panels: { selection: showSelectionToolbar, variables: showVariableMonitor, log: showLogMonitor },
   shell, table: mappingTable, selectionPanel,
 });
@@ -228,7 +234,7 @@ const SAVE = {
     :left-empty="leftTabs.shown.length === 0 && !importPanel.open.value"
     :right-empty="!showVariableMonitor && !showLogMonitor"
     :pinned="leftTabs.pinned"
-    :split-height="splitHeight" :variables-height="showLogMonitor ? rightColumn.variablesHeight.value : null"
+    :split-height="splitHeight" :right-pinned="rightColumn.tabs.value.pinned !== null" :variables-height="rightColumn.variablesHeight.value"
     :strips="side.strips.value"
     @strip="side.openFromStrip"
     @table="mappingTable?.focusCursor()"
@@ -305,26 +311,32 @@ const SAVE = {
       </LeftColumn>
     </template>
 
-    <template #right="{ variablesForm, variablesHeight: dragged, variablesRange }">
-      <VariablesPanel
-        v-if="showVariableMonitor"
-        :variables="mappingDocument.variables" :variable-usage="variableUsage" :uses="uses" :form="variablesForm" :style="dragged ? { height: dragged + 'px' } : undefined"
-        :is-locked="isLocked"
-        @scroll-to-row="side.scrollFromPanel" @set-value="setVariableValue"
-      />
-      <SplitHandle
-        v-if="showVariableMonitor && showLogMonitor && variablesRange" label="Height of the Variables panel"
-        help="Split: drag, or Up and Down, to size the Variables panel · double-click: as high as its form needs"
-        @resize="rightColumn.variablesHeight.value = $event === null || !variablesRange ? null : Math.max(variablesRange.min, Math.min(variablesRange.max, $event))"
-      />
-      <LogMonitor
-        v-if="showLogMonitor"
-        :undo-history="history.history.value" :redo-history="history.redoHistory.value"
-        :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
-        :undo-description="history.undoDescription.value" :redo-description="history.redoDescription.value"
-        :active-slot="activeSlot" :problems="problems"
-        @undo="undo" @redo="redo" @scroll-to-row="side.scrollFromPanel"
-      />
+    <template #right="{ variablesForm, variablesHeight: dragged }">
+      <RightColumn
+        :tabs="rightColumn.tabs.value" :height="dragged" :problems="problemsCount"
+        @open="(tab) => rightColumn.wanted.value = tab" @pin="(tab) => rightColumn.pin.value = tab"
+        @resize="(height) => rightColumn.variablesHeight.value = height"
+      >
+        <template #variables>
+          <VariablesPanel
+            :variables="mappingDocument.variables" :variable-usage="variableUsage" :uses="uses" :form="variablesForm"
+            :is-locked="isLocked"
+            @scroll-to-row="side.scrollFromPanel" @set-value="setVariableValue"
+          />
+        </template>
+        <template #history>
+          <HistoryPanel
+            :undo-history="history.history.value" :redo-history="history.redoHistory.value"
+            :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
+            :undo-description="history.undoDescription.value" :redo-description="history.redoDescription.value"
+            :active-slot="activeSlot"
+            @undo="undo" @redo="redo" @scroll-to-row="side.scrollFromPanel"
+          />
+        </template>
+        <template #problems>
+          <ProblemsList :lines="problemLines" @scroll-to-row="side.scrollFromPanel" @toggle-seen="problemsSeen.toggle(problemLines[$event].problem)" />
+        </template>
+      </RightColumn>
     </template>
 
     <MappingTable

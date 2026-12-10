@@ -8,6 +8,7 @@ import type { FieldName, Row, Side } from '@/core';
 import { useMidiLearn } from './useMidiLearn';
 import { showHelpError, showHelpResult } from './useHelpLine';
 import { TAB_NAMES, type LeftTab, type LeftTabs } from './leftTabs';
+import { RIGHT_TAB_NAMES, type RightTab, type RightTabs } from './rightTabs';
 import { rowNumber } from '../services/rowWords';
 import { lockedText } from './slotLock';
 
@@ -20,6 +21,8 @@ export interface UseSidePanelsOptions {
   applyLearn: (row: number, side: Side, learned: { function: number; extra: number }) => void;
   leftTabs: Ref<LeftTabs>;
   wanted: Ref<LeftTab>;
+  rightTabs: Ref<RightTabs>;
+  rightWanted: Ref<RightTab>;
   /** The left column's Debug view: closed by every request for a tab. */
   debug: Ref<boolean>;
   panels: { selection: Ref<boolean>; variables: Ref<boolean>; log: Ref<boolean> };
@@ -50,10 +53,7 @@ export function useSidePanels(o: UseSidePanelsOptions) {
       id: tab,
       label: tab === 'selection' && learnNote.value ? `${TAB_NAMES[tab]} · ${learnNote.value}` : TAB_NAMES[tab],
     })),
-    right: [
-      ...(o.panels.variables.value ? [{ id: 'variables', label: 'Variables' }] : []),
-      ...(o.panels.log.value ? [{ id: 'log', label: 'Log' }] : []),
-    ],
+    right: o.rightTabs.value.shown.map((tab) => ({ id: tab, label: RIGHT_TAB_NAMES[tab] })),
   }));
 
   function openFromStrip(side: 'left' | 'right', id: string): void {
@@ -61,6 +61,8 @@ export function useSidePanels(o: UseSidePanelsOptions) {
       o.wanted.value = id;
       o.debug.value = false;
     }
+    // A pinned tab is in view already
+    if (side === 'right' && id !== o.rightTabs.value.pinned && (id === 'variables' || id === 'history' || id === 'problems')) o.rightWanted.value = id;
   }
 
   function editFromPanel(row: number, side: Side, field: FieldName): void {

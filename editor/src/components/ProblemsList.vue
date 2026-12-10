@@ -11,6 +11,9 @@ const emit = defineEmits<{ (e: 'scrollToRow', rowIndex: number): void; (e: 'togg
 <template>
   <div class="pl-list panel-scrollable" data-group="list">
     <div v-if="lines.length === 0" class="empty-state"><span>No problems found</span></div>
+    <div v-else class="pl-head" aria-hidden="true">
+      <span class="pl-hcheck" data-help="Seen: tick a problem to mark it as seen">✓</span><span class="pl-hbar"></span><span class="pl-hrow" data-help="Row: the row the problem is in">Row</span><span data-help="Problem: what the analysis found">Problem</span>
+    </div>
     <div
       v-for="({ problem, seen }, i) in lines" :key="problem.id" class="pl-item" :class="{ 'pl-seen': seen }" data-item role="button"
       :data-help="(problem.details ? problem.message + ' · ' + problem.details : problem.message) + ' · Space marks it ' + (seen ? 'unseen' : 'seen') + ', Enter jumps to the row'"
@@ -30,6 +33,11 @@ const emit = defineEmits<{ (e: 'scrollToRow', rowIndex: number): void; (e: 'togg
 
 <style scoped>
 .pl-list { flex: 1; min-height: 0; overflow-y: auto; }
+/* A dim head line, as Uses has: the columns of an item (check box, bar, row badge, text) */
+.pl-head { display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-bottom: 1px solid var(--line); color: var(--dim); font-size: var(--text-tiny); letter-spacing: 0.04em; text-transform: uppercase; }
+.pl-hcheck { flex: none; width: 13px; text-align: center; }
+.pl-hbar { flex: none; width: 3px; }
+.pl-hrow { flex: none; min-width: 2ch; }
 .pl-item { display: flex; align-items: flex-start; gap: 6px; padding: 3px 8px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .pl-item:hover { background: var(--line); }
 .pl-check { flex: none; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }

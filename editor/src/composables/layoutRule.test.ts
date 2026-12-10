@@ -47,10 +47,14 @@ describe('side columns', () => {
 });
 
 describe('Variables', () => {
-  it.each([[900, 'full'], [664, 'full'], [663, 'two'], [580, 'two'], [504, 'two'], [503, 'line'], [420, 'line']])(
-    'at %i px height is %s',
-    (height, form) => { expect(at(1440, height).variables).toBe(form); },
+  it.each([[900, 'full'], [400, 'full'], [132, 'full'], [131, 'line'], [100, 'line']])(
+    'in a column of %i px (unpinned: its own tab) is %s',
+    (height, form) => { expect(at(1440, height + 72).variables).toBe(form); },
   );
+  it('has no dragged height or bar without a pinned tab', () => {
+    expect(at(1440, 900).variablesHeight).toBeNull();
+    expect(at(1440, 900).variablesRange).toBeNull();
+  });
 });
 
 describe('pinned split', () => {
@@ -74,25 +78,24 @@ describe('pinned split', () => {
   });
 });
 
-describe('the bar between Variables and the History', () => {
-  it('is not dragged by default: the form says the height', () => {
-    expect(at(1400, 900).variablesHeight).toBeNull();
-    expect(at(1400, 900).variablesRange).not.toBeNull();
+describe('the bar between Variables and a pinned History or Problems', () => {
+  const pinned = (height: number, more: Partial<LayoutInput> = {}) => at(1400, height, { rightPinned: true, ...more });
+  it('gives the main part what Variables needs, tab bar included', () => {
+    expect(pinned(900).variablesHeight).toBe(32 + 24 + 4 + 17 * 20 + 22);
+    expect(pinned(900).variablesRange).not.toBeNull();
   });
-  it('keeps the panel at least in its two-column form and the History at its least', () => {
-    const range = at(1400, 900).variablesRange!;
-    expect(range.min).toBe(232);
-    expect(at(1400, 900, { variablesHeight: 10 }).variablesHeight).toBe(range.min);
-    expect(at(1400, 900, { variablesHeight: 5000 }).variablesHeight).toBe(range.max);
+  it('keeps the main part at least a few lines and the pinned tab at its least', () => {
+    const range = pinned(900).variablesRange!;
+    expect(range.min).toBe(92);
+    expect(pinned(900, { variablesHeight: 10 }).variablesHeight).toBe(range.min);
+    expect(pinned(900, { variablesHeight: 5000 }).variablesHeight).toBe(range.max);
   });
-  it('draws the full form from its height up, else the two columns', () => {
-    expect(at(1400, 900, { variablesHeight: 392 }).variables).toBe('full');
-    expect(at(1400, 900, { variablesHeight: 391 }).variables).toBe('two');
-    expect(at(1400, 900, { variablesHeight: 240 }).variables).toBe('two');
+  it('folds Variables to its line when the main part is dragged short', () => {
+    expect(pinned(900, { variablesHeight: 92 }).variables).toBe('line');
+    expect(pinned(900, { variablesHeight: 300 }).variables).toBe('full');
   });
   it('has no bar where there is no room for it', () => {
-    expect(at(1400, 400).variablesRange).toBeNull();
-    expect(at(1400, 400, { variablesHeight: 300 }).variablesHeight).toBeNull();
-    expect(at(1400, 400).variables).toBe('line');
+    expect(pinned(300).variablesRange).toBeNull();
+    expect(pinned(300).variablesHeight).toBeNull();
   });
 });

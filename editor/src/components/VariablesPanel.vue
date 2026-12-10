@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Variables A to P in the right column (plan 0005 Decisions 16, 20): never scrolls. The layout rule
- * says whether it is one column, two (A-H, I-P) or folded to one line that unfolds over the Log.
+ * Variables A to P, the right column's first tab (plan 0005 Decisions 16, 20, 36): one column; it scrolls
+ * when the height is short. The layout rule folds it to one line where there is very little height.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { DocumentUses } from '@/core';
@@ -55,7 +55,7 @@ const items = computed(() => props.variables.map((variable, i) => {
     line,
     dim,
     // As many row badges as one line of its column holds
-    uses: usesLine(use, props.form === 'full' ? 2 : 1),
+    uses: usesLine(use, 2),
     lit: usedRows(use),
     finding: variableFinding(use),
     used: use?.isUsed ?? false,
@@ -70,13 +70,9 @@ const items = computed(() => props.variables.map((variable, i) => {
     findingHelp: variableFinding(use) && `Variable ${String.fromCharCode(65 + i)} is ${variableFinding(use)}`,
   };
 }));
-// The Uses table's head line: first in each column group (one group, or A-H and I-P)
+// The head line, then the 16 variables
 type Cell = { head: true; key: string } | { head: false; key: string; item: (typeof items.value)[number] };
-const cells = computed<Cell[]>(() => {
-  const all: Cell[] = items.value.map((item) => ({ head: false, key: item.letter, item }));
-  if (props.form === 'full') return [{ head: true, key: 'head' }, ...all];
-  return [{ head: true, key: 'head1' }, ...all.slice(0, 8), { head: true, key: 'head2' }, ...all.slice(8)];
-});
+const cells = computed<Cell[]>(() => [{ head: true, key: 'head' }, ...items.value.map((item): Cell => ({ head: false, key: item.letter, item }))]);
 /** Enter on a Uses line: the first row that writes the variable, else the first that reads it. */
 const usedFirst = (item: { uses: { writes: { rows: number[] }; reads: { rows: number[] } } }): number | undefined =>
   item.uses.writes.rows[0] ?? item.uses.reads.rows[0];
@@ -131,13 +127,9 @@ onBeforeUnmount(() => {
 
 <template>
   <section ref="root" class="vp-panel" aria-label="Variables">
-    <div class="vp-title" data-group="tabs">
-      <span class="vp-heading">Variables</span>
-    </div>
-
     <button
       v-if="form === 'line'" data-group="tabs" type="button" class="vp-button vp-line" :aria-expanded="unfolded"
-      data-help="Variables, folded for lack of height: unfolds them over the History · Esc folds"
+      data-help="Variables, folded for lack of height: unfolds them below · Esc folds"
       @click="unfolded = !unfolded"
     >
       <span class="vp-summary">{{ summary.join(' · ') || 'all 0' }}</span><span>{{ unfolded ? '▴' : '▾' }}</span>
@@ -147,7 +139,7 @@ onBeforeUnmount(() => {
       <div class="vp-choices" data-group="tabs">
         <button v-for="m in MODES" :key="m.id" type="button" class="vp-tab" :class="{ 'vp-on': show === m.id }" :aria-pressed="show === m.id" :data-help="m.help" @click="show = m.id">{{ m.label }}</button>
       </div>
-      <div class="vp-grid" data-group="lines" :class="[form === 'full' ? 'vp-one' : 'vp-two']">
+      <div class="vp-grid" data-group="lines">
         <template v-for="cell in cells" :key="cell.key">
           <div v-if="cell.head" class="vp-variable vp-head" aria-hidden="true">
             <b></b>
@@ -191,11 +183,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .vp-panel { position: relative; flex: none; font-family: var(--font-mono); font-size: var(--text-small); }
 
-/* Heights as the layout rule counts them: title 24, the line of choices 24, a variable 20 */
-.vp-title { display: flex; justify-content: space-between; align-items: center; height: 24px; color: var(--dim); }
+/* Heights as the layout rule counts them: the line of choices 24, the head line and 16 variables 20 each */
 .vp-choices { display: flex; gap: 2px; height: 24px; align-items: center; }
 /* The head as the Log's: small dim capitals, tabs as plain words (amber when open), flat buttons */
-.vp-heading { font-size: var(--text-tiny); letter-spacing: 0.08em; text-transform: uppercase; }
 .vp-tab { height: 20px; padding: 0 8px; background: transparent; border: 0; color: var(--dim); font: inherit; line-height: 20px; cursor: pointer; }
 .vp-tab:hover, .vp-tab:focus-visible { background: var(--line); color: var(--fg); }
 .vp-tab.vp-on { color: var(--accent); background: transparent; }
@@ -207,10 +197,7 @@ onBeforeUnmount(() => {
 .vp-summary { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .vp-over { position: absolute; top: 100%; left: 0; right: 0; z-index: 10; padding: 4px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 16px var(--shadow); }
 
-.vp-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 12px; margin-top: 4px; }
-/* Both tables have a head line in each column group */
-.vp-one { grid-template-rows: repeat(17, 20px); }
-.vp-two { grid-template-rows: repeat(9, 20px); }
+.vp-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 20px; margin-top: 4px; }
 .vp-variable { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
 .vp-variable b { width: 2ch; }
 .vp-unused { color: var(--dim); }
