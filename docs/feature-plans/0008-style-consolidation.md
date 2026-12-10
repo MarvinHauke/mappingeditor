@@ -124,7 +124,8 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     16 in f2323d1; both checked 2026-12-10.
 17. **Values breathes** (user, 2026-12-10, after the wider right column): about 2ch between the
     columns (letter · T/F · DEC · HEX · bar), lines at the Uses line height or a little more, the
-    bar no taller; the Selection panel's value line keeps its columns (Decision 15).
+    bar no taller; the Selection panel's value line keeps its columns (Decision 15). The letter
+    column gets its head `VAR`, in Values and in Uses (user, 2026-12-10).
 
 ## Steps
 
