@@ -18,12 +18,12 @@ const emit = defineEmits<{ (e: 'scrollToRow', rowIndex: number): void; (e: 'togg
     </div>
     <div
       v-for="({ problem, seen }, i) in lines" :key="problem.id" class="pl-item" :class="{ 'pl-seen': seen }" data-item role="button"
-      :data-help="(problem.details ? problem.message + ' · ' + problem.details : problem.message) + ' · Space marks it ' + (seen ? 'unseen' : 'seen') + ', Enter jumps to the row'"
+      :data-help="((problem.full ?? problem.message) + (problem.details ? ' · ' + problem.details : '')) + ' · Space marks it ' + (seen ? 'unseen' : 'seen') + ', Enter jumps to the row'"
       @click="emit('scrollToRow', problem.rowIndex)"
       @keydown.enter.prevent="emit('scrollToRow', problem.rowIndex)" @keydown.space.prevent="emit('toggleSeen', i)"
     >
       <input
-        type="checkbox" class="pl-check" tabindex="-1" :checked="seen" :aria-label="'Seen: ' + problem.message"
+        type="checkbox" class="pl-check" tabindex="-1" :checked="seen" :aria-label="'Seen: ' + (problem.full ?? problem.message)"
         data-help="Seen: marks the problem as seen; it dims and moves to the bottom" @click.stop @change="emit('toggleSeen', i)"
       />
       <span class="pl-bar" :style="{ background: problem.severity === 'error' ? 'var(--danger)' : problem.severity === 'warning' ? 'var(--warn)' : 'var(--dim)' }"></span>
@@ -43,11 +43,12 @@ const emit = defineEmits<{ (e: 'scrollToRow', rowIndex: number): void; (e: 'togg
 .pl-hrow, .pl-rowcol { flex: none; width: 4ch; font-size: var(--text-tiny); }
 .pl-htext { flex: 1; }
 .pl-hseen { margin-left: auto; }
-.pl-item { display: flex; align-items: flex-start; gap: 6px; padding: 3px 8px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.pl-item { display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .pl-item:hover { background: var(--line); }
 .pl-check { flex: none; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
 .pl-bar { flex: none; width: 3px; height: 14px; margin-top: 1px; border-radius: 1px; }
-.pl-text { flex: 1; min-width: 0; color: var(--fg); font-size: var(--text-small); line-height: 1.3; word-break: break-word; }
+/* A problem is one line: it ends in "…" at the narrowest width; the help line has the whole text */
+.pl-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--fg); font-size: var(--text-small); line-height: 1.3; }
 /* A seen problem is dim */
 .pl-seen > :not(.pl-check) { opacity: 0.45; }
 </style>

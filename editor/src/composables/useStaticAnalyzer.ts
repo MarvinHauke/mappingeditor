@@ -1,7 +1,7 @@
 import { ref, computed, type Ref } from 'vue';
 import { EMPTY_KEY, SOURCE_BASE, DESTINATION_BASE, rangeNumber, skipOf, skipHolds } from '@/core';
 import { targetOf } from '../services/rowValues';
-import { operandVariables, rowNumber, tripletOf } from '../services/rowWords';
+import { operandVariables, rowListText, rowNumber, tripletOf } from '../services/rowWords';
 
 /**
  * Interfaces for reactive document structure (Vue unwraps class instances)
@@ -72,6 +72,8 @@ export interface AnalyzerWarning {
   severity: WarningSeverity;
   rowIndex: number;
   message: string;
+  /** The whole text when the message is shortened (a row list past three rows); the help line shows it. */
+  full?: string;
   details?: string;
   relatedRows?: number[];
 }
@@ -347,7 +349,8 @@ export function useStaticAnalyzer(
               severity: 'info',
               rowIndex: row.index,
               subject: VARIABLE_NAMES[varIdx],
-              message: `Variable ${VARIABLE_NAMES[varIdx]} is read before being set in Row ${writerLabels}`,
+              message: `Variable ${VARIABLE_NAMES[varIdx]} is read before being set in Row ${rowListText(writers)}`,
+              full: `Variable ${VARIABLE_NAMES[varIdx]} is read before being set in Row ${writerLabels}`,
               details: `Variable ${VARIABLE_NAMES[varIdx]} is read in Row ${rowLabel} but only set later (Row ${writerLabels}). On the first cycle, the initial value will be used.`,
               relatedRows: writers
             });
@@ -503,7 +506,8 @@ export function useStaticAnalyzer(
             type: 'destination-conflict',
             severity: 'info',
             rowIndex: rowIndex,
-            message: `Destination also written by Row ${otherRowsLabels}`,
+            message: `Destination also written by Row ${rowListText(otherRows)}`,
+            full: `Destination also written by Row ${otherRowsLabels}`,
             details: `Multiple rows write to the same destination: ${row?.destination.type.description || 'Unknown'}. The last write (Row ${lastRowLabel}) will take effect.`,
             relatedRows: otherRows
           });

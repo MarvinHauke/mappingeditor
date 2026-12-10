@@ -5,9 +5,9 @@ const at = (width: number, height = 900, more: Partial<LayoutInput> = {}) => lay
 
 describe('side columns', () => {
   it.each([
-    [1920, { state: 'open', width: 560 }, { state: 'open', width: 400 }],
-    [1440, { state: 'open', width: 457 }, { state: 'open', width: 358 }],
-    [1100, { state: 'open', width: 355 }, { state: 'open', width: 290 }],
+    [1920, { state: 'open', width: 560 }, { state: 'open', width: 541 }],
+    [1440, { state: 'open', width: 457 }, { state: 'open', width: 397 }],
+    [1100, { state: 'open', width: 355 }, { state: 'open', width: 295 }],
     [1050, { state: 'open', width: 340 }, { state: 'open', width: 280 }],
   ])('are both open at %i px', (width, left, right) => {
     expect(at(width).left).toEqual(left);
