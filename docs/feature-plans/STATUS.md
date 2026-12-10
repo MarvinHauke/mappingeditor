@@ -265,8 +265,10 @@ Items a reserved plan will settle name it.
 - Imports overhaul and the MIDI monitor lines: decided (user, 2026-12-09), plans 0014 and 0006.
 
 - [ready-for-agent] No selected row, no row-number stop: plan 0012 Decision 24 (user, 2026-12-10). nerd-ui.
-- [needs-triage] One shared tab style: VariablesPanel `vp-tab`, LogMonitor `lm-tab` and ImportPanel
-  `ip-tab` are copies; one `.ui-tab` in controls.css (nerd-reviewer, 2026-12-10). nerd-ui.
+- [ready-for-agent] One shared tab style and one column model (code review 2026-12-11): `.lc-tab`,
+  `.rc-tab`, `.vp-tab`, `.ip-tab` are copies → one `.ui-tab` in controls.css; useLeftColumn /
+  useRightColumn and leftTabs / rightTabs share one shape → one `useColumnTabs`. nerd-ui.
+
 - [needs-triage] Two variable rule sets: the Variables `!` comes from the core's `usesOf` (read but
   never written / set but never read), the analyzer's 'variable-read-before-write' and 'unused-variable'
   use their own rules and words, so Problems and `!` can disagree. Put the analyzer's variable checks
