@@ -105,7 +105,7 @@ It moved in step by step (plan 0001, "Steps").
 
 #### Frame and header (plan 0005)
 
-- **AppShell.vue**: the frame: header, left side column, the table in its own scroll area, right side column, help line; in narrow windows a column folds to a strip that opens as a drawer (Esc, a click outside close it); sizes from `layoutRule.ts` (column states and widths, Variables form).
+- **AppShell.vue**: the frame: header, left side column, the table in its own scroll area, right side column, help line; in narrow windows a column folds to a strip that opens as a drawer (Esc, a click outside close it); sizes from `layoutRule.ts` (column states and widths, Variables form). **SplitHandle.vue**: a drag bar (Up/Down, double-click resets); **useRightColumn.ts**: the right column's split between Variables and History | Problems, kept across reloads (plan 0015 Decision 9).
 - **LeftColumn.vue**: the left side column: tabs Selection | Connections, and Debug (**DebugLines.vue**: the debug lines, time · source · text; plan 0015; 0007 may grow it), Pin, the resizable split (**useLeftColumn.ts**, **leftTabs.ts**). **FoldTitle.vue**: a folded section's title line; a click opens it. **useFitSteps.ts**: folds and compacts the Selection panel by measured height so it never scrolls unpinned (plan 0005 Decision 22).
 - **AppHeader.vue**: logo, mapping name, description preview (opens the full text), SlotSwitch, FileMenu, SettingsMenu.
 - **SlotSwitch.vue**: slots 1 / 2 and Lock. **HeaderMenu.vue**: the header's keyboard-driven menu; **FileMenu.vue** (open, preset library, the saves, Reset slot) and **SettingsMenu.vue** (row numbers, keys, auto-advance, panels, file info) use it.
@@ -115,7 +115,7 @@ It moved in step by step (plan 0001, "Steps").
 - **PanelFrame.vue**: the frame of the Log and Connections panels (title line and body, theme colours).
 - **GhostOverlay.vue**: the import preview: the incoming rows drawn in place of the table's rows, dimmed (all 70 for Replace, the landing rows for Add rows).
 - **ImportPanel.vue**: the Import panel in the left column (plan 0014): File | Presets, "Replace slot N" (one undo step, saved at once), "Add rows instead…" with **ImportRangeForm.vue** (range, insert at, annotations); **useImportPanel.ts** its state, **importStart.ts** where added rows start (first free row, else row 0; plain TS).
-- **MidiMonitor.vue**: the Connections tab (on by default): the MIDI monitor, one line per message (input, channel, type, number) whose value changes in place, an input drop-down, status line, filters, Clear (plan 0006); its lines from **monitorLines.ts** (plain TS).
+- **MidiMonitor.vue**: the Connections tab (on by default): the MIDI monitor, one line per message (input, channel, type, number) whose value changes in place, an input drop-down, status line, filters, Clear (plan 0006); F (Follow) highlights the latest line and lights its rows (plan 0006 Decision 8); its lines from **monitorLines.ts** (plain TS).
 - **VariablesPanel.vue**: variables A–P in the right column, tabs Values (one line per variable as on the device: T/F, decimal, hex, a thin bar) and Uses (WRITES and READS columns of row badges, the analyzer's `!`; pointing at one lights its rows in the table); two columns, then one line, when height is short (plan 0005 step 3); what it shows comes from **variableView.ts** (plain TS). A click on a value opens **VariableBox.vue**, the start value's number box (0–4095, one undo step; **variableEntry.ts**, plain TS).
 - **LogMonitor.vue**: the right column's lower panel, tabs **History | Problems n** (plan 0015). History: the active slot's edits (undone ones dim and struck through) and notices (only what needs the user), Undo / Redo in its heading, ↓ download (history, notices, debug lines) and × (clears notices); no filters; **LogEntries.vue** draws it, row sets above 8 as range badges (**rowRanges.ts**); texts from **logView.ts** / **historyView.ts** (plain TS). **ProblemsList.vue**: the analyzer's current result, a click jumps to the row.
 - **HelpLine.vue**: the help line at the bottom (plan 0003); elements speak through `data-help`, no `title` tooltips; its `?` button opens the key help.
@@ -178,7 +178,7 @@ It moved in step by step (plan 0001, "Steps").
 
 - **rowReferenceService.ts**: Handles row reference tracking and analysis.
 - **rowValues.ts**: the VAR and SETV values the Selection panel shows, from the core's references.
-- **rowWords.ts**: `rowNumber` formats a row as Settings → Row Index Format says (`setRowNumberFormat`); `hexRow` for the device's own numbering.
+- **rowWords.ts**: `rowNumber` formats a row as Settings → Row Index Format says (`setRowNumberFormat`; hex unless the user chose decimal, plan 0005 Decision 35); `hexRow` for the device's own numbering.
 
 ### Constants (`editor/src/constants/`)
 
