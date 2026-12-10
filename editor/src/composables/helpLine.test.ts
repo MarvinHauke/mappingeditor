@@ -5,10 +5,9 @@ const uses = { reads: [], writes: [] };
 
 describe('variableHelp', () => {
   it('names the start value of a variable no row writes', () => {
-    expect(variableHelp(0, 5, uses)).toBe('Variable A · start value 5 (005)');
+    expect(variableHelp(0, 5, uses)).toBe('Variable A · start value 5');
   });
-  it('names what the panel shows and the start value of a written variable', () => {
-    expect(variableHelp(2, 5, { reads: [], writes: [1] }, '2048')).toContain('Variable C · shows 2048, what a row writes · start value 5 (005) · written by row');
-    expect(variableHelp(2, 5, uses, '?')).toContain('shows ?, what a row writes · start value 5');
+  it('says a written variable changes while running', () => {
+    expect(variableHelp(1, 0, { reads: [], writes: [30, 33] })).toMatch(/^Variable B · start value 0 · written by rows .+ while running$/);
   });
 });

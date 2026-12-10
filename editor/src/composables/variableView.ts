@@ -15,13 +15,11 @@ export interface VariableUse {
   readByRows: number[];
 }
 
-export const UNKNOWN_VALUE_HELP = 'Value depends on live data and cannot be told from the rows';
-
 
 /** One variable's value line as the device draws it: `T  2747  ABB  ▬▬▬`. */
 export interface DeviceLine {
-  /** T when not 0, F when 0; none for an unknown value. */
-  flag?: 'T' | 'F';
+  /** T when not 0, F when 0; ~ for a variable a row writes (it changes while running); none for an unknown value. */
+  flag?: 'T' | 'F' | '~';
   decimal: string;
   /** None for an unknown value. */
   hex?: string;
@@ -29,9 +27,10 @@ export interface DeviceLine {
   fill: number | null;
 }
 
-/** A written variable shows what is written (null when only a run would tell); else its start value. */
-export function variableNumber(use: VariableUse | undefined, start: number): number | null {
-  return use?.isWritten ? use.lastWriteValue : start;
+/** A variable's value line (plan 0008 Decision 15): always its start value; a written one has `~` for its flag and is dim. */
+export function variableLine(use: VariableUse | undefined, start: number): { line: DeviceLine; dim: boolean } {
+  const line = deviceLine(start);
+  return use?.isWritten ? { line: { ...line, flag: '~' }, dim: true } : { line, dim: false };
 }
 
 export function deviceLine(value: number | null): DeviceLine {

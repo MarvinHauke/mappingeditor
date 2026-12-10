@@ -1,19 +1,19 @@
 import { describe, it, expect } from 'vitest';
-import { binaryHelp, foldedSummary, deviceLine, variableNumber, usesLine, usedRows, variableFinding, type VariableUse } from './variableView';
+import { binaryHelp, foldedSummary, deviceLine, usesLine, usedRows, variableLine, variableFinding, type VariableUse } from './variableView';
 
 const use = (more: Partial<VariableUse>): VariableUse =>
   ({ isWritten: false, lastWriteValue: null, writtenByRows: [], readByRows: [], ...more });
 
-describe('a variable\'s value', () => {
-  it('is the start value while no row writes it', () => {
-    expect(variableNumber(use({}), 5)).toBe(5);
-    expect(variableNumber(undefined, 5)).toBe(5);
+describe('the Values line', () => {
+  it('is the start value, bright, while no row writes it', () => {
+    const { line, dim } = variableLine(use({}), 5);
+    expect(line).toMatchObject({ flag: 'T', decimal: '5', hex: '005' });
+    expect(dim).toBe(false);
   });
-  it('is what a row writes, when the rows tell it', () => {
-    expect(variableNumber(use({ isWritten: true, lastWriteValue: 7 }), 5)).toBe(7);
-  });
-  it('is unknown when only a run would tell', () => {
-    expect(variableNumber(use({ isWritten: true }), 5)).toBeNull();
+  it('is the start value, dim, with ~ for a flag when a row writes it', () => {
+    const { line, dim } = variableLine(use({ isWritten: true, lastWriteValue: 7 }), 0);
+    expect(line).toMatchObject({ flag: '~', decimal: '0', hex: '000', fill: 0 });
+    expect(dim).toBe(true);
   });
 });
 

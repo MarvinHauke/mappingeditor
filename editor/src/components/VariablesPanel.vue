@@ -16,7 +16,7 @@ import { showHelpError } from '../composables/useHelpLine';
 import { dimRows, lightRows } from '../composables/useRowLight';
 import { lockedText } from '../composables/slotLock';
 import {
-  UNKNOWN_VALUE_HELP, binaryHelp, foldedSummary, usedRows, usesLine, deviceLine, variableFinding, variableNumber, type ShowMode,
+  binaryHelp, foldedSummary, usedRows, usesLine, variableFinding, variableLine, type ShowMode,
 } from '../composables/variableView';
 
 const props = defineProps<{
@@ -48,23 +48,23 @@ const show = stored('variable-display-mode', MODES);
 
 const items = computed(() => props.variables.map((variable, i) => {
   const use = props.variableUsage[i];
-  const number = variableNumber(use, variable.value);
+  const { line, dim } = variableLine(use, variable.value);
   return {
     index: i,
     letter: String.fromCharCode(65 + i),
-    line: deviceLine(number),
+    line,
+    dim,
     // As many row badges as one line of its column holds
     uses: usesLine(use, props.form === 'full' ? 2 : 1),
     lit: usedRows(use),
     finding: variableFinding(use),
     used: use?.isUsed ?? false,
     // A start value read from a file above 4095: kept as read, drawn as unknown until a new one is typed
-    outOfRange: !use?.isWritten && isOutOfRange(variable.value),
+    outOfRange: isOutOfRange(variable.value),
     help: [
-      variableHelp(i, variable.value, props.uses.variables[i], use?.isWritten ? (number === null ? '?' : String(number)) : undefined),
-      binaryHelp(number),
-      number === null ? UNKNOWN_VALUE_HELP : '',
-      !use?.isWritten && isOutOfRange(variable.value) ? OUT_OF_RANGE_HELP : '',
+      variableHelp(i, variable.value, props.uses.variables[i]),
+      binaryHelp(variable.value),
+      isOutOfRange(variable.value) ? OUT_OF_RANGE_HELP : '',
       'click edits the start value',
     ].filter(Boolean).join(' · '),
     findingHelp: variableFinding(use) && `Variable ${String.fromCharCode(65 + i)} is ${variableFinding(use)}`,
@@ -74,14 +74,13 @@ const items = computed(() => props.variables.map((variable, i) => {
 type Cell = { head: true; key: string } | { head: false; key: string; item: (typeof items.value)[number] };
 const cells = computed<Cell[]>(() => {
   const all: Cell[] = items.value.map((item) => ({ head: false, key: item.letter, item }));
-  if (show.value !== 'uses') return all;
   if (props.form === 'full') return [{ head: true, key: 'head' }, ...all];
   return [{ head: true, key: 'head1' }, ...all.slice(0, 8), { head: true, key: 'head2' }, ...all.slice(8)];
 });
 /** Enter on a Uses line: the first row that writes the variable, else the first that reads it. */
 const usedFirst = (item: { uses: { writes: { rows: number[] }; reads: { rows: number[] } } }): number | undefined =>
   item.uses.writes.rows[0] ?? item.uses.reads.rows[0];
-const summary = computed(() => foldedSummary(props.variables.map((v, i) => variableNumber(props.variableUsage[i], v.value))));
+const summary = computed(() => foldedSummary(props.variables.map((v) => v.value)));
 
 // The start value being edited: which variable, and where its value is on screen
 const editing = ref<{ index: number; anchor: { left: number; right: number; top: number; bottom: number } } | null>(null);
@@ -148,10 +147,12 @@ onBeforeUnmount(() => {
       <div class="vp-choices" data-group="tabs">
         <button v-for="m in MODES" :key="m.id" type="button" class="vp-tab" :class="{ 'vp-on': show === m.id }" :aria-pressed="show === m.id" :data-help="m.help" @click="show = m.id">{{ m.label }}</button>
       </div>
-      <div class="vp-grid" data-group="lines" :class="[form === 'full' ? 'vp-one' : 'vp-two', { 'vp-uses': show === 'uses' }]">
+      <div class="vp-grid" data-group="lines" :class="[form === 'full' ? 'vp-one' : 'vp-two']">
         <template v-for="cell in cells" :key="cell.key">
           <div v-if="cell.head" class="vp-variable vp-head" aria-hidden="true">
-            <b></b><span class="vp-col" data-help="WRITES: the rows that write the variable">Writes</span><span class="vp-col" data-help="READS: the rows that read the variable">Reads</span><span class="vp-finding"></span>
+            <b></b>
+            <span v-if="show === 'values'" class="vp-headvalue"><ValueRow head /></span>
+            <template v-else><span class="vp-col" data-help="WRITES: the rows that write the variable">Writes</span><span class="vp-col" data-help="READS: the rows that read the variable">Reads</span><span class="vp-finding"></span></template>
           </div>
           <div
             v-else class="vp-variable" :data-item="show === 'uses' || undefined" :aria-label="show === 'uses' ? 'Variable ' + cell.item.letter + ': its rows' : undefined"
@@ -163,7 +164,7 @@ onBeforeUnmount(() => {
               v-if="show === 'values'" type="button" class="vp-value" :class="{ 'vp-unknown': cell.item.outOfRange }" :data-variable="cell.item.index"
               :aria-label="'Edit start value of variable ' + cell.item.letter" @click.stop="openBox(cell.item.index, $event)"
             >
-              <ValueRow :flag="cell.item.line.flag" :text="cell.item.line.decimal" :hex="cell.item.line.hex" :fill="cell.item.line.fill" />
+              <ValueRow :flag="cell.item.line.flag" :text="cell.item.line.decimal" :hex="cell.item.line.hex" :fill="cell.item.line.fill" :dim="cell.item.dim" />
             </button>
             <template v-else>
               <span class="vp-col">
@@ -207,11 +208,9 @@ onBeforeUnmount(() => {
 .vp-over { position: absolute; top: 100%; left: 0; right: 0; z-index: 10; padding: 4px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 16px var(--shadow); }
 
 .vp-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 12px; margin-top: 4px; }
-.vp-one { grid-template-rows: repeat(16, 20px); }
-.vp-two { grid-template-rows: repeat(8, 20px); }
-/* The Uses table adds its head line to each column group */
-.vp-grid.vp-uses.vp-one { grid-template-rows: repeat(17, 20px); }
-.vp-grid.vp-uses.vp-two { grid-template-rows: repeat(9, 20px); }
+/* Both tables have a head line in each column group */
+.vp-one { grid-template-rows: repeat(17, 20px); }
+.vp-two { grid-template-rows: repeat(9, 20px); }
 .vp-variable { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
 .vp-variable b { width: 2ch; }
 .vp-unused { color: var(--dim); }
@@ -219,6 +218,7 @@ onBeforeUnmount(() => {
 .vp-col { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 2px; overflow: hidden; }
 .vp-more { color: var(--dim); }
 .vp-head { color: var(--dim); }
+.vp-headvalue { flex: 1; min-width: 0; display: flex; padding: 0 2px; }
 .vp-head .vp-col { font-size: var(--text-tiny); letter-spacing: 0.08em; text-transform: uppercase; }
 .vp-finding { flex: none; width: 1ch; text-align: right; color: var(--warn); }
 /* One line as the device draws it: T/F, decimal, hex, a thin bar for 0 to 4095 */
