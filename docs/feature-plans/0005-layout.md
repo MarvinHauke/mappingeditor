@@ -234,6 +234,10 @@ None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-
     leave the History heading, so they work whichever right tab shows; greyed when there is nothing
     to undo or redo; the help line names the step ("Undo: Colour rows 0–24"). Done: 76762b1, checked
     2026-12-10 (help line, undo and redo). Fix asked: the look of Lock and File (framed buttons).
+38. **A wider right column; a problem is one line** (user, 2026-12-10: problem texts broke over two
+    lines): the right column grows as the left (max 400 → 560, share 0.2 → 0.3, Decision 25); a
+    problem line never wraps: a row list past three rows ends in "+n" as in Uses, the full text is
+    on the help line when pointing at it, and at the narrowest width the text ends in "…".
 
 ## Steps
 
