@@ -125,7 +125,7 @@ Giving a mapping row a received MIDI message as its source (channel, type and nu
 _Avoid_: map, learn (reserved for the NerdSEQ's own MIDI Learn interface)
 
 **Clear**:
-Empty the fields of a mark, a selected row or the cursor row; whole rows lose comment and colour too.
+Empty the fields of a mark or the cursor row; whole rows lose comment and colour too.
 Rows never move. _Avoid_: empty, delete (kept for command mode's delete-and-close-the-gap).
 
 **Listening rows**:

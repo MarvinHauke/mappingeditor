@@ -238,7 +238,9 @@ first/last row or field.
     Shift+click or a drag extends it; the Selection panel shows the mark, else the cursor row
     ("Deselect" becomes "End mark"); a click on a problem or a row badge moves the cursor to the row.
     The row number keeps its `!`, colour and help line (Q2). Replaces the selected row of Decisions
-    16 and 22 and plan 0004's row-number stop.
+    16 and 22 and plan 0004's row-number stop. Done: 182fd1d, checked 2026-12-10 (← stops at the source
+    base, → wraps, Tab source ↔ destination, a row-number click marks the row, Esc ends it, a problem
+    click moves the cursor).
 
 ## Open questions
 
