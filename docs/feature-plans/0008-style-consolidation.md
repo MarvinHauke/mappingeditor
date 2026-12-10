@@ -133,6 +133,8 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     - the row's values get their own section **VALUES**, headed as SOURCE and DESTINATION: the value
       line under the head `T/F DEC HEX 0–FFF` of the Variables tab (Decision 17), then who reads
       the row ("read by rows 3C, 3E" / "No row reads this row").
+    Done: 90d8188, checked 2026-12-10 (labels "Source" / "Dest."). Fix asked: T/F | DEC gap as in
+    the Variables tab.
 
 ## Steps
 
