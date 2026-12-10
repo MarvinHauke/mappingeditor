@@ -42,7 +42,7 @@ function leave(event: KeyboardEvent): void {
 
 <template>
   <textarea
-    class="rc-box" rows="3" aria-label="Row comment" :value="draft" :disabled="isLocked"
+    class="ui-input rc-box" rows="3" aria-label="Row comment" :value="draft" :disabled="isLocked"
     placeholder="Comment for this row"
     data-help="Comment: a note on this row, saved in JSON and Markdown, not in the .MAP · Esc leaves"
     @input="input" @blur="commit" @keydown.esc="leave"
@@ -50,9 +50,7 @@ function leave(event: KeyboardEvent): void {
 </template>
 
 <style scoped>
-/* Flat: no box until it is typed in */
-.rc-box { display: block; width: 100%; resize: none; padding: 4px 0; background: transparent; border: 0; border-bottom: 1px solid transparent; border-radius: 0; color: var(--fg); font: inherit; font-size: var(--text-small); }
-.rc-box::placeholder { color: var(--dim); }
-.rc-box:focus { outline: none; border-bottom-color: var(--accent); }
+/* The input look (controls.css .ui-input): the darkest background */
+.rc-box { display: block; width: 100%; box-sizing: border-box; resize: none; }
 .rc-box:disabled { opacity: 0.5; }
 </style>

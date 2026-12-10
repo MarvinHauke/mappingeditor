@@ -12,6 +12,7 @@ import ColorSwatches from './ColorSwatches.vue';
 import SelectionActions from './SelectionActions.vue';
 import LearnSection from './LearnSection.vue';
 import FoldTitle from './FoldTitle.vue';
+import ValueRow from './ValueRow.vue';
 import { useFitSteps } from '../composables/useFitSteps';
 import { extraControlOf } from '../composables/fieldChoices';
 import type { MidiLearn } from '../composables/useMidiLearn';
@@ -85,6 +86,8 @@ const halves = computed(() => (['source', 'destination'] as const).map((side) =>
     value: valueLine(value, skipShownValue(side, view), fields[0].long === '—', calcResult(side, triplet, props.mapping)),
   };
 }));
+/** The value lines that have a value: Source, Destination. */
+const shownValues = computed(() => halves.value.flatMap((half) => (half.value ? [{ side: half.side, title: half.side === 'source' ? 'Source' : 'Dest.', value: half.value }] : [])));
 const learnSides = computed(() => (props.mark ? [] : (['source', 'destination'] as const)
   .filter((side) => extraControlOf(side, tripletOf(props.row[side])) === 'learn')));
 const learnSection = ref<InstanceType<typeof LearnSection> | null>(null);
@@ -113,12 +116,20 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
     <template v-if="!mark">
       <RowHalf
         v-for="half in halves" :key="half.side" :data-group="half.side"
-        :title="half.title" :row="row.index" :fields="half.fields" :value="folded('values') ? null : half.value" :is-locked="isLocked"
+        :title="half.title" :row="row.index" :fields="half.fields" :is-locked="isLocked"
         @field="(field) => emit('field', row.index, half.side, field)"
         @clear="emit('clearHalf', row.index, half.side)"
       />
       <FoldTitle v-if="folds.values" data-group="values" title="Values" :folded="folded('values')" @toggle="opened.values = !opened.values" />
-      <div v-if="!folded('values')" class="sp-uses" :class="{ 'sp-ruled': !folds.values }">{{ uses || 'No row reads this row' }}</div>
+      <div v-else class="sp-heading">Values</div>
+      <template v-if="!folded('values')">
+        <div v-if="shownValues.length" class="sp-value sp-valuehead"><span></span><ValueRow head /></div>
+        <div v-for="line in shownValues" :key="line.side" class="sp-value" :data-help="line.value.help ?? line.title + ' value: what the row holds without running'">
+          <span class="sp-name">{{ line.title }}</span>
+          <ValueRow :flag="line.value.flag" :text="line.value.text" :hex="line.value.hex" :fill="line.value.fill" />
+        </div>
+        <div class="sp-uses">{{ uses || 'No row reads this row' }}</div>
+      </template>
 
       <template v-if="warnings.length">
         <FoldTitle v-if="folds.warnings" data-group="warnings" :title="'Warnings (' + warnings.length + ')'" :folded="folded('warnings')" @toggle="opened.warnings = !opened.warnings" />
@@ -162,19 +173,23 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
 .sp-title span, .sp-uses { color: var(--dim); font-size: var(--text-small); }
 /* Headings: small dim capitals; one thin rule above each section, the column's full width (plan 0008 Decision 9) */
 .sp-heading { color: var(--dim); font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: 0.08em; }
-.sp-heading, .sp-colour, .sp-ruled { margin: 8px -14px 0; padding: 8px 14px 0; border-top: 1px solid var(--line); }
+.sp-heading, .sp-colour { margin: 8px -14px 0; padding: 8px 14px 0; border-top: 1px solid var(--line); }
 .sp-colour .sp-heading { margin: 0; padding: 0; border: 0; }
+/* Value lines on the fields' grid: label, then the value's columns (Decisions 10, 15, 17) */
+.sp-value { --vr-gap: 4px; --vr-pad: 1ch; --vr-colgap: 8px; display: grid; grid-template-columns: 9ch 1fr; gap: 8px; align-items: center; height: 24px; padding: 0 4px; }
+.sp-valuehead { height: 18px; }
+.sp-name { color: var(--dim); }
 .sp-warning { display: flex; align-items: center; gap: 8px; color: var(--warn); }
 .sp-warning span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* Tighter, for a short window */
 .sp-compact { gap: 1px; }
-.sp-compact .sp-heading, .sp-compact .sp-colour, .sp-compact .sp-ruled { margin-top: 2px; padding-top: 2px; }
+.sp-compact .sp-heading, .sp-compact .sp-colour { margin-top: 2px; padding-top: 2px; }
 .sp-compact .sp-colour { display: flex; align-items: center; gap: 8px; }
 .sp-compact .sp-colour .sp-heading { margin: 0; padding: 0; }
 .sp-compact .sp-swatches { flex: 1; }
 .sp-compact :deep(.rh-title) { height: 18px; margin-top: 2px; }
-.sp-compact :deep(.rh-field), .sp-compact :deep(.rh-value) { height: 18px; }
+.sp-compact :deep(.rh-field), .sp-compact .sp-value { height: 18px; }
 .sp-compact :deep(.ft-title) { margin-top: 2px; padding-top: 2px; }
 /* Two groups of buttons on a line */
 .sp-compact :deep(.selection-actions) { flex-direction: row; flex-wrap: wrap; gap: 2px; }

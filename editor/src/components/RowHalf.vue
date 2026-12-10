@@ -3,18 +3,15 @@
 import type { FieldName } from '@/core';
 import { onBeforeUnmount, ref, watch } from 'vue';
 import ClearButton from './ClearButton.vue';
-import ValueRow from './ValueRow.vue';
 import { askAgain } from '../composables/askAgain';
 import { showHelpResult } from '../composables/useHelpLine';
-import type { FieldLine, ValueLine } from '../composables/selectionView';
+import type { FieldLine } from '../composables/selectionView';
 
 const props = defineProps<{
   title: 'Source' | 'Destination';
   /** The row shown: another row forgets a question. */
   row: number;
   fields: FieldLine[];
-  /** Null while the Values are folded. */
-  value: ValueLine | null;
   isLocked: boolean;
 }>();
 
@@ -54,10 +51,6 @@ onBeforeUnmount(() => ask.cancel());
     <button v-for="line in fields" :key="line.field" type="button" class="rh-field" :data-help="line.help + ' · click edits it'" @click="emit('field', line.field)">
       <span class="rh-name">{{ line.name }}</span><span class="rh-short">{{ line.short }}</span><span class="rh-long">{{ line.long }}</span>
     </button>
-    <div v-if="value" class="rh-value" :data-help="value.help ?? title + ' value: what the row holds without running'">
-      <span class="rh-name">Value</span>
-      <ValueRow :flag="value.flag" :text="value.text" :hex="value.hex" :fill="value.fill" />
-    </div>
   </div>
 </template>
 
@@ -70,6 +63,4 @@ onBeforeUnmount(() => ask.cancel());
 .rh-name { color: var(--dim); }
 .rh-short { white-space: pre; font-size: var(--text-small); }
 .rh-long { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* One more row of the fields' grid: label, then the value's columns from the short column on (Decision 10) */
-.rh-value { --vr-gap: 4px; --vr-pad: 1ch; --vr-colgap: 8px; display: grid; grid-template-columns: 9ch 1fr; gap: 8px; align-items: center; height: 24px; padding: 0 4px; }
 </style>
