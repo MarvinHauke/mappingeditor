@@ -81,7 +81,7 @@ describe('pinned split', () => {
 describe('the bar between Variables and a pinned History or Problems', () => {
   const pinned = (height: number, more: Partial<LayoutInput> = {}) => at(1400, height, { rightPinned: true, ...more });
   it('gives the main part what Variables needs, tab bar included', () => {
-    expect(pinned(900).variablesHeight).toBe(32 + 24 + 4 + 17 * 20 + 22);
+    expect(pinned(900).variablesHeight).toBe(32 + 24 + 4 + 17 * 22 + 22);
     expect(pinned(900).variablesRange).not.toBeNull();
   });
   it('keeps the main part at least a few lines and the pinned tab at its least', () => {

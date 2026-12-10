@@ -34,14 +34,15 @@ defineProps<{
 </template>
 
 <style scoped>
-/* Fixed columns (plan 0008 Decision 10): T/F 1ch, decimal 4ch, a space, a 1ch gap after the flag, hex 3ch with 4px between = 10ch + 8px, then
-   the bar; every line, and the Selection panel's grid, lines up on it */
-.vr-row { flex: 1; min-width: 0; display: grid; grid-template-columns: calc(10ch + 8px) minmax(8px, 1fr); column-gap: 8px; align-items: center; }
-.vr-nums { display: flex; gap: 4px; white-space: pre; }
-.vr-flag { width: 1ch; margin-right: 1ch; }
+/* Fixed columns (plan 0008 Decisions 10, 17): T/F 1ch, decimal 4ch, hex 3ch, 2ch between the columns and before the bar, so a
+   wide column breathes. The Selection panel sets the compact values (--vr-gap, --vr-pad, --vr-colgap) to keep its lines on the
+   field grid (Decision 15). The widths are in ch; every line lines up on them. */
+.vr-row { flex: 1; min-width: 0; display: grid; grid-template-columns: calc(8ch + 2 * var(--vr-gap, 2ch) + 2 * var(--vr-pad, 0px)) minmax(8px, 1fr); column-gap: var(--vr-colgap, 2ch); align-items: center; }
+.vr-nums { display: flex; gap: var(--vr-gap, 2ch); white-space: pre; }
+.vr-flag { width: 1ch; margin-right: var(--vr-pad, 0px); }
 .vr-dec { width: 4ch; text-align: right; }
 .vr-text { grid-column: 1 / -1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.vr-hex { width: 3ch; margin-left: 1ch; color: var(--dim); }
+.vr-hex { width: 3ch; margin-left: var(--vr-pad, 0px); color: var(--dim); }
 .vr-bar { height: 6px; border: 1px solid var(--line); box-sizing: border-box; }
 .vr-dim { color: var(--dim); }
 .vr-dim .vr-bar span { background: var(--dim); }

@@ -71,5 +71,5 @@ onBeforeUnmount(() => ask.cancel());
 .rh-short { white-space: pre; font-size: var(--text-small); }
 .rh-long { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* One more row of the fields' grid: label, then the value's columns from the short column on (Decision 10) */
-.rh-value { display: grid; grid-template-columns: 9ch 1fr; gap: 8px; align-items: center; height: 24px; padding: 0 4px; }
+.rh-value { --vr-gap: 4px; --vr-pad: 1ch; --vr-colgap: 8px; display: grid; grid-template-columns: 9ch 1fr; gap: 8px; align-items: center; height: 24px; padding: 0 4px; }
 </style>

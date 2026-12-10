@@ -183,7 +183,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .vp-panel { position: relative; flex: none; font-family: var(--font-mono); font-size: var(--text-small); }
 
-/* Heights as the layout rule counts them: the line of choices 24, the head line and 16 variables 20 each */
+/* Heights as the layout rule counts them: the line of choices 24, the head line and 16 variables 22 each */
 .vp-choices { display: flex; gap: 2px; height: 24px; align-items: center; }
 /* The head as the Log's: small dim capitals, tabs as plain words (amber when open), flat buttons */
 .vp-tab { height: 20px; padding: 0 8px; background: transparent; border: 0; color: var(--dim); font: inherit; line-height: 20px; cursor: pointer; }
@@ -197,8 +197,8 @@ onBeforeUnmount(() => {
 .vp-summary { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .vp-over { position: absolute; top: 100%; left: 0; right: 0; z-index: 10; padding: 4px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 16px var(--shadow); }
 
-.vp-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 20px; margin-top: 4px; }
-.vp-variable { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
+.vp-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 22px; margin-top: 4px; }
+.vp-variable { display: flex; align-items: center; gap: 2ch; overflow: hidden; white-space: nowrap; }
 .vp-variable b { width: 2ch; }
 .vp-unused { color: var(--dim); }
 /* Written by and Read by: the same two columns on every line, only row badges */
@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
 .vp-head .vp-col { display: block;  text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-tiny); letter-spacing: 0.04em; text-transform: uppercase; }
 .vp-finding { flex: none; width: 1ch; text-align: right; color: var(--warn); }
 /* One line as the device draws it: T/F, decimal, hex, a thin bar for 0 to 4095 */
-.vp-value { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 2px; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.vp-value { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 2px; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; }
 .vp-value:hover, .vp-value:focus-visible { background: var(--line); }
 .vp-unknown, .vp-unknown :deep(.vr-hex) { color: var(--unknown); }
 </style>

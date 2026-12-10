@@ -66,7 +66,7 @@ const NEED: Record<PinnedTab, number> = { selection: 630, connections: 260 };
 const PART_MIN = 120;
 
 /** What the Variables list needs below its tab bar: the Values | Uses line, the head line and 16 variables (VariablesPanel's styles), with the body's padding. */
-const VARIABLES_NEED = 24 + 4 + 17 * 20 + 22;
+const VARIABLES_NEED = 24 + 4 + 17 * 22 + 22;
 /** The least a pinned tab keeps below the bar (its tab bar and a few lines), the least of the main part's body, and below which Variables folds to its line. */
 const LOG_MIN = 180;
 const MAIN_BODY_MIN = 60;
