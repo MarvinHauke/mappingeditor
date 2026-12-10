@@ -1,20 +1,26 @@
 <script setup lang="ts">
-/** The Problems list: what the analyzer found, one line each; a click jumps to the row (plan 0015). */
+/** The Problems list: what the analyzer found, one line each; a click jumps to the row, the check box marks it seen (plan 0015). */
 import RowRefBadge from './RowRefBadge.vue';
+import type { ProblemLine } from '../composables/problemSeen';
 import type { AnalyzerWarning } from '../composables/useStaticAnalyzer';
 
-defineProps<{ problems: AnalyzerWarning[] }>();
-const emit = defineEmits<{ (e: 'scrollToRow', rowIndex: number): void }>();
+defineProps<{ lines: ProblemLine<AnalyzerWarning>[] }>();
+const emit = defineEmits<{ (e: 'scrollToRow', rowIndex: number): void; (e: 'toggleSeen', index: number): void }>();
 </script>
 
 <template>
   <div class="pl-list panel-scrollable" data-group="list">
-    <div v-if="problems.length === 0" class="empty-state"><span>No problems found</span></div>
+    <div v-if="lines.length === 0" class="empty-state"><span>No problems found</span></div>
     <div
-      v-for="problem in problems" :key="problem.id" class="pl-item" data-item role="button"
-      :data-help="problem.details ? problem.message + ' · ' + problem.details : problem.message"
-      @click="emit('scrollToRow', problem.rowIndex)" @keydown.enter.space.prevent="emit('scrollToRow', problem.rowIndex)"
+      v-for="({ problem, seen }, i) in lines" :key="problem.id" class="pl-item" :class="{ 'pl-seen': seen }" data-item role="button"
+      :data-help="(problem.details ? problem.message + ' · ' + problem.details : problem.message) + ' · Space marks it ' + (seen ? 'unseen' : 'seen') + ', Enter jumps to the row'"
+      @click="emit('scrollToRow', problem.rowIndex)"
+      @keydown.enter.prevent="emit('scrollToRow', problem.rowIndex)" @keydown.space.prevent="emit('toggleSeen', i)"
     >
+      <input
+        type="checkbox" class="pl-check" tabindex="-1" :checked="seen" :aria-label="'Seen: ' + problem.message"
+        data-help="Seen: marks the problem as seen; it dims and moves to the bottom" @click.stop @change="emit('toggleSeen', i)"
+      />
       <span class="pl-bar" :style="{ background: problem.severity === 'error' ? 'var(--danger)' : problem.severity === 'warning' ? 'var(--warn)' : 'var(--dim)' }"></span>
       <RowRefBadge :row-index="problem.rowIndex" @click.stop="emit('scrollToRow', $event)" />
       <span class="pl-text">{{ problem.message }}</span>
@@ -26,6 +32,9 @@ const emit = defineEmits<{ (e: 'scrollToRow', rowIndex: number): void }>();
 .pl-list { flex: 1; min-height: 0; overflow-y: auto; }
 .pl-item { display: flex; align-items: flex-start; gap: 6px; padding: 3px 8px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .pl-item:hover { background: var(--line); }
+.pl-check { flex: none; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
 .pl-bar { flex: none; width: 3px; height: 14px; margin-top: 1px; border-radius: 1px; }
 .pl-text { flex: 1; min-width: 0; color: var(--fg); font-size: var(--text-small); line-height: 1.3; word-break: break-word; }
+/* A seen problem is dim */
+.pl-seen > :not(.pl-check) { opacity: 0.45; }
 </style>

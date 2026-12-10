@@ -1,15 +1,16 @@
 <script setup lang="ts">
 /** The right column's lower panel: tabs History (your edits and the notices, Undo / Redo in the heading) | Problems (plans 0008 Decision 11, 0015). */
-import { ref } from 'vue';
+import { ref, toRef } from 'vue';
 import PanelFrame from './PanelFrame.vue';
 import LogEntries from './LogEntries.vue';
 import ProblemsList from './ProblemsList.vue';
 import { useWarningLog } from '../composables/useWarningLog';
+import { useProblemsSeen } from '../composables/useProblemsSeen';
 import { stepHelp } from '../composables/historyView';
 import type { AnalyzerWarning } from '../composables/useStaticAnalyzer';
 import type { CommandMetadata } from '../commands/Command';
 
-defineProps<{
+const props = defineProps<{
   undoHistory: CommandMetadata[];
   redoHistory: CommandMetadata[];
   canUndo: boolean;
@@ -27,6 +28,7 @@ const emit = defineEmits<{
 }>();
 
 const { entryCount, warningCount, errorCount } = useWarningLog();
+const { lines, counts, toggle } = useProblemsSeen(toRef(props, 'problems'), toRef(props, 'activeSlot'));
 const tab = ref<'history' | 'problems'>('history');
 </script>
 
@@ -35,7 +37,7 @@ const tab = ref<'history' | 'problems'>('history');
     <template #title>
       <span class="lm-tabs" data-group="views">
         <button type="button" class="lm-tab" :class="{ 'lm-on': tab === 'history' }" :aria-pressed="tab === 'history'" data-help="History: your edits and the notices that need you" @click="tab = 'history'">History<span v-if="entryCount > 0" class="lm-count">{{ entryCount }}</span></button>
-        <button type="button" class="lm-tab" :class="{ 'lm-on': tab === 'problems' }" :aria-pressed="tab === 'problems'" data-help="Problems: what the analysis found in the mapping · click one to jump to its row" @click="tab = 'problems'">Problems<span v-if="problems.length > 0" class="lm-count">{{ problems.length }}</span></button>
+        <button type="button" class="lm-tab" :class="{ 'lm-on': tab === 'problems' }" :aria-pressed="tab === 'problems'" data-help="Problems: what the analysis found in the mapping · click one to jump to its row" @click="tab = 'problems'">Problems<span v-if="problems.length > 0" class="lm-count">{{ counts.unseen }}<template v-if="counts.seen > 0"> · {{ counts.seen }} seen</template></span></button>
       </span>
     </template>
     <template #header-extra>
@@ -52,7 +54,7 @@ const tab = ref<'history' | 'problems'>('history');
       :undo-history="undoHistory" :redo-history="redoHistory" :active-slot="activeSlot"
       @scroll-to-row="emit('scrollToRow', $event)"
     />
-    <ProblemsList v-else :problems="problems" @scroll-to-row="emit('scrollToRow', $event)" />
+    <ProblemsList v-else :lines="lines" @scroll-to-row="emit('scrollToRow', $event)" @toggle-seen="toggle(lines[$event].problem)" />
   </PanelFrame>
 </template>
 

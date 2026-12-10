@@ -66,6 +66,8 @@ export type WarningType =
  */
 export interface AnalyzerWarning {
   id: string;
+  /** What a seen mark belongs to: kind, row, related rows and the variable; free of the row number format (plan 0015 Decision 8). */
+  key: string;
   type: WarningType;
   severity: WarningSeverity;
   rowIndex: number;
@@ -279,14 +281,17 @@ export function useStaticAnalyzer(
   /**
    * Add a warning to the warnings map, generating a deterministic ID
    */
-  function addWarning(warning: Omit<AnalyzerWarning, 'id'>): void {
+  function addWarning(warning: Omit<AnalyzerWarning, 'id' | 'key'> & { subject?: string }): void {
     const rowWarnings = warnings.value.get(warning.rowIndex) || [];
     // Count existing warnings of same type for this row to create unique IDs
     const sameTypeCount = rowWarnings.filter(w => w.type === warning.type).length;
     const id = sameTypeCount > 0
       ? `${warning.type}:${warning.rowIndex}:${sameTypeCount}`
       : `${warning.type}:${warning.rowIndex}`;
-    const warningWithId: AnalyzerWarning = { ...warning, id };
+    // Messages carry row labels in the chosen format, so the key is made of the raw parts; a warning with neither related rows nor a subject is told apart by its fixed text
+    const { subject, ...rest } = warning;
+    const key = [warning.type, warning.rowIndex, warning.relatedRows?.join(',') ?? '', subject ?? (warning.relatedRows ? '' : warning.message)].join('|');
+    const warningWithId: AnalyzerWarning = { ...rest, id, key };
     rowWarnings.push(warningWithId);
     warnings.value.set(warning.rowIndex, rowWarnings);
   }
@@ -327,6 +332,7 @@ export function useStaticAnalyzer(
             type: 'variable-read-before-write',
             severity: 'warning',
             rowIndex: row.index,
+            subject: VARIABLE_NAMES[varIdx],
             message: `Variable ${VARIABLE_NAMES[varIdx]} used but never set by any row`,
             details: `Variable ${VARIABLE_NAMES[varIdx]} is read in Row ${rowLabel} but no row sets it. The variable will have its initial value (set in the Variables section or 0).`
           });
@@ -340,6 +346,7 @@ export function useStaticAnalyzer(
               type: 'variable-read-before-write',
               severity: 'info',
               rowIndex: row.index,
+              subject: VARIABLE_NAMES[varIdx],
               message: `Variable ${VARIABLE_NAMES[varIdx]} is read before being set in Row ${writerLabels}`,
               details: `Variable ${VARIABLE_NAMES[varIdx]} is read in Row ${rowLabel} but only set later (Row ${writerLabels}). On the first cycle, the initial value will be used.`,
               relatedRows: writers
@@ -386,6 +393,7 @@ export function useStaticAnalyzer(
           type: 'unused-variable',
           severity: 'info',
           rowIndex: rowIndex,
+          subject: VARIABLE_NAMES[varIdx],
           message: `Variable ${VARIABLE_NAMES[varIdx]} is set but never read`,
           details: `Variable ${VARIABLE_NAMES[varIdx]} is written in Row ${rowLabel} but no row reads its value. This may indicate dead code or an incomplete mapping.`
         });
