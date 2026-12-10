@@ -54,6 +54,14 @@ debugging; the user needs the history and the problems of the mapping.
 10. **Problems has column headings** (user, 2026-12-10): a dim head line as in Uses: `✓` · `Row` ·
     `Problem`.
 
+11. **A click on a History entry goes back to that step** (user, 2026-12-10), like an image editor's
+    history: the later steps are undone (struck through, redo-able); a click on a struck-through entry
+    redoes up to it. The edit's rows are then marked (one row: the cursor goes there; several: a row
+    mark over them, as `V`, from the first to the last row the edit names). The row badges go: the
+    text names the rows. Replaces Decision 6's range badges.
+12. **One line, no branches** (user, 2026-12-10): a new edit after an undo drops the undone steps, as
+    today.
+
 ## Steps
 
 1. **History with notices** — nerd-ui · blocked by: none · LOG → HISTORY; notices only for what needs
@@ -74,6 +82,8 @@ debugging; the user needs the history and the problems of the mapping.
    bottom, "Problems 5 · 2 seen", kept across a reload).
 5. **Right column split** — nerd-ui · blocked by: none · Decision 9. Done: c0cb52a, checked (drag to the
    two-column form, kept across a reload). Fix asked: the two-column Uses head clipped "Written by"; ad96e07, checked.
+6. **History goes back to a step** — nerd-ui · blocked by: none · Decisions 11–12.
+7. **Right column tabs, Problems head** — nerd-ui · plan 0005 Decision 36, Decision 10.
 
 ## Out of scope
 
