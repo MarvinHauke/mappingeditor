@@ -127,6 +127,12 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     bar no taller; the Selection panel's value line keeps its columns (Decision 15). The letter
     column gets its head `VAR`, in Values and in Uses (user, 2026-12-10). Done: 8c64fa5, e09e620,
     checked 2026-12-10.
+18. **The Selection panel as the mockup** (user, 2026-12-10, from the 0005 prototype):
+    - the comment box is a text field on the darkest background (as the prototype's, the theme's
+      input look: `.ui-input`), not text on the panel;
+    - the row's values get their own section **VALUES**, headed as SOURCE and DESTINATION: the value
+      line under the head `T/F DEC HEX 0–FFF` of the Variables tab (Decision 17), then who reads
+      the row ("read by rows 3C, 3E" / "No row reads this row").
 
 ## Steps
 
