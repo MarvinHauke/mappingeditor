@@ -81,7 +81,8 @@ debugging; the user needs the history and the problems of the mapping.
    Done: 19fc9c3, checked (Debug view lists MIDI, slot restore and analyzer lines). Decision 6:
    e693b78; tab look: 943dc69, checked ("History  Problems 7" as Values | Uses).
 4. **Seen marks** — nerd-ui · blocked by: 2 · Decision 8. Done: 3f450d3, checked (two ticked: dim, at the
-   bottom, "Problems 5 · 2 seen", kept across a reload).
+   bottom, "Problems 5 · 2 seen", kept across a reload). Fix asked 2026-12-10: the marks were lost when the
+   texts changed (b0bf695 "+n"); key a mark by kind, row and the rows it names, not the display text.
 5. **Right column split** — nerd-ui · blocked by: none · Decision 9. Done: c0cb52a, checked (drag to the
    two-column form, kept across a reload). Fix asked: the two-column Uses head clipped "Written by"; ad96e07, checked.
 6. **History goes back to a step** — nerd-ui · blocked by: none · Decisions 11–12. Done: 4d7af62,

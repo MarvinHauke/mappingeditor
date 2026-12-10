@@ -140,6 +140,7 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     sit in a sunken box on the darkest background (as the comment box, Decision 18), the status line
     and filters above it; the Selection panel's actions are framed buttons (`.ui-btn`) in a
     three-column grid, greyed ones framed too, Clear in the danger colour.
+    Done: 9595a66, checked 2026-12-10.
 
 ## Steps
 
