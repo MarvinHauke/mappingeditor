@@ -6,11 +6,10 @@ const mark = { firstRow: 2, lastRow: 4, firstColumn: 0, lastColumn: 2 };
 const version = { majorVersion: 3, minorVersion: 3 };
 
 describe('which row the panel shows', () => {
-  it('the mark before the selected row before the cursor', () => {
-    expect(shownBy(mark, 7, 9)).toEqual({ kind: 'mark', rows: [2, 3, 4] });
-    expect(shownBy(null, 7, 9)).toEqual({ kind: 'selected', rows: [7] });
-    expect(shownBy(null, null, 9)).toEqual({ kind: 'cursor', rows: [9] });
-    expect(shownBy(null, 0, 9)).toEqual({ kind: 'selected', rows: [0] });
+  it('the mark before the cursor row', () => {
+    expect(shownBy(mark, 9)).toEqual({ kind: 'mark', rows: [2, 3, 4] });
+    expect(shownBy(null, 9)).toEqual({ kind: 'cursor', rows: [9] });
+    expect(shownBy(null, 0)).toEqual({ kind: 'cursor', rows: [0] });
   });
 });
 

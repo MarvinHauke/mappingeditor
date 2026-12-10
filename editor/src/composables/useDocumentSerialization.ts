@@ -16,7 +16,6 @@ export interface UseDocumentSerializationOptions {
   rowColors: Ref<Map<number, string>>;
   rowComments: Ref<Record<number, string>>;
   globalComment: Ref<string>;
-  clearRowSelection: () => void;
   analyzeDocument: () => void;
   /** Shows an empty mapping; `force` also when the slot is locked (nothing is saved there then). */
   reset: (force?: boolean) => void;
@@ -53,7 +52,6 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     rowColors,
     rowComments,
     globalComment,
-    clearRowSelection,
     analyzeDocument,
     reset,
     guard,
@@ -162,7 +160,6 @@ export function useDocumentSerialization(options: UseDocumentSerializationOption
     rowComments.value = { ...annotations.rowComments };
     globalComment.value = annotations.globalComment;
 
-    clearRowSelection();
     analyzeDocument();
 
     // Reset flag after Vue processes the reactive updates

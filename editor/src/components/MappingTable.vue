@@ -33,7 +33,6 @@ const props = defineProps<{
   editing: ReturnType<typeof useRowEditing>;
   blocks: ReturnType<typeof useBlockActions>;
   vimKeys: boolean;
-  selected: number | null;
   colors: Map<number, string>;
   hasWarning: (index: number) => boolean;
   skippedBy: (row: Row) => number | null;
@@ -42,9 +41,6 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  rowClick: [index: number, event: MouseEvent | KeyboardEvent];
-  clearRow: [index: number];
-  markStart: [];
   markChange: [mark: Mark | null];
   cursorRow: [index: number];
   /** Enter or a click on a LRN field: its learn controls are the Selection panel's. */
@@ -72,7 +68,7 @@ async function focusCursor(): Promise<void> {
   el?.scrollIntoView({ block: 'nearest' });
 }
 
-const marking = useTableMark({ props, cursor, focusCursor, started: () => emit('markStart') });
+const marking = useTableMark({ props, cursor, focusCursor });
 const { mark, markedStops } = marking;
 
 function move(action: MoveAction): boolean {
@@ -181,12 +177,9 @@ function stepBack(): void {
   openField(cursor.value);
 }
 
-/** Shift+Backspace in the table: the field and those after it, or the whole row on its number. */
+/** Shift+Backspace in the table: the field and those after it. */
 function clearAtCursor(): void {
-  const { row, col } = cursor.value;
-  if (col > 0) write(cursor.value, EMPTY_KEY);
-  else if (props.isLocked) showHelpError(lockedText.value);
-  else emit('clearRow', row);
+  write(cursor.value, EMPTY_KEY);
 }
 
 function close(refocus: boolean): void {
@@ -207,17 +200,29 @@ function clickField(row: number, col: number, event: MouseEvent): void {
   openField(cursor.value);
 }
 
+/** A click on a row number marks the row, as `V` does; Shift+click or a drag extends it (Decision 24). */
 function clickNumber(row: number, event: MouseEvent): void {
   if (mouse.takes(event, { row, col: 0 })) return;
-  marking.end();
-  cursor.value = { row, col: 0 };
-  emit('rowClick', row, event);
+  open.value = null;
+  marking.between({ row, col: 0 }, { row, col: 0 });
+  void focusCursor();
 }
 
-/** Enter: edits the field under the cursor; on the row number it selects the row, as a click does. */
-function openAtCursor(event: KeyboardEvent): void {
-  if (cursor.value.col === 0) emit('rowClick', cursor.value.row, event);
-  else openField(cursor.value);
+/** Enter: edits the field under the cursor. */
+function openAtCursor(): void {
+  openField(cursor.value);
+}
+
+/**
+ * A click on a problem or a row badge: the cursor goes to the row, which scrolls into view. The focus
+ * goes to the cursor too, unless a learn is moving on and keeps it on its button.
+ */
+async function goTo(row: number, focus: boolean): Promise<void> {
+  marking.end();
+  open.value = null;
+  cursor.value = { row, col: cursor.value.col };
+  if (focus) await focusCursor();
+  else await showCursor();
 }
 
 const { step, switchMode } = useTableStepping({
@@ -241,7 +246,7 @@ function shiftRows(rows: number): void {
 }
 
 defineExpose({
-  move, focusCursor, open: openAtCursor, openAt, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
+  move, focusCursor, open: openAtCursor, openAt, goTo, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
   isEditing: () => open.value !== null,
   isMarking: () => mark.value !== null,
   runBlock: marking.run, shiftRows, endMark: marking.end,
@@ -257,7 +262,6 @@ defineExpose({
         :display-row-index-as-hex="displayRowIndexAsHex"
         :cursor-col="cursor.row === row.index ? cursor.col : null"
         :open-col="open?.row === row.index ? open.col : null"
-        :selected="selected === row.index"
         :warning="hasWarning(row.index)"
         :skipped-by="skippedBy(row)"
         :document="editing.currentDocument()"

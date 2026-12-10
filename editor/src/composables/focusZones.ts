@@ -4,11 +4,11 @@
  */
 import type { CursorPos } from './tableCursor';
 
-/** The table's groups of a row: its number, the source half, the destination half. */
-export type TableGroup = 'number' | 'source' | 'destination';
-export const TABLE_GROUPS: readonly TableGroup[] = ['number', 'source', 'destination'];
+/** The table's groups of a row: the source half, the destination half (the row number is no stop, plan 0012 Decision 24). */
+export type TableGroup = 'source' | 'destination';
+export const TABLE_GROUPS: readonly TableGroup[] = ['source', 'destination'];
 
-export const groupOfCol = (col: number): TableGroup => (col === 0 ? 'number' : col <= 3 ? 'source' : 'destination');
+export const groupOfCol = (col: number): TableGroup => (col <= 3 ? 'source' : 'destination');
 
 /** Each half remembers the field it was left on (the stop 1-6 of the cursor). */
 export interface GroupMemory { source: number; destination: number }
@@ -16,8 +16,7 @@ export const newGroupMemory = (): GroupMemory => ({ source: 1, destination: 4 })
 
 /** Notes where the cursor is, so Tab comes back to it. */
 export function rememberGroup(memory: GroupMemory, pos: CursorPos): void {
-  const group = groupOfCol(pos.col);
-  if (group !== 'number') memory[group] = pos.col;
+  memory[groupOfCol(pos.col)] = pos.col;
 }
 
 /**
@@ -28,7 +27,7 @@ export function moveGroup(pos: CursorPos, direction: 1 | -1, memory: GroupMemory
   const at = TABLE_GROUPS.indexOf(groupOfCol(pos.col)) + direction;
   const group = TABLE_GROUPS[at];
   if (!group) return null;
-  return { row: pos.row, col: group === 'number' ? 0 : memory[group] };
+  return { row: pos.row, col: memory[group] };
 }
 
 /** The screen's areas, left to right. */

@@ -8,7 +8,6 @@ import type { ReferenceUpdateResult } from '../services/rowReferenceService';
 import { rowNumber } from '../services/rowWords';
 import type { Command, CommandResult } from '../commands/Command';
 import {
-  ClearRowCommand,
   MoveRowsCommand,
   SetSourceCommand,
   SetDestinationCommand,
@@ -35,10 +34,6 @@ export function useRowActions({ doc, rowComments, executeCommand }: UseRowAction
   const comments = () => rowComments.value as Record<number, string>;
   const has = (rowIndex: number): boolean => doc().rows.some((x) => x.index === rowIndex);
 
-  function clearRow(rowIndex: number): void {
-    if (has(rowIndex)) executeCommand(new ClearRowCommand(rowIndex, doc(), comments()));
-  }
-
   function clearSource(rowIndex: number): void {
     if (!has(rowIndex)) return;
     executeCommand(new SetSourceCommand(rowIndex, createEmptySourceSnapshot(), doc(), `Clear source of row ${rowNumber(rowIndex)}`));
@@ -56,7 +51,6 @@ export function useRowActions({ doc, rowComments, executeCommand }: UseRowAction
   }
 
   return {
-    clearRow,
     clearSource,
     clearDestination,
     moveRowsUp: (rowIndices: number[]) => moveRows(rowIndices, 'up'),

@@ -1,7 +1,7 @@
 /**
  * Mark mode of the mapping table (plan 0012): the mark's state, what the keys, the mouse and the
  * Selection panel do with it, and what the help line says. The cursor is the table's; it is the mark's
- * moving end. Without a mark, the block keys take the selected row.
+ * moving end. A click on a row number marks that row (plan 0012 Decision 24).
  */
 import { computed, ref, watch, type Ref } from 'vue';
 import type { Mark, Row, Version } from '@/core';
@@ -23,17 +23,13 @@ export interface UseTableMarkOptions {
     isLocked: boolean;
     editing: ReturnType<typeof useRowEditing>;
     vimKeys: boolean;
-    /** The row picked by its number (at most one). */
-    selected: number | null;
     blocks: ReturnType<typeof useBlockActions>;
   };
   cursor: Ref<CursorPos>;
   focusCursor: () => Promise<void>;
-  /** A mark starts: the row selection gives way. */
-  started: () => void;
 }
 
-export function useTableMark({ props, cursor, focusCursor, started }: UseTableMarkOptions) {
+export function useTableMark({ props, cursor, focusCursor }: UseTableMarkOptions) {
   const state = ref<MarkState | null>(null);
   const mark = computed(() => (state.value ? markOf(state.value, cursor.value) : null));
 
@@ -51,9 +47,7 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
   const report = (outcome: BlockOutcome): Promise<void> => say(outcome.message, outcome.ok);
 
   function start(rows: boolean): void {
-    // On the row number there are no fields to mark: it is a row mark
-    state.value = { anchor: { ...(state.value?.anchor ?? cursor.value) }, rows: rows || cursor.value.col === 0 };
-    started();
+    state.value = { anchor: { ...(state.value?.anchor ?? cursor.value) }, rows };
     void sayMark();
   }
 
@@ -61,8 +55,8 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
   function between(anchor: CursorPos, to: CursorPos): void {
     const rows = anchor.col === 0 || to.col === 0;
     state.value = { anchor: { ...anchor }, rows };
-    cursor.value = { ...to };
-    started();
+    // The row number is no stop: the cursor keeps its field there
+    cursor.value = { row: to.row, col: to.col || Math.max(cursor.value.col, 1) };
     void sayMark();
   }
 
@@ -93,20 +87,14 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
 
   const paste = (atRow = cursor.value.row): void => change(() => props.blocks.paste(atRow));
 
-  /** What the block actions take: the mark, else the selected row. */
-  function target(): Mark | null {
-    if (mark.value) return mark.value;
-    return props.selected === null ? null : wholeRow(props.selected);
-  }
-
   const wholeRow = (row: number): Mark => ({ firstRow: row, lastRow: row, firstColumn: 0, lastColumn: LAST_COLUMN });
 
   /**
-   * The Selection panel's buttons (plan 0005 step 5): the mark, else the selected row, else the cursor
-   * row; paste and insert go to its first row.
+   * The Selection panel's buttons (plan 0005 step 5): the mark, else the cursor row; paste and insert
+   * go to its first row.
    */
   function run(command: BlockCommand): void {
-    const on = target() ?? wholeRow(cursor.value.row);
+    const on = mark.value ?? wholeRow(cursor.value.row);
     if (command === 'copy') return void report(props.blocks.copy(on));
     if (command === 'paste') return paste(on.firstRow);
     change(() => (command === 'insert' ? props.blocks.insert(on.firstRow) : props.blocks.clear(on)));
@@ -132,7 +120,7 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
     void sayMark();
   }
 
-  /** The keys that concern a mark or the selected row; false leaves the key to the usual handling. */
+  /** The keys that concern a mark; false leaves the key to the usual handling. */
   function key(action: KeyAction): boolean {
     switch (action) {
       case 'mark':
@@ -145,24 +133,20 @@ export function useTableMark({ props, cursor, focusCursor, started }: UseTableMa
       case 'blockInsert': change(() => props.blocks.insert(cursor.value.row)); return true;
       case 'blockDelete':
         // The key is taken either way, so the browser doesn't get it
-        if (target()) run('clear');
-        else void say('Mark or select the rows to clear first (Shift+M)', false);
+        if (mark.value) run('clear');
+        else void say('Mark the rows to clear first (Shift+M)', false);
         return true;
     }
     if (!state.value) {
-      const selected = props.selected !== null;
       switch (action) {
         case 'pasteRows':
           if (!props.blocks.clipboard.value) return false;
-          if (selected) run('paste');
-          else paste();
+          paste();
           return true;
         // Ctrl/⌘+C and X fall back to the cursor row, as the panel's buttons do (plan 0005 Decision 27)
         case 'copyRows': run('copy'); return true;
         case 'cutRows': run('clear'); return true;
-        case 'markCopy': if (selected) run('copy'); return selected;
-        case 'clearRows': case 'markEmpty': if (selected) run('clear'); return selected;
-        // `yy` and `dd`: the cursor's row, whatever is selected (Decision 19)
+        // `yy` and `dd`: the cursor's row (Decision 19)
         case 'rowCopy': void report(props.blocks.copy(wholeRow(cursor.value.row))); return true;
         case 'rowEmpty': change(() => props.blocks.clear(wholeRow(cursor.value.row))); return true;
         default: return false;

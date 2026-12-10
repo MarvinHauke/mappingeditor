@@ -2,28 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { nearestItem, groupOfCol, moveGroup, neighbourArea, newGroupMemory, rememberGroup } from './focusZones';
 
 describe('table groups', () => {
-  it('Tab goes number → source → destination and stops there', () => {
+  it('Tab goes source → destination and stops there', () => {
     const memory = newGroupMemory();
-    expect(moveGroup({ row: 3, col: 0 }, 1, memory)).toEqual({ row: 3, col: 1 });
     expect(moveGroup({ row: 3, col: 2 }, 1, memory)).toEqual({ row: 3, col: 4 });
     expect(moveGroup({ row: 3, col: 6 }, 1, memory)).toBeNull();
   });
-  it('Shift+Tab goes back and stops at the row number', () => {
+  it('Shift+Tab goes back and stops at the source', () => {
     const memory = newGroupMemory();
     expect(moveGroup({ row: 3, col: 5 }, -1, memory)).toEqual({ row: 3, col: 1 });
-    expect(moveGroup({ row: 3, col: 1 }, -1, memory)).toEqual({ row: 3, col: 0 });
-    expect(moveGroup({ row: 3, col: 0 }, -1, memory)).toBeNull();
+    expect(moveGroup({ row: 3, col: 1 }, -1, memory)).toBeNull();
   });
   it('a half returns to the field it was left on', () => {
     const memory = newGroupMemory();
     rememberGroup(memory, { row: 0, col: 3 });
     rememberGroup(memory, { row: 0, col: 6 });
-    rememberGroup(memory, { row: 0, col: 0 });
-    expect(moveGroup({ row: 9, col: 0 }, 1, memory)).toEqual({ row: 9, col: 3 });
-    expect(moveGroup({ row: 9, col: 3 }, 1, memory)).toEqual({ row: 9, col: 6 });
+    expect(moveGroup({ row: 9, col: 5 }, -1, memory)).toEqual({ row: 9, col: 3 });
+    expect(moveGroup({ row: 9, col: 2 }, 1, memory)).toEqual({ row: 9, col: 6 });
   });
   it('names the group of a column', () => {
-    expect([0, 1, 3, 4, 6].map(groupOfCol)).toEqual(['number', 'source', 'source', 'destination', 'destination']);
+    expect([1, 3, 4, 6].map(groupOfCol)).toEqual(['source', 'source', 'destination', 'destination']);
   });
 });
 

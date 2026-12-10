@@ -20,7 +20,6 @@ const props = defineProps<{
   cursorCol: number | null;
   /** The column whose popup is open. */
   openCol: number | null;
-  selected: boolean;
   warning: boolean;
   /** The row whose SKIP jumps over this one (the run mark X). */
   skippedBy: number | null;
@@ -70,10 +69,9 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
   <div class="mrl-line" :style="{ backgroundColor: rowColorName(color) }">
     <span
       class="mrl-stop mrl-num"
-      :class="{ 'mrl-cursor': cursorCol === 0, 'mrl-selected': selected, 'mrl-warning': warning, 'mrl-marked': isMarked(0), 'mrl-lit': lit }"
+      :class="{ 'mrl-warning': warning, 'mrl-marked': isMarked(0), 'mrl-lit': lit }"
       :data-stop="preview ? undefined : row.index + ':0'"
       :data-help="preview ? undefined : numberHelp"
-      :tabindex="preview ? undefined : cursorCol === 0 ? 0 : -1"
       @click="emit('number', $event)"
     >{{ number }}<span v-if="warning" class="mrl-mark">!</span></span>
 
@@ -141,13 +139,11 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
 
 .mrl-warning { color: var(--warn); }
 .mrl-mark { font-weight: bold; }
-.mrl-selected { background: var(--accent); color: var(--bg); }
 
 .mrl-marked { background: var(--selection); }
 
 /* The cursor block, as on the device: inverted */
 .mrl-stop.mrl-cursor { background: var(--fg); color: var(--bg); }
-.mrl-num.mrl-cursor.mrl-selected { background: var(--fg); color: var(--bg); box-shadow: 0 0 0 2px var(--accent); }
 .mrl-cursor .mrl-inverted { background: var(--bg); color: var(--fg); }
 .mrl-cursor .mrl-divider { color: var(--bg); }
 </style>

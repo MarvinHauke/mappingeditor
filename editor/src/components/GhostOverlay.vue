@@ -21,8 +21,7 @@ defineProps<{
   <div class="go-overlay" inert aria-hidden="true">
     <MappingRowLine
       class="go-line" :row="ghost.row" :shown-index="index" :version="document.header" :document="document"
-      :display-row-index-as-hex="displayRowIndexAsHex" :cursor-col="null" :open-col="null" :selected="false"
-      :warning="false" :skipped-by="null" number-help="" preview
+      :display-row-index-as-hex="displayRowIndexAsHex" :cursor-col="null" :open-col="null" :warning="false" :skipped-by="null" number-help="" preview
     />
     <span v-if="cutCount" class="go-cut">↕ {{ cutCount }} cut</span>
   </div>

@@ -13,7 +13,7 @@ const TITLES: Record<KeyArea, string> = {
   stepping: 'Changing a value',
   picker: 'Field picker and editors',
   mark: 'Mark mode',
-  rows: 'Mark and selected row',
+  rows: 'Marked rows',
   undo: 'Undo',
   slots: 'Slots',
   help: 'Help',

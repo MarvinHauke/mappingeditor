@@ -18,16 +18,13 @@ export interface UseSidePanelsOptions {
   autoAdvance: Ref<boolean>;
   /** Writes what a learn heard, as one undo step. */
   applyLearn: (row: number, side: Side, learned: { function: number; extra: number }) => void;
-  selectedRowIndex: Ref<number | null>;
-  clearRowSelection: () => void;
-  scrollToRow: (row: number) => void;
   leftTabs: Ref<LeftTabs>;
   wanted: Ref<LeftTab>;
   /** The left column's Debug view: closed by every request for a tab. */
   debug: Ref<boolean>;
   panels: { selection: Ref<boolean>; variables: Ref<boolean>; log: Ref<boolean> };
   shell: Ref<{ openDrawer: (side: 'left' | 'right') => void; closeDrawer: () => void } | null>;
-  table: Ref<{ openAt: (row: number, side: Side, field: FieldName) => Promise<void> } | null>;
+  table: Ref<{ openAt: (row: number, side: Side, field: FieldName) => Promise<void>; goTo: (row: number, focus: boolean) => Promise<void> } | null>;
   selectionPanel: Ref<{ focusLearn: (side: Side) => void } | null>;
 }
 
@@ -38,10 +35,8 @@ export function useSidePanels(o: UseSidePanelsOptions) {
     isLocked: () => o.isLocked.value,
     autoAdvance: () => o.autoAdvance.value,
     apply: o.applyLearn,
-    advanced: (row) => {
-      o.selectedRowIndex.value = row;
-      document.querySelector(`[data-row-index="${row}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    },
+    // The cursor follows the learn to the next row; the focus stays on the Learn button
+    advanced: (row) => void o.table.value?.goTo(row, false),
   });
   // The learn's controls are the panel's: without it there is nothing to see or cancel
   watch(o.panels.selection, (shown) => { if (!shown) learn.stop(); });
@@ -75,17 +70,16 @@ export function useSidePanels(o: UseSidePanelsOptions) {
 
   function scrollFromPanel(row: number): void {
     o.shell.value?.closeDrawer();
-    o.scrollToRow(row);
+    void o.table.value?.goTo(row, true);
   }
 
   /** A LRN field was opened: the panel shows its row and the Learn button takes the focus. */
-  async function openLearn(row: number, side: Side): Promise<void> {
+  async function openLearn(_row: number, side: Side): Promise<void> {
     if (!o.panels.selection.value) return showHelpResult('LRN: turn the Selection panel on under Settings → Panels');
     if (o.isLocked.value) return showHelpError(lockedText.value);
     o.debug.value = false;
     if (o.leftTabs.value.pinned !== 'selection') o.wanted.value = 'selection';
     o.shell.value?.openDrawer('left');
-    if (o.selectedRowIndex.value !== row) o.clearRowSelection();
     await nextTick();
     o.selectionPanel.value?.focusLearn(side);
     await nextTick();

@@ -33,7 +33,6 @@ import { useVariableEdit } from '../composables/useVariableEdit';
 import { idleLine, usesText } from '../composables/helpLine';
 import { keyHelpOpen } from '../composables/keyHelp';
 import { useSkipAnalysis } from '../composables/useSkipAnalysis';
-import { useRowSelection } from '../composables/useRowSelection';
 import { usePanelState } from '../composables/usePanelState';
 import { useKeyboardShortcuts } from '../composables/useKeyboardShortcuts';
 import { useAreaFocus } from '../composables/useAreaFocus';
@@ -49,14 +48,13 @@ import { lockedText } from '../composables/slotLock';
 import { useSidePanels } from '../composables/useSidePanels';
 import { rowNumber, setRowNumberFormat } from '../services/rowWords';
 
-// The document, its annotations (plan 0001 Decision 17; not part of the .MAP) and the row selection
+// The document and its annotations (plan 0001 Decision 17; not part of the .MAP)
 const mappingDocument = ref<MappingDocument>(new MappingDocument());
 // Vue's UnwrapRef<T> strips private class fields; this accessor restores the correct MappingDocument type
 const doc = (): MappingDocument => mappingDocument.value as unknown as MappingDocument;
 const rowComments = ref<Record<number, string>>({});
 const rowColors = ref<Map<number, string>>(new Map());
 const globalComment = ref('');
-const { selectedRowIndex, handleRowClick, handleScrollToRow, clearRowSelection } = useRowSelection();
 const { skippedBy } = useSkipAnalysis(doc);
 
 // Which panels show and the settings, kept in localStorage; row numbers follow Settings → Row Index Format
@@ -80,10 +78,10 @@ watchDisplayRowIndexAsHex(() => analyzeDocument());
 // Help line (plan 0003): the hovered or focused element's data-help, else the idle line
 const { text: helpText, serial: helpSerial, isError: helpIsError } = useHelpLine();
 const helpLineText = computed(() => helpText.value ?? idleLine(doc(), uses.value));
-/** The row number's help: who uses its result, its warnings, how to select it. */
+/** The row number's help: who uses its result, its warnings, how to mark it. */
 const rowIndexHelp = (index: number): string => {
   const warnings = rowHasWarnings(index) ? [getRowWarnings(index).map((w) => w.message).join('; ')] : [];
-  return [`Row ${rowNumber(index)}`, ...warnings, usesText(uses.value.rows[index], index), 'selects it (again: lets go)', 'Shift+click or drag marks rows']
+  return [`Row ${rowNumber(index)}`, ...warnings, usesText(uses.value.rows[index], index), 'click marks the row', 'Shift+click or drag marks more rows']
     .filter(Boolean).join(' · ');
 };
 
@@ -130,7 +128,6 @@ useAnalysisRun({ analyzeDocument, undoHistory: history.history, redoHistory: his
 function reset(force = false): void {
   if (isCurrentLocked.value && !force) return;
   mappingDocument.value = new MappingDocument();
-  clearRowSelection();
   rowComments.value = {};
   rowColors.value.clear(); // Clear Map but preserve reference for undo commands
   globalComment.value = '';
@@ -147,13 +144,13 @@ function resetSlot(): void {
 
 // Saving to the slot, restoring it, switching slots
 const { handleSlotSwitch, saveNow } = useDocumentSerialization({
-  mappingDocument, doc, rowColors, rowComments, globalComment, clearRowSelection, analyzeDocument, reset,
+  mappingDocument, doc, rowColors, rowComments, globalComment, analyzeDocument, reset,
   guard, history, logDebug, showToast, ...cache,
 });
 onMounted(initDisplayPreferences);
 
 // Row changes, field editing, import into the slot, the table's mark
-const { clearRow, clearSource, clearDestination, moveRowsUp, moveRowsDown } = useRowActions({ doc, rowComments, executeCommand });
+const { clearSource, clearDestination, moveRowsUp, moveRowsDown } = useRowActions({ doc, rowComments, executeCommand });
 const editing = useRowEditing({
   mappingDocument, doc, executeCommand, stepCommand: history.stepCommand, endStepRun: history.endStepRun,
   rowComments, rowColors, globalComment, showToast,
@@ -189,17 +186,17 @@ const { moveArea } = useAreaFocus(() => void mappingTable.value?.focusCursor(), 
   close: () => shell.value?.closeDrawer(),
 });
 useKeyboardShortcuts({
-  selectedRowIndex, vimKeys, table: () => mappingTable.value, moveArea, focusTable: () => void mappingTable.value?.focusCursor(),
+  vimKeys, table: () => mappingTable.value, moveArea, focusTable: () => void mappingTable.value?.focusCursor(),
   sideMove: sideNav.move, restsAfterSide: sideNav.restsAfterSide,
   isModalOpen: () => keyHelpOpen.value,
   previewing: () => importPanel.open.value,
-  handleSlotSwitch, undo, redo, clearRowSelection,
+  handleSlotSwitch, undo, redo,
 });
 
 // The Selection panel: what it shows, and what its actions do
 const target = useSelectionTarget({
-  rows: () => doc().rows, selectedRowIndex, rowComments, rowColors, executeCommand, clearSource, clearDestination,
-  moveRowsUp, moveRowsDown, table: () => mappingTable.value, clearRowSelection, showToast,
+  rows: () => doc().rows, rowComments, rowColors, executeCommand, clearSource, clearDestination,
+  moveRowsUp, moveRowsDown, table: () => mappingTable.value, showToast,
 });
 const { tableMark, cursorRow, panelShows, panelRow } = target;
 
@@ -209,7 +206,7 @@ const selectionPanel = ref<InstanceType<typeof SelectionPanel> | null>(null);
 const side = useSidePanels({
   rows: () => doc().rows, activeSlot, isLocked, autoAdvance: midiLearnAutoAdvance,
   applyLearn: (row, side, learned) => (side === 'source' ? editing.applySourceLearn : editing.applyDestinationLearn)(row, learned),
-  selectedRowIndex, clearRowSelection, scrollToRow: handleScrollToRow, leftTabs, wanted: leftColumn.wanted, debug: leftColumn.debug,
+  leftTabs, wanted: leftColumn.wanted, debug: leftColumn.debug,
   panels: { selection: showSelectionToolbar, variables: showVariableMonitor, log: showLogMonitor },
   shell, table: mappingTable, selectionPanel,
 });
@@ -300,11 +297,11 @@ const SAVE = {
             @color="target.setColor"
             @block="(command) => mappingTable?.runBlock(command)"
             @move="target.move"
-            @deselect="target.endMark"
+            @end-mark="target.endMark"
           />
         </template>
         <template #debug><DebugLines /></template>
-        <template #connections><MidiMonitor :mapping="doc()" @scroll-to-row="handleScrollToRow" /></template>
+        <template #connections><MidiMonitor :mapping="doc()" @scroll-to-row="side.scrollFromPanel" /></template>
       </LeftColumn>
     </template>
 
@@ -339,15 +336,11 @@ const SAVE = {
       :editing="editing"
       :blocks="blocks"
       :vim-keys="vimKeys"
-      :selected="selectedRowIndex"
       :colors="rowColors"
       :has-warning="rowHasWarnings"
       :skipped-by="skippedBy"
       :number-help="rowIndexHelp"
       :row-class="rowClass"
-      @row-click="handleRowClick"
-      @clear-row="clearRow"
-      @mark-start="clearRowSelection"
       @mark-change="tableMark = $event"
       @cursor-row="cursorRow = $event"
       @learn-field="side.openLearn"

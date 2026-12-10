@@ -5,12 +5,11 @@
 import { binaryHelp, deviceLine } from './variableView';
 import { cellText, describeTriplet, fieldHelp, EMPTY_KEY, type FieldName, type Mark, type Side, type Triplet, type Version } from '@/core';
 
-/** The mark if there is one, else the selected row, else the cursor's (Decision 15). */
-export type Shown = { kind: 'mark'; rows: number[] } | { kind: 'selected' | 'cursor'; rows: [number] };
+/** The mark if there is one, else the cursor's row (Decision 15, 0012 Decision 24). */
+export type Shown = { kind: 'mark'; rows: number[] } | { kind: 'cursor'; rows: [number] };
 
-export function shownBy(mark: Mark | null, selected: number | null, cursor: number): Shown {
+export function shownBy(mark: Mark | null, cursor: number): Shown {
   if (mark) return { kind: 'mark', rows: Array.from({ length: mark.lastRow - mark.firstRow + 1 }, (_, i) => mark.firstRow + i) };
-  if (selected !== null) return { kind: 'selected', rows: [selected] };
   return { kind: 'cursor', rows: [cursor] };
 }
 

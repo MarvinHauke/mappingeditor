@@ -1,13 +1,12 @@
 <script setup lang="ts">
 /**
- * The Selection panel's actions (plan 0005 step 5): on the mark, else the selected row, else the
- * cursor row. It only reports what was asked; the table's block actions do the work, as for the keys.
+ * The Selection panel's actions (plan 0005 step 5): on the mark, else the cursor row. It only reports what was asked; the table's block actions do the work, as for the keys.
  */
 import type { BlockCommand } from '../composables/useTableMark';
 
 defineProps<{
-  /** There is a mark or a selected row to let go. */
-  canDeselect: boolean;
+  /** There is a mark to end. */
+  canEndMark: boolean;
   hasBlock: boolean;
   canMoveUp: boolean;
   canMoveDown: boolean;
@@ -41,7 +40,7 @@ const emit = defineEmits<{
       <button class="action-btn" :disabled="!canMoveDown || isLocked" data-help="Move down: moves these rows one row down" @click="emit('moveDown')">Move Down</button>
     </div>
     <div class="button-row">
-      <button class="action-btn sa-cancel" :disabled="!canDeselect" data-help="Deselect: ends the mark or lets the selected row go · Esc" @click="emit('cancel')">Deselect</button>
+      <button class="action-btn sa-cancel" :disabled="!canEndMark" data-help="End mark: lets the mark go; the cursor stays · Esc" @click="emit('cancel')">End mark</button>
     </div>
   </div>
 </template>

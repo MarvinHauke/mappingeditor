@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * The Selection panel (plan 0005 Decisions 7, 14, 15): the mark if there is one, else the selected
- * row, else the cursor row. A row's six fields with long names, values, readers, warnings, comment and
+ * The Selection panel (plan 0005 Decisions 7, 14, 15): the mark if there is one, else the cursor
+ * row. A row's six fields with long names, values, readers, warnings, comment and
  * colour; below them the actions (SelectionActions).
  */
 import { computed, reactive, ref } from 'vue';
@@ -53,7 +53,7 @@ const emit = defineEmits<{
   color: [name: string | null];
   block: [command: BlockCommand];
   move: [direction: -1 | 1];
-  deselect: [];
+  endMark: [];
 }>();
 
 const title = computed(() => {
@@ -68,7 +68,7 @@ const clearText = computed(() => {
 const scope = computed(() => {
   void props.displayRowIndexAsHex;
   if (props.mark) return markScope(props.mark, rowNumber, markText(props.mark));
-  return props.shown.kind === 'selected' ? 'selected row' : 'cursor row';
+  return 'cursor row';
 });
 
 const halves = computed(() => (['source', 'destination'] as const).map((side) => {
@@ -142,7 +142,7 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
     <div v-if="!folds.compact" class="sp-heading">Actions</div>
     <SelectionActions
       data-group="actions"
-      :can-deselect="shown.kind !== 'cursor'"
+      :can-end-mark="shown.kind === 'mark'"
       :has-block="hasBlock"
       :can-move-up="canMoveUp"
       :can-move-down="canMoveDown"
@@ -151,7 +151,7 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
       @block="(command) => emit('block', command)"
       @move-up="emit('move', -1)"
       @move-down="emit('move', 1)"
-      @cancel="emit('deselect')"
+      @cancel="emit('endMark')"
     />
   </section>
 </template>
