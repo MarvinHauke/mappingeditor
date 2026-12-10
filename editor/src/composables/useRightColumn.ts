@@ -6,7 +6,6 @@ const TAB_KEY = 'nerdseq-right-tab';
 const PIN_KEY = 'nerdseq-right-pin';
 // A new key: the old one held the Variables panel's height, this one the main part's, tab bar included
 const SPLIT_KEY = 'nerdseq-right-main';
-localStorage.removeItem('nerdseq-right-split');
 
 const asTab = (stored: string | null): RightTab | null => (stored === 'variables' || stored === 'history' || stored === 'problems' ? stored : null);
 

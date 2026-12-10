@@ -29,6 +29,8 @@ export interface ImportSource {
   annotations: Annotations;
   /** The chosen file, kept for the Add rows path. */
   file?: File;
+  /** Writes the reader's warnings to the History: run when the import happens, not when the file is chosen. */
+  report: () => void;
 }
 
 export interface UseImportPanelOptions {
@@ -40,6 +42,8 @@ export interface UseImportPanelOptions {
   slotNumber: () => string;
   reportWarnings: (title: string, warnings: string[], notes?: string[]) => void;
   showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error', duration?: number) => void;
+  /** A notice in the History: a file that could not be read (plan 0015 Decision 1). */
+  reportError: (message: string) => void;
   /** Saves the slot now, not after its wait. */
   saveNow: () => void;
   /** The slot's rows, for the first free row. */
@@ -105,14 +109,14 @@ export function useImportPanel(o: UseImportPanelOptions) {
     loading.value = true;
     try {
       const result = await loadLocalFile(file);
-      o.reportWarnings(`Opened ${file.name}`, result.warnings, result.notes);
       source.value = {
         kind: 'file', label: file.name, name: result.doc.header.fileName, description: result.globalComment,
         doc: result.doc, annotations: { rowComments: result.rowComments, rowColors: result.rowColors, globalComment: result.globalComment }, file,
+        report: () => o.reportWarnings(`Opened ${file.name}`, result.warnings, result.notes),
       };
     } catch (error) {
       source.value = null;
-      o.showToast(`Failed to load "${file.name}": ${error instanceof Error ? error.message : String(error)}`, 'error');
+      o.reportError(`Failed to load "${file.name}": ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       loading.value = false;
     }
@@ -122,14 +126,14 @@ export function useImportPanel(o: UseImportPanelOptions) {
     loading.value = true;
     try {
       const { doc, warnings, notes } = await loadPreset(entry.filename);
-      o.reportWarnings(`Opened ${entry.label}`, warnings, notes);
       source.value = {
         kind: 'preset', label: entry.label, name: doc.header.fileName, description: entry.description ?? '',
         doc, annotations: { rowComments: {}, rowColors: {}, globalComment: '' },
+        report: () => o.reportWarnings(`Opened ${entry.label}`, warnings, notes),
       };
     } catch (error) {
       source.value = null;
-      o.showToast(`Failed to load preset "${entry.label}": ${error instanceof Error ? error.message : String(error)}`, 'error');
+      o.reportError(`Failed to load preset "${entry.label}": ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       loading.value = false;
     }
@@ -152,6 +156,7 @@ export function useImportPanel(o: UseImportPanelOptions) {
       return false;
     }
     o.showToast(`Slot ${o.slotNumber()} replaced with ${from.label} · Undo brings the old mapping back`, 'success');
+    from.report();
     // The reload right after must not lose it
     o.saveNow();
     close();
@@ -172,6 +177,7 @@ export function useImportPanel(o: UseImportPanelOptions) {
       from.label,
     );
     if (!result) return false;
+    from.report();
     o.saveNow();
     close();
     return true;

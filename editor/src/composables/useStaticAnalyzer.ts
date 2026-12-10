@@ -240,14 +240,8 @@ function getSkipCount(row: RowLike): number {
  * // Run analysis
  * analyzeDocument();
  *
- * // Check results
- * console.log('Total problems:', problems.value.length);
- *
  * // Get warnings for specific row
  * const row5Warnings = getRowWarnings(5);
- * row5Warnings.forEach(w => {
- *   console.log(`[${w.severity}] ${w.message}`);
- * });
  *
  * // Check if row has warnings (for UI badges)
  * if (rowHasWarnings(5)) {
@@ -263,9 +257,6 @@ export function useStaticAnalyzer(
 ) {
   const warnings = ref<RowWarningsMap>(new Map());
   const lastAnalyzedTimestamp = ref<number>(0);
-
-  // The noticed bookkeeping of the old Log is gone (plan 0015); drop its stored ids once
-  try { localStorage.removeItem('analyzer-noticed-warnings'); } catch { /* no storage (tests) */ }
 
   /** Every problem, by row, then in the order found: the Problems list. */
   const problems = computed<AnalyzerWarning[]>(() =>

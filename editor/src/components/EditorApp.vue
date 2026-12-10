@@ -88,7 +88,7 @@ const rowIndexHelp = (index: number): string => {
 };
 
 // Toasts go to the debug lines; the History's notices are for what needs the user (plan 0015)
-const { addDebug: logDebug } = useWarningLog();
+const { addDebug: logDebug, addError } = useWarningLog();
 const toasts = ref<InstanceType<typeof ToastNotifications> | null>(null);
 function showToast(message: string, type: 'success' | 'info' | 'warning' | 'error' = 'info', duration = 5000): void {
   toasts.value?.show(message, type, duration);
@@ -126,7 +126,8 @@ const { executeCommand, undo, redo } = history;
 
 /** A click on a History entry (plan 0015 Decision 11): undo or redo to that step, then show its rows. */
 function goToStep(verb: 'undo' | 'redo', times: number, rows: { first: number; last: number } | null): void {
-  if (isLocked.value) return showHelpError(lockedText.value);
+  // A locked slot refuses undo and redo, not marking the rows
+  if (times > 0 && isLocked.value) return showHelpError(lockedText.value);
   for (let i = 0; i < times; i++) (verb === 'undo' ? undo : redo)();
   // The table settles on the changed rows first
   if (rows) void nextTick().then(() => mappingTable.value?.showRows(rows.first, rows.last));
@@ -134,7 +135,7 @@ function goToStep(verb: 'undo' | 'redo', times: number, rows: { first: number; l
 // Problems: the analyzer runs after each change, debounced (plan 0015)
 useAnalysisRun({ analyzeDocument, undoHistory: history.history, redoHistory: history.redoHistory, problemCount: () => problems.value.length });
 // The Problems tab: its lines with their seen marks, and the count on the tab ("5" and "· 2 seen" dim)
-const problemsSeen = useProblemsSeen(problems, activeSlot);
+const problemsSeen = useProblemsSeen(problems, activeSlot, () => [history.history.value.length, history.redoHistory.value.length, history.history.value[history.history.value.length - 1]?.timestamp].join(':'));
 const problemLines = problemsSeen.lines;
 const problemsCount = computed(() => (problems.value.length === 0 ? null : problemsSeen.counts.value));
 
@@ -188,6 +189,7 @@ const importPanel = useImportPanel({
   slotRows: () => doc().rows, importInto: importIntoSlot,
   target: slotTarget, executeCommand, isLocked: () => isLocked.value,
   slotNumber: () => (activeSlot.value === 'A' ? '1' : '2'), reportWarnings, showToast,
+  reportError: (message) => { addError('system', message); },
   saveNow: () => saveNow(), reveal: () => shell.value?.openDrawer('left'),
 });
 const { previewRowMap, cutAt, rowClass } = useImportPreview(() => importPanel.preview.value);
