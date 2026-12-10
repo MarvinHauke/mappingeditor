@@ -128,8 +128,8 @@ It moved in step by step (plan 0001, "Steps").
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
 - **ValueRow.vue**: one value as the device draws it (T/F, decimal, hex, thin bar); the Variables lines and the Selection panel's value line.
-- **SelectionPanel.vue**: the Selection panel (plan 0005 step 4): the mark, else the selected row, else the cursor row; **RowHalf.vue** (a half's three fields with long names, a click opens the field's editor, its value line, X clears after a second press), **RowCommentBox.vue** (one undo step on leaving the box), **ColorSwatches.vue**; what it shows from **selectionView.ts** (plain TS).
-- **SelectionActions.vue**: its actions on the mark, else the selected row, else the cursor row (plan 0005 story 14); the table's block actions do the work.
+- **SelectionPanel.vue**: the Selection panel (plan 0005 step 4): the mark, else the cursor row; **RowHalf.vue** (a half's three fields with long names, a click opens the field's editor, its value line, X clears after a second press), **RowCommentBox.vue** (one undo step on leaving the box), **ColorSwatches.vue**; what it shows from **selectionView.ts** (plain TS).
+- **SelectionActions.vue**: its actions on the mark, else the cursor row (plan 0005 story 14); the table's block actions do the work.
 
 #### Source/Destination Extra Components
 
@@ -164,10 +164,9 @@ It moved in step by step (plan 0001, "Steps").
 - **useKeyboardShortcuts.ts**: dispatches the table's keys from the key table.
 - **stepKeys.ts** / **fieldChoices.ts**: which value a step key turns and by how much; the table's choices and picked labels from the core. Plain TypeScript.
 - **useRowEditing.ts**: setting and stepping a field, what a MIDI learn writes, download helpers.
-- **useRowSelection.ts**: the one selected row.
 - **useActionHistory.ts**: per-slot undo/redo over the `commands/`, kept in IndexedDB and loaded back on reload and slot switch (park/activate); a stored history carries a `stateKey` of the slot it belongs to and is dropped with a Log line when it doesn't match. **historyStore.ts**: storing and rebuilding a history. Plain TS.
 - **useDocumentSerialization.ts** (saving; the auto-save watches, the page-hide flush, restoring a slot) / **useMappingImport.ts** / **useImportRange.ts** / **usePresetImport.ts**: saving, importing (Replace or Add rows), the Import panel's row range, the preset library.
-- **usePanelState.ts**: which panels show. **useSidePanels.ts**: the side columns' wiring. **useSelectionTarget.ts**: what the Selection panel and its actions act on (mark, selected row, cursor row). **useAnalysisRun.ts**: runs the analyzer 300 ms after each change; its result feeds Problems and the Selection panel's warnings. **useImportPreview.ts**: the ghost rows of an import.
+- **usePanelState.ts**: which panels show. **useSidePanels.ts**: the side columns' wiring. **useSelectionTarget.ts**: what the Selection panel and its actions act on (mark, else cursor row). **useAnalysisRun.ts**: runs the analyzer 300 ms after each change; its result feeds Problems and the Selection panel's warnings. **useImportPreview.ts**: the ghost rows of an import.
 - **useVariableUsage.ts**: reads and writes per variable for the Variables panel (a candidate to fold into the core's `usesOf`).
 - **tableCursor.ts**: where a cursor move lands (one stop per field plus the row number). Plain TypeScript.
 - **focusZones.ts**: the three step sizes of moving (plan 0004 Decision 58): the table's groups (row number, source, destination; each half remembers its field) and the screen's areas. Plain TypeScript. **useAreaFocus.ts**: Ctrl/⌘+←/→ and F6 between the areas (`data-area`), each returning to its last focused item.
@@ -230,9 +229,9 @@ Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any
 - **The mark** is a rectangle of fields or whole rows: Shift+M (Vim `v`/`V`), a drag, or Shift+click;
   copy, paste over, insert, clear and stepping work on it (`useTableMark`,
   `useBlockActions`). There is no Ctrl-click selection.
-- **Selected row**: a click on a row number selects one row; again lets it go; the Selection panel shows its details and comment.
-- **Selection panel actions** (SelectionActions.vue) work on the mark, else the selected row, else the cursor row:
-  Copy, Paste, Insert, Clear ("Clear rows 4–7": fields, and for whole rows comment and colour; no row moves; plan 0012 Decision 23), Move Up/Down, Colour (8 background colours), Deselect.
+- **Row numbers**: a click marks that row (as `V`); Shift+click or a drag marks more. The cursor stops only on the six fields; there is no selected row (plan 0012 Decision 24).
+- **Selection panel actions** (SelectionActions.vue) work on the mark, else the cursor row:
+  Copy, Paste, Insert, Clear ("Clear rows 4–7": fields, and for whole rows comment and colour; no row moves; plan 0012 Decision 23), Move Up/Down, Colour (8 background colours), End mark.
 - A locked slot allows marking and copying; changes are refused.
 
 ## Tech Stack
