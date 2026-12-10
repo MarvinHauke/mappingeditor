@@ -1,6 +1,6 @@
 # 0015 — History and Problems: a simpler Log
 
-_Stage: built (2026-12-10)._
+_Stage: built (2026-12-10); Decisions 8–9 open._
 _Owner: nerd-ui · Depends on: 0005, 0008 (replaces 0008 Decision 11's filters)_
 
 ## Problem
@@ -43,6 +43,14 @@ debugging; the user needs the history and the problems of the mapping.
    analyzer's row-based problems; the Selection panel reads the analyzer. The two variable rule sets
    can disagree today: STATUS item to put the analyzer's variable checks on `usesOf`.
 
+8. **Problems can be marked as seen** (user, 2026-12-10; brings back what Decision 2 dropped, now on the
+   live list): a check box at the left of each problem; a seen problem dims and moves to the bottom;
+   the tab counts the unseen ones ("Problems 2", "5 seen" dim); a mark belongs to that problem (kind,
+   row, text) in that slot, kept across reloads; a problem that goes away and comes back is new.
+9. **A resize bar between Variables and History | Problems** (user, 2026-12-10): a drag bar as the
+   left column's split, kept across reloads; Variables keeps at least its compact form (one line per
+   variable).
+
 ## Steps
 
 1. **History with notices** — nerd-ui · blocked by: none · LOG → HISTORY; notices only for what needs
@@ -59,6 +67,8 @@ debugging; the user needs the history and the problems of the mapping.
    source, text), newest last; the ↓ download holds history, notices and debug lines. Browser list.
    Done: 19fc9c3, checked (Debug view lists MIDI, slot restore and analyzer lines). Decision 6:
    e693b78; tab look: 943dc69, checked ("History  Problems 7" as Values | Uses).
+4. **Seen marks** — nerd-ui · blocked by: 2 · Decision 8.
+5. **Right column split** — nerd-ui · blocked by: none · Decision 9.
 
 ## Out of scope
 

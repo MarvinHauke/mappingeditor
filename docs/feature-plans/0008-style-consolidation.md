@@ -114,6 +114,13 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
 14. **Log replaced by History and Problems** (user, 2026-12-10): plan 0015 replaces Decision 11's
     filter row and toggle E and Decision 13 for the Log.
 
+15. **Every variable line has the same columns** (user, 2026-12-10): letter · T/F · decimal · hex ·
+    bar on all 16 lines, under small dim headings (`T/F`, `DEC`, `HEX`, `0–FFF`), as the Uses head.
+    A variable no row writes: its start value, bright bar. A variable a row writes: its start value
+    dim, a dim bar, `~` in the T/F column ("changes while running"); the help line says "start value
+    0 · written by rows 30, 33 while running". A click on the value still edits the start value.
+16. **Uses columns "Written by" and "Read by"** (user, 2026-12-10), replacing WRITES / READS.
+
 ## Steps
 
 1. **Graphite on the names; the table and its popups** — nerd-ui · blocked by: none · the named
