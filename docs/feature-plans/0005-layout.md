@@ -220,6 +220,12 @@ None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-
 
 35. **Row numbers in hex by default** (user, 2026-12-10): Settings → Row Index Format starts on hex, as
     the device shows rows; a choice already stored in the browser is kept. Done: 883fa1c, checked (no stored choice: hex).
+36. **The right column has tabs, as the left** (user, 2026-12-10): Variables | History | Problems in one
+    tab bar; Problems keeps its count on the tab ("Problems 5 · 2 seen"); Values | Uses stay inside
+    Variables. Pin keeps History or Problems in view **below** Variables, with the resize bar between
+    (plan 0015 Decision 9); by default nothing is pinned and Variables has the whole height. The
+    Variables list is one column always (no two-column form): short of room it scrolls; in very
+    short windows the one-line summary stays. Replaces the right column's fixed split of Decision 14.
 
 ## Steps
 

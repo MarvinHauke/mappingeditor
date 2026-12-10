@@ -51,6 +51,9 @@ debugging; the user needs the history and the problems of the mapping.
    left column's split, kept across reloads; Variables keeps at least its compact form (one line per
    variable).
 
+10. **Problems has column headings** (user, 2026-12-10): a dim head line as in Uses: `✓` · `Row` ·
+    `Problem`.
+
 ## Steps
 
 1. **History with notices** — nerd-ui · blocked by: none · LOG → HISTORY; notices only for what needs
