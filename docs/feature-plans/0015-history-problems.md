@@ -69,7 +69,8 @@ debugging; the user needs the history and the problems of the mapping.
    e693b78; tab look: 943dc69, checked ("History  Problems 7" as Values | Uses).
 4. **Seen marks** — nerd-ui · blocked by: 2 · Decision 8. Done: 3f450d3, checked (two ticked: dim, at the
    bottom, "Problems 5 · 2 seen", kept across a reload).
-5. **Right column split** — nerd-ui · blocked by: none · Decision 9.
+5. **Right column split** — nerd-ui · blocked by: none · Decision 9. Done: c0cb52a, checked (drag to the
+   two-column form, kept across a reload). Fix asked: the two-column Uses head clips "Written by".
 
 ## Out of scope
 
