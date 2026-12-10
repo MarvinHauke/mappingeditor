@@ -218,6 +218,9 @@ the left column, then the right, to a strip that opens as a drawer.
 None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-0005/`, shots in
 `.scratch/nerdseq-v303/shots-0005-prototype/`) is the picture for `/to-spec`.
 
+35. **Row numbers in hex by default** (user, 2026-12-10): Settings → Row Index Format starts on hex, as
+    the device shows rows; a choice already stored in the browser is kept.
+
 ## Steps
 
 Written by `/to-tickets` (2026-12-09), approved by the user. Owner nerd-ui throughout. Every step:
