@@ -67,7 +67,8 @@ debugging; the user needs the history and the problems of the mapping.
    source, text), newest last; the ↓ download holds history, notices and debug lines. Browser list.
    Done: 19fc9c3, checked (Debug view lists MIDI, slot restore and analyzer lines). Decision 6:
    e693b78; tab look: 943dc69, checked ("History  Problems 7" as Values | Uses).
-4. **Seen marks** — nerd-ui · blocked by: 2 · Decision 8.
+4. **Seen marks** — nerd-ui · blocked by: 2 · Decision 8. Done: 3f450d3, checked (two ticked: dim, at the
+   bottom, "Problems 5 · 2 seen", kept across a reload).
 5. **Right column split** — nerd-ui · blocked by: none · Decision 9.
 
 ## Out of scope

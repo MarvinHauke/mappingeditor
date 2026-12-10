@@ -120,6 +120,8 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     dim, a dim bar, `~` in the T/F column ("changes while running"); the help line says "start value
     0 · written by rows 30, 33 while running". A click on the value still edits the start value.
 16. **Uses columns "Written by" and "Read by"** (user, 2026-12-10), replacing WRITES / READS.
+    Done: 15 in cbfc175 + 5255a8c + d927951 (1ch gap T/F | DEC, narrower bar, one letter colour),
+    16 in f2323d1; both checked 2026-12-10.
 
 ## Steps
 
