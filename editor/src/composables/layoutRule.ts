@@ -15,6 +15,8 @@ export interface LayoutInput {
   pinned?: PinnedTab | null;
   /** The height the user dragged the pinned part to; null or absent: what the tab needs. */
   splitHeight?: number | null;
+  /** The height the user dragged the Variables panel to; null or absent: what its form needs (plan 0015 Decision 9). */
+  variablesHeight?: number | null;
   /** The folded column the user opened from its strip. */
   drawer?: ColumnSide | null;
   /** Columns with no panel to show (Settings → Panels) take no room. */
@@ -33,6 +35,10 @@ export interface Layout {
   variables: VariablesForm;
   /** The pinned part's height in the left column; null without a pin. */
   split: number | null;
+  /** The Variables panel's height when dragged (kept between its range); null: as high as its form is. */
+  variablesHeight: number | null;
+  /** What the bar between Variables and the History can drag it to; null: no room for a bar. */
+  variablesRange: { min: number; max: number } | null;
 }
 
 export const HEADER_HEIGHT = 44;
@@ -58,6 +64,8 @@ const PART_MIN = 120;
 /** The Variables panel's height with the column's padding (VariablesPanel's styles; the Uses table's head line counted for both tabs, so switching does not move the Log). */
 const VARIABLES_HEIGHT = { full: 412, two: 252 };
 const LOG_MIN = 180;
+/** What VARIABLES_HEIGHT holds besides the panel itself: the column's padding and gap. */
+const VARIABLES_OVERHEAD = 20;
 
 const clamp = (n: number, low: number, high: number): number => Math.max(low, Math.min(high, n));
 
@@ -101,9 +109,19 @@ export function layoutFor(input: LayoutInput): Layout {
     : null;
 
   const fits = (variables: number): boolean => columnHeight - variables >= LOG_MIN;
+  const automatic: VariablesForm = fits(VARIABLES_HEIGHT.full) ? 'full' : fits(VARIABLES_HEIGHT.two) ? 'two' : 'line';
+
+  // The bar drags the Variables panel between its compact form (two columns) and what leaves the History its least
+  const min = VARIABLES_HEIGHT.two - VARIABLES_OVERHEAD;
+  const max = columnHeight - LOG_MIN - VARIABLES_OVERHEAD;
+  const variablesRange = max >= min ? { min, max } : null;
+  const dragged = variablesRange && input.variablesHeight != null ? clamp(input.variablesHeight, min, max) : null;
+  const variables: VariablesForm = dragged === null ? automatic : dragged >= VARIABLES_HEIGHT.full - VARIABLES_OVERHEAD ? 'full' : 'two';
   return {
     ...columns(input),
-    variables: fits(VARIABLES_HEIGHT.full) ? 'full' : fits(VARIABLES_HEIGHT.two) ? 'two' : 'line',
+    variables,
     split,
+    variablesHeight: dragged,
+    variablesRange,
   };
 }

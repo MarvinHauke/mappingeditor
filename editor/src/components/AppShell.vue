@@ -15,6 +15,8 @@ const props = defineProps<{
   /** The left column's pinned tab and the height it was dragged to. */
   pinned: PinnedTab | null;
   splitHeight: number | null;
+  /** The right column's Variables panel, as dragged. */
+  variablesHeight: number | null;
   /** What a folded column's strip names. */
   strips: Record<ColumnSide, { id: string; label: string }[]>;
 }>();
@@ -26,7 +28,7 @@ const resized = (): void => { size.width = window.innerWidth; size.height = wind
 
 const drawer = ref<ColumnSide | null>(null);
 const layout = computed(() => layoutFor({
-  ...size, pinned: props.pinned, splitHeight: props.splitHeight, drawer: drawer.value,
+  ...size, pinned: props.pinned, splitHeight: props.splitHeight, variablesHeight: props.variablesHeight, drawer: drawer.value,
   empty: { left: props.leftEmpty, right: props.rightEmpty },
 }));
 // A window grown wide enough has the column back: no drawer
@@ -132,7 +134,7 @@ defineExpose({
         v-if="drawn('right')" data-area="right" class="as-column as-right" :class="{ 'as-drawer': drawer === 'right' }" aria-label="Right panels"
         :style="{ width: layout.right.width + 'px', right: drawer === 'right' ? STRIP_WIDTH + 'px' : undefined }"
       >
-        <slot name="right" :variables-form="layout.variables" />
+        <slot name="right" :variables-form="layout.variables" :variables-height="layout.variablesHeight" :variables-range="layout.variablesRange" />
       </aside>
       <nav v-if="folded('right')" class="as-strip as-right" aria-label="Right panels, folded" :style="{ width: STRIP_WIDTH + 'px' }">
         <button

@@ -11,6 +11,8 @@ import FileMenu from './FileMenu.vue';
 import AppHeader from './AppHeader.vue';
 import SlotSwitch from './SlotSwitch.vue';
 import LogMonitor from './LogMonitor.vue';
+import SplitHandle from './SplitHandle.vue';
+import { useRightColumn } from '../composables/useRightColumn';
 import GhostOverlay from './GhostOverlay.vue';
 import ImportPanel from './ImportPanel.vue';
 import { useImportPanel } from '../composables/useImportPanel';
@@ -65,6 +67,7 @@ const {
 watch(displayRowIndexAsHex, (asHex) => setRowNumberFormat(asHex), { immediate: true });
 const leftColumn = useLeftColumn(showSelectionToolbar, showMidiMonitor);
 const { tabs: leftTabs, splitHeight } = leftColumn;
+const rightColumn = useRightColumn();
 
 // Analysis, variable usage, who reads and writes what
 const {
@@ -228,7 +231,7 @@ const SAVE = {
     :left-empty="leftTabs.shown.length === 0 && !importPanel.open.value"
     :right-empty="!showVariableMonitor && !showLogMonitor"
     :pinned="leftTabs.pinned"
-    :split-height="splitHeight"
+    :split-height="splitHeight" :variables-height="showLogMonitor ? rightColumn.variablesHeight.value : null"
     :strips="side.strips.value"
     @strip="side.openFromStrip"
     @table="mappingTable?.focusCursor()"
@@ -305,12 +308,17 @@ const SAVE = {
       </LeftColumn>
     </template>
 
-    <template #right="{ variablesForm }">
+    <template #right="{ variablesForm, variablesHeight: dragged, variablesRange }">
       <VariablesPanel
         v-if="showVariableMonitor"
-        :variables="mappingDocument.variables" :variable-usage="variableUsage" :uses="uses" :form="variablesForm"
+        :variables="mappingDocument.variables" :variable-usage="variableUsage" :uses="uses" :form="variablesForm" :style="dragged ? { height: dragged + 'px' } : undefined"
         :is-locked="isLocked"
         @scroll-to-row="side.scrollFromPanel" @set-value="setVariableValue"
+      />
+      <SplitHandle
+        v-if="showVariableMonitor && showLogMonitor && variablesRange" label="Height of the Variables panel"
+        help="Split: drag, or Up and Down, to size the Variables panel · double-click: as high as its form needs"
+        @resize="rightColumn.variablesHeight.value = $event"
       />
       <LogMonitor
         v-if="showLogMonitor"

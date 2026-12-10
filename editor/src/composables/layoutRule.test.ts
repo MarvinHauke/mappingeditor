@@ -73,3 +73,26 @@ describe('pinned split', () => {
     expect(at(1440, 900, { pinned: 'selection', splitHeight: 5000 }).split).toBe(708);
   });
 });
+
+describe('the bar between Variables and the History', () => {
+  it('is not dragged by default: the form says the height', () => {
+    expect(at(1400, 900).variablesHeight).toBeNull();
+    expect(at(1400, 900).variablesRange).not.toBeNull();
+  });
+  it('keeps the panel at least in its two-column form and the History at its least', () => {
+    const range = at(1400, 900).variablesRange!;
+    expect(range.min).toBe(232);
+    expect(at(1400, 900, { variablesHeight: 10 }).variablesHeight).toBe(range.min);
+    expect(at(1400, 900, { variablesHeight: 5000 }).variablesHeight).toBe(range.max);
+  });
+  it('draws the full form from its height up, else the two columns', () => {
+    expect(at(1400, 900, { variablesHeight: 392 }).variables).toBe('full');
+    expect(at(1400, 900, { variablesHeight: 391 }).variables).toBe('two');
+    expect(at(1400, 900, { variablesHeight: 240 }).variables).toBe('two');
+  });
+  it('has no bar where there is no room for it', () => {
+    expect(at(1400, 400).variablesRange).toBeNull();
+    expect(at(1400, 400, { variablesHeight: 300 }).variablesHeight).toBeNull();
+    expect(at(1400, 400).variables).toBe('line');
+  });
+});
