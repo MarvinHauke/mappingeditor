@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MAX_LINES, applyMessage, lineMessage, inputChoices, lineHelp, lineParts, parseSelectedInput, statusText, visibleLines,
+  MAX_LINES, applyMessage, lineMessage, inputChoices, lineHelp, lineParts, parseSelectedInput, statusText, visibleLines, latestLine, followHelp,
   type MonitorInput, type MonitorMessage,
 } from './monitorLines';
 
@@ -119,5 +119,19 @@ describe('poly aftertouch and program change', () => {
     const lines = applyMessage(applyMessage([], { type: 'polyaftertouch', channel: 0, note: 60, value: 1 }, kb, 1), { type: 'program', channel: 0, value: 1 }, kb, 2);
     expect(visibleLines(lines, null, new Set(['aftertouch'])).map((l) => l.type)).toEqual(['polyaftertouch']);
     expect(visibleLines(lines, null, new Set(['program'])).map((l) => l.type)).toEqual(['program']);
+  });
+});
+
+describe('Follow', () => {
+  it('finds the line changed last, not the last one in order', () => {
+    let lines = applyMessage([], cc(1, 1), kb, 100);
+    lines = applyMessage(lines, cc(2, 1), kb, 200);
+    lines = applyMessage(lines, cc(1, 5), kb, 300);
+    expect(latestLine(lines)?.number).toBe(1);
+    expect(latestLine([])).toBeNull();
+  });
+  it('says what it does in the help line', () => {
+    expect(followHelp(true)).toContain('on · click turns it off');
+    expect(followHelp(false)).toContain('off · click turns it on');
   });
 });

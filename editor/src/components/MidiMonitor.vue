@@ -3,7 +3,7 @@
  * The Connections tab (plan 0006 step 1): the MIDI the editor receives, one line per message (input,
  * channel, type and number) that changes in place and flashes; an input to listen to, a status line.
  */
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, nextTick, onBeforeUnmount, onMounted } from 'vue'
 import { useMidi } from '../composables/useMidi'
 import PanelFrame from './PanelFrame.vue'
 import ClearButton from './ClearButton.vue'
@@ -13,7 +13,7 @@ import RowRefBadge from './RowRefBadge.vue'
 import { listeningRows, type MappingDocument } from '@/core'
 import { rowNumber } from '../services/rowWords'
 import { dimRows, lightRows } from '../composables/useRowLight'
-import { inputChoices, lineHelp, lineMessage, lineParts, statusText, visibleLines, type MonitorLine } from '../composables/monitorLines'
+import { followHelp, inputChoices, latestLine, lineHelp, lineMessage, lineParts, statusText, visibleLines, type MonitorLine } from '../composables/monitorLines'
 
 const props = defineProps<{ mapping: MappingDocument }>()
 const emit = defineEmits<{ scrollToRow: [rowIndex: number] }>()
@@ -48,6 +48,30 @@ const status = computed(() => statusText(selectedInput.value, known.value, isEna
 const rowsByKey = computed(() => new Map(lines.value.map((l) => [l.key, listeningRows(props.mapping, lineMessage(l))] as const)))
 const rowsOf = (line: MonitorLine): number[] => rowsByKey.value.get(line.key) ?? []
 const helpOf = (line: MonitorLine): string => lineHelp(line, rowsOf(line).map(rowNumber))
+// Follow (plan 0006 Decision 8): the latest message's line has the focus look, stays in view and lights its rows; kept across reloads
+const FOLLOW_KEY = 'nerdseq-midi-follow'
+const follow = ref(localStorage.getItem(FOLLOW_KEY) === 'true')
+watch(follow, (on) => localStorage.setItem(FOLLOW_KEY, String(on)))
+const latest = computed(() => (follow.value ? latestLine(lines.value) : null))
+const list = ref<HTMLElement | null>(null)
+const lightFollowed = (): void => (latest.value ? lightRows(rowsOf(latest.value)) : dimRows())
+// Only when the followed line or its rows change, so a steady stream does not take the light from what the pointer is on elsewhere
+watch(() => [latest.value?.key, latest.value ? rowsOf(latest.value).join() : ''], async () => {
+  lightFollowed()
+  if (!latest.value) return
+  await nextTick()
+  // Scrolls the list box only, never a container around it
+  const box = list.value
+  const el = Array.from(box?.children ?? []).find((c) => (c as HTMLElement).dataset.key === latest.value?.key) as HTMLElement | undefined
+  if (!box || !el) return
+  const top = el.offsetTop - box.offsetTop
+  if (top < box.scrollTop) box.scrollTop = top
+  else if (top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top + el.offsetHeight - box.clientHeight
+}, { flush: 'post' })
+watch(follow, (on) => { if (on) lightFollowed(); else dimRows() })
+// Where the pointer or focus leaves a line, the rows of the followed one light again
+const leave = (): void => lightFollowed()
+onBeforeUnmount(() => { if (follow.value) dimRows() })
 const jump = (line: MonitorLine): void => {
   const first = rowsOf(line)[0]
   if (first !== undefined) emit('scrollToRow', first)
@@ -95,6 +119,10 @@ onMounted(async () => {
             :data-help="toggleHelp(filterWhat(t), filterByType.has(t.type))" @click="toggleTypeFilter(t.type)"
           >{{ t.letter }}</button>
         </div>
+        <button
+          type="button" class="filter-btn" :class="{ active: follow }" :aria-pressed="follow" aria-label="Follow"
+          :data-help="followHelp(follow)" @click="follow = !follow"
+        >F</button>
         <ClearButton :disabled="monitorLines.length === 0" data-help="Clear: empties the lines" @click="clearHistory" />
       </div>
       <div class="mm-status" data-help="Status: the input shown, whether the editor listens to it, and how many lines">{{ status }}</div>
@@ -102,11 +130,11 @@ onMounted(async () => {
       <div v-if="!isSupported" class="empty-state mm-error">MIDI not supported in this browser</div>
       <div v-else-if="lines.length === 0" class="empty-state">No MIDI messages received</div>
 
-      <div v-else class="entries-list panel-scrollable" data-group="list">
+      <div v-else ref="list" class="entries-list panel-scrollable" data-group="list">
         <div
-          v-for="line in lines" :key="line.key" class="mm-line" data-item
-          :class="line.hits % 2 ? 'mm-flash-a' : 'mm-flash-b'" :aria-label="helpOf(line)" :data-help="helpOf(line)"
-          @pointerenter="lightRows(rowsOf(line))" @pointerleave="dimRows" @focusin="lightRows(rowsOf(line))" @focusout="dimRows"
+          v-for="line in lines" :key="line.key" class="mm-line" data-item :data-key="line.key"
+          :class="[line.hits % 2 ? 'mm-flash-a' : 'mm-flash-b', { 'mm-follow': line === latest }]" :aria-label="helpOf(line)" :data-help="helpOf(line)"
+          @pointerenter="lightRows(rowsOf(line))" @pointerleave="leave" @focusin="lightRows(rowsOf(line))" @focusout="leave"
           @click="jump(line)" @keydown.enter.prevent="jump(line)"
         >
           <span class="mm-input-name">{{ line.input.name }}</span>
@@ -155,6 +183,8 @@ onMounted(async () => {
   font-size: var(--text-small);
   white-space: nowrap;
 }
+/* The followed line: the focus look of a line (reset.css), not the flash */
+.mm-follow { outline: 1px dashed var(--accent); outline-offset: -2px; }
 .mm-input-name { flex: 0 1 8ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--dim); }
 .mm-channel { flex: none; width: 5ch; color: var(--dim); }
 .mm-what { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

@@ -136,3 +136,12 @@ export function statusText(
   const listening = enabled && connected ? 'listening' : 'not listening';
   return `${which} · ${listening} · ${shown} line${shown === 1 ? '' : 's'}`;
 }
+
+/** The line of the latest message: the one changed last (the lines keep their first-arrival order). */
+export function latestLine(lines: MonitorLine[]): MonitorLine | null {
+  return lines.reduce<MonitorLine | null>((best, line) => (best === null || line.time >= best.time ? line : best), null);
+}
+
+/** The Follow toggle's help line. */
+export const followHelp = (on: boolean): string =>
+  `F, Follow: highlights the latest message and lights its rows · ${on ? 'on' : 'off'} · click turns it ${on ? 'off' : 'on'}`;
