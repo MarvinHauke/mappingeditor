@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
           <div v-if="cell.head" class="vp-variable vp-head" aria-hidden="true">
             <b></b>
             <span v-if="show === 'values'" class="vp-headvalue"><ValueRow head /></span>
-            <template v-else><span class="vp-col" data-help="Written by: the rows that write the variable">Written by</span><span class="vp-col" data-help="Read by: the rows that read the variable">Read by</span><span class="vp-finding"></span></template>
+            <template v-else><span class="vp-col vp-col-w" data-help="Written by: the rows that write the variable">Written by</span><span class="vp-col vp-col-r" data-help="Read by: the rows that read the variable">Read by</span><span class="vp-finding"></span></template>
           </div>
           <div
             v-else class="vp-variable" :data-item="show === 'uses' || undefined" :aria-label="show === 'uses' ? 'Variable ' + cell.item.letter + ': its rows' : undefined"
@@ -167,11 +167,11 @@ onBeforeUnmount(() => {
               <ValueRow :flag="cell.item.line.flag" :text="cell.item.line.decimal" :hex="cell.item.line.hex" :fill="cell.item.line.fill" :dim="cell.item.dim" />
             </button>
             <template v-else>
-              <span class="vp-col">
+              <span class="vp-col vp-col-w">
                 <RowRefBadge v-for="row in cell.item.uses.writes.rows" :key="row" :row-index="row" @click="emit('scrollToRow', $event)" />
                 <span v-if="cell.item.uses.writes.more" class="vp-more">+{{ cell.item.uses.writes.more }}</span>
               </span>
-              <span class="vp-col">
+              <span class="vp-col vp-col-r">
                 <RowRefBadge v-for="row in cell.item.uses.reads.rows" :key="row" :row-index="row" @click="emit('scrollToRow', $event)" />
                 <span v-if="cell.item.uses.reads.more" class="vp-more">+{{ cell.item.uses.reads.more }}</span>
               </span>
@@ -214,12 +214,15 @@ onBeforeUnmount(() => {
 .vp-variable { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
 .vp-variable b { width: 2ch; }
 .vp-unused { color: var(--dim); }
-/* Writes and reads: two columns of the same width on every line, only row badges */
+/* Written by and Read by: the same two columns on every line, only row badges */
 .vp-col { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 2px; overflow: hidden; }
+/* The Written by column is wider than Read by, so its heading fits where the width allows (it ends in … where it cannot) */
+.vp-col-w { flex-grow: 58; }
+.vp-col-r { flex-grow: 42; }
 .vp-more { color: var(--dim); }
 .vp-head { color: var(--dim); }
 .vp-headvalue { flex: 1; min-width: 0; display: flex; padding: 0 2px; }
-.vp-head .vp-col { text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-tiny); letter-spacing: 0.08em; text-transform: uppercase; }
+.vp-head .vp-col { display: block;  text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-tiny); letter-spacing: 0.04em; text-transform: uppercase; }
 .vp-finding { flex: none; width: 1ch; text-align: right; color: var(--warn); }
 /* One line as the device draws it: T/F, decimal, hex, a thin bar for 0 to 4095 */
 .vp-value { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 2px; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; }
