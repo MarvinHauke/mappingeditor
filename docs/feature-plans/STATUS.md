@@ -265,6 +265,8 @@ Items a reserved plan will settle name it.
 - Imports overhaul and the MIDI monitor lines: decided (user, 2026-12-09), plans 0014 and 0006.
 
 - [ready-for-agent] No selected row, no row-number stop: plan 0012 Decision 24 (user, 2026-12-10). nerd-ui.
+- [needs-triage] Core import style: ~60 core imports end in `.js`, others are bare; settle one
+  style in one place (code review 2026-12-11). nerd-core.
 - [ready-for-agent] One shared tab style and one column model (code review 2026-12-11): `.lc-tab`,
   `.rc-tab`, `.vp-tab`, `.ip-tab` are copies → one `.ui-tab` in controls.css; useLeftColumn /
   useRightColumn and leftTabs / rightTabs share one shape → one `useColumnTabs`. nerd-ui.

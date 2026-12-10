@@ -82,7 +82,9 @@ debugging; the user needs the history and the problems of the mapping.
    e693b78; tab look: 943dc69, checked ("History  Problems 7" as Values | Uses).
 4. **Seen marks** — nerd-ui · blocked by: 2 · Decision 8. Done: 3f450d3, checked (two ticked: dim, at the
    bottom, "Problems 5 · 2 seen", kept across a reload). Fix asked 2026-12-10: the marks were lost when the
-   texts changed (b0bf695 "+n"); key a mark by kind, row and the rows it names, not the display text.
+   texts changed (b0bf695 "+n"); the key was already
+   format-free; the cause was pruning after one run. 7825b95: marks drop only after an edit, undo or
+   redo; checked 2026-12-11 (2 seen kept across a reload and a slot switch).
 5. **Right column split** — nerd-ui · blocked by: none · Decision 9. Done: c0cb52a, checked (drag to the
    two-column form, kept across a reload). Fix asked: the two-column Uses head clipped "Written by"; ad96e07, checked.
 6. **History goes back to a step** — nerd-ui · blocked by: none · Decisions 11–12. Done: 4d7af62,
