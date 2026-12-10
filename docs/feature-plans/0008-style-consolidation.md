@@ -136,6 +136,10 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
       the row ("read by rows 3C, 3E" / "No row reads this row").
     Done: 90d8188, checked 2026-12-10 (labels "Source" / "Dest."). T/F | DEC gap as in the Variables
     tab: b593a3f, checked.
+19. **The monitor list and the actions as the mockup** (user, 2026-12-10): the MIDI monitor's lines
+    sit in a sunken box on the darkest background (as the comment box, Decision 18), the status line
+    and filters above it; the Selection panel's actions are framed buttons (`.ui-btn`) in a
+    three-column grid, greyed ones framed too, Clear in the danger colour.
 
 ## Steps
 
