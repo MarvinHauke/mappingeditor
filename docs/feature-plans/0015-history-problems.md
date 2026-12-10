@@ -86,7 +86,7 @@ debugging; the user needs the history and the problems of the mapping.
    two-column form, kept across a reload). Fix asked: the two-column Uses head clipped "Written by"; ad96e07, checked.
 6. **History goes back to a step** — nerd-ui · blocked by: none · Decisions 11–12. Done: 4d7af62,
    checked 2026-12-10 (current step marks rows 00–18; an older one undoes the later, a struck one
-   redoes). Fix asked: edit texts name rows in decimal ("Colour rows 0–24"); Row Index Format.
+   redoes). Row Index Format in the texts: 17a4684, checked ("Set row 0C color to red").
 7. **Right column tabs, Problems head** — nerd-ui · plan 0005 Decision 36, Decision 10. Done: 1b1e0fc,
    76762b1, checked.
 
