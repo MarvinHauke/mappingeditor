@@ -318,7 +318,7 @@ const SAVE = {
       <SplitHandle
         v-if="showVariableMonitor && showLogMonitor && variablesRange" label="Height of the Variables panel"
         help="Split: drag, or Up and Down, to size the Variables panel · double-click: as high as its form needs"
-        @resize="rightColumn.variablesHeight.value = $event"
+        @resize="rightColumn.variablesHeight.value = $event === null || !variablesRange ? null : Math.max(variablesRange.min, Math.min(variablesRange.max, $event))"
       />
       <LogMonitor
         v-if="showLogMonitor"

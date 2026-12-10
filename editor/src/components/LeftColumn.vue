@@ -4,7 +4,8 @@
  * Debug (plan 0015 step 3: the debug lines; the simulator of plan 0007 later). A pinned tab stays on top, as high as it needs or as dragged; the others share
  * the rest, and there both parts may scroll.
  */
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
+import SplitHandle from './SplitHandle.vue';
 import { TAB_NAMES, type LeftTab, type LeftTabs } from '../composables/leftTabs';
 
 const props = defineProps<{
@@ -39,38 +40,23 @@ function openTab(tab: LeftTab): void {
   emit('open', tab);
 }
 
-const top = ref<HTMLElement | null>(null);
-function drag(event: PointerEvent): void {
-  const handle = event.currentTarget as HTMLElement;
-  if (!handle.hasPointerCapture(event.pointerId) || !top.value) return;
-  emit('resize', Math.round(event.clientY - top.value.getBoundingClientRect().top));
-}
-function grab(event: PointerEvent): void {
-  event.preventDefault();
-  (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-}
-function nudge(event: KeyboardEvent, by: number): void {
-  event.preventDefault();
-  if (top.value) emit('resize', Math.round(top.value.getBoundingClientRect().height) + by);
-}
 </script>
 
 <template>
   <div class="lc-column" data-fit-column>
     <template v-if="tabs.pinned">
-      <section ref="top" class="lc-part lc-top" :style="topStyle">
+      <section class="lc-part lc-top" :style="topStyle">
         <div class="lc-tabs" data-group="tabs">
           <span class="lc-tab lc-on">{{ TAB_NAMES[tabs.pinned] }}</span>
           <button type="button" class="lc-pin lc-on" aria-pressed="true" data-help="Unpin: the tabs share the whole column again" @click="emit('pin', null)">Unpin</button>
         </div>
         <div class="lc-body"><slot :name="tabs.pinned" /></div>
       </section>
-      <div
-        class="lc-handle" role="separator" aria-orientation="horizontal" aria-label="Height of the pinned tab" tabindex="0"
-        data-help="Split: drag, or Up and Down, to size the pinned tab · double-click: as high as it needs"
-        @pointerdown="grab" @pointermove="drag" @dblclick="emit('resize', null)"
-        @keydown.up="nudge($event, -24)" @keydown.down="nudge($event, 24)"
-      ></div>
+      <SplitHandle
+        label="Height of the pinned tab" :inset="4" :pulled="false"
+        help="Split: drag, or Up and Down, to size the pinned tab · double-click: as high as it needs"
+        @resize="emit('resize', $event)"
+      />
     </template>
 
     <section class="lc-part lc-rest">
@@ -112,6 +98,4 @@ button.lc-tab:hover:not([aria-disabled='true']), .lc-pin:hover { color: var(--fg
 
 .lc-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 14px 12px; overflow: hidden auto; }
 
-.lc-handle { flex: none; height: 7px; cursor: row-resize; touch-action: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
-.lc-handle:hover, .lc-handle:focus-visible { background: var(--accent); }
 </style>
