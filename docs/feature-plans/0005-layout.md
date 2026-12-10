@@ -229,10 +229,11 @@ None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-
     right a pinned tab sits below (Decision 13 is the left); Variables may scroll (Decision 11).
     With History or Problems pinned, the upper part keeps Variables and the other of the two as tabs,
     as on the left (architect, nerd-ui's question). Done: 1b1e0fc, checked 2026-12-10 (tabs, pin and
-    unpin History, Problems head). Fix asked: the head "ROW PROBLEM" needs a gap.
+    unpin History, Problems head); head gap fixed in 76762b1.
 37. **Undo and Redo in the header** (user, 2026-12-10), beside the slot buttons 1 · 2 · Lock; they
     leave the History heading, so they work whichever right tab shows; greyed when there is nothing
-    to undo or redo; the help line names the step ("Undo: Colour rows 0–24").
+    to undo or redo; the help line names the step ("Undo: Colour rows 0–24"). Done: 76762b1, checked
+    2026-12-10 (help line, undo and redo). Fix asked: the look of Lock and File (framed buttons).
 
 ## Steps
 

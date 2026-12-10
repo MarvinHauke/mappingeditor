@@ -45,7 +45,8 @@ debugging; the user needs the history and the problems of the mapping.
 
 8. **Problems can be marked as seen** (user, 2026-12-10; brings back what Decision 2 dropped, now on the
    live list): a check box at the left of each problem; a seen problem dims and moves to the bottom;
-   the tab counts the unseen ones ("Problems 2", "5 seen" dim); a mark belongs to that problem (kind,
+   the tab counts the unseen ones ("Problems 2"); "5 seen" stands dim at the right end of the
+   Problems head line (2026-12-10, the tab bar was too tight); a mark belongs to that problem (kind,
    row, text) in that slot, kept across reloads; a problem that goes away and comes back is new.
 9. **A resize bar between Variables and History | Problems** (user, 2026-12-10): a drag bar as the
    left column's split, kept across reloads; Variables keeps at least its compact form (one line per
