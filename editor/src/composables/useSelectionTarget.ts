@@ -8,7 +8,7 @@ import type { Mark, Row, Side } from '@/core';
 import { BatchCommand, SetRowColorCommand, SetRowCommentCommand } from '../commands';
 import type { Command, CommandResult } from '../commands/Command';
 import { COLOR_PALETTE } from '../constants/colors';
-import { rowsText } from '../services/rowWords';
+import { rowsLabel } from '../services/rowWords';
 import type { MoveRowsResult } from './useRowActions';
 import { shownBy } from './selectionView';
 
@@ -74,7 +74,7 @@ export function useSelectionTarget(options: UseSelectionTargetOptions) {
     const rows = panelShows.value.rows;
     const commands = rows.map((idx) => new SetRowColorCommand(idx, value, rowColors.value));
     if (commands.length === 1) executeCommand(commands[0]);
-    else executeCommand(new BatchCommand(commands, `Colour ${rowsText(rows)}`));
+    else executeCommand(new BatchCommand(commands, `Colour ${rowsLabel(rows)}`));
   }
 
   const clearHalf = (rowIndex: number, side: Side): void => (side === 'source' ? options.clearSource : options.clearDestination)(rowIndex);

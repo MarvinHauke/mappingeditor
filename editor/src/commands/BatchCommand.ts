@@ -4,6 +4,7 @@
  */
 
 import type { Command, CommandMetadata, SerializedCommand } from './Command';
+import { resolveRows } from '../services/rowWords';
 
 export class BatchCommand implements Command {
   readonly timestamp: number;
@@ -28,7 +29,7 @@ export class BatchCommand implements Command {
   }
 
   getDescription(): string {
-    if (this.label) return this.label;
+    if (this.label) return resolveRows(this.label);
     return `Batch: ${this.commands.length} operation${this.commands.length !== 1 ? 's' : ''}`;
   }
 

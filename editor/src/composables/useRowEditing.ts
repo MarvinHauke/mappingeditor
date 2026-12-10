@@ -20,7 +20,7 @@ import {
   type Command,
 } from '../commands';
 import { tripletLabels, editorOnlyFields } from './fieldChoices';
-import { tripletOf, rowTriplets, rowNumber } from '../services/rowWords';
+import { tripletOf, rowTriplets, rowNumber, rowLabel } from '../services/rowWords';
 import type { HalfStep } from './blockStep';
 import { showHelpError } from './useHelpLine';
 
@@ -93,7 +93,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
     const triplet = halfOf(rowIndex, side);
     const next = setField(side, field, triplet, value);
     if (next === triplet) return;
-    const description = `${value === EMPTY_KEY ? 'Clear' : 'Set'} ${side} ${field} for row ${rowNumber(rowIndex)}`;
+    const description = `${value === EMPTY_KEY ? 'Clear' : 'Set'} ${side} ${field} for row ${rowLabel(rowIndex)}`;
     executeCommand(halfCommand(rowIndex, side, next, description));
   }
 
@@ -107,7 +107,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
     if (next === triplet) return false;
     stepCommand([rowIndex, side, field, value].join(':'), () => {
       // Built after the run's earlier steps are undone: stepped back to the start, there is nothing to keep
-      return sameTriplet(halfOf(rowIndex, side), next) ? null : halfCommand(rowIndex, side, next, `Step ${side} ${field} for row ${rowNumber(rowIndex)}`);
+      return sameTriplet(halfOf(rowIndex, side), next) ? null : halfCommand(rowIndex, side, next, `Step ${side} ${field} for row ${rowLabel(rowIndex)}`);
     });
     return true;
   }
@@ -142,7 +142,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   function applySourceLearn(rowIndex: number, learned: { function: number; extra: number }): void {
     const { base } = sourceTriplet(rowIndex);
     executeCommand(new SetSourceCommand(rowIndex, sourceSnapshot({ base, ...learned }), doc(),
-      `Learn MIDI for source of row ${rowNumber(rowIndex)}`));
+      `Learn MIDI for source of row ${rowLabel(rowIndex)}`));
   }
 
   // -------------------------------------------------------------------------
@@ -162,7 +162,7 @@ export function useRowEditing(options: UseRowEditingOptions) {
   function applyDestinationLearn(rowIndex: number, learned: { function: number; extra: number }): void {
     const { base } = destinationTriplet(rowIndex);
     executeCommand(new SetDestinationCommand(rowIndex, destinationSnapshot({ base, ...learned }), doc(),
-      `Learn MIDI for destination of row ${rowNumber(rowIndex)}`));
+      `Learn MIDI for destination of row ${rowLabel(rowIndex)}`));
   }
 
   // -------------------------------------------------------------------------

@@ -6,7 +6,7 @@ import {
 import { ImportMappingCommand, type ImportTarget } from '../commands';
 import type { CommandResult, Command } from '../commands/Command';
 import { useWarningLog } from './useWarningLog';
-import { rowNumber } from '../services/rowWords';
+import { rowLabel, rowNumber } from '../services/rowWords';
 
 type ToastType = 'success' | 'info' | 'warning' | 'error';
 
@@ -107,7 +107,7 @@ export function useMappingImport(options: UseMappingImportOptions) {
     const affected = Array.from({ length: last - first + 1 }, (_, i) => first + i);
     const description = choice.kind === 'whole-file'
       ? `Import ${label} (whole file)`
-      : `Import ${label}: rows ${rowNumber(choice.first)}–${rowNumber(choice.first + affected.length - 1)} at row ${rowNumber(first)}`;
+      : `Import ${label}: rows ${rowLabel(choice.first)}–${rowLabel(choice.first + affected.length - 1)} at row ${rowLabel(first)}`;
     const outcome = executeCommand(new ImportMappingCommand(target, result, description, affected));
     if (!outcome.success) {
       showToast(`Import failed: ${outcome.error ?? 'unknown error'}`, 'error');

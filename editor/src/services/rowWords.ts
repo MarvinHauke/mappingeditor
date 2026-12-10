@@ -26,6 +26,24 @@ const rowNumbersInHex = ref(true);
 export const setRowNumberFormat = (asHex: boolean): void => { rowNumbersInHex.value = asHex; };
 export const rowNumber = (n: number): string => (rowNumbersInHex.value ? hexRow(n) : String(n));
 
+/**
+ * Labels that are stored (an undo step's text) keep row indices, not row numbers: {{n:12}} is one
+ * row, {{rows:12,13}} the words of rowsText. resolveRows writes them in the current Row Index
+ * Format when the label is shown; a stored label without tokens is shown as it is.
+ */
+export const rowLabel = (n: number): string => '{{n:' + n + '}}';
+export const rowsLabel = (indices: number[]): string => '{{rows:' + indices.join(',') + '}}';
+export const resolveRows = (label: string): string =>
+  label
+    .replace(/\{\{n:(\d+)\}\}/g, (_, n: string) => rowNumber(Number(n)))
+    .replace(/\{\{rows:([\d,]+)\}\}/g, (_, list: string) => rowsText(list.split(',').map(Number)));
+
+/** A list of row numbers that stays short: the first three, then "+n" as Uses does ("0A, 0B, 0C +2"). */
+export function rowListText(indices: number[], limit = 3): string {
+  const shown = indices.slice(0, limit).map(rowNumber).join(', ');
+  return indices.length > limit ? `${shown} +${indices.length - limit}` : shown;
+}
+
 /** A row number typed as the user reads rows (hex or decimal by the same setting); null when it is not one. */
 export function parseRowNumber(text: string): number | null {
   const t = text.trim();

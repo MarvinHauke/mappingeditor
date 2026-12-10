@@ -4,6 +4,7 @@
  */
 
 import type { Command, CommandMetadata, SerializedCommand, DeserializationContext } from './Command';
+import { resolveRows } from '../services/rowWords';
 import { importMapping, readMap, writeMap, type MappingWithAnnotations } from '@/core';
 
 /**
@@ -69,7 +70,7 @@ export class ImportMappingCommand implements Command {
   }
 
   getDescription(): string {
-    return this.description;
+    return resolveRows(this.description);
   }
 
   getMetadata(): CommandMetadata {
@@ -77,7 +78,7 @@ export class ImportMappingCommand implements Command {
       timestamp: this.timestamp,
       type: 'ImportMappingCommand',
       affectedRows: this.affectedRows,
-      description: this.description,
+      description: this.getDescription(),
     };
   }
 

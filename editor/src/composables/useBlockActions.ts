@@ -12,12 +12,12 @@ import { copyMapping, ImportMappingCommand, type ImportTarget } from '../command
 import type { Command, CommandResult } from '../commands/Command';
 import { columnsText, isWholeRows, markText } from './tableMark';
 import { useWarningLog } from './useWarningLog';
-import { rowNumber } from '../services/rowWords';
+import { resolveRows, rowLabel, rowNumber } from '../services/rowWords';
 
 export interface BlockOutcome { ok: boolean; message: string }
 
 const rowSpan = (first: number, last: number): string =>
-  first === last ? `row ${rowNumber(first)}` : `rows ${rowNumber(first)}–${rowNumber(last)}`;
+  first === last ? `row ${rowLabel(first)}` : `rows ${rowLabel(first)}–${rowLabel(last)}`;
 
 /** Why a paste or insert was refused, in the app's row numbers; anything else goes on up. */
 function refusal(what: 'Paste' | 'Insert', error: unknown): BlockOutcome {
@@ -38,15 +38,15 @@ export function useBlockActions(target: ImportTarget, executeCommand: (cmd: Comm
 
   /** Puts the changed rows and the Annotations into the slot as one command. */
   function apply(result: BlockResult, description: string, done: string): BlockOutcome {
-    if (!result.rows.length) return { ok: true, message: `${done} · nothing changed` };
+    if (!result.rows.length) return { ok: true, message: `${resolveRows(done)} · nothing changed` };
     const after = copyMapping(target.read());
     const changed = new Map(result.rows.map((row) => [row.index, row]));
     after.document.rows = after.document.rows.map((row) => changed.get(row.index) ?? row);
     after.annotations = result.annotations;
     const outcome = executeCommand(new ImportMappingCommand(target, after, description, [...changed.keys()]));
-    if (!outcome.success) return { ok: false, message: `${description} failed: ${outcome.error ?? 'unknown error'}` };
-    result.warnings.forEach((warning) => addWarning('system', `${description}: ${warning}`));
-    return { ok: true, message: [done, ...result.warnings].join(' · ') };
+    if (!outcome.success) return { ok: false, message: `${resolveRows(description)} failed: ${outcome.error ?? 'unknown error'}` };
+    result.warnings.forEach((warning) => addWarning('system', `${resolveRows(description)}: ${warning}`));
+    return { ok: true, message: [resolveRows(done), ...result.warnings].join(' · ') };
   }
 
   function copy(mark: Mark): BlockOutcome {

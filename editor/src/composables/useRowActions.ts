@@ -5,7 +5,7 @@
 import type { Ref } from 'vue';
 import type { MappingDocument } from '@/core';
 import type { ReferenceUpdateResult } from '../services/rowReferenceService';
-import { rowNumber } from '../services/rowWords';
+import { rowLabel } from '../services/rowWords';
 import type { Command, CommandResult } from '../commands/Command';
 import {
   MoveRowsCommand,
@@ -36,12 +36,12 @@ export function useRowActions({ doc, rowComments, executeCommand }: UseRowAction
 
   function clearSource(rowIndex: number): void {
     if (!has(rowIndex)) return;
-    executeCommand(new SetSourceCommand(rowIndex, createEmptySourceSnapshot(), doc(), `Clear source of row ${rowNumber(rowIndex)}`));
+    executeCommand(new SetSourceCommand(rowIndex, createEmptySourceSnapshot(), doc(), `Clear source of row ${rowLabel(rowIndex)}`));
   }
 
   function clearDestination(rowIndex: number): void {
     if (!has(rowIndex)) return;
-    executeCommand(new SetDestinationCommand(rowIndex, createEmptyDestinationSnapshot(), doc(), `Clear destination of row ${rowNumber(rowIndex)}`));
+    executeCommand(new SetDestinationCommand(rowIndex, createEmptyDestinationSnapshot(), doc(), `Clear destination of row ${rowLabel(rowIndex)}`));
   }
 
   function moveRows(rowIndices: number[], direction: MoveDirection): MoveRowsResult {
