@@ -12,7 +12,7 @@ const props = defineProps<{
   tabs: RightTabs;
   /** The main part's height with a pinned tab below it (tab bar included); null: both share the column. */
   height: number | null;
-  /** On the Problems tab: "5" unseen, "· 2 seen" dim; null when there are no problems. */
+  /** On the Problems tab: the unseen count ("2 seen" is on the Problems head line); null when there are no problems. */
   problems: { unseen: number; seen: number } | null;
 }>();
 
@@ -39,7 +39,7 @@ const help = (tab: RightTab): string => ({
         <button
           v-for="tab in tabs.main" :key="tab" type="button" role="tab" class="rc-tab" :class="{ 'rc-on': tabs.open === tab }"
           :aria-selected="tabs.open === tab" :data-help="help(tab)" @click="emit('open', tab)"
-        >{{ RIGHT_TAB_NAMES[tab] }}<template v-if="tab === 'problems' && problems"><span class="rc-note">{{ problems.unseen }}</span><span v-if="problems.seen > 0" class="rc-seen">· {{ problems.seen }} seen</span></template></button>
+        >{{ RIGHT_TAB_NAMES[tab] }}<template v-if="tab === 'problems' && problems"><span class="rc-note">{{ problems.unseen }}</span></template></button>
         <button
           v-if="canPin" type="button" class="rc-pin" aria-pressed="false"
           data-help="Pin: keeps this tab in view below Variables" @click="emit('pin', tabs.open as 'history' | 'problems')"
@@ -56,7 +56,7 @@ const help = (tab: RightTab): string => ({
       />
       <section class="rc-part rc-pinned">
         <div class="rc-tabs" data-group="pinned">
-          <span class="rc-tab rc-on">{{ RIGHT_TAB_NAMES[tabs.pinned] }}<template v-if="tabs.pinned === 'problems' && problems"><span class="rc-note">{{ problems.unseen }}</span><span v-if="problems.seen > 0" class="rc-seen">· {{ problems.seen }} seen</span></template></span>
+          <span class="rc-tab rc-on">{{ RIGHT_TAB_NAMES[tabs.pinned] }}<template v-if="tabs.pinned === 'problems' && problems"><span class="rc-note">{{ problems.unseen }}</span></template></span>
           <button type="button" class="rc-pin rc-on" aria-pressed="true" data-help="Unpin: the tabs share the whole column again" @click="emit('pin', null)">Unpin</button>
         </div>
         <div class="rc-body"><slot :name="tabs.pinned" /></div>
@@ -78,7 +78,6 @@ button.rc-tab, .rc-pin { cursor: pointer; white-space: nowrap; }
 .rc-tab.rc-on { color: var(--fg); border-bottom-color: var(--accent); }
 .rc-pin { margin-left: auto; }
 .rc-note { margin-left: 4px; color: var(--accent); }
-.rc-seen { margin-left: 4px; color: var(--dim); }
 button.rc-tab:hover, .rc-pin:hover { color: var(--fg); }
 
 .rc-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 14px 12px; overflow: hidden auto; }

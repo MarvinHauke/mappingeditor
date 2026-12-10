@@ -1,6 +1,7 @@
 <script setup lang="ts">
-/** The two slots and the active one's lock, in the header (plan 0005 Decision 5). */
+/** The two slots, the active one's lock, and Undo / Redo, in the header (plan 0005 Decisions 5, 37). */
 import { computed } from 'vue';
+import { stepHelp } from '../composables/historyView';
 
 const props = defineProps<{
   activeSlot: 'A' | 'B';
@@ -8,10 +9,15 @@ const props = defineProps<{
   isLockedB: boolean;
   hasDataA: boolean;
   hasDataB: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+  /** The step Undo takes back / Redo does again, as the history names it. */
+  undoDescription: string | null;
+  redoDescription: string | null;
 }>();
 
 /** The active slot again toggles its lock, as its key does. */
-const emit = defineEmits<{ switchSlot: [slot: 'A' | 'B'] }>();
+const emit = defineEmits<{ switchSlot: [slot: 'A' | 'B']; undo: []; redo: [] }>();
 
 const slots = computed(() => (['A', 'B'] as const).map((slot) => {
   const num = slot === 'A' ? '1' : '2';
@@ -46,6 +52,8 @@ function keepCursor(event: MouseEvent): void {
       :data-help="(active.locked ? 'Locked: unlocks slot ' : 'Lock: protects slot ') + active.num + (active.locked ? ' for editing' : ' against changes') + ' · ' + active.num"
       @click="emit('switchSlot', activeSlot)"
     >{{ active.locked ? 'Locked' : 'Lock' }}</button>
+    <button type="button" class="ss-button ss-step ss-undo" :disabled="!canUndo" :data-help="stepHelp('Undo', undoDescription)" @click="emit('undo')">Undo</button>
+    <button type="button" class="ss-button ss-step" :disabled="!canRedo" :data-help="stepHelp('Redo', redoDescription)" @click="emit('redo')">Redo</button>
   </div>
 </template>
 
@@ -59,4 +67,9 @@ function keepCursor(event: MouseEvent): void {
 .ss-locked:not(.ss-active) { color: var(--danger); }
 /* As wide as "Locked", so nothing beside it moves */
 .ss-lock { width: 9ch; margin-left: 6px; }
+/* Undo and Redo: greyed when there is nothing to do */
+.ss-undo { margin-left: 6px; }
+.ss-step { border-color: transparent; }
+.ss-step:disabled { color: var(--dim); opacity: 0.5; cursor: default; }
+.ss-step:hover:not(:disabled) { background: var(--line); }
 </style>

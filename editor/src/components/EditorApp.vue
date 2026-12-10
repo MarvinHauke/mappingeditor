@@ -244,6 +244,9 @@ const SAVE = {
         <SlotSwitch
           :active-slot="activeSlot" :is-locked-a="isLockedA" :is-locked-b="isLockedB"
           :has-data-a="cache.hasDataA.value" :has-data-b="cache.hasDataB.value" @switch-slot="handleSlotSwitch"
+          :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
+          :undo-description="history.undoDescription.value" :redo-description="history.redoDescription.value"
+          @undo="undo" @redo="redo"
         />
         <FileMenu
           :is-locked="isCurrentLocked"
@@ -327,10 +330,8 @@ const SAVE = {
         <template #history>
           <HistoryPanel
             :undo-history="history.history.value" :redo-history="history.redoHistory.value"
-            :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
-            :undo-description="history.undoDescription.value" :redo-description="history.redoDescription.value"
             :active-slot="activeSlot"
-            @undo="undo" @redo="redo" @scroll-to-row="side.scrollFromPanel"
+            @scroll-to-row="side.scrollFromPanel"
           />
         </template>
         <template #problems>
