@@ -156,7 +156,7 @@ onBeforeUnmount(() => {
           </div>
           <div
             v-else class="vp-variable" :data-item="show === 'uses' || undefined" :aria-label="show === 'uses' ? 'Variable ' + cell.item.letter + ': its rows' : undefined"
-            @keydown.enter="show === 'uses' && usedFirst(cell.item) !== undefined && ($event.preventDefault(), emit('scrollToRow', usedFirst(cell.item)!))" :class="{ 'vp-unused': !cell.item.used }" :data-help="cell.item.help"
+            @keydown.enter="show === 'uses' && usedFirst(cell.item) !== undefined && ($event.preventDefault(), emit('scrollToRow', usedFirst(cell.item)!))" :class="{ 'vp-unused': show === 'uses' && !cell.item.used }" :data-help="cell.item.help"
             @pointerenter="lightRows(cell.item.lit)" @pointerleave="dimRows" @focusin="lightRows(cell.item.lit)" @focusout="dimRows"
           >
             <b>{{ cell.item.letter }}</b>

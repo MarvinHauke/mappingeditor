@@ -47,6 +47,8 @@ defineProps<{
 .vr-dim .vr-bar span { background: var(--dim); }
 /* The columns keep the row's font size (their widths are in ch); only the words are small */
 .vr-head { color: var(--dim); }
+/* T/F is wider than its one-character column: centred over it, clear of DEC */
+.vr-head .vr-flag .vr-word { position: relative; left: -6px; }
 .vr-word { font-size: var(--text-tiny); letter-spacing: 0.08em; white-space: nowrap; }
 .vr-bar span { display: block; height: 100%; background: var(--accent); }
 </style>
