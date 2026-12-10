@@ -52,8 +52,8 @@ function keepCursor(event: MouseEvent): void {
       :data-help="(active.locked ? 'Locked: unlocks slot ' : 'Lock: protects slot ') + active.num + (active.locked ? ' for editing' : ' against changes') + ' · ' + active.num"
       @click="emit('switchSlot', activeSlot)"
     >{{ active.locked ? 'Locked' : 'Lock' }}</button>
-    <button type="button" class="ss-button ss-step ss-undo" :disabled="!canUndo" :data-help="stepHelp('Undo', undoDescription)" @click="emit('undo')">Undo</button>
-    <button type="button" class="ss-button ss-step" :disabled="!canRedo" :data-help="stepHelp('Redo', redoDescription)" @click="emit('redo')">Redo</button>
+    <button type="button" class="ss-button ss-step ss-undo" :aria-disabled="!canUndo" :data-help="stepHelp('Undo', undoDescription)" @click="canUndo && emit('undo')">Undo</button>
+    <button type="button" class="ss-button ss-step" :aria-disabled="!canRedo" :data-help="stepHelp('Redo', redoDescription)" @click="canRedo && emit('redo')">Redo</button>
   </div>
 </template>
 
@@ -69,7 +69,7 @@ function keepCursor(event: MouseEvent): void {
 .ss-lock { width: 9ch; margin-left: 6px; }
 /* Undo and Redo: greyed when there is nothing to do */
 .ss-undo { margin-left: 6px; }
-.ss-step { border-color: transparent; }
-.ss-step:disabled { color: var(--dim); opacity: 0.5; cursor: default; }
-.ss-step:hover:not(:disabled) { background: var(--line); }
+/* Framed as Lock is; greyed through aria-disabled, so the help line still says why */
+.ss-step[aria-disabled='true'] { color: var(--dim); opacity: 0.5; cursor: default; }
+.ss-step[aria-disabled='true']:hover { background: transparent; }
 </style>

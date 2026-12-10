@@ -10,13 +10,16 @@ defineProps<{
   activeSlot: 'A' | 'B';
 }>();
 
-const emit = defineEmits<{ (e: 'scrollToRow', rowIndex: number): void }>();
+const emit = defineEmits<{
+  (e: 'scrollToRow', rowIndex: number): void;
+  (e: 'goToStep', verb: 'undo' | 'redo', times: number, rows: { first: number; last: number } | null): void;
+}>();
 
 const { warningCount, errorCount } = useWarningLog();
 </script>
 
 <template>
-  <LogEntries :undo-history="undoHistory" :redo-history="redoHistory" :active-slot="activeSlot" @scroll-to-row="emit('scrollToRow', $event)">
+  <LogEntries :undo-history="undoHistory" :redo-history="redoHistory" :active-slot="activeSlot" @scroll-to-row="emit('scrollToRow', $event)" @go-to-step="(verb, times, rows) => emit('goToStep', verb, times, rows)">
     <template #tools>
       <span v-if="warningCount > 0" class="hp-badge hp-warn" data-help="Warnings among the notices">{{ warningCount }}</span>
       <span v-if="errorCount > 0" class="hp-badge hp-error" data-help="Errors among the notices">{{ errorCount }}</span>

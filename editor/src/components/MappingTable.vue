@@ -245,8 +245,16 @@ function shiftRows(rows: number): void {
   void showCursor();
 }
 
+/** A click on a History entry: its rows are shown, one row by the cursor, several as a row mark with the cursor at the first. */
+async function showRows(first: number, last: number): Promise<void> {
+  if (first === last) return goTo(first, true);
+  open.value = null;
+  marking.between({ row: last, col: 0 }, { row: first, col: 0 });
+  await showCursor();
+}
+
 defineExpose({
-  move, focusCursor, open: openAtCursor, openAt, goTo, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
+  showRows, move, focusCursor, open: openAtCursor, openAt, goTo, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
   isEditing: () => open.value !== null,
   isMarking: () => mark.value !== null,
   runBlock: marking.run, shiftRows, endMark: marking.end,

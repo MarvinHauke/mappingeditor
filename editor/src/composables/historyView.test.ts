@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { logLines, stepHelp } from './historyView';
+import { entryHelp, logLines, rowsToShow, stepHelp, stepsTo } from './historyView';
 import type { LogEntry } from './useWarningLog';
 import { sessionLogText } from './logView';
 import { SetRowColorCommand, SetRowCommentCommand } from '../commands';
@@ -17,6 +17,26 @@ describe('logLines', () => {
     expect(lines.map((l) => [l.kind, l.time, l.kind === 'edit' && l.undone])).toEqual([
       ['edit', 4, true], ['edit', 3, false], ['entry', 2, false], ['edit', 1, false], ['entry', 0, false],
     ]);
+  });
+});
+
+describe('going back to a step', () => {
+  it('undoes the steps after it, or redoes up to it', () => {
+    // undo stack: 4 steps (0..3), redo stack: 3 steps (0..2, the next redo is index 2)
+    expect(stepsTo({ undone: false, index: 3 }, 4, 3)).toEqual({ verb: 'undo', times: 0 });
+    expect(stepsTo({ undone: false, index: 1 }, 4, 3)).toEqual({ verb: 'undo', times: 2 });
+    expect(stepsTo({ undone: true, index: 2 }, 4, 3)).toEqual({ verb: 'redo', times: 1 });
+    expect(stepsTo({ undone: true, index: 0 }, 4, 3)).toEqual({ verb: 'redo', times: 3 });
+  });
+  it('shows the first to the last row the edit names', () => {
+    expect(rowsToShow([7])).toEqual({ first: 7, last: 7 });
+    expect(rowsToShow([9, 4, 6])).toEqual({ first: 4, last: 9 });
+    expect(rowsToShow([])).toBeNull();
+  });
+  it('says what a click does', () => {
+    expect(entryHelp('Colour rows 0–24', false, false)).toBe('Colour rows 0–24 · Click: go back to this step');
+    expect(entryHelp('Set variable A', false, true, false)).toBe('Set variable A · The current step');
+    expect(entryHelp('Colour rows 0–24', true, false)).toBe('Taken back: Colour rows 0–24 · Click: redo up to this step');
   });
 });
 

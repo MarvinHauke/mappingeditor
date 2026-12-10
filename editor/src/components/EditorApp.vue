@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, watchEffect } from 'vue';
+import { ref, computed, nextTick, onMounted, watch, watchEffect } from 'vue';
 import { usesOf, MappingDocument, Row as MappingRow } from '@/core';
 import MidiMonitor from './MidiMonitor.vue';
 import VariablesPanel from './VariablesPanel.vue';
@@ -29,7 +29,7 @@ import { useWarningLog } from '../composables/useWarningLog';
 import { useMappingCache } from '../composables/useMappingCache';
 import { useActionHistory, type DeserializationContext } from '../composables/useActionHistory';
 import { useVariableUsage } from '../composables/useVariableUsage';
-import { useHelpLine, showHelpResult } from '../composables/useHelpLine';
+import { useHelpLine, showHelpResult, showHelpError } from '../composables/useHelpLine';
 import { useVariableEdit } from '../composables/useVariableEdit';
 import { idleLine, usesText } from '../composables/helpLine';
 import { keyHelpOpen } from '../composables/keyHelp';
@@ -123,6 +123,14 @@ const history = useActionHistory({
   },
 });
 const { executeCommand, undo, redo } = history;
+
+/** A click on a History entry (plan 0015 Decision 11): undo or redo to that step, then show its rows. */
+function goToStep(verb: 'undo' | 'redo', times: number, rows: { first: number; last: number } | null): void {
+  if (isLocked.value) return showHelpError(lockedText.value);
+  for (let i = 0; i < times; i++) (verb === 'undo' ? undo : redo)();
+  // The table settles on the changed rows first
+  if (rows) void nextTick().then(() => mappingTable.value?.showRows(rows.first, rows.last));
+}
 // Problems: the analyzer runs after each change, debounced (plan 0015)
 useAnalysisRun({ analyzeDocument, undoHistory: history.history, redoHistory: history.redoHistory, problemCount: () => problems.value.length });
 // The Problems tab: its lines with their seen marks, and the count on the tab ("5" and "· 2 seen" dim)
@@ -331,7 +339,7 @@ const SAVE = {
           <HistoryPanel
             :undo-history="history.history.value" :redo-history="history.redoHistory.value"
             :active-slot="activeSlot"
-            @scroll-to-row="side.scrollFromPanel"
+            @scroll-to-row="side.scrollFromPanel" @go-to-step="goToStep"
           />
         </template>
         <template #problems>

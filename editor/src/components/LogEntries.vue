@@ -5,8 +5,7 @@ import RowRefBadge from './RowRefBadge.vue';
 import ClearButton from './ClearButton.vue';
 import { useWarningLog, type LogEntry } from '../composables/useWarningLog';
 import { formatTime, formatTimestamp, typeColor, sessionLogText } from '../composables/logView';
-import { logLines } from '../composables/historyView';
-import { rowRuns } from '../composables/rowRanges';
+import { entryHelp, logLines, rowsToShow, stepsTo } from '../composables/historyView';
 import type { CommandMetadata } from '../commands/Command';
 
 const props = defineProps<{
@@ -17,7 +16,15 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'scrollToRow', rowIndex: number): void;
+  /** A click on an edit: go to the state after it (undo or redo that many steps), then show its rows. */
+  (e: 'goToStep', verb: 'undo' | 'redo', times: number, rows: { first: number; last: number } | null): void;
 }>();
+
+/** Goes back to that step, or redoes up to it (plan 0015 Decision 11). */
+function goTo(line: Extract<(typeof lines.value)[number], { kind: 'edit' }>): void {
+  const { verb, times } = stepsTo(line, props.undoHistory.length, props.redoHistory.length);
+  emit('goToStep', verb, times, rowsToShow(line.item.affectedRows));
+}
 
 const { entries, notices, clearLog, entryCount } = useWarningLog();
 
@@ -68,14 +75,11 @@ function downloadLog(): void {
       <template v-for="line in lines" :key="line.key">
       <div
         v-if="line.kind === 'edit'" class="le-entry le-edit" data-item role="button" :class="{ 'le-undone': line.undone }"
-        @keydown.enter.space.prevent="line.item.affectedRows.length && emit('scrollToRow', line.item.affectedRows[0])"
-        :data-help="line.undone ? 'Taken back: ' + line.item.description + ' · Redo does it again' : line.item.description"
+        @click="goTo(line)" @keydown.enter.space.prevent="goTo(line)"
+        :data-help="entryHelp(line.item.description, line.undone, !line.undone && line.index === undoHistory.length - 1, line.item.affectedRows.length > 0)"
       >
         <div class="le-head">
           <span class="le-time">{{ formatTimestamp(line.item.timestamp) }}</span>
-          <span v-if="line.item.affectedRows.length > 0" class="le-row le-rows">
-            <RowRefBadge v-for="run in rowRuns(line.item.affectedRows)" :key="run.from" :row-index="run.from" :to="run.to" @click="handleRowClick($event)" />
-          </span>
         </div>
         <div class="le-message">{{ line.item.description }}</div>
       </div>
@@ -122,7 +126,6 @@ function downloadLog(): void {
 .le-error { color: var(--danger); }
 .le-undone { opacity: 0.5; }
 .le-undone .le-message { text-decoration: line-through; }
-.le-rows { display: flex; flex-wrap: wrap; gap: 2px; white-space: nowrap; }
 .le-arrow { font-size: var(--text-tiny); transition: transform 0.15s ease; }
 .le-arrow-open { transform: rotate(90deg); }
 .le-children { margin-top: 3px; padding-left: 8px; border-left: 1px solid var(--line); }
