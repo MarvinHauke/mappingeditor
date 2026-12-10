@@ -27,43 +27,22 @@ const emit = defineEmits<{
 
 <template>
   <div class="selection-actions">
-    <div class="button-row">
-      <button class="action-btn" data-help="Copy: copies these rows or the marked fields · Ctrl/⌘+C" @click="emit('block', 'copy')">Copy</button>
-      <button class="action-btn" :disabled="!hasBlock || isLocked" data-help="Paste: writes the copied block over, from the first of these rows · Ctrl/⌘+V" @click="emit('block', 'paste')">Paste</button>
-      <button class="action-btn" :disabled="!hasBlock || isLocked" data-help="Insert: puts the copied rows in at the first of these rows; rows below move down · Ctrl/⌘+Shift+V" @click="emit('block', 'insert')">Insert</button>
-    </div>
-    <div class="button-row">
-      <button class="action-btn sa-danger" :disabled="isLocked" :data-help="clearLabel + ': empties ' + (clearsFields ? 'the marked fields' : 'these rows whole, with comment and colour') + ', and copies them; no row moves · x, Delete, Ctrl/⌘+X'" @click="emit('block', 'clear')">{{ clearLabel }}</button>
-    </div>
-    <div class="button-row">
-      <button class="action-btn" :disabled="!canMoveUp || isLocked" data-help="Move up: moves these rows one row up" @click="emit('moveUp')">Move Up</button>
-      <button class="action-btn" :disabled="!canMoveDown || isLocked" data-help="Move down: moves these rows one row down" @click="emit('moveDown')">Move Down</button>
-    </div>
-    <div class="button-row">
-      <button class="action-btn sa-cancel" :disabled="!canEndMark" data-help="End mark: lets the mark go; the cursor stays · Esc" @click="emit('cancel')">End mark</button>
-    </div>
+    <button class="ui-btn sa-btn" data-help="Copy: copies these rows or the marked fields · Ctrl/⌘+C" @click="emit('block', 'copy')">Copy</button>
+    <button class="ui-btn sa-btn" :disabled="!hasBlock || isLocked" data-help="Paste: writes the copied block over, from the first of these rows · Ctrl/⌘+V" @click="emit('block', 'paste')">Paste</button>
+    <button class="ui-btn sa-btn" :disabled="!hasBlock || isLocked" data-help="Insert: puts the copied rows in at the first of these rows; rows below move down · Ctrl/⌘+Shift+V" @click="emit('block', 'insert')">Insert</button>
+    <button class="ui-btn sa-btn sa-danger" :disabled="isLocked" :data-help="clearLabel + ': empties ' + (clearsFields ? 'the marked fields' : 'these rows whole, with comment and colour') + ', and copies them; no row moves · x, Delete, Ctrl/⌘+X'" @click="emit('block', 'clear')">{{ clearLabel }}</button>
+    <button class="ui-btn sa-btn" :disabled="!canMoveUp || isLocked" data-help="Move up: moves these rows one row up" @click="emit('moveUp')">Move Up</button>
+    <button class="ui-btn sa-btn" :disabled="!canMoveDown || isLocked" data-help="Move down: moves these rows one row down" @click="emit('moveDown')">Move Down</button>
+    <button class="ui-btn sa-btn sa-cancel" :disabled="!canEndMark" data-help="End mark: lets the mark go; the cursor stays · Esc" @click="emit('cancel')">End mark</button>
   </div>
 </template>
 
 <style scoped>
-.selection-actions { display: flex; flex-direction: column; gap: 2px; }
-.button-row { display: flex; gap: 2px; }
-
-/* Flat: no frame, a grey fill on hover; Clear in red text */
-.action-btn {
-  flex: 1;
-  padding: 4px 6px;
-  border: 0;
-  background: transparent;
-  color: var(--fg);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--text-small);
-  text-align: center;
-}
-.action-btn:hover:not(:disabled), .action-btn:focus-visible { background: var(--line); }
-.action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.action-btn.sa-danger { color: var(--danger); }
-.action-btn.sa-cancel { color: var(--dim); }
-.action-btn.sa-cancel:hover:not(:disabled) { color: var(--fg); }
+/* Framed buttons in three columns; a greyed one keeps its frame, dimmed (.ui-btn) */
+.selection-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.sa-btn { padding: 4px 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa-btn:disabled { cursor: not-allowed; }
+.sa-danger { color: var(--danger); }
+.sa-cancel { color: var(--dim); }
+.sa-cancel:hover:not(:disabled) { color: var(--fg); }
 </style>

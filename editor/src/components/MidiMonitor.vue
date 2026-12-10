@@ -127,6 +127,7 @@ onMounted(async () => {
       </div>
       <div class="mm-status" data-help="Status: the input shown, whether the editor listens to it, and how many lines">{{ status }}</div>
 
+      <div class="mm-box">
       <div v-if="!isSupported" class="empty-state mm-error">MIDI not supported in this browser</div>
       <div v-else-if="lines.length === 0" class="empty-state">No MIDI messages received</div>
 
@@ -148,6 +149,7 @@ onMounted(async () => {
           </span>
         </div>
       </div>
+      </div>
     </div>
   </PanelFrame>
 </template>
@@ -167,6 +169,8 @@ onMounted(async () => {
 }
 
 .midi-content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+/* The lines sit in a sunken box, the comment box's look (.ui-input), filling the room below the status line */
+.mm-box { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin: 2px 8px 8px; background: var(--sunken); border: 1px solid var(--line); }
 .mm-error { color: var(--danger); }
 .mm-input { padding: 2px 8px; flex: none; }
 .mm-select { width: 100%; }

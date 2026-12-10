@@ -191,8 +191,7 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
 .sp-compact :deep(.rh-title) { height: 18px; margin-top: 2px; }
 .sp-compact :deep(.rh-field), .sp-compact .sp-value { height: 18px; }
 .sp-compact :deep(.ft-title) { margin-top: 2px; padding-top: 2px; }
-/* Two groups of buttons on a line */
-.sp-compact :deep(.selection-actions) { flex-direction: row; flex-wrap: wrap; gap: 2px; }
-.sp-compact :deep(.button-row) { flex: 1 1 45%; }
-.sp-compact :deep(.action-btn) { padding: 1px 2px; }
+/* The action grid, tighter */
+.sp-compact :deep(.selection-actions) { gap: 2px; }
+.sp-compact :deep(.sa-btn) { padding: 1px 2px; }
 </style>
