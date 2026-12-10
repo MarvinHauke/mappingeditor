@@ -227,6 +227,9 @@ None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-
     Variables list is one column always (no two-column form): short of room it scrolls; in very
     short windows the one-line summary stays. Replaces Decision 12's stacked right column; on the
     right a pinned tab sits below (Decision 13 is the left); Variables may scroll (Decision 11).
+37. **Undo and Redo in the header** (user, 2026-12-10), beside the slot buttons 1 · 2 · Lock; they
+    leave the History heading, so they work whichever right tab shows; greyed when there is nothing
+    to undo or redo; the help line names the step ("Undo: Colour rows 0–24").
 
 ## Steps
 
