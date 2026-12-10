@@ -35,7 +35,8 @@ debugging; the user needs the history and the problems of the mapping.
 5. **A plan of its own** (user, 2026-12-10, Q5); it replaces 0008 Decision 11's filter row and its
    toggle E, and 0008 Decision 13 (kept filters) for the Log.
 
-6. **Compact history lines** (architect, 2026-12-10, from the step 1 check): more than about 8 rows
+6. **Compact history lines** (architect, 2026-12-10, from the step 1 check; the badges replaced by
+   Decision 11): more than about 8 rows
    show as range badges ("00–45", "00–18 · 20", Row Index Format), a click jumps to the first row;
    the "E" badge goes (no filters left); notices carry the level colour.
 7. **Variables' `!` stays on the core's `usesOf`** (architect, 2026-12-10, nerd-ui's question): it is a
@@ -83,8 +84,11 @@ debugging; the user needs the history and the problems of the mapping.
    bottom, "Problems 5 · 2 seen", kept across a reload).
 5. **Right column split** — nerd-ui · blocked by: none · Decision 9. Done: c0cb52a, checked (drag to the
    two-column form, kept across a reload). Fix asked: the two-column Uses head clipped "Written by"; ad96e07, checked.
-6. **History goes back to a step** — nerd-ui · blocked by: none · Decisions 11–12.
-7. **Right column tabs, Problems head** — nerd-ui · plan 0005 Decision 36, Decision 10.
+6. **History goes back to a step** — nerd-ui · blocked by: none · Decisions 11–12. Done: 4d7af62,
+   checked 2026-12-10 (current step marks rows 00–18; an older one undoes the later, a struck one
+   redoes). Fix asked: edit texts name rows in decimal ("Colour rows 0–24"); Row Index Format.
+7. **Right column tabs, Problems head** — nerd-ui · plan 0005 Decision 36, Decision 10. Done: 1b1e0fc,
+   76762b1, checked.
 
 ## Out of scope
 
