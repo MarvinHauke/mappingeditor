@@ -219,7 +219,7 @@ None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-
 `.scratch/nerdseq-v303/shots-0005-prototype/`) is the picture for `/to-spec`.
 
 35. **Row numbers in hex by default** (user, 2026-12-10): Settings → Row Index Format starts on hex, as
-    the device shows rows; a choice already stored in the browser is kept.
+    the device shows rows; a choice already stored in the browser is kept. Done: 883fa1c, checked (no stored choice: hex).
 
 ## Steps
 

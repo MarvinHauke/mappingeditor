@@ -47,7 +47,8 @@ The monitor in the Connections tab, after the UC4 editor's live view (map Q3–Q
    shown on CC 6 and updated in place when CC 38 adds the fine value. Done: d789434, checked.
 8. **Follow** (user, 2026-12-10): a toggle in the monitor's filter row; while on, the line of the
    latest message is highlighted (the focus look of a line, not the flash) and kept in view, and its
-   listening rows light in the table as when pointing at it; off, nothing moves. Kept across reloads.
+   listening rows light in the table as when pointing at it; off, nothing moves. Kept across reloads. Done: e9a5730, checked
+   2026-12-10 (CC 35/38 alternating: the dashed outline on the latest line, row 03 lit).
 9. **MIDI outputs** in Connections, to test a mapping without the NerdSEQ (user, 2026-12-09), are
    later: STATUS ideas, with the simulator (0007).
 
