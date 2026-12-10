@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
           <div v-if="cell.head" class="vp-variable vp-head" aria-hidden="true">
             <b></b>
             <span v-if="show === 'values'" class="vp-headvalue"><ValueRow head /></span>
-            <template v-else><span class="vp-col" data-help="WRITES: the rows that write the variable">Writes</span><span class="vp-col" data-help="READS: the rows that read the variable">Reads</span><span class="vp-finding"></span></template>
+            <template v-else><span class="vp-col" data-help="Written by: the rows that write the variable">Written by</span><span class="vp-col" data-help="Read by: the rows that read the variable">Read by</span><span class="vp-finding"></span></template>
           </div>
           <div
             v-else class="vp-variable" :data-item="show === 'uses' || undefined" :aria-label="show === 'uses' ? 'Variable ' + cell.item.letter + ': its rows' : undefined"
@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
 .vp-more { color: var(--dim); }
 .vp-head { color: var(--dim); }
 .vp-headvalue { flex: 1; min-width: 0; display: flex; padding: 0 2px; }
-.vp-head .vp-col { font-size: var(--text-tiny); letter-spacing: 0.08em; text-transform: uppercase; }
+.vp-head .vp-col { text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-tiny); letter-spacing: 0.08em; text-transform: uppercase; }
 .vp-finding { flex: none; width: 1ch; text-align: right; color: var(--warn); }
 /* One line as the device draws it: T/F, decimal, hex, a thin bar for 0 to 4095 */
 .vp-value { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 2px; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; }
