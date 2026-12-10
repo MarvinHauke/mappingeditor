@@ -157,7 +157,7 @@ the left column, then the right, to a strip that opens as a drawer.
     opens its field picker (user, 2026-12-09, round 2 Q3).
 15. With nothing marked, the Selection panel shows the **cursor row**; a mark or a selected row takes
     over. A click on a row number selects the row but opens nothing in the table (user, 2026-12-09,
-    round 2 Q4).
+    round 2 Q4). The selected row goes: plan 0012 Decision 24.
 16. Too little height for Variables A–P: two columns (A–H, I–P), then fold to one line; never scroll
     (user, 2026-12-09, round 2 Q5).
 17. The help line stays at the bottom, full width, under all three columns (user, 2026-12-09, round 2
@@ -225,7 +225,8 @@ None. Grilling done 2026-12-09; the prototype (`.scratch/nerdseq-v303/prototype-
     Variables. Pin keeps History or Problems in view **below** Variables, with the resize bar between
     (plan 0015 Decision 9); by default nothing is pinned and Variables has the whole height. The
     Variables list is one column always (no two-column form): short of room it scrolls; in very
-    short windows the one-line summary stays. Replaces the right column's fixed split of Decision 14.
+    short windows the one-line summary stays. Replaces Decision 12's stacked right column; on the
+    right a pinned tab sits below (Decision 13 is the left); Variables may scroll (Decision 11).
 
 ## Steps
 
