@@ -25,7 +25,8 @@ function createPanelState() {
   const vimKeys = ref(localStorage.getItem(VIM_KEYS_KEY) !== 'false');
 
   // Row index display format (hex/decimal)
-  const displayRowIndexAsHex = ref(false);
+  // Hex unless the user chose decimal (plan 0005 Decision 35)
+  const displayRowIndexAsHex = ref(true);
 
   // Watch and persist panel visibility
   watch(showSelectionToolbar, (val) => {
@@ -49,7 +50,7 @@ function createPanelState() {
   });
 
   function initDisplayPreferences(): void {
-    displayRowIndexAsHex.value = localStorage.getItem(ROW_INDEX_DISPLAY_KEY) === 'true';
+    displayRowIndexAsHex.value = localStorage.getItem(ROW_INDEX_DISPLAY_KEY) !== 'false';
   }
 
   // Persist row index display preference
