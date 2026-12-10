@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
       <div class="vp-grid" data-group="lines">
         <template v-for="cell in cells" :key="cell.key">
           <div v-if="cell.head" class="vp-variable vp-head" aria-hidden="true">
-            <b></b>
+            <b><span class="vp-hword" data-help="VAR: the variable's letter">VAR</span></b>
             <span v-if="show === 'values'" class="vp-headvalue"><ValueRow head /></span>
             <template v-else><span class="vp-col vp-col-w" data-help="Written by: the rows that write the variable">Written by</span><span class="vp-col vp-col-r" data-help="Read by: the rows that read the variable">Read by</span><span class="vp-finding"></span></template>
           </div>
@@ -199,7 +199,7 @@ onBeforeUnmount(() => {
 
 .vp-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 22px; margin-top: 4px; }
 .vp-variable { display: flex; align-items: center; gap: 2ch; overflow: hidden; white-space: nowrap; }
-.vp-variable b { width: 2ch; }
+.vp-variable b { flex: none; width: 3ch; }
 .vp-unused { color: var(--dim); }
 /* Written by and Read by: the same two columns on every line, only row badges */
 .vp-col { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 2px; overflow: hidden; }
@@ -208,6 +208,9 @@ onBeforeUnmount(() => {
 .vp-col-r { flex-grow: 42; }
 .vp-more { color: var(--dim); }
 .vp-head { color: var(--dim); }
+/* The column keeps the row's size (its width is in ch); only the word is small */
+.vp-head b { font-weight: normal; }
+.vp-hword { font-size: var(--text-tiny); letter-spacing: 0.04em; }
 .vp-headvalue { flex: 1; min-width: 0; display: flex; padding: 0 2px; }
 .vp-head .vp-col { display: block;  text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-tiny); letter-spacing: 0.04em; text-transform: uppercase; }
 .vp-finding { flex: none; width: 1ch; text-align: right; color: var(--warn); }
