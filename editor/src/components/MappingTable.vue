@@ -194,14 +194,16 @@ const mouse = useMarkMouse(
   (to) => { open.value = null; marking.extend(to); },
 );
 
-// A press in the empty space beside or below the rows ends a mark (Decision 25): marks nothing, moves nothing
+// A press in the empty space beside or below the rows ends a mark (Decision 25): marks nothing, moves nothing;
+// without a mark it only keeps the focus on the cursor cell
 let scrollArea: HTMLElement | null = null;
 function pressBeside(event: MouseEvent): void {
-  if (!scrollArea || !mark.value) return;
+  if (!scrollArea) return;
   const empty = (el: unknown): boolean =>
     el === scrollArea || el === root.value || (el as HTMLElement).classList?.contains('mt-row') === true;
   if (!isBesideRows(event, scrollArea, empty)) return;
   event.preventDefault(); // else the default action moves the focus to the body
+  if (!mark.value) return; // no mark: nothing happens, the focus stays where it was
   open.value = null;
   marking.endAndSay();
 }
