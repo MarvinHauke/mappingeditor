@@ -161,7 +161,7 @@ export function useTableMark({ props, cursor, focusCursor }: UseTableMarkOptions
       case 'copyRows': run('copy'); return true;
       case 'pasteRows': paste(); return true;
       case 'markEmpty': case 'clearField': case 'cutRows': case 'clearRows': run('clear'); return true;
-      case 'endMark': end(); void say('Mark ended'); return true;
+      case 'endMark': return endAndSay();
       case 'open': case 'ccMode': void say('In mark mode · Esc ends the mark'); return true;
       default: return false;
     }
@@ -174,5 +174,12 @@ export function useTableMark({ props, cursor, focusCursor }: UseTableMarkOptions
     return [isWholeRows(m) ? 0 : m.firstColumn + 1, m.lastColumn + 1];
   }
 
-  return { mark, markedStops, end, stretch, key, between, extend, run, shift };
+  /** Ends the mark with "Mark ended" (Esc, End mark, a press beside the rows); the say also focuses the cursor. */
+  function endAndSay(): boolean {
+    end();
+    void say('Mark ended');
+    return true;
+  }
+
+  return { mark, markedStops, end, endAndSay, stretch, key, between, extend, run, shift };
 }

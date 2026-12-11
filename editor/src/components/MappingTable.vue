@@ -5,7 +5,7 @@
  * A set value walks on to the next field. Keys arrive from useKeyboardShortcuts through move / open / clear / step.
  * No column headers (Decision 13): the help line names the field.
  */
-import { nextTick, ref, watch } from 'vue';
+import { nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import {
   EMPTY_KEY,
   cellText, columnOf, type FieldName, type Mark, type Row, type Side, type Version,
@@ -17,6 +17,7 @@ import { moveGroup, newGroupMemory, rememberGroup } from '../composables/focusZo
 import type { MoveAction } from '../composables/keyTable';
 import { useTableStepping } from '../composables/useTableStepping';
 import { useMarkMouse } from '../composables/useMarkMouse';
+import { isBesideRows } from '../composables/besideRows';
 import { extraOptions, extraControlOf, functionOptions } from '../composables/fieldChoices';
 import { showHelpError, showHelpResult } from '../composables/useHelpLine';
 import type { useRowEditing } from '../composables/useRowEditing';
@@ -192,6 +193,23 @@ const mouse = useMarkMouse(
   (from, to) => { open.value = null; marking.between(from, to); },
   (to) => { open.value = null; marking.extend(to); },
 );
+
+// A press in the empty space beside or below the rows ends a mark (Decision 25): marks nothing, moves nothing
+let scrollArea: HTMLElement | null = null;
+function pressBeside(event: MouseEvent): void {
+  if (!scrollArea || !mark.value) return;
+  const empty = (el: unknown): boolean =>
+    el === scrollArea || el === root.value || (el as HTMLElement).classList?.contains('mt-row') === true;
+  if (!isBesideRows(event, scrollArea, empty)) return;
+  event.preventDefault(); // else the default action moves the focus to the body
+  open.value = null;
+  marking.endAndSay();
+}
+onMounted(() => {
+  scrollArea = root.value?.closest<HTMLElement>('[data-scroll-area]') ?? null;
+  scrollArea?.addEventListener('mousedown', pressBeside);
+});
+onBeforeUnmount(() => scrollArea?.removeEventListener('mousedown', pressBeside));
 
 function clickField(row: number, col: number, event: MouseEvent): void {
   if (mouse.takes(event, { row, col })) return;
