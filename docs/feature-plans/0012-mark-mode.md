@@ -247,7 +247,8 @@ first/last row or field.
     It marks nothing new, moves no cursor, opens no picker or menu and copies nothing. A press on a
     cell or a row number keeps its meaning (Decisions 4, 24); without a mark the empty area does
     nothing. Done: 5edee29, checked 2026-12-11 (left, right margin, drag mark, right-click keeps
-    the mark, a cell click and a row-number click as before, narrow window).
+    the mark, a cell click and a row-number click as before, narrow window)); without a mark the press keeps
+    focus on the cursor cell: b63bdf3, checked (arrows go on; an open picker still closes).
 
 ## Open questions
 
