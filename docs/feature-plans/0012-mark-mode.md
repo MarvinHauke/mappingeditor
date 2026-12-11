@@ -242,6 +242,12 @@ first/last row or field.
     base, → wraps, Tab source ↔ destination, a row-number click marks the row, Esc ends it, a problem
     click moves the cursor).
 
+25. **A click beside the rows ends the mark** (user, 2026-12-11): a press in the table area's empty
+    space, left or right of the rows or below the last one, ends the mark as Esc does ("Mark ended").
+    It marks nothing new, moves no cursor, opens no picker or menu and copies nothing. A press on a
+    cell or a row number keeps its meaning (Decisions 4, 24); without a mark the empty area does
+    nothing. Not yet built.
+
 ## Open questions
 
 None.
