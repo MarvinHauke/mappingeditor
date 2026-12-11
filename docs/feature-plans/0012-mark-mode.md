@@ -246,7 +246,8 @@ first/last row or field.
     space, left or right of the rows or below the last one, ends the mark as Esc does ("Mark ended").
     It marks nothing new, moves no cursor, opens no picker or menu and copies nothing. A press on a
     cell or a row number keeps its meaning (Decisions 4, 24); without a mark the empty area does
-    nothing. Not yet built.
+    nothing. Done: 5edee29, checked 2026-12-11 (left, right margin, drag mark, right-click keeps
+    the mark, a cell click and a row-number click as before, narrow window).
 
 ## Open questions
 
