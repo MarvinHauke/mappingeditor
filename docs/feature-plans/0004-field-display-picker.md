@@ -474,6 +474,10 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     effect · scaling`); "no description from XOR" only after a name, when there is no effect text.
     References (variables, rows) keep their who-uses text. Done: eb45552, checked 2026-12-13 ("MUL:
     Multiply 0.1 with overflow · no description from XOR"). The empty entry keeps the plain text.
+    Width (user, 2026-12-13): XOR's wording stays (no names of our own: 2679 names, 1167 over 24
+    characters, the device shows the same line). The long-name column has one fixed width, about 28
+    characters, in every list (field picker, operand lists), shorter only when the area is narrower;
+    longer names end in "…" and are read whole on the help line. Not yet built.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
