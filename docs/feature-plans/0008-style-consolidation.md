@@ -156,20 +156,22 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     "earlier row" / "later row" instead of "down" / "up"; S4 "First free row" loses its ↓, so ↓ means
     download only; S5 Lock becomes a simple padlock symbol on trial (back to the word if the user
     dislikes it; its help line still says Lock / Unlock). Built: 265e23e (SymbolIcon, SymbolButton,
-    `.sym-btn`); browser check and the user's look at the padlock pending.
+    `.sym-btn`); checked 2026-12-13 (20×20 buttons, steppers say earlier/later row, folds ⌄, menu
+    carets; shots `.scratch/nerdseq-v303/shots-0008-d20-24/`); the user's look at the padlock pending.
 21. **Own drop-down list** (user, 2026-12-13): the native `<select>` (MIDI monitor input, the
     Selection panel's learn interface) opens the system's menu, which the page cannot style. One shared
     drop-down in the style of the File and Settings menus (dark, monospace, ✓ on the current entry,
-    arrows, Enter, Esc) replaces both. Built: acdfc5d (DropDown.vue); browser check pending.
+    arrows, Enter, Esc) replaces both. Built: acdfc5d (DropDown.vue); checked 2026-12-13 (✓ on the current entry, Esc keeps focus).
 22. **Comments in a mark** (user, 2026-12-13): with a mark the Selection panel shows a Comments section:
     one comment field per marked row (`04` · field), empty ones included, so every row's field is
     always there. A field is one line until it is focused, then it shows the whole text; leaving it
     is one undo step, as the cursor row's box; the mark stays. At most about 8 rows, then "n more".
-    A one-row mark shows the normal comment box. Built: cfe8423 (MarkComments.vue); check pending.
+    A one-row mark shows the normal comment box. Built: cfe8423 (MarkComments.vue); checked 2026-12-13 (empty fields shown; x and c typed
+    in a field leave the mark; one undo step).
 23. **Locked comments stay readable** (user, 2026-12-13): in a locked slot a comment field is dimmed
     and cannot be changed, but the whole text can be read (it grows or scrolls; read-only, not a
     dead disabled box); a try to type says "Slot is locked". Applies to the cursor row's box and the
-    fields of Decision 22. Built: cfe8423; check pending.
+    fields of Decision 22. Built: cfe8423; checked 2026-12-13 (text readable, typing says "Slot is locked").
 24. **A locked slot shows at the table** (user, 2026-12-13): while the slot is locked, a dashed orange
     frame (a new theme name `--locked`, a clear orange such as #e8913a: `--warn` #e8c36a is too close to
     the mark's yellow) runs round the whole table and stays while scrolling; the mark's solid yellow
@@ -177,7 +179,8 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     "Locked" with the padlock sits at the frame's top right; its help line says "Slot n is locked ·
     changes are refused · Unlock in the header". Orange means locked everywhere: the header padlock
     (not red, which means delete), this frame and the dimmed comment fields (Decision 23). Built: 4dd3272 (`--locked` #e8913a; the
-    table gets 22px top room while locked); check pending. A slot that could not be read (held like a
+    table gets 22px top room while locked); checked 2026-12-13 (frame, label, orange padlock, mark
+    frame beside it). Open: the help line's "Slot is locked" is still red. A slot that could not be read (held like a
     locked one, 0005 Decision 34) shows the same frame, labelled "Unreadable", its help line the
     slotLock text (architect, 2026-12-13): dde277a, check pending.
 

@@ -252,7 +252,7 @@ first/last row or field.
 
 26. **No "End mark" button** (user, 2026-12-13): the Selection panel's actions lose "End mark"; a
     click beside the rows (Decision 25) or Esc ends the mark. The Esc key and its key-help line stay.
-    Built: 0b1e234; browser check pending (Claude in Chrome not connected, 2026-12-13).
+    Done: 0b1e234, checked 2026-12-13 (six actions in two rows).
 
 ## Open questions
 

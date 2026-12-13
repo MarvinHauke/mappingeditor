@@ -8,11 +8,10 @@ _Last updated: 2026-12-08 (0004 done)._
 
 ## In work
 
-- **2026-12-13: built, browser check pending** (Claude in Chrome disconnected): 0012 D26 no End mark
-  button (0b1e234); 0015 D13 Checks (03853f1); 0008 D20 symbols (265e23e; the user judges the
-  padlock), D21 DropDown (acdfc5d), D22–23 comments (cfe8423), D24 locked frame (4dd3272, dde277a).
-  nerd-ui's queue is empty. Then: the branch review by nerd-reviewer, push and PR when the user says so.
-  `scripts/agents.sh stop nerd-ui` returns 0 but the pane keeps running (to look at).
+- **2026-12-13: built and browser-checked**: 0012 D26, 0015 D13, 0008 D20–24 (shots
+  `.scratch/nerdseq-v303/shots-0008-d20-24/`). Open: the user's verdict on the padlock and the orange;
+  "Slot is locked" on the help line is still red (D24 says orange). Not yet clicked through: the
+  unreadable-slot frame, toast ×, ghost cut symbol, log fold chevrons. Next: branch review, push, PR.
 - **2026-12-08.** Plan 0004 is done (last step 3a3ebab). 0012 step 3 (mouse marking, stepping a mark,
   the mark replaces the row selection, Decision 16) committed d48b83f, browser-checked, all pass
   (shots `.scratch/nerdseq-v303/shots-0012-step3/`). 0012 step 4 waits for the user's device checks
