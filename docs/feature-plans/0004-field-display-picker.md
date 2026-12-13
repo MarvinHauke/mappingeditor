@@ -460,6 +460,11 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
       Seen once, not reproduced: ten quick ↓ on a Uses line moved the table cursor instead.
     - Step (d): 96092a7, checked (the key help names item, group and area, F6, the drawer, Esc).
       Decision 58 done.
+59. **The picker fits its area; long names go to the help line** (user, 2026-12-13): the field picker
+    never makes the table area scroll sideways or reach under a side column. Its width is the table
+    area's at most (no `min-width` wider than that); each entry is one line, the label in full and the
+    long name cut with "…" when it does not fit. The highlighted entry's full long name and effect
+    are on the help line (pickHelp, Decision 22). The same for the operand editor's lists. Not yet built.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
