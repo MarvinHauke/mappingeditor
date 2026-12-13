@@ -13,8 +13,7 @@ import type { CursorPos } from './tableCursor';
 
 export type BlockCommand = 'copy' | 'paste' | 'insert' | 'clear';
 import type { BlockOutcome, useBlockActions } from './useBlockActions';
-import { showHelpError, showHelpResult } from './useHelpLine';
-import { lockedText } from './slotLock';
+import { showHelpError, showHelpResult, showHelpLocked } from './useHelpLine';
 
 export interface UseTableMarkOptions {
   props: {
@@ -42,6 +41,10 @@ export function useTableMark({ props, cursor, focusCursor }: UseTableMarkOptions
     await focusCursor();
     if (ok) showHelpResult(message);
     else showHelpError(message);
+  }
+  async function sayLocked(): Promise<void> {
+    await focusCursor();
+    showHelpLocked();
   }
   const sayMark = (): Promise<void> => say(markHelp(mark.value!, props.vimKeys));
   const report = (outcome: BlockOutcome): Promise<void> => say(outcome.message, outcome.ok);
@@ -79,7 +82,7 @@ export function useTableMark({ props, cursor, focusCursor }: UseTableMarkOptions
 
   /** A change ends the mark; a locked slot refuses it and the mark stays. */
   function change(blockAction: () => BlockOutcome): void {
-    if (props.isLocked) return void say(lockedText.value, false);
+    if (props.isLocked) return void sayLocked();
     const outcome = blockAction();
     end();
     void report(outcome);
@@ -102,7 +105,7 @@ export function useTableMark({ props, cursor, focusCursor }: UseTableMarkOptions
 
   /** `+`, `-` and Shift+arrows on a mark (blockStep says which values): one undo entry; the mark stays. */
   function step(action: StepAction): void {
-    if (props.isLocked) return void say(lockedText.value, false);
+    if (props.isLocked) return void sayLocked();
     const m = mark.value!;
     const runKey = ['mark', m.firstRow, m.lastRow, m.firstColumn, m.lastColumn].join(':');
     const halves = steppedHalves(props.rows, m, action, props.version);

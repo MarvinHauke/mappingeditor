@@ -13,9 +13,8 @@ import type { VariableUsageInfo } from '../composables/useVariableUsage';
 import { variableHelp } from '../composables/helpLine';
 import type { VariablesForm } from '../composables/layoutRule';
 import { OUT_OF_RANGE_HELP, isOutOfRange } from '../composables/variableEntry';
-import { showHelpError } from '../composables/useHelpLine';
+import { showHelpLocked } from '../composables/useHelpLine';
 import { dimRows, lightRows } from '../composables/useRowLight';
-import { lockedText } from '../composables/slotLock';
 import {
   binaryHelp, foldedSummary, usedRows, usesLine, variableFinding, variableLine, type ShowMode,
 } from '../composables/variableView';
@@ -83,7 +82,7 @@ const summary = computed(() => foldedSummary(props.variables.map((v) => v.value)
 const editing = ref<{ index: number; anchor: { left: number; right: number; top: number; bottom: number } } | null>(null);
 function openBox(index: number, event: MouseEvent): void {
   if (props.isLocked) {
-    showHelpError(lockedText.value);
+    showHelpLocked();
     return;
   }
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();

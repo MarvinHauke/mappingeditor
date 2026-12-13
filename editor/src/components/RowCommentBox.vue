@@ -6,8 +6,7 @@
  * be read and selected; a try to type says so on the help line (plan 0008 Decisions 22, 23).
  */
 import { onBeforeUnmount, ref, watch } from 'vue';
-import { showHelpError } from '../composables/useHelpLine';
-import { lockedText } from '../composables/slotLock';
+import { showHelpLocked } from '../composables/useHelpLine';
 
 const props = defineProps<{ row: number; text: string; isLocked: boolean; inline?: boolean }>();
 const emit = defineEmits<{ change: [row: number, text: string] }>();
@@ -60,7 +59,7 @@ function key(event: KeyboardEvent): void {
     event.preventDefault();
     (event.target as HTMLTextAreaElement).blur();
   } else if (props.isLocked && !event.ctrlKey && !event.metaKey && (event.key.length === 1 || ['Backspace', 'Delete', 'Enter'].includes(event.key))) {
-    showHelpError(lockedText.value);
+    showHelpLocked();
   }
 }
 </script>

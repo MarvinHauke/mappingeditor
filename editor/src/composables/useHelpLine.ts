@@ -4,20 +4,30 @@ import { lockedText } from './slotLock';
 /**
  * A notice on the line: an error (a refused edit, a failed save; Decision 6) or a result (an undoable
  * action's description; Decision 11). It shows in place of the element's help and stays until the
- * pointer or the focus enters an element other than the one it came from (`anchor`).
+ * pointer or the focus enters an element other than one of the elements it came from (`anchors`).
  */
-const noticeState = shallowRef<{ message: string; anchor: Element | null; kind: 'error' | 'locked' | 'result' } | null>(null);
+const noticeState = shallowRef<{ message: string; anchors: (Element | null)[]; kind: 'error' | 'locked' | 'result' } | null>(null);
 // One help line per page: the mounted useHelpLine() sets this
 let currentElement: () => Element | null = () => null;
 
-/** Puts an error on the help line; the toast, if any, stays as it is. A slot's refusal (slotLock) is the locked kind: orange, not red (plan 0008 Decision 24). */
+/** Puts an error on the help line; the toast, if any, stays as it is. */
 export function showHelpError(message: string): void {
-  noticeState.value = { message, anchor: currentElement(), kind: message === lockedText.value ? 'locked' : 'error' };
+  noticeState.value = { message, anchors: [currentElement()], kind: 'error' };
+}
+
+/**
+ * The slot's refusal (slotLock: "Slot is locked", or why it cannot be read): orange, not red (plan 0008
+ * Decision 24). It stays while the pointer or focus is on the element that has the keys or the one under the pointer.
+ */
+export function showHelpLocked(): void {
+  const focused = document.activeElement?.closest('[data-help]') ?? null;
+  // Both: the keys' element (a comment box) and the hovered one (a click that focuses nothing, as in Safari)
+  noticeState.value = { message: lockedText.value, anchors: [focused, currentElement()], kind: 'locked' };
 }
 
 /** Puts an action's result on the line: "Done: Clear row 0C · Ctrl/⌘+Z undoes". */
 export function showHelpResult(message: string): void {
-  noticeState.value = { message, anchor: currentElement(), kind: 'result' };
+  noticeState.value = { message, anchors: [currentElement()], kind: 'result' };
 }
 
 /** Takes the notice off the line: the element it came from has something new to say (a picker's next entry). */
@@ -28,7 +38,7 @@ export function clearHelpNotice(): void {
 /** The element the pointer or the focus left or entered: a different one than the notice's clears it. */
 function elementEntered(next: Element | null): void {
   const notice = noticeState.value;
-  if (notice && next && next !== notice.anchor) noticeState.value = null;
+  if (notice && next && !notice.anchors.includes(next)) noticeState.value = null;
 }
 
 /**

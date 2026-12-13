@@ -13,9 +13,8 @@ import PartBoxes from './PartBoxes.vue';
 import OperandEditor from './OperandEditor.vue';
 import { extraControlOf } from '../composables/fieldChoices';
 import type { useRowEditing } from '../composables/useRowEditing';
-import { showHelpError } from '../composables/useHelpLine';
+import { showHelpLocked } from '../composables/useHelpLine';
 import { tripletOf } from '../services/rowWords';
-import { lockedText } from '../composables/slotLock';
 
 const props = defineProps<{
   row: Row;
@@ -38,7 +37,7 @@ const triplet = computed(() => tripletOf(props.row[props.side]));
 const kind = computed(() => (props.field === 'extra' ? extraControlOf(props.side, triplet.value) : 'list'));
 
 function partWritten(word: number): void {
-  if (props.isLocked) showHelpError(lockedText.value);
+  if (props.isLocked) showHelpLocked();
   else props.editing.setFieldValue(props.row.index, props.side, 'extra', word);
 }
 </script>

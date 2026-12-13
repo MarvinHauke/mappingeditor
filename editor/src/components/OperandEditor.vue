@@ -12,11 +12,11 @@ import {
 import OperandList from './OperandList.vue';
 import { createKeyMatcher } from '../composables/keyTable';
 import type { OperandRow } from '../composables/operandList';
-import { clearHelpNotice, showHelpError } from '../composables/useHelpLine';
+import { clearHelpNotice, showHelpError, showHelpLocked } from '../composables/useHelpLine';
 import { usePressOutside } from '../composables/usePressOutside';
 import { usePopupPlacement } from '../composables/usePopupPlacement';
 import { rowNumber } from '../services/rowWords';
-import { lockedText, readOnlyText } from '../composables/slotLock';
+import { readOnlyText } from '../composables/slotLock';
 
 const props = defineProps<{
   side: Side;
@@ -66,7 +66,7 @@ function focusColumn(index: number): void {
 }
 
 async function pick(part: number, code: number): Promise<void> {
-  if (props.isLocked) return showHelpError(lockedText.value);
+  if (props.isLocked) return showHelpLocked();
   let word: number;
   try {
     // An edit starts from the extra fitted to its function (the device's rule)

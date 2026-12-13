@@ -19,12 +19,11 @@ import { useTableStepping } from '../composables/useTableStepping';
 import { useMarkMouse } from '../composables/useMarkMouse';
 import { isBesideRows } from '../composables/besideRows';
 import { extraOptions, extraControlOf, functionOptions } from '../composables/fieldChoices';
-import { showHelpError, showHelpResult } from '../composables/useHelpLine';
+import { showHelpResult, showHelpLocked } from '../composables/useHelpLine';
 import type { useRowEditing } from '../composables/useRowEditing';
 import { tripletOf } from '../services/rowWords';
 import type { useBlockActions } from '../composables/useBlockActions';
 import { useTableMark } from '../composables/useTableMark';
-import { lockedText } from '../composables/slotLock';
 
 const props = defineProps<{
   rows: Row[];
@@ -134,7 +133,7 @@ async function openAt(row: number, side: Side, field: FieldName): Promise<void> 
   cursor.value = { row, col: columnOf(side, field) + 1 };
   if (props.isLocked) {
     await showCursor();
-    showHelpError(lockedText.value);
+    showHelpLocked();
     return;
   }
   await focusCursor();
@@ -144,7 +143,7 @@ async function openAt(row: number, side: Side, field: FieldName): Promise<void> 
 /** Sets or clears a field of the row under the cursor; false in a locked slot. */
 function write({ row, col }: CursorPos, value: number): boolean {
   if (props.isLocked) {
-    showHelpError(lockedText.value);
+    showHelpLocked();
     return false;
   }
   const { side, field } = fieldAt(col)!;

@@ -29,7 +29,7 @@ import { useWarningLog } from '../composables/useWarningLog';
 import { useMappingCache } from '../composables/useMappingCache';
 import { useActionHistory, type DeserializationContext } from '../composables/useActionHistory';
 import { useVariableUsage } from '../composables/useVariableUsage';
-import { useHelpLine, showHelpResult, showHelpError } from '../composables/useHelpLine';
+import { useHelpLine, showHelpResult, showHelpLocked } from '../composables/useHelpLine';
 import { useVariableEdit } from '../composables/useVariableEdit';
 import { idleLine, usesText } from '../composables/helpLine';
 import { keyHelpOpen } from '../composables/keyHelp';
@@ -131,7 +131,7 @@ const { executeCommand, undo, redo } = history;
 /** A click on a History entry (plan 0015 Decision 11): undo or redo to that step, then show its rows. */
 function goToStep(verb: 'undo' | 'redo', times: number, rows: { first: number; last: number } | null): void {
   // A locked slot refuses undo and redo, not marking the rows
-  if (times > 0 && isLocked.value) return showHelpError(lockedText.value);
+  if (times > 0 && isLocked.value) return showHelpLocked();
   for (let i = 0; i < times; i++) (verb === 'undo' ? undo : redo)();
   // The table settles on the changed rows first
   if (rows) void nextTick().then(() => mappingTable.value?.showRows(rows.first, rows.last));
