@@ -16,13 +16,17 @@ function mapping() {
 
 describe('pickHelp', () => {
   const doc = mapping();
-  it('the effect text without the name, and a destination its scaling', () => {
-    expect(pickHelp('source', 'function', t(S.CALC, 26), V, doc)).toBe('logical flipflop 1st set, 2nd reset');
-    expect(pickHelp('destination', 'extra', t(D.TRCK, 0, 3), V, doc)).toBe('0–FFF → −60…+60 semitones, centre at 800');
+  it('the label and long name, then the effect text and a destination its scaling', () => {
+    expect(pickHelp('source', 'function', t(S.CALC, 26), V, doc)).toBe('LFLP Flipflop · logical flipflop 1st set, 2nd reset');
+    expect(pickHelp('destination', 'extra', t(D.TRCK, 0, 3), V, doc)).toBe('TPS Transpose · 0–FFF → −60…+60 semitones, centre at 800');
   });
-  it('says when XOR has no description', () => {
-    expect(pickHelp('source', 'base', t(S.CALC), V, doc)).toBe('no description from XOR');
-    expect(pickHelp('source', 'function', t(S.CALC, 0), V, doc)).toBe('no description from XOR');
+  it('says after the name when XOR has no description (Decision 59)', () => {
+    expect(pickHelp('source', 'base', t(S.CALC), V, doc)).toBe('CALC Calculate from two operands · no description from XOR');
+    expect(pickHelp('source', 'function', t(S.CALC, 7), V, doc)).toBe('MUL: Multiply 0.1 with overflow · no description from XOR');
+  });
+  it('an unknown value carries its name, an empty entry only says there is no description', () => {
+    expect(pickHelp('source', 'function', t(S.CALC, 999), V, doc)).toBe('F?999 Unknown function 999 · no description from XOR');
+    expect(pickHelp('source', 'base', t(E), V, doc)).toBe('no description from XOR');
   });
   it('a variable or row entry says who uses it', () => {
     expect(pickHelp('destination', 'function', t(D.SETV, 0), V, doc)).toBe('read by row 00 · written by row 01');

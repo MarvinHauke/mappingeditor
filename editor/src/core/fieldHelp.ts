@@ -92,15 +92,18 @@ function referenceHelp(ref: Reference, document: MappingDocument, rowName: RowNa
 
 /**
  * The help line for the highlighted entry of an open field picker; `triplet` is the half with the
- * entry set. What the list can't show: who uses a variable or what a row does, else the effect text
- * and a destination's scaling; "no description from XOR" when there is none, never the name.
+ * entry set. A variable or row entry says who uses it or what it does. Any other entry reads
+ * "<label> <long name> · <effect text> · <scaling> · <note>" (the list may cut the name, Decision 59);
+ * "no description from XOR" when there is nothing after the name, alone for an empty entry (no name).
  * `rowName` formats row numbers as the app does (hex by default).
  */
 export function pickHelp(side: Side, field: FieldName, triplet: Triplet, version: Version, document: MappingDocument, rowName: RowName = hexRow): string {
   const m = describeTriplet(side, triplet, version)[field];
   if (m.reference) return referenceHelp(m.reference, document, rowName);
   const scaling = side === 'destination' && field !== 'base' ? scalingOf(triplet) : null;
-  return [withoutName(m), scaling, m.note].filter(Boolean).join(' · ') || 'no description from XOR';
+  const name = m.longName && !m.empty ? (m.longName === m.label ? m.label : m.label + ' ' + m.longName) : null;
+  const rest = [withoutName(m), scaling, m.note].filter(Boolean).join(' · ') || 'no description from XOR';
+  return name ? name + ' · ' + rest : rest;
 }
 
 /** The help line for an operand (code 0-255) in the CALC / SKIP editor. */
