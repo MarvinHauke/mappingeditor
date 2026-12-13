@@ -67,7 +67,7 @@ debugging; the user needs the history and the problems of the mapping.
 13. **Problems becomes Checks** (user, 2026-12-13): "Problems" reads like errors, but most entries
     are hints. The tab is "Checks n", the head `✓` · `Row` · `Check`, and the help line and History
     texts say check(s). Debug stays a separate, hidden developer tab; the simulation of plan 0007 gets
-    its own name (Simulation or Run), never "Debug". Not yet built.
+    its own name (Simulation or Run), never "Debug". Built: 03853f1 (empty list: "All checks passed"); browser check pending.
 
 ## Steps
 
