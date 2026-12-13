@@ -130,7 +130,7 @@ It moved in step by step (plan 0001, "Steps").
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
 - **ValueRow.vue**: one value as the device draws it (T/F, decimal, hex, thin bar); the Variables lines and the Selection panel's value line.
-- **SelectionPanel.vue**: the Selection panel (plan 0005 step 4): the mark, else the cursor row; **RowHalf.vue** (a half's three fields with long names, a click opens the field's editor, its value line, X clears after a second press), **RowCommentBox.vue** (one undo step on leaving the box), **ColorSwatches.vue**; what it shows from **selectionView.ts** (plain TS).
+- **SelectionPanel.vue**: the Selection panel (plan 0005 step 4): the mark, else the cursor row; **RowHalf.vue** (a half's three fields with long names, a click opens the field's editor, its value line, X clears after a second press), **RowCommentBox.vue** (one undo step on leaving the box; read-only and dimmed in a locked slot, still readable), **MarkComments.vue** (a mark of 2+ rows: one one-line comment field per marked row, empty ones too, at most 8, plan 0008 Decision 22), **ColorSwatches.vue**; what it shows from **selectionView.ts** (plain TS).
 - **SelectionActions.vue**: its actions on the mark, else the cursor row (plan 0005 story 14); the table's block actions do the work.
 
 #### Source/Destination Extra Components
