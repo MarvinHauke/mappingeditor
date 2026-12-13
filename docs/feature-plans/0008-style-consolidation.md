@@ -176,7 +176,10 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     frame stays distinct and both can show at once (a locked slot allows marking). A small label
     "Locked" with the padlock sits at the frame's top right; its help line says "Slot n is locked ·
     changes are refused · Unlock in the header". Orange means locked everywhere: the header padlock
-    (not red, which means delete), this frame and the dimmed comment fields (Decision 23). Not yet built.
+    (not red, which means delete), this frame and the dimmed comment fields (Decision 23). Built: 4dd3272 (`--locked` #e8913a; the
+    table gets 22px top room while locked); check pending. A slot that could not be read (held like a
+    locked one, 0005 Decision 34) shows the same frame, labelled "Unreadable", its help line the
+    slotLock text (architect, 2026-12-13).
 
 ## Steps
 
