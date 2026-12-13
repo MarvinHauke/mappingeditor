@@ -17,11 +17,22 @@ const box = ref<HTMLTextAreaElement | null>(null);
 let draftRow = props.row;
 let typed = false;
 
+/** Nothing typed is kept in a locked slot: the box shows the stored text again. */
+function drop(): void {
+  typed = false;
+  draft.value = props.text;
+  if (box.value) box.value.value = props.text;
+}
+
 function commit(): void {
   if (!typed) return;
+  if (props.isLocked) return drop();
   typed = false;
   emit('change', draftRow, draft.value);
 }
+
+// A lock that comes on while a draft is unsaved drops the draft (it would be written when unlocked)
+watch(() => props.isLocked, (locked) => { if (locked) drop(); });
 
 watch(() => [props.row, props.text] as const, ([row, text]) => {
   if (row !== draftRow) commit();
@@ -45,6 +56,7 @@ function shrink(): void {
 }
 
 function input(event: Event): void {
+  if (props.isLocked) return drop();
   draft.value = (event.target as HTMLTextAreaElement).value;
   typed = true;
   grow();
