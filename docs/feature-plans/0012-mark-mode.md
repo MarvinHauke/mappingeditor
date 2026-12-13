@@ -250,6 +250,10 @@ first/last row or field.
     the mark, a cell click and a row-number click as before, narrow window)); without a mark the press keeps
     focus on the cursor cell: b63bdf3, checked (arrows go on; an open picker still closes).
 
+26. **No "End mark" button** (user, 2026-12-13): the Selection panel's actions lose "End mark"; a
+    click beside the rows (Decision 25) or Esc ends the mark. The Esc key and its key-help line stay.
+    Not yet built.
+
 ## Open questions
 
 None.
