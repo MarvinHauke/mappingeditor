@@ -77,7 +77,7 @@ function key(event: KeyboardEvent): void {
 <style scoped>
 /* The input look (controls.css .ui-input): the darkest background */
 .rc-box { display: block; width: 100%; box-sizing: border-box; resize: none; }
-.rc-locked { opacity: 0.6; }
+.rc-locked { opacity: 0.6; border-color: var(--locked); }
 .rc-inline { overflow: hidden; min-height: 0; }
 .rc-inline:focus { max-height: 12em; overflow: auto; }
 </style>

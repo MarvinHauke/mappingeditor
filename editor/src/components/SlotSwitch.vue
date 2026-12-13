@@ -65,9 +65,10 @@ function keepCursor(event: MouseEvent): void {
 .ss-button:hover:not(.ss-active) { background: var(--line); }
 .ss-active { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .ss-empty:not(.ss-active) { border-style: dashed; opacity: 0.7; }
-.ss-locked { border-color: var(--danger); }
-.ss-locked:not(.ss-active) { color: var(--danger); }
-/* The padlock: filled when the slot is locked, with the red frame */
+/* Orange means locked everywhere (red is delete) */
+.ss-locked { border-color: var(--locked); }
+.ss-locked:not(.ss-active) { color: var(--locked); }
+/* The padlock: filled when the slot is locked, with the orange frame */
 .ss-lock { display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; }
 /* Undo and Redo: greyed when there is nothing to do */
 .ss-undo { margin-left: 6px; }

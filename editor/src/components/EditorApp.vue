@@ -245,7 +245,7 @@ const SAVE = {
     :right-empty="!showVariableMonitor && !showLogMonitor"
     :pinned="leftTabs.pinned"
     :split-height="splitHeight" :right-pinned="rightColumn.tabs.value.pinned !== null" :variables-height="rightColumn.variablesHeight.value"
-    :strips="side.strips.value"
+    :strips="side.strips.value" :locked-slot="isCurrentLocked ? (activeSlot === 'A' ? 1 : 2) : null"
     @strip="side.openFromStrip"
     @table="mappingTable?.focusCursor()"
   >

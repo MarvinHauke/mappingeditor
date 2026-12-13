@@ -6,6 +6,7 @@
  * table, which Esc or a press outside closes (Decisions 19, 23).
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import SymbolIcon from './SymbolIcon.vue';
 import { HEADER_HEIGHT, STRIP_WIDTH, TABLE_WIDTH, layoutFor, type ColumnSide, type PinnedTab } from '../composables/layoutRule';
 
 const props = defineProps<{
@@ -19,6 +20,8 @@ const props = defineProps<{
   rightPinned: boolean;
   /** The right column's main part, as dragged. */
   variablesHeight: number | null;
+  /** The number (1 or 2) of the active slot while it is locked: the table gets a dashed frame; else null. */
+  lockedSlot?: number | null;
   /** What a folded column's strip names. */
   strips: Record<ColumnSide, { id: string; label: string }[]>;
 }>();
@@ -129,9 +132,18 @@ defineExpose({
       >
         <slot name="left" :split="layout.split" />
       </aside>
-      <main class="as-table" data-area="table" data-scroll-area :style="{ minWidth: TABLE_WIDTH + 'px' }">
-        <slot />
-      </main>
+      <div class="as-tablebox" :class="{ 'as-locked': lockedSlot }" :style="{ minWidth: TABLE_WIDTH + 'px' }">
+        <main class="as-table" data-area="table" data-scroll-area>
+          <slot />
+        </main>
+        <!-- The frame is the box's, not the scrolling rows': it stays put while the table scrolls -->
+        <template v-if="lockedSlot">
+          <div class="as-lockframe" aria-hidden="true"></div>
+          <span class="as-locklabel" :data-help="'Slot ' + lockedSlot + ' is locked · changes are refused · Unlock in the header'">
+            <SymbolIcon name="lock" :filled="true" /> Locked
+          </span>
+        </template>
+      </div>
       <aside
         v-if="drawn('right')" data-area="right" class="as-column as-right" :class="{ 'as-drawer': drawer === 'right' }" aria-label="Right panels"
         :style="{ width: layout.right.width + 'px', right: drawer === 'right' ? STRIP_WIDTH + 'px' : undefined }"
@@ -219,9 +231,19 @@ defineExpose({
 /* Its tabs lay themselves out (RightColumn); Variables scrolls in its own body (plan 0005 Decision 36) */
 .as-right { border-left: 1px solid var(--line); padding: 0; overflow: hidden; }
 
+.as-tablebox { position: relative; display: flex; flex: 1; }
 .as-table {
   flex: 1;
+  min-width: 0;
   overflow: auto;
   padding: 8px 0;
+}
+/* The label sits above the first row, not over it */
+.as-locked .as-table { padding-top: 22px; }
+/* A locked slot (plan 0008 Decision 24): dashed orange round the table; the mark's solid yellow stays apart */
+.as-lockframe { position: absolute; inset: 0; border: 2px dashed var(--locked); pointer-events: none; }
+.as-locklabel {
+  position: absolute; top: 0; right: 18px; display: flex; align-items: center; gap: 4px; padding: 1px 6px;
+  background: var(--locked); color: var(--bg); font-size: var(--text-tiny); font-weight: bold; text-transform: uppercase; letter-spacing: 0.08em;
 }
 </style>
