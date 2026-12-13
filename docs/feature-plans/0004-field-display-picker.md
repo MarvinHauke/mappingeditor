@@ -265,7 +265,8 @@ User, 2026-12-07, round 4 (Q19, Q20):
 22. **The help line in an open field picker says what the list can't** (Q20): the entry's effect
     text from XOR and, for a destination, how the value is scaled (guide §11); for an operand variable
     who reads and writes it; for an operand row what that row does; for a constant both forms
-    ("constant 100 (64)"); "no description from XOR" when there is none, never the name again. The
+    ("constant 100 (64)"); "no description from XOR" when there is none, never the name again (since Decision 59 the
+    help line leads with the long name, because the list cuts it). The
     user also wants calculated results and short help texts where they help: round 5.
 
 User, 2026-12-07, round 5 (Q21, Q22) and the second prototype pass:
@@ -471,7 +472,8 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     entry without an effect text read "no description from XOR". Now (architect, 2026-12-13) the
     picker's help line starts with the long name when there is one (`MUL: Multiply 0.1 with overflow ·
     effect · scaling`); "no description from XOR" only after a name, when there is no effect text.
-    References (variables, rows) keep their who-uses text. nerd-core.
+    References (variables, rows) keep their who-uses text. Done: eb45552, checked 2026-12-13 ("MUL:
+    Multiply 0.1 with overflow · no description from XOR"). The empty entry keeps the plain text.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
