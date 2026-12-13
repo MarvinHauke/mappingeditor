@@ -179,7 +179,7 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     (not red, which means delete), this frame and the dimmed comment fields (Decision 23). Built: 4dd3272 (`--locked` #e8913a; the
     table gets 22px top room while locked); check pending. A slot that could not be read (held like a
     locked one, 0005 Decision 34) shows the same frame, labelled "Unreadable", its help line the
-    slotLock text (architect, 2026-12-13).
+    slotLock text (architect, 2026-12-13): dde277a, check pending.
 
 ## Steps
 
