@@ -139,7 +139,7 @@ onMounted(() => scroll());
         @mousedown.prevent
         @click="highlight(i); choose(r)"
       >
-        <template v-if="r.kind === 'group'"><SymbolIcon :name="r.open ? 'chevron-down' : 'chevron-right'" /> {{ r.name }}</template>
+        <template v-if="r.kind === 'group'"><SymbolIcon :name="r.open ? 'chevron-down' : 'chevron-right'" /><span>{{ r.name }}</span></template>
         <template v-else>
           <span class="opl-label"><span :class="{ 'opl-inverted': r.inverted }">{{ r.label }}</span></span>
           <span>{{ r.longName }}</span>
@@ -151,7 +151,8 @@ onMounted(() => scroll());
 </template>
 
 <style scoped>
-.opl-column { display: flex; flex-direction: column; width: 28ch; min-width: 0; }
+/* An entry: 3ch indent + 8px, a 3ch label, 1ch, then the 28ch name column (plan 0004 Decision 59) */
+.opl-column { display: flex; flex-direction: column; width: calc(35ch + 8px); min-width: 0; }
 .opl-head { display: flex; gap: 1ch; padding: 2px 8px; }
 .opl-letter { color: var(--accent); }
 .opl-dim { color: var(--dim); }

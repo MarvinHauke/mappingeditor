@@ -181,7 +181,7 @@ onMounted(async () => {
         @mousedown.prevent
         @click="choose(r)"
       >
-        <template v-if="r.kind === 'fold'"><SymbolIcon :name="r.open ? 'chevron-down' : 'chevron-right'" /> {{ r.fold.name }}</template>
+        <template v-if="r.kind === 'fold'"><SymbolIcon :name="r.open ? 'chevron-down' : 'chevron-right'" /> <span class="fpick-name">{{ r.fold.name }}</span></template>
         <template v-else>
           <span class="fpick-label">{{ r.option.abbr }}</span>
           <span v-if="longNameOf(r.option)" class="fpick-name">{{ longNameOf(r.option) }}</span>
