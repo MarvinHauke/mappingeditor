@@ -3,6 +3,7 @@
  * The Import panel (plan 0014): in the left column in place of Selection. File | Presets at the top,
  * then what was chosen, a fold "Add rows instead" and one primary button ("Replace slot N", open: "Add n rows at row X"). The table previews the incoming rows dimmed.
  */
+import SymbolIcon from './SymbolIcon.vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { ImportSource, ImportTab } from '../composables/useImportPanel';
 import type { PresetManifestEntry } from '../composables/usePresetImport';
@@ -97,7 +98,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', escape, true));
     <div v-else class="ip-note">{{ tab === 'file' ? 'Choose a .MAP or .JSON file to replace the slot with.' : 'Choose a preset to replace the slot with.' }}</div>
 
     <div v-if="source" class="ip-fold" data-group="add">
-      <button type="button" class="ip-foldline" :aria-expanded="add.open" data-help="Add rows instead: puts some of its rows into the mapping and keeps the rest · the table shows where they land" @click="add.toggle()">{{ add.open ? '▾' : '▸' }} Add rows instead</button>
+      <button type="button" class="ip-foldline" :aria-expanded="add.open" data-help="Add rows instead: puts some of its rows into the mapping and keeps the rest · the table shows where they land" @click="add.toggle()"><SymbolIcon :name="add.open ? 'chevron-down' : 'chevron-right'" /> Add rows instead</button>
     </div>
     <div v-if="source && add.open" class="ip-add" data-group="add">
       <ImportRangeForm

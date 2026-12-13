@@ -3,6 +3,7 @@
  * The "Keys" overlay (plan 0004 Decision 31): sections by area, key chips left, the action right.
  * Esc, `?`, the × or a press beside it close it, and the focus goes back where it was.
  */
+import SymbolButton from './SymbolButton.vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { keyHelpOpen, keyHelpSections } from '../composables/keyHelp';
 
@@ -34,7 +35,7 @@ onBeforeUnmount(() => before?.focus({ preventScroll: true }));
     <div class="khelp-box" role="dialog" aria-modal="true" aria-label="Keys" @keydown="onKey">
       <div class="khelp-head">
         <span>Keys</span>
-        <button type="button" class="ui-close" aria-label="Close" data-help="Close the key help (Esc)" @click="close">×</button>
+        <SymbolButton symbol="close" aria-label="Close" data-help="Close the key help (Esc)" @click="close" />
       </div>
       <div ref="body" class="khelp-body" tabindex="0">
         <section v-for="section in sections" :key="section.title" class="khelp-section">

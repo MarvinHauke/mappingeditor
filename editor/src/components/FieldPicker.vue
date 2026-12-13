@@ -5,6 +5,7 @@
  * Appendix A's ranges. It only reports what
  * was chosen; the table sets the field and walks on. Its keys are the key table's `picker` rows.
  */
+import SymbolIcon from './SymbolIcon.vue';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import type { FieldName, MappingDocument, Triplet, Version, Side } from '@/core';
 import { createKeyMatcher } from '../composables/keyTable';
@@ -180,7 +181,7 @@ onMounted(async () => {
         @mousedown.prevent
         @click="choose(r)"
       >
-        <template v-if="r.kind === 'fold'">{{ r.open ? '▾' : '▸' }} {{ r.fold.name }}</template>
+        <template v-if="r.kind === 'fold'"><SymbolIcon :name="r.open ? 'chevron-down' : 'chevron-right'" /> {{ r.fold.name }}</template>
         <template v-else>
           <span class="fpick-label">{{ r.option.abbr }}</span>
           <span v-if="longNameOf(r.option)">{{ longNameOf(r.option) }}</span>

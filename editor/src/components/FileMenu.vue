@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** The header's File menu (plan 0005 Decision 5): open, the preset library, save, reset. */
+import SymbolIcon from './SymbolIcon.vue';
 import { ref } from 'vue';
 import HeaderMenu from './HeaderMenu.vue';
 import ConfirmEntry from './ConfirmEntry.vue';
@@ -36,7 +37,7 @@ function picked(): void {
 <template>
   <input ref="fileInput" type="file" accept=".map,.json" hidden @change="picked" />
   <HeaderMenu help="File: open a mapping, the preset library, save, reset" align="right">
-    <template #button>File ▾</template>
+    <template #button>File <SymbolIcon name="chevron-down" /></template>
     <template #default="{ close }">
       <div class="fm-list">
         <button type="button" data-help="Open file: reads a .MAP or .JSON file from your computer into this slot" @click="close(); fileInput?.click()">Open file…</button>

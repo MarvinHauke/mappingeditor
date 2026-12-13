@@ -36,6 +36,9 @@ select.ui-input { height: auto; }
 .ui-check { display: flex; align-items: center; gap: 6px; color: var(--fg); font-size: var(--text-small); cursor: pointer; }
 .ui-check input { accent-color: var(--accent); }
 
-/* The one close ×: dialogs, key help, toasts */
-.ui-close { flex: none; padding: 0 4px; background: transparent; border: 0; color: var(--dim); font: inherit; font-size: var(--text-size); line-height: 1; cursor: pointer; }
-.ui-close:hover, .ui-close:focus-visible { color: var(--danger); }
+/* A button that is one symbol (SymbolButton, ClearButton): dim, bright under the pointer, never under 20×20 (Decision 20).
+   Red only on an × that deletes (.sym-btn-danger). */
+.sym-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 20px; min-height: 20px; padding: 0; background: transparent; border: 0; color: var(--dim); font: inherit; line-height: 1; cursor: pointer; }
+.sym-btn:hover:not(:disabled), .sym-btn:focus-visible { color: var(--fg); }
+.sym-btn-danger:hover:not(:disabled), .sym-btn-danger:focus-visible { color: var(--danger); }
+.sym-btn:disabled { opacity: 0.4; cursor: default; }

@@ -4,6 +4,7 @@
  * a category, Left folds it, typing searches all (Decision 21). Keys it does not use go on to the
  * editor.
  */
+import SymbolIcon from './SymbolIcon.vue';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { EMPTY_KEY, EMPTY_LABEL, operandOf, type OperandGroup } from '@/core';
 import { createKeyMatcher } from '../composables/keyTable';
@@ -138,7 +139,7 @@ onMounted(() => scroll());
         @mousedown.prevent
         @click="highlight(i); choose(r)"
       >
-        <template v-if="r.kind === 'group'">{{ r.open ? '▾' : '▸' }} {{ r.name }}</template>
+        <template v-if="r.kind === 'group'"><SymbolIcon :name="r.open ? 'chevron-down' : 'chevron-right'" /> {{ r.name }}</template>
         <template v-else>
           <span class="opl-label"><span :class="{ 'opl-inverted': r.inverted }">{{ r.label }}</span></span>
           <span>{{ r.longName }}</span>

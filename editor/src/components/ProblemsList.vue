@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** The Checks list: what the analyzer found, one line each; a click jumps to the row, the check box marks it seen (plan 0015). */
+import SymbolIcon from './SymbolIcon.vue';
 import { computed } from 'vue';
 import RowRefBadge from './RowRefBadge.vue';
 import type { ProblemLine } from '../composables/problemSeen';
@@ -14,7 +15,7 @@ const emit = defineEmits<{ (e: 'scrollToRow', rowIndex: number): void; (e: 'togg
   <div class="pl-list panel-scrollable" data-group="list">
     <div v-if="lines.length === 0" class="empty-state"><span>All checks passed</span></div>
     <div v-else class="pl-head" aria-hidden="true">
-      <span class="pl-hcheck" data-help="Seen: tick a check to mark it as seen">✓</span><span class="pl-hbar"></span><span class="pl-hrow" data-help="Row: the row the check is about">Row</span><span class="pl-htext" data-help="Check: what the analysis found">Check</span><span v-if="seenCount > 0" class="pl-hseen" data-help="Seen: checks you marked as seen; they sit at the bottom">{{ seenCount }} seen</span>
+      <span class="pl-hcheck" data-help="Seen: tick a check to mark it as seen"><SymbolIcon name="check" /></span><span class="pl-hbar"></span><span class="pl-hrow" data-help="Row: the row the check is about">Row</span><span class="pl-htext" data-help="Check: what the analysis found">Check</span><span v-if="seenCount > 0" class="pl-hseen" data-help="Seen: checks you marked as seen; they sit at the bottom">{{ seenCount }} seen</span>
     </div>
     <div
       v-for="({ problem, seen }, i) in lines" :key="problem.id" class="pl-item" :class="{ 'pl-seen': seen }" data-item role="button"

@@ -3,6 +3,7 @@
  * The incoming row in place of a table row during an import preview (plan 0014): the same line the
  * table draws, from the file's row, dimmed. Pointer and focus pass it by (inert).
  */
+import SymbolIcon from './SymbolIcon.vue';
 import type { MappingDocument } from '@/core';
 import MappingRowLine from './MappingRowLine.vue';
 import type { GhostRow } from '../composables/usePresetImport';
@@ -23,7 +24,7 @@ defineProps<{
       class="go-line" :row="ghost.row" :shown-index="index" :version="document.header" :document="document"
       :display-row-index-as-hex="displayRowIndexAsHex" :cursor-col="null" :open-col="null" :warning="false" :skipped-by="null" number-help="" preview
     />
-    <span v-if="cutCount" class="go-cut">↕ {{ cutCount }} cut</span>
+    <span v-if="cutCount" class="go-cut"><SymbolIcon name="cut" /> {{ cutCount }} cut</span>
   </div>
 </template>
 

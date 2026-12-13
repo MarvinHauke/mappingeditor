@@ -3,6 +3,7 @@
  * Variables A to P, the right column's first tab (plan 0005 Decisions 16, 20, 36): one column; it scrolls
  * when the height is short. The layout rule folds it to one line where there is very little height.
  */
+import SymbolIcon from './SymbolIcon.vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { DocumentUses } from '@/core';
 import RowRefBadge from './RowRefBadge.vue';
@@ -132,7 +133,7 @@ onBeforeUnmount(() => {
       data-help="Variables, folded for lack of height: unfolds them below · Esc folds"
       @click="unfolded = !unfolded"
     >
-      <span class="vp-summary">{{ summary.join(' · ') || 'all 0' }}</span><span>{{ unfolded ? '▴' : '▾' }}</span>
+      <span class="vp-summary">{{ summary.join(' · ') || 'all 0' }}</span><SymbolIcon :name="unfolded ? 'chevron-down' : 'chevron-right'" />
     </button>
 
     <div v-if="form !== 'line' || unfolded" :class="{ 'vp-over': form === 'line' }">

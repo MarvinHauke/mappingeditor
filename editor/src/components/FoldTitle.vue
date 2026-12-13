@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** The title line of a Selection section folded for lack of height; a click opens it. */
+import SymbolIcon from './SymbolIcon.vue';
 defineProps<{ title: string; folded: boolean }>();
 const emit = defineEmits<{ toggle: [] }>();
 </script>
@@ -9,7 +10,7 @@ const emit = defineEmits<{ toggle: [] }>();
     type="button" class="ft-title" :aria-expanded="!folded"
     :data-help="folded ? title + ' · folded for lack of height: click to open' : title + ' · click to fold'"
     @click="emit('toggle')"
-  ><span class="ft-text">{{ title }}</span><span>{{ folded ? '▸' : '▾' }}</span></button>
+  ><span class="ft-text">{{ title }}</span><SymbolIcon :name="folded ? 'chevron-right' : 'chevron-down'" /></button>
 </template>
 
 <style scoped>

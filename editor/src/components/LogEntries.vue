@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** The History list: the notices and the edits in time order, newest first; ↓ and × on top (plans 0008 Decision 11, 0015). */
+import SymbolIcon from './SymbolIcon.vue';
 import { ref, computed } from 'vue';
 import RowRefBadge from './RowRefBadge.vue';
 import ClearButton from './ClearButton.vue';
@@ -62,7 +63,7 @@ function downloadLog(): void {
     <div class="filter-bar" data-group="tools">
       <slot name="tools" />
       <div class="filter-end">
-        <button type="button" class="filter-btn" aria-label="Download the history" data-help="Download: saves the history, the notices and the debug lines as a text file" @click="downloadLog">↓</button>
+        <button type="button" class="filter-btn" aria-label="Download the history" data-help="Download: saves the history, the notices and the debug lines as a text file" @click="downloadLog"><SymbolIcon name="download" /></button>
         <ClearButton data-help="Clear: empties the notices · your edits stay, the undo history is not touched" :disabled="entryCount === 0" @click="clearLog" />
       </div>
     </div>
@@ -91,7 +92,7 @@ function downloadLog(): void {
       >
         <div class="le-head">
           <span class="le-type" :style="{ background: typeColor(line.entry.type) }"></span>
-            <span v-if="line.entry.children?.length" class="le-arrow" :class="{ 'le-arrow-open': isExpanded(line.entry) }">▶</span>
+            <SymbolIcon v-if="line.entry.children?.length" class="le-arrow" :name="isExpanded(line.entry) ? 'chevron-down' : 'chevron-right'" />
           <span class="le-time">{{ formatTime(line.entry.timestamp) }}</span>
           <span class="le-source">{{ line.entry.source.charAt(0).toUpperCase() }}</span>
           <RowRefBadge v-if="line.entry.rowIndex !== undefined" class="le-row" :row-index="line.entry.rowIndex" @click="handleRowClick($event)" />
@@ -126,8 +127,7 @@ function downloadLog(): void {
 .le-error { color: var(--danger); }
 .le-undone { opacity: 0.5; }
 .le-undone .le-message { text-decoration: line-through; }
-.le-arrow { font-size: var(--text-tiny); transition: transform 0.15s ease; }
-.le-arrow-open { transform: rotate(90deg); }
+.le-arrow { color: var(--dim); }
 .le-children { margin-top: 3px; padding-left: 8px; border-left: 1px solid var(--line); }
 .le-child { display: flex; align-items: center; gap: 6px; padding: 1px 0; }
 .le-child-text { flex: 1; color: var(--dim); font-size: var(--text-tiny); line-height: 1.3; word-break: break-word; }

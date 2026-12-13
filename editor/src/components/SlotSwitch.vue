@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** The two slots, the active one's lock, and Undo / Redo, in the header (plan 0005 Decisions 5, 37). */
+import SymbolIcon from './SymbolIcon.vue';
 import { computed } from 'vue';
 import { stepHelp } from '../composables/historyView';
 
@@ -49,9 +50,10 @@ function keepCursor(event: MouseEvent): void {
     >{{ s.num }}</button>
     <button
       type="button" class="ss-button ss-lock" :class="{ 'ss-locked': active.locked }" :aria-pressed="active.locked"
+      :aria-label="'Lock slot ' + active.num"
       :data-help="(active.locked ? 'Locked: unlocks slot ' : 'Lock: protects slot ') + active.num + (active.locked ? ' for editing' : ' against changes') + ' · ' + active.num"
       @click="emit('switchSlot', activeSlot)"
-    >{{ active.locked ? 'Locked' : 'Lock' }}</button>
+    ><SymbolIcon :name="active.locked ? 'lock' : 'lock-open'" :size="14" :filled="active.locked" /></button>
     <button type="button" class="ss-button ss-step ss-undo" :aria-disabled="!canUndo" :data-help="stepHelp('Undo', undoDescription)" @click="canUndo && emit('undo')">Undo</button>
     <button type="button" class="ss-button ss-step" :aria-disabled="!canRedo" :data-help="stepHelp('Redo', redoDescription)" @click="canRedo && emit('redo')">Redo</button>
   </div>
@@ -65,8 +67,8 @@ function keepCursor(event: MouseEvent): void {
 .ss-empty:not(.ss-active) { border-style: dashed; opacity: 0.7; }
 .ss-locked { border-color: var(--danger); }
 .ss-locked:not(.ss-active) { color: var(--danger); }
-/* As wide as "Locked", so nothing beside it moves */
-.ss-lock { width: 9ch; margin-left: 6px; }
+/* The padlock: filled when the slot is locked, with the red frame */
+.ss-lock { display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; }
 /* Undo and Redo: greyed when there is nothing to do */
 .ss-undo { margin-left: 6px; }
 /* Framed as Lock is; greyed through aria-disabled, so the help line still says why */

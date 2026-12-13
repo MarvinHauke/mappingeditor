@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** The header's Settings menu (plan 0005 Decision 12): row numbers, keys, which panels show, file info. */
+import SymbolIcon from './SymbolIcon.vue';
 import HeaderMenu from './HeaderMenu.vue';
 import { usePanelState } from '../composables/usePanelState';
 
@@ -18,7 +19,7 @@ const {
 
 <template>
   <HeaderMenu help="Settings: row numbers, keys, auto-advance, which panels show, file info" align="right">
-    <template #button>Settings ▾</template>
+    <template #button>Settings <SymbolIcon name="chevron-down" /></template>
     <div class="sm-list">
       <button type="button" class="sm-toggle" :data-help="hex ? 'Row numbers: shown as hexadecimal, 00 to 45 · click for decimal' : 'Row numbers: shown as decimal, 0 to 69 · click for hexadecimal'" @click="hex = !hex">Row numbers: {{ hex ? 'HEX' : 'DEC' }}</button>
       <label data-help="Vim keys: h j k l move, gg and G first and last row, 0 and $ first and last field, { and } 16 rows, H J K L step the value, u and U undo and redo">

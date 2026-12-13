@@ -11,7 +11,7 @@
 
 /* The clear × sits at the bar's end, as big as a toggle */
 .filter-bar .cb-clear { margin-left: auto; }
-.filter-bar button.cb-clear { display: flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 2px; font-size: var(--text-size); }
+.filter-bar button.cb-clear { display: flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 2px; }
 
 .filter-group {
   display: flex;

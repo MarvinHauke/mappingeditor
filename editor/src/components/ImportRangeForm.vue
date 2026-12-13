@@ -3,6 +3,7 @@
  * The row-range form of the Import panel's Add rows (plans 0008, 0014): which rows of the file, and where
  * they go. It only shows and reports; the numbers are kept (and clamped) by useImportRange.
  */
+import SymbolButton from './SymbolButton.vue';
 import { nextTick } from 'vue';
 import { parseRowNumber, rowNumber } from '../services/rowWords';
 
@@ -35,15 +36,15 @@ function typed(e: Event, current: () => number, send: (row: number) => void): vo
         <input type="text" class="ui-input irf-input" :value="rowNumber(startLine)" aria-label="Start row"
           data-help="Start: the first row of the block to import · type a row number" @change="typed($event, () => props.startLine, (r) => emit('start', r))" />
         <span class="irf-steps">
-          <button type="button" class="irf-step" data-help="First row of the block: one lower" aria-label="Start row down" @click="emit('start', startLine - 1)">▴</button>
-          <button type="button" class="irf-step" data-help="First row of the block: one higher" aria-label="Start row up" @click="emit('start', startLine + 1)">▾</button>
+          <SymbolButton class="irf-step" symbol="chevron-up" data-help="First row of the block: one row earlier" aria-label="Start row one row earlier" @click="emit('start', startLine - 1)" />
+          <SymbolButton class="irf-step" symbol="chevron-down" data-help="First row of the block: one row later" aria-label="Start row one row later" @click="emit('start', startLine + 1)" />
         </span>
         <span class="irf-word">to</span>
         <input type="text" class="ui-input irf-input" :value="rowNumber(endLine)" aria-label="Last row"
           data-help="To: the last row of the block to import · type a row number" @change="typed($event, () => props.endLine, (r) => emit('end', r))" />
         <span class="irf-steps">
-          <button type="button" class="irf-step" data-help="Last row of the block: one lower" aria-label="End row down" @click="emit('end', endLine - 1)">▴</button>
-          <button type="button" class="irf-step" data-help="Last row of the block: one higher" aria-label="End row up" @click="emit('end', endLine + 1)">▾</button>
+          <SymbolButton class="irf-step" symbol="chevron-up" data-help="Last row of the block: one row earlier" aria-label="End row one row earlier" @click="emit('end', endLine - 1)" />
+          <SymbolButton class="irf-step" symbol="chevron-down" data-help="Last row of the block: one row later" aria-label="End row one row later" @click="emit('end', endLine + 1)" />
         </span>
         <span class="irf-count">{{ selectedCount }} rows</span>
       </div>
@@ -55,10 +56,10 @@ function typed(e: Event, current: () => number, send: (row: number) => void): vo
         <input type="text" class="ui-input irf-input" :value="rowNumber(targetRow)" aria-label="Insert row"
           data-help="Insert at: the row where the block goes in; it overwrites as many rows as it has · type a row number" @change="typed($event, () => props.targetRow, (r) => emit('target', r))" />
         <span class="irf-steps">
-          <button type="button" class="irf-step" data-help="Insert row: one lower" aria-label="Insert row down" @click="emit('target', targetRow - 1)">▴</button>
-          <button type="button" class="irf-step" data-help="Insert row: one higher" aria-label="Insert row up" @click="emit('target', targetRow + 1)">▾</button>
+          <SymbolButton class="irf-step" symbol="chevron-up" data-help="Insert row: one row earlier" aria-label="Insert row one row earlier" @click="emit('target', targetRow - 1)" />
+          <SymbolButton class="irf-step" symbol="chevron-down" data-help="Insert row: one row later" aria-label="Insert row one row later" @click="emit('target', targetRow + 1)" />
         </span>
-        <button type="button" class="ui-btn irf-free" data-help="First free row: sets Insert at to the first empty row" @click="emit('firstFree')">↓ First free row</button>
+        <button type="button" class="ui-btn irf-free" data-help="First free row: sets Insert at to the first empty row" @click="emit('firstFree')">First free row</button>
       </div>
     </div>
 
@@ -74,8 +75,6 @@ function typed(e: Event, current: () => number, send: (row: number) => void): vo
 .irf-word { color: var(--dim); font-size: var(--text-tiny); }
 .irf-input { width: 4.5ch; text-align: center; }
 .irf-steps { display: flex; flex-direction: column; }
-.irf-step { height: 11px; padding: 0 3px; background: transparent; border: 0; color: var(--dim); font-size: var(--text-tiny); line-height: 1; cursor: pointer; }
-.irf-step:hover, .irf-step:focus-visible { color: var(--accent); }
 .irf-count { color: var(--dim); font-size: var(--text-tiny); }
 .irf-free { margin-left: auto; font-size: var(--text-tiny); }
 .irf-note { color: var(--warn); font-size: var(--text-tiny); }

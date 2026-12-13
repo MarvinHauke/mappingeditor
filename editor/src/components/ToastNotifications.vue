@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SymbolButton from './SymbolButton.vue';
 import { ref } from 'vue'
 
 /**
@@ -59,7 +60,7 @@ defineExpose({
     >
       <div class="tn-head">
         <span class="tn-type">{{ toast.type.toUpperCase() }}</span>
-        <button type="button" class="ui-close" @click="dismiss(toast.id)" aria-label="Close">×</button>
+        <SymbolButton symbol="close" aria-label="Close" @click="dismiss(toast.id)" />
       </div>
       <div class="tn-body">{{ toast.message }}</div>
     </div>
