@@ -160,7 +160,7 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
 21. **Own drop-down list** (user, 2026-12-13): the native `<select>` (MIDI monitor input, the
     Selection panel's learn interface) opens the system's menu, which the page cannot style. One shared
     drop-down in the style of the File and Settings menus (dark, monospace, ✓ on the current entry,
-    arrows, Enter, Esc) replaces both. Not yet built.
+    arrows, Enter, Esc) replaces both. Built: acdfc5d (DropDown.vue); browser check pending.
 22. **Comments in a mark** (user, 2026-12-13): with a mark the Selection panel shows a Comments section:
     one comment field per marked row (`04` · field), empty ones included, so every row's field is
     always there. A field is one line until it is focused, then it shows the whole text; leaving it
