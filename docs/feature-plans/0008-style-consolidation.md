@@ -165,11 +165,11 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     one comment field per marked row (`04` · field), empty ones included, so every row's field is
     always there. A field is one line until it is focused, then it shows the whole text; leaving it
     is one undo step, as the cursor row's box; the mark stays. At most about 8 rows, then "n more".
-    A one-row mark shows the normal comment box. Not yet built.
+    A one-row mark shows the normal comment box. Built: cfe8423 (MarkComments.vue); check pending.
 23. **Locked comments stay readable** (user, 2026-12-13): in a locked slot a comment field is dimmed
     and cannot be changed, but the whole text can be read (it grows or scrolls; read-only, not a
     dead disabled box); a try to type says "Slot is locked". Applies to the cursor row's box and the
-    fields of Decision 22. Not yet built.
+    fields of Decision 22. Built: cfe8423; check pending.
 24. **A locked slot shows at the table** (user, 2026-12-13): while the slot is locked, a dashed orange
     frame (a new theme name `--locked`, a clear orange such as #e8913a: `--warn` #e8c36a is too close to
     the mark's yellow) runs round the whole table and stays while scrolling; the mark's solid yellow
