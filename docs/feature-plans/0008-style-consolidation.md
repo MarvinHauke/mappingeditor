@@ -170,6 +170,12 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     and cannot be changed, but the whole text can be read (it grows or scrolls; read-only, not a
     dead disabled box); a try to type says "Slot is locked". Applies to the cursor row's box and the
     fields of Decision 22. Not yet built.
+24. **A locked slot shows at the table** (user, 2026-12-13): while the slot is locked, a dashed orange
+    frame (`--warn`) runs round the whole table and stays while scrolling; the mark's solid yellow
+    frame stays distinct and both can show at once (a locked slot allows marking). A small label
+    "Locked" with the padlock sits at the frame's top right; its help line says "Slot n is locked ·
+    changes are refused · Unlock in the header". Orange means locked everywhere: the header padlock
+    (not red, which means delete), this frame and the dimmed comment fields (Decision 23). Not yet built.
 
 ## Steps
 
