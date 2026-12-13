@@ -124,6 +124,7 @@ It moved in step by step (plan 0001, "Steps").
 
 - **RowRefBadge.vue**: a row number badge (Row Index Format) that names a reading or writing row.
 - **ConfirmEntry.vue**: a menu entry that asks for a second press (Reset slot).
+- **SymbolIcon.vue** / **SymbolButton.vue**: the app's symbols as small inline SVGs (close, chevrons, download, check, cut, lock, lock-open) and the button around one (`.sym-btn`: at least 20×20, dim → bright, red only on an × that deletes; plan 0008 Decision 20). Never a text glyph for a button symbol.
 - **ClearButton.vue**: the plain grey × that clears (red on hover; on a half it asks "Clear?" first).
 - **KeyHelp.vue**: the `?` key help: every key from the key table, by area, in columns that become one in a narrow window (plan 0004 step 9).
 - **ToastNotifications.vue**: Transient notification system for user feedback.
