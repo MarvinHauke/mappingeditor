@@ -8,6 +8,7 @@ import { computed, reactive, ref } from 'vue';
 import { calcResult, tripletOf, type FieldName, type MappingDocument, type Mark, type Row, type Side, type Version } from '@/core';
 import RowHalf from './RowHalf.vue';
 import RowCommentBox from './RowCommentBox.vue';
+import MarkComments from './MarkComments.vue';
 import ColorSwatches from './ColorSwatches.vue';
 import SelectionActions from './SelectionActions.vue';
 import LearnSection from './LearnSection.vue';
@@ -33,7 +34,8 @@ const props = defineProps<{
   mapping: MappingDocument;
   /** Row numbers follow the setting. */
   displayRowIndexAsHex: boolean;
-  comment: string;
+  /** Every row's comment: the cursor row's, or a mark's rows'. */
+  comments: Record<number, string>;
   color?: string;
   warnings: AnalyzerWarning[];
   /** Who reads and writes this row's result. */
@@ -89,13 +91,20 @@ const halves = computed(() => (['source', 'destination'] as const).map((side) =>
 const shownValues = computed(() => halves.value.flatMap((half) => (half.value ? [{ side: half.side, title: half.side === 'source' ? 'Source' : 'Dest.', value: half.value }] : [])));
 const learnSides = computed(() => (props.mark ? [] : (['source', 'destination'] as const)
   .filter((side) => extraControlOf(side, tripletOf(props.row[side])) === 'learn')));
+/** A mark of two rows or more has a comment field for each; one row has the normal box. */
+const manyRows = computed(() => props.shown.rows.length > 1);
+const commentTitle = computed(() => {
+  if (manyRows.value) return 'Comments (' + props.shown.rows.length + ' rows)';
+  const text = props.comments[props.shown.rows[0]] ?? '';
+  return text ? 'Comment: ' + text : 'Comment';
+});
 const learnSection = ref<InstanceType<typeof LearnSection> | null>(null);
 
 // It never scrolls (Decision 22): sections fold until it fits, and one the user opened stays open
 const panel = ref<HTMLElement | null>(null);
 const opened = reactive({ warnings: false, values: false, comment: false });
 const step = useFitSteps(panel, () => [
-  props.row.index, props.mark !== null, props.warnings.length, props.uses, learnSides.value.length,
+  props.row.index, props.mark !== null, props.shown.rows.length, props.warnings.length, props.uses, learnSides.value.length,
   props.learn.listening?.row, props.learn.error, props.room, ...Object.values(opened),
 ].join(), FIT_STEPS);
 const folds = computed<SelectionFit>(() => fitAt(step.value));
@@ -139,9 +148,16 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
         <div v-if="warnings.length > 3 && !folded('warnings')" class="sp-uses">{{ warnings.length - 3 }} more in Checks</div>
       </template>
 
-      <FoldTitle v-if="folds.comment" data-group="notes" :title="comment ? 'Comment: ' + comment : 'Comment'" :folded="folded('comment')" @toggle="opened.comment = !opened.comment" />
-      <div v-else class="sp-heading">Comment</div>
-      <RowCommentBox v-if="!folded('comment')" data-group="notes" :row="row.index" :text="comment" :is-locked="isLocked" @change="(at, text) => emit('comment', at, text)" />
+    </template>
+
+    <FoldTitle v-if="folds.comment" data-group="notes" :title="commentTitle" :folded="folded('comment')" @toggle="opened.comment = !opened.comment" />
+    <div v-else class="sp-heading">{{ manyRows ? 'Comments' : 'Comment' }}</div>
+    <template v-if="!folded('comment')">
+      <MarkComments
+        v-if="manyRows" :rows="shown.rows" :comments="comments" :is-locked="isLocked" :display-row-index-as-hex="displayRowIndexAsHex"
+        @change="(at, text) => emit('comment', at, text)"
+      />
+      <RowCommentBox v-else data-group="notes" :row="shown.rows[0]" :text="comments[shown.rows[0]] ?? ''" :is-locked="isLocked" @change="(at, text) => emit('comment', at, text)" />
     </template>
 
     <div class="sp-colour">
