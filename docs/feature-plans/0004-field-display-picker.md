@@ -464,7 +464,14 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     never makes the table area scroll sideways or reach under a side column. Its width is the table
     area's at most (no `min-width` wider than that); each entry is one line, the label in full and the
     long name cut with "…" when it does not fit. The highlighted entry's full long name and effect
-    are on the help line (pickHelp, Decision 22). The same for the operand editor's lists. Not yet built.
+    are on the help line (pickHelp, Decision 22). The same for the operand editor's lists. Built:
+    c0d0bf3, checked 2026-12-13 (CALC function picker and operand editor inside the table area, no
+    sideways scroll, names cut with "…"). Found then: pickHelp leaves the name out (Decision 22's
+    "never the name", written when the list showed it whole), so a cut name was nowhere whole and an
+    entry without an effect text read "no description from XOR". Now (architect, 2026-12-13) the
+    picker's help line starts with the long name when there is one (`MUL: Multiply 0.1 with overflow ·
+    effect · scaling`); "no description from XOR" only after a name, when there is no effect text.
+    References (variables, rows) keep their who-uses text. nerd-core.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
