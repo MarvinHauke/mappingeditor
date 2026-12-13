@@ -5,17 +5,28 @@
  * the first.
  */
 import { onMounted, ref, type Ref } from 'vue';
-import { opensAbove, sidewaysShift } from './popupFit';
+import { ROOM, opensAbove, sidewaysShift } from './popupFit';
+
+function innerBox(el: HTMLElement): { top: number; left: number; right: number; bottom: number } {
+  const r = el.getBoundingClientRect();
+  const left = r.left + el.clientLeft;
+  const top = r.top + el.clientTop;
+  return { top, left, right: left + el.clientWidth, bottom: top + el.clientHeight };
+}
 
 export function usePopupPlacement(box: Ref<HTMLElement | null>, fullHeight: number) {
   const above = ref(false);
 
   onMounted(() => {
     const el = box.value;
+    // Never wider than the area (less its edge room): the boxes' CSS caps itself with --popup-max, so the
+    // area does not scroll sideways and the box can be shifted fully inside it
+    const scroller = el?.closest<HTMLElement>('[data-scroll-area]');
+    if (el && scroller) el.style.setProperty('--popup-max', Math.max(0, scroller.clientWidth - 2 * ROOM) + 'px');
     const anchor = el?.parentElement?.getBoundingClientRect();
     if (!el || !anchor) return;
-    const area = el.closest('[data-scroll-area]')?.getBoundingClientRect()
-      ?? { top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth };
+    // The area's inner box: its scroll bars are not room for an editor
+    const area = scroller ? innerBox(scroller) : { top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth };
     above.value = opensAbove(anchor, area, Math.max(el.offsetHeight, fullHeight));
     // After the class has moved it
     requestAnimationFrame(() => {

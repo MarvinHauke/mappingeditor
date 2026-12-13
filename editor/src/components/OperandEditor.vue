@@ -152,6 +152,7 @@ onMounted(() => {
   left: 0;
   z-index: 20;
   width: max-content;
+  max-width: var(--popup-max, none);
   background: var(--surface);
   border: 1px solid var(--dim);
   box-shadow: 0 6px 20px var(--shadow);
@@ -169,9 +170,9 @@ onMounted(() => {
 .oped-title { padding: 2px 8px; color: var(--accent); }
 .oped-locked { padding: 2px 8px; color: var(--locked); }
 .oped-columns { display: flex; gap: 1px; background: var(--line); }
-.oped-columns > * { background: var(--surface); }
+.oped-columns > * { flex: 0 1 auto; min-width: 0; background: var(--surface); }
 .oped-sentence { padding: 4px 8px; min-height: 28px; border-top: 1px solid var(--line); white-space: normal; }
-.oped-foot { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-top: 1px solid var(--line); }
+.oped-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border-top: 1px solid var(--line); }
 .oped-keys { margin-left: auto; padding-left: 1ch; color: var(--dim); font-size: var(--text-small); }
 /* A locked slot greys what could change it; the lists stay readable */
 .oped-readonly .oped-foot button { opacity: 0.45; }

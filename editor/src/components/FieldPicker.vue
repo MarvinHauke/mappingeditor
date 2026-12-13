@@ -184,7 +184,7 @@ onMounted(async () => {
         <template v-if="r.kind === 'fold'"><SymbolIcon :name="r.open ? 'chevron-down' : 'chevron-right'" /> {{ r.fold.name }}</template>
         <template v-else>
           <span class="fpick-label">{{ r.option.abbr }}</span>
-          <span v-if="longNameOf(r.option)">{{ longNameOf(r.option) }}</span>
+          <span v-if="longNameOf(r.option)" class="fpick-name">{{ longNameOf(r.option) }}</span>
         </template>
       </li>
     </ul>
@@ -199,7 +199,9 @@ onMounted(async () => {
   left: 0;
   z-index: 20;
   width: max-content;
-  min-width: 46ch;
+  /* Never wider than the table area (usePopupPlacement sets --popup-max); long names are cut */
+  max-width: var(--popup-max, none);
+  min-width: min(46ch, var(--popup-max, 46ch));
   background: var(--surface);
   border: 1px solid var(--dim);
   box-shadow: 0 6px 20px var(--shadow);
@@ -228,8 +230,9 @@ onMounted(async () => {
   font: inherit;
 }
 .fpick-list { max-height: 300px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
-.fpick-entry { display: flex; gap: 1ch; padding: 0 8px; cursor: pointer; }
-.fpick-label { min-width: 6ch; white-space: pre; }
+.fpick-entry { display: flex; gap: 1ch; padding: 0 8px; overflow: hidden; cursor: pointer; }
+.fpick-label { flex: none; min-width: 6ch; white-space: pre; }
+.fpick-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fpick-fold { color: var(--dim); }
 .fpick-folded { padding-left: 3ch; }
 .fpick-current .fpick-label { color: var(--accent); }

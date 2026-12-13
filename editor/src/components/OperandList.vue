@@ -151,7 +151,7 @@ onMounted(() => scroll());
 </template>
 
 <style scoped>
-.opl-column { display: flex; flex-direction: column; width: 28ch; }
+.opl-column { display: flex; flex-direction: column; width: 28ch; min-width: 0; }
 .opl-head { display: flex; gap: 1ch; padding: 2px 8px; }
 .opl-letter { color: var(--accent); }
 .opl-dim { color: var(--dim); }
@@ -167,10 +167,12 @@ onMounted(() => scroll());
 }
 .opl-filter:focus { border-block-color: var(--accent); }
 .opl-list { height: 240px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
-.opl-row { display: flex; gap: 1ch; padding: 0 8px; cursor: pointer; }
+.opl-row { display: flex; gap: 1ch; padding: 0 8px; overflow: hidden; cursor: pointer; }
+/* The long name is cut with "…" when the column is narrower; the help line has it whole */
+.opl-row > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .opl-group { color: var(--dim); }
 .opl-entry { padding-left: 3ch; }
-.opl-label { min-width: 3ch; }
+.opl-label { flex: none; min-width: 3ch; }
 .opl-inverted { background: var(--fg); color: var(--bg); }
 .opl-current .opl-label { color: var(--accent); }
 .opl-highlight { background: var(--selection); }

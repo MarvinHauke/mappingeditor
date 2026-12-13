@@ -130,7 +130,8 @@ onMounted(() => {
   left: 0;
   z-index: 20;
   width: max-content;
-  min-width: 40ch;
+  max-width: var(--popup-max, none);
+  min-width: min(40ch, var(--popup-max, 40ch));
   background: var(--surface);
   border: 1px solid var(--dim);
   box-shadow: 0 6px 20px var(--shadow);

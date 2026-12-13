@@ -5,7 +5,7 @@
 export interface Box { top: number; bottom: number; left: number; right: number }
 
 /** Room kept to the area's edge, as --scroll-room. */
-const ROOM = 4;
+export const ROOM = 4;
 
 /** Above only when there is no room below but there is above. */
 export function opensAbove(cell: Box, area: Box, height: number): boolean {
