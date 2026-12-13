@@ -155,7 +155,8 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     row 00 (the device's cursor UP), so ▴ lowers a row number as today, and the help and labels say
     "earlier row" / "later row" instead of "down" / "up"; S4 "First free row" loses its ↓, so ↓ means
     download only; S5 Lock becomes a simple padlock symbol on trial (back to the word if the user
-    dislikes it; its help line still says Lock / Unlock). Not yet built.
+    dislikes it; its help line still says Lock / Unlock). Built: 265e23e (SymbolIcon, SymbolButton,
+    `.sym-btn`); browser check and the user's look at the padlock pending.
 21. **Own drop-down list** (user, 2026-12-13): the native `<select>` (MIDI monitor input, the
     Selection panel's learn interface) opens the system's menu, which the page cannot style. One shared
     drop-down in the style of the File and Settings menus (dark, monospace, ✓ on the current entry,
