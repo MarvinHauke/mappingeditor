@@ -3,6 +3,7 @@
  * The Connections tab (plan 0006 step 1): the MIDI the editor receives, one line per message (input,
  * channel, type and number) that changes in place and flashes; an input to listen to, a status line.
  */
+import DropDown from './DropDown.vue'
 import { ref, computed, watch, nextTick, onBeforeUnmount, onMounted } from 'vue'
 import { useMidi } from '../composables/useMidi'
 import PanelFrame from './PanelFrame.vue'
@@ -77,8 +78,7 @@ const jump = (line: MonitorLine): void => {
   if (first !== undefined) emit('scrollToRow', first)
 }
 
-function pickInput(event: Event): void {
-  const id = (event.target as HTMLSelectElement).value
+function pickInput(id: string): void {
   // The unplugged choice is not among the known inputs: it stays what it was
   const chosen = known.value.find((i) => i.id === id) ?? (selectedInput.value?.id === id ? { id: selectedInput.value.id, name: selectedInput.value.name } : null)
   selectInput(id === '' ? null : chosen)
@@ -104,12 +104,10 @@ onMounted(async () => {
 
     <div class="midi-content">
       <div class="mm-input" data-group="input">
-        <select
-          class="ui-input mm-select" aria-label="MIDI input" :value="selectedInput?.id ?? ''"
-          data-help="Input: which MIDI input the lines show · kept across reloads" @change="pickInput"
-        >
-          <option v-for="c in choices" :key="c.value" :value="c.value">{{ c.label }}</option>
-        </select>
+        <DropDown
+          class="mm-select" label="MIDI input" :model-value="selectedInput?.id ?? ''" :options="choices"
+          data-help="Input: which MIDI input the lines show · kept across reloads" @update:model-value="pickInput"
+        />
       </div>
       <div class="filter-bar" data-group="filters">
         <div class="filter-group">
@@ -173,7 +171,7 @@ onMounted(async () => {
 .mm-box { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin: 2px 8px 8px; background: var(--sunken); border: 1px solid var(--line); }
 .mm-error { color: var(--danger); }
 .mm-input { padding: 2px 8px; flex: none; }
-.mm-select { width: 100%; }
+.mm-select { display: flex; width: 100%; }
 .mm-status { padding: 2px 8px; flex: none; color: var(--dim); font-size: var(--text-tiny); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* One line per message: input, channel, what, value, time, then room for the rows that listen */

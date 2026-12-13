@@ -3,6 +3,7 @@
  * The MIDI learn controls in the Selection panel (plan 0005 step 6): one line per half of the shown
  * row that is on LRN, and a line for a learn listening on another row.
  */
+import DropDown from './DropDown.vue';
 import { computed, ref } from 'vue';
 import type { Side } from '@/core';
 import { listeningText } from '../composables/learnView';
@@ -43,12 +44,11 @@ defineExpose({
   <div ref="root" class="ln-learn" data-group="learn">
     <div v-for="side in sides" :key="side" class="ln-line">
       <span class="ln-name">{{ NAMES[side] }} learn</span>
-      <select
-        v-model="learn.midiInterface" class="ln-select" :disabled="isLocked" aria-label="MIDI interface"
+      <DropDown
+        v-model="learn.midiInterface" class="ln-select" :options="MIDI_INTERFACES.map((i) => ({ value: i.value, label: i.label }))"
+        :disabled="isLocked" label="MIDI interface"
         data-help="MIDI interface: where the learn listens (the channel it writes follows it)"
-      >
-        <option v-for="i in MIDI_INTERFACES" :key="i.value" :value="i.value">{{ i.label }}</option>
-      </select>
+      />
       <button
         type="button" class="ln-button" :data-side="side" :disabled="isLocked"
         :data-help="listensHere(side) ? 'Cancel: stops listening' : NAMES[side] + ' MIDI learn: click, then send the message within 10 seconds'"
@@ -68,10 +68,11 @@ defineExpose({
 .ln-learn { display: flex; flex-direction: column; gap: 4px; }
 .ln-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ln-name { color: var(--dim); }
-.ln-select, .ln-button { height: 22px; padding: 0 6px; background: var(--sunken); color: var(--fg); border: 1px solid var(--line); font: inherit; line-height: 1; }
+.ln-select { min-width: 20ch; }
+.ln-button { height: 22px; padding: 0 6px; background: var(--sunken); color: var(--fg); border: 1px solid var(--line); font: inherit; line-height: 1; }
 .ln-button { cursor: pointer; }
 .ln-button:hover:not(:disabled) { background: var(--line); }
-.ln-button:disabled, .ln-select:disabled { opacity: 0.5; cursor: not-allowed; }
+.ln-button:disabled { opacity: 0.5; cursor: not-allowed; }
 .ln-status { color: var(--accent); }
 .ln-error { color: var(--danger); }
 </style>

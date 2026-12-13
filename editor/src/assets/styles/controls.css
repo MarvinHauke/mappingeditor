@@ -31,7 +31,6 @@
 }
 .ui-input:focus { outline: 1px dashed var(--accent); outline-offset: 0; }
 .ui-input::placeholder { color: var(--dim); }
-select.ui-input { height: auto; }
 
 .ui-check { display: flex; align-items: center; gap: 6px; color: var(--fg); font-size: var(--text-small); cursor: pointer; }
 .ui-check input { accent-color: var(--accent); }
