@@ -232,7 +232,7 @@ Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any
 - **Row numbers**: a click marks that row (as `V`); Shift+click or a drag marks more. The cursor stops only on the six fields; there is no selected row (plan 0012 Decision 24).
 - **A click beside the rows** (the table's empty area) ends the mark as Esc does (plan 0012 Decision 25; `besideRows.ts`).
 - **Selection panel actions** (SelectionActions.vue) work on the mark, else the cursor row:
-  Copy, Paste, Insert, Clear ("Clear rows 4–7": fields, and for whole rows comment and colour; no row moves; plan 0012 Decision 23), Move Up/Down, Colour (8 background colours), End mark.
+  Copy, Paste, Insert, Clear ("Clear rows 4–7": fields, and for whole rows comment and colour; no row moves; plan 0012 Decision 23), Move Up/Down, Colour (8 background colours). The mark ends with Esc or a click beside the rows (no End mark button, plan 0012 Decision 26).
 - A locked slot allows marking and copying; changes are refused.
 
 ## Tech Stack
