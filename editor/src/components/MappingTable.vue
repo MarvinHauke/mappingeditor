@@ -277,7 +277,7 @@ defineExpose({
   showRows, move, focusCursor, open: openAtCursor, openAt, goTo, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
   isEditing: () => open.value !== null,
   isMarking: () => mark.value !== null,
-  runBlock: marking.run, shiftRows, endMark: marking.end,
+  runBlock: marking.run, shiftRows,
 });
 </script>
 

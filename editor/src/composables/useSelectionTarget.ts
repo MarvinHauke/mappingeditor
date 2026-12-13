@@ -21,8 +21,8 @@ export interface UseSelectionTargetOptions {
   clearDestination: (row: number) => void;
   moveRowsUp: (rows: number[]) => MoveRowsResult;
   moveRowsDown: (rows: number[]) => MoveRowsResult;
-  /** The table takes the mark along, or the cursor, with moved rows; and lets a mark go. */
-  table: () => { shiftRows: (rows: number) => void; endMark: () => void } | null;
+  /** The table takes the mark along, or the cursor, with moved rows. */
+  table: () => { shiftRows: (rows: number) => void } | null;
   showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error', duration?: number) => void;
 }
 
@@ -79,9 +79,5 @@ export function useSelectionTarget(options: UseSelectionTargetOptions) {
 
   const clearHalf = (rowIndex: number, side: Side): void => (side === 'source' ? options.clearSource : options.clearDestination)(rowIndex);
 
-  function endMark(): void {
-    options.table()?.endMark();
-  }
-
-  return { tableMark, cursorRow, panelShows, panelRow, canMoveUp, canMoveDown, move, setComment, setColor, clearHalf, endMark };
+  return { tableMark, cursorRow, panelShows, panelRow, canMoveUp, canMoveDown, move, setComment, setColor, clearHalf };
 }

@@ -174,7 +174,7 @@ export function useTableMark({ props, cursor, focusCursor }: UseTableMarkOptions
     return [isWholeRows(m) ? 0 : m.firstColumn + 1, m.lastColumn + 1];
   }
 
-  /** Ends the mark with "Mark ended" (Esc, End mark, a press beside the rows); the say also focuses the cursor. */
+  /** Ends the mark with "Mark ended" (Esc, a press beside the rows); the say also focuses the cursor. */
   function endAndSay(): boolean {
     end();
     void say('Mark ended');

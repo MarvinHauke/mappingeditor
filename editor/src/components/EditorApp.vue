@@ -316,7 +316,6 @@ const SAVE = {
             @color="target.setColor"
             @block="(command) => mappingTable?.runBlock(command)"
             @move="target.move"
-            @end-mark="target.endMark"
           />
         </template>
         <template #debug><DebugLines /></template>

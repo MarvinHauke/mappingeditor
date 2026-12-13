@@ -54,7 +54,6 @@ const emit = defineEmits<{
   color: [name: string | null];
   block: [command: BlockCommand];
   move: [direction: -1 | 1];
-  endMark: [];
 }>();
 
 const title = computed(() => {
@@ -153,7 +152,6 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
     <div v-if="!folds.compact" class="sp-heading">Actions</div>
     <SelectionActions
       data-group="actions"
-      :can-end-mark="shown.kind === 'mark'"
       :has-block="hasBlock"
       :can-move-up="canMoveUp"
       :can-move-down="canMoveDown"
@@ -162,7 +160,6 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
       @block="(command) => emit('block', command)"
       @move-up="emit('move', -1)"
       @move-down="emit('move', 1)"
-      @cancel="emit('endMark')"
     />
   </section>
 </template>
