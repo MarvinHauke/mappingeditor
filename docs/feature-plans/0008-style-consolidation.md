@@ -161,6 +161,15 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     Selection panel's learn interface) opens the system's menu, which the page cannot style. One shared
     drop-down in the style of the File and Settings menus (dark, monospace, ✓ on the current entry,
     arrows, Enter, Esc) replaces both. Not yet built.
+22. **Comments in a mark** (user, 2026-12-13): with a mark the Selection panel shows a Comments section:
+    one comment field per marked row (`04` · field), empty ones included, so every row's field is
+    always there. A field is one line until it is focused, then it shows the whole text; leaving it
+    is one undo step, as the cursor row's box; the mark stays. At most about 8 rows, then "n more".
+    A one-row mark shows the normal comment box. Not yet built.
+23. **Locked comments stay readable** (user, 2026-12-13): in a locked slot a comment field is dimmed
+    and cannot be changed, but the whole text can be read (it grows or scrolls; read-only, not a
+    dead disabled box); a try to type says "Slot is locked". Applies to the cursor row's box and the
+    fields of Decision 22. Not yet built.
 
 ## Steps
 
