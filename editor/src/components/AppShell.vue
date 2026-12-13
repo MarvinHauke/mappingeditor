@@ -20,8 +20,8 @@ const props = defineProps<{
   rightPinned: boolean;
   /** The right column's main part, as dragged. */
   variablesHeight: number | null;
-  /** The number (1 or 2) of the active slot while it is locked: the table gets a dashed frame; else null. */
-  lockedSlot?: number | null;
+  /** While the active slot refuses changes: the table gets a dashed frame, with this label and help line; else null. */
+  lockFrame?: { label: string; help: string } | null;
   /** What a folded column's strip names. */
   strips: Record<ColumnSide, { id: string; label: string }[]>;
 }>();
@@ -132,15 +132,15 @@ defineExpose({
       >
         <slot name="left" :split="layout.split" />
       </aside>
-      <div class="as-tablebox" :class="{ 'as-locked': lockedSlot }" :style="{ minWidth: TABLE_WIDTH + 'px' }">
+      <div class="as-tablebox" :class="{ 'as-locked': lockFrame }" :style="{ minWidth: TABLE_WIDTH + 'px' }">
         <main class="as-table" data-area="table" data-scroll-area>
           <slot />
         </main>
         <!-- The frame is the box's, not the scrolling rows': it stays put while the table scrolls -->
-        <template v-if="lockedSlot">
+        <template v-if="lockFrame">
           <div class="as-lockframe" aria-hidden="true"></div>
-          <span class="as-locklabel" :data-help="'Slot ' + lockedSlot + ' is locked · changes are refused · Unlock in the header'">
-            <SymbolIcon name="lock" :filled="true" /> Locked
+          <span class="as-locklabel" :data-help="lockFrame.help">
+            <SymbolIcon name="lock" :filled="true" /> {{ lockFrame.label }}
           </span>
         </template>
       </div>

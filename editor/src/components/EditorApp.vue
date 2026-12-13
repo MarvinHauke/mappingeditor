@@ -106,6 +106,10 @@ const isLocked = computed(() => cache.isCurrentLocked.value || unreadable(active
 watchEffect(() => { lockedText.value = unreadable(activeSlot.value) ? refusedText(activeSlot.value) : 'Slot is locked'; });
 const releaseSlot = (): void => guard.release(activeSlot.value);
 const isCurrentLocked = cache.isCurrentLocked; // the slot's own lock
+// The table's dashed frame: the slot's lock, or bytes that cannot be read (held as locked)
+const lockFrame = computed(() => unreadable(activeSlot.value)
+  ? { label: 'Unreadable', help: lockedText.value }
+  : isCurrentLocked.value ? { label: 'Locked', help: `Slot ${activeSlot.value === 'A' ? 1 : 2} is locked · changes are refused · Unlock in the header` } : null);
 const history = useActionHistory({
   activeSlot,
   isLockedA: computed(() => isLockedA.value || unreadable('A')),
@@ -245,7 +249,7 @@ const SAVE = {
     :right-empty="!showVariableMonitor && !showLogMonitor"
     :pinned="leftTabs.pinned"
     :split-height="splitHeight" :right-pinned="rightColumn.tabs.value.pinned !== null" :variables-height="rightColumn.variablesHeight.value"
-    :strips="side.strips.value" :locked-slot="isCurrentLocked ? (activeSlot === 'A' ? 1 : 2) : null"
+    :strips="side.strips.value" :lock-frame="lockFrame"
     @strip="side.openFromStrip"
     @table="mappingTable?.focusCursor()"
   >
