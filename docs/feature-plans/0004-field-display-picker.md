@@ -479,8 +479,8 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     characters, in every list (field picker, operand lists), shorter only when the area is narrower;
     longer names end in "…" and are read whole on the help line. Built: 32c3b4e (picker box
     calc(35ch + 18px) for every list, the 46ch minimum dropped), checked 2026-12-13 (bases and CALC
-    functions both 292px, "Write to a CV or MOD outp…"). Follow-up: the operand lists' name column to
-    28ch too, and fold names cut with "…".
+    functions both 292px, "Write to a CV or MOD outp…"). Follow-up: 2a15f5b (operand lists'
+    name column 28ch, group and fold names cut with "…"), checked 2026-12-13. Decision 59 done.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
