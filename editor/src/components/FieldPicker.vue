@@ -198,10 +198,11 @@ onMounted(async () => {
   top: 100%;
   left: 0;
   z-index: 20;
-  width: max-content;
-  /* Never wider than the table area (usePopupPlacement sets --popup-max); long names are cut */
+  /* One width for every list (plan 0004 Decision 59): label 6ch, 1ch, the long-name column 28ch, the padding.
+     Never wider than the table area (usePopupPlacement sets --popup-max); longer names end in "…" and the
+     help line has them whole. The 46ch minimum is gone: it only made short lists wider than their entries. */
+  width: calc(35ch + 18px);
   max-width: var(--popup-max, none);
-  min-width: min(46ch, var(--popup-max, 46ch));
   background: var(--surface);
   border: 1px solid var(--dim);
   box-shadow: 0 6px 20px var(--shadow);
@@ -217,6 +218,7 @@ onMounted(async () => {
 .fpick-above { top: auto; bottom: 100%; }
 
 .fpick-title { display: flex; justify-content: space-between; gap: 2ch; padding: 2px 8px; color: var(--accent); }
+.fpick-title span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fpick-title span + span { color: var(--fg); }
 .fpick-locked { padding: 0 8px; color: var(--locked); }
 .fpick-filter {
@@ -232,11 +234,11 @@ onMounted(async () => {
 .fpick-list { max-height: 300px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
 .fpick-entry { display: flex; gap: 1ch; padding: 0 8px; overflow: hidden; cursor: pointer; }
 .fpick-label { flex: none; min-width: 6ch; white-space: pre; }
-.fpick-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fpick-name { flex: 0 1 28ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fpick-fold { color: var(--dim); }
 .fpick-folded { padding-left: 3ch; }
 .fpick-current .fpick-label { color: var(--accent); }
 .fpick-unknown { color: var(--unknown); }
 .fpick-highlight { background: var(--selection); }
-.fpick-foot { padding: 2px 8px; border-top: 1px solid var(--line); color: var(--dim); font-size: var(--text-small); }
+.fpick-foot { white-space: normal; padding: 2px 8px; border-top: 1px solid var(--line); color: var(--dim); font-size: var(--text-small); }
 </style>
