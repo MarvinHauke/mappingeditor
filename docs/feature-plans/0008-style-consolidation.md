@@ -148,7 +148,14 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     symbol per meaning (close/clear, fold, step, download, confirm). Small inline SVGs (about 8, stroke
     as the text, colour from the theme) instead of text glyphs, which vary with the font. The value
     line's device `X` (skip mark) stays a letter. First nerd-ui inventories every symbol with
-    screenshots; the user sees before/after; then it is built. Not yet built.
+    screenshots; the user sees before/after; then it is built. Inventory:
+    `.scratch/nerdseq-v303/symbols-inventory.md` (nerd-ui, 2026-12-13). The user's answers (2026-12-13):
+    S1 one fold symbol everywhere, › folded, ⌄ open (the log's ▶ and the Variables panel's reversed
+    ▾/▴ too); S2 every symbol button at least 20×20; S3 row steppers as on the device: up goes toward
+    row 00 (the device's cursor UP), so ▴ lowers a row number as today, and the help and labels say
+    "earlier row" / "later row" instead of "down" / "up"; S4 "First free row" loses its ↓, so ↓ means
+    download only; S5 Lock becomes a simple padlock symbol on trial (back to the word if the user
+    dislikes it; its help line still says Lock / Unlock). Not yet built.
 21. **Own drop-down list** (user, 2026-12-13): the native `<select>` (MIDI monitor input, the
     Selection panel's learn interface) opens the system's menu, which the page cannot style. One shared
     drop-down in the style of the File and Settings menus (dark, monospace, ✓ on the current entry,
