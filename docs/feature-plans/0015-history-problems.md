@@ -64,6 +64,11 @@ debugging; the user needs the history and the problems of the mapping.
 12. **One line, no branches** (user, 2026-12-10): a new edit after an undo drops the undone steps, as
     today.
 
+13. **Problems becomes Checks** (user, 2026-12-13): "Problems" reads like errors, but most entries
+    are hints. The tab is "Checks n", the head `✓` · `Row` · `Check`, and the help line and History
+    texts say check(s). Debug stays a separate, hidden developer tab; the simulation of plan 0007 gets
+    its own name (Simulation or Run), never "Debug". Not yet built.
+
 ## Steps
 
 1. **History with notices** — nerd-ui · blocked by: none · LOG → HISTORY; notices only for what needs

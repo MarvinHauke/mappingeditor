@@ -60,6 +60,11 @@ _Avoid_: link, pointer
 
 ### The editor
 
+**Check**:
+One finding of the static analyzer (unused variable, read before write, two rows writing one
+destination), listed on the Checks tab; most are hints, not errors. A user may mark it seen.
+_Avoid_: problem, error (for the tab or the list), debug
+
 **Empty slot**:
 A slot with no mapping row in use (any of words 0–5 not `FFFF`) and every variable at 0. Opening a
 file into it is a whole-file import; any other slot gets a block import.

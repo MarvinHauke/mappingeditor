@@ -28,7 +28,9 @@ Long-term host: the same engine behind the agent bridge and an Ableton extension
 
 ## Decisions
 
-None yet.
+1. **Its name is not "Debug"** (user, 2026-12-13, plan 0015 Decision 13): the simulation is a tool
+   the user starts and steers, shown as Simulation or Run; the hidden Debug tab stays the developer's
+   log, and Checks stays the analyzer's feedback.
 
 ## Open questions
 

@@ -142,6 +142,18 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     three-column grid, greyed ones framed too, Clear in the danger colour.
     Done: 9595a66, checked 2026-12-10.
 
+20. **One set of symbols** (user, 2026-12-13): × comes in four looks (ClearButton, colour swatches,
+    key help, toasts), folds use ▸▾ in five places, steppers ▴▾, plus ↓ → ✓. One symbol button with
+    two sizes and one minimum hit area; dim, bright on hover, red only on an × that deletes; one
+    symbol per meaning (close/clear, fold, step, download, confirm). Small inline SVGs (about 8, stroke
+    as the text, colour from the theme) instead of text glyphs, which vary with the font. The value
+    line's device `X` (skip mark) stays a letter. First nerd-ui inventories every symbol with
+    screenshots; the user sees before/after; then it is built. Not yet built.
+21. **Own drop-down list** (user, 2026-12-13): the native `<select>` (MIDI monitor input, the
+    Selection panel's learn interface) opens the system's menu, which the page cannot style. One shared
+    drop-down in the style of the File and Settings menus (dark, monospace, ✓ on the current entry,
+    arrows, Enter, Esc) replaces both. Not yet built.
+
 ## Steps
 
 1. **Graphite on the names; the table and its popups** — nerd-ui · blocked by: none · the named
