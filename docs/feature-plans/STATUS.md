@@ -10,7 +10,7 @@ _Last updated: 2026-12-08 (0004 done)._
 
 - **2026-12-13: built and browser-checked**: 0012 D26, 0015 D13, 0008 D20–24 (shots
   `.scratch/nerdseq-v303/shots-0008-d20-24/`). Open: the user's verdict on the padlock and the orange;
-  "Slot is locked" on the help line is still red (D24 says orange). Not yet clicked through: the
+  the help line's lock refusals are orange (1411774, 0e7ea7f, 19fbdbd, checked). Not yet clicked through: the
   unreadable-slot frame, toast ×, ghost cut symbol, log fold chevrons. Next: branch review, push, PR.
 - **2026-12-08.** Plan 0004 is done (last step 3a3ebab). 0012 step 3 (mouse marking, stepping a mark,
   the mark replaces the row selection, Decision 16) committed d48b83f, browser-checked, all pass

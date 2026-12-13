@@ -172,6 +172,9 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     and cannot be changed, but the whole text can be read (it grows or scrolls; read-only, not a
     dead disabled box); a try to type says "Slot is locked". Applies to the cursor row's box and the
     fields of Decision 22. Built: cfe8423; checked 2026-12-13 (text readable, typing says "Slot is locked").
+    Hardened: 0e7ea7f (showHelpLocked, the cursor row's box speaks too), 19fbdbd (typing in a
+    locked field is undone; Lock drops an unsaved draft, but a click on the padlock first saves it,
+    since leaving the field saves); checked 2026-12-13: lock, type, unlock leaves no History entry.
 24. **A locked slot shows at the table** (user, 2026-12-13): while the slot is locked, a dashed orange
     frame (a new theme name `--locked`, a clear orange such as #e8913a: `--warn` #e8c36a is too close to
     the mark's yellow) runs round the whole table and stays while scrolling; the mark's solid yellow
@@ -180,7 +183,7 @@ can share one style. The neon-green style goes, and so does Bootstrap, part by p
     changes are refused · Unlock in the header". Orange means locked everywhere: the header padlock
     (not red, which means delete), this frame and the dimmed comment fields (Decision 23). Built: 4dd3272 (`--locked` #e8913a; the
     table gets 22px top room while locked); checked 2026-12-13 (frame, label, orange padlock, mark
-    frame beside it). Open: the help line's "Slot is locked" is still red. A slot that could not be read (held like a
+    frame beside it). Refusals on the help line orange: 1411774, checked. A slot that could not be read (held like a
     locked one, 0005 Decision 34) shows the same frame, labelled "Unreadable", its help line the
     slotLock text (architect, 2026-12-13): dde277a, check pending.
 
