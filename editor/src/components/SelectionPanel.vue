@@ -136,7 +136,7 @@ defineExpose({ focusLearn: (side: Side): void => learnSection.value?.focus(side)
         <div v-for="warning in folded('warnings') ? [] : warnings.slice(0, 3)" :key="warning.id" class="sp-warning" data-group="warnings" :data-help="[warning.message, warning.details].filter(Boolean).join(' · ')">
           <span>! {{ warning.message }}</span>
         </div>
-        <div v-if="warnings.length > 3 && !folded('warnings')" class="sp-uses">{{ warnings.length - 3 }} more in Problems</div>
+        <div v-if="warnings.length > 3 && !folded('warnings')" class="sp-uses">{{ warnings.length - 3 }} more in Checks</div>
       </template>
 
       <FoldTitle v-if="folds.comment" data-group="notes" :title="comment ? 'Comment: ' + comment : 'Comment'" :folded="folded('comment')" @toggle="opened.comment = !opened.comment" />

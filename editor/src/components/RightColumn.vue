@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * The right side column (plan 0005 Decision 36): one tab bar, Variables | History | Problems n, as the
- * left column has. Pin keeps History or Problems in view below Variables, with the resize bar between
+ * The right side column (plan 0005 Decision 36): one tab bar, Variables | History | Checks n, as the
+ * left column has. Pin keeps History or Checks in view below Variables, with the resize bar between
  * (plan 0015 Decision 9). Nothing is pinned by default; Variables then has the whole height.
  */
 import { computed } from 'vue';
@@ -12,7 +12,7 @@ const props = defineProps<{
   tabs: RightTabs;
   /** The main part's height with a pinned tab below it (tab bar included); null: both share the column. */
   height: number | null;
-  /** On the Problems tab: the unseen count ("2 seen" is on the Problems head line); null when there are no problems. */
+  /** On the Checks tab: the unseen count ("2 seen" is on the Checks head line); null when there are no checks. */
   problems: { unseen: number; seen: number } | null;
 }>();
 
@@ -28,7 +28,7 @@ const canPin = computed(() => !props.tabs.pinned && props.tabs.shown.length > 1 
 const help = (tab: RightTab): string => ({
   variables: 'Variables tab: the 16 variables, their values and which rows use them',
   history: 'History tab: your edits and the notices that need you',
-  problems: 'Problems tab: what the analysis found in the mapping · click one to jump to its row',
+  problems: 'Checks tab: what the analysis found in the mapping · click one to jump to its row',
 })[tab];
 </script>
 

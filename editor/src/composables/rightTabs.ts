@@ -5,7 +5,7 @@
 export type RightTab = 'variables' | 'history' | 'problems';
 export type PinnableTab = 'history' | 'problems';
 
-export const RIGHT_TAB_NAMES: Record<RightTab, string> = { variables: 'Variables', history: 'History', problems: 'Problems' };
+export const RIGHT_TAB_NAMES: Record<RightTab, string> = { variables: 'Variables', history: 'History', problems: 'Checks' };
 
 export interface RightTabs {
   shown: RightTab[];
