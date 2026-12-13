@@ -216,7 +216,7 @@ onMounted(async () => {
 
 .fpick-title { display: flex; justify-content: space-between; gap: 2ch; padding: 2px 8px; color: var(--accent); }
 .fpick-title span + span { color: var(--fg); }
-.fpick-locked { padding: 0 8px; color: var(--accent); }
+.fpick-locked { padding: 0 8px; color: var(--locked); }
 .fpick-filter {
   width: 100%;
   padding: 2px 8px;

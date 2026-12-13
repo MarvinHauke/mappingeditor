@@ -226,7 +226,8 @@ onMounted(() => {
 .pbox-right { left: auto; right: 0; }
 .pbox-above { top: auto; bottom: 100%; }
 
-.pbox-title, .pbox-locked { padding: 2px 8px; color: var(--accent); }
+.pbox-title { padding: 2px 8px; color: var(--accent); }
+.pbox-locked { padding: 2px 8px; color: var(--locked); }
 .pbox-modes, .pbox-foot { display: flex; align-items: center; gap: 6px; padding: 4px 8px; }
 .pbox-fields { display: flex; gap: 8px; padding: 2px 8px; }
 .pbox-field { display: flex; flex: 1; flex-direction: column; margin: 0; }

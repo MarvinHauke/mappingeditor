@@ -1,17 +1,18 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { lockedText } from './slotLock';
 
 /**
  * A notice on the line: an error (a refused edit, a failed save; Decision 6) or a result (an undoable
  * action's description; Decision 11). It shows in place of the element's help and stays until the
  * pointer or the focus enters an element other than the one it came from (`anchor`).
  */
-const noticeState = shallowRef<{ message: string; anchor: Element | null; kind: 'error' | 'result' } | null>(null);
+const noticeState = shallowRef<{ message: string; anchor: Element | null; kind: 'error' | 'locked' | 'result' } | null>(null);
 // One help line per page: the mounted useHelpLine() sets this
 let currentElement: () => Element | null = () => null;
 
-/** Puts an error on the help line; the toast, if any, stays as it is. */
+/** Puts an error on the help line; the toast, if any, stays as it is. A slot's refusal (slotLock) is the locked kind: orange, not red (plan 0008 Decision 24). */
 export function showHelpError(message: string): void {
-  noticeState.value = { message, anchor: currentElement(), kind: 'error' };
+  noticeState.value = { message, anchor: currentElement(), kind: message === lockedText.value ? 'locked' : 'error' };
 }
 
 /** Puts an action's result on the line: "Done: Clear row 0C · Ctrl/⌘+Z undoes". */
@@ -43,6 +44,7 @@ export function useHelpLine() {
   /** The notice (error or result) first, else the element's text. */
   const text = computed(() => noticeState.value?.message ?? elementText.value);
   const isError = computed(() => noticeState.value?.kind === 'error');
+  const isLocked = computed(() => noticeState.value?.kind === 'locked');
   /** Counts every change of the current element: the scroll restarts when the pointer leaves and comes back (Decision 9). */
   const serial = ref(0);
   let observer: MutationObserver | null = null;
@@ -107,5 +109,5 @@ export function useHelpLine() {
     document.removeEventListener('focusout', focusOut);
   });
 
-  return { text, serial, isError };
+  return { text, serial, isError, isLocked };
 }

@@ -9,7 +9,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import KeyHelp from './KeyHelp.vue';
 import { keyHelpOpen } from '../composables/keyHelp';
 
-const props = defineProps<{ text: string; serial: number; error?: boolean; vimKeys: boolean }>();
+const props = defineProps<{ text: string; serial: number; error?: boolean; locked?: boolean; vimKeys: boolean }>();
 
 const HOLD_MS = 1000;
 const SPEED_PX_PER_S = 40;
@@ -58,7 +58,7 @@ const openKeys = (): void => { keyHelpOpen.value = true; };
 </script>
 
 <template>
-  <div class="hl-line" :class="{ 'hl-error': error }" role="status" aria-live="off">
+  <div class="hl-line" :class="{ 'hl-error': error, 'hl-locked': locked }" role="status" aria-live="off">
     <div ref="box" class="hl-text" :class="{ 'hl-cut': reduceMotion }">
       <span ref="inner" class="hl-inner">{{ text }}</span>
     </div>
@@ -89,6 +89,8 @@ const openKeys = (): void => { keyHelpOpen.value = true; };
 }
 /* An error (Decision 6): shows first, stays until the pointer moves to another element */
 .hl-error { color: var(--danger); border-top-color: var(--danger); }
+/* A slot's refusal: orange, as everything locked (Decision 24) */
+.hl-locked { color: var(--locked); border-top-color: var(--locked); }
 .hl-text { flex: 1; min-width: 0; overflow: hidden; }
 .hl-inner { display: inline-block; will-change: transform; }
 .hl-keys { margin-left: 12px; padding: 0 8px; background: transparent; border: 1px solid var(--line); color: var(--dim); font: inherit; line-height: 1.4; cursor: pointer; }

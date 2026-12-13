@@ -166,7 +166,8 @@ onMounted(() => {
 .oped-right { left: auto; right: 0; }
 .oped-above { top: auto; bottom: 100%; }
 
-.oped-title, .oped-locked { padding: 2px 8px; color: var(--accent); }
+.oped-title { padding: 2px 8px; color: var(--accent); }
+.oped-locked { padding: 2px 8px; color: var(--locked); }
 .oped-columns { display: flex; gap: 1px; background: var(--line); }
 .oped-columns > * { background: var(--surface); }
 .oped-sentence { padding: 4px 8px; min-height: 28px; border-top: 1px solid var(--line); white-space: normal; }

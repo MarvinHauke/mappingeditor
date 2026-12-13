@@ -146,7 +146,8 @@ onMounted(() => {
 .nbox-right { left: auto; right: 0; }
 .nbox-above { top: auto; bottom: 100%; }
 
-.nbox-title, .nbox-locked { padding: 2px 8px; color: var(--accent); }
+.nbox-title { padding: 2px 8px; color: var(--accent); }
+.nbox-locked { padding: 2px 8px; color: var(--locked); }
 .nbox-field {
   display: flex;
   align-items: center;
