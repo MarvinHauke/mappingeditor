@@ -22,6 +22,7 @@ npm run preview    # Preview production build
 npm test           # Vitest (src/**/*.test.ts): the core and plain-TS app logic
 npm run docs:dev   # VitePress dev server for documentation/ (plan 0016)
 npm run docs:build # documentation into dist/documentation/ (after npm run build)
+npm run docs:preview # serve the built documentation
 ```
 
 Tests cover the core and plain-TS app logic (plan 0005, Q41), never Vue components; they go in
