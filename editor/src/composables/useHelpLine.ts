@@ -50,8 +50,11 @@ function elementEntered(next: Element | null): void {
 /**
  * The help line's source (plan 0003, Decision 2): the `data-help` text of the element under the mouse,
  * else of the focused one. One delegated listener on the document; the Vue version of the UC4 Editor's help.
- * A gap between elements keeps the last text: only entering an element with help changes it, and the
- * help line itself never does. `data-manual` beside `data-help` makes the line a link to XOR's manual.
+ * A place without help (a gap, the space beside the rows, outside the window) keeps the last text: only
+ * entering an element with help, a focus change or a key that changes the focused element's text does,
+ * and the help line itself never does. So the mouse leaves an item sideways, then goes down to the line.
+ * An empty data-help counts as none (an ancestor's help shows).
+ * `data-manual` beside `data-help` makes the line a link to XOR's manual.
  */
 export function useHelpLine() {
   const hover = shallowRef<Element | null>(null);
@@ -71,7 +74,7 @@ export function useHelpLine() {
   let observed: Element | null = null;
 
   const find = (target: EventTarget | null): Element | null =>
-    target instanceof Element ? target.closest('[data-help]') : null;
+    target instanceof Element ? target.closest('[data-help]:not([data-help=""])') : null;
 
   function current(): Element | null {
     return hover.value?.isConnected ? hover.value : focus.value?.isConnected ? focus.value : null;
@@ -79,7 +82,7 @@ export function useHelpLine() {
 
   function refresh(): void {
     const el = current();
-    elementText.value = el?.getAttribute('data-help') || null; // an empty text shows the idle line
+    elementText.value = el?.getAttribute('data-help') || null; // no element, or one whose text went empty: the idle line
     elementUrl.value = el?.getAttribute('data-manual') ?? null;
     if (el !== observed) {
       serial.value++;
@@ -89,12 +92,28 @@ export function useHelpLine() {
     }
   }
 
+  // A key can change what the focused element says while its focus stays (a picker's next entry, a step):
+  // that is newer than the item the mouse was on
+  let byKey = false;
+  let keyObserver: MutationObserver | null = null;
+  const keyed = (e: KeyboardEvent): void => { if (!['Shift', 'Control', 'Alt', 'Meta', 'AltGraph'].includes(e.key)) byKey = true; };
+  const pressed = (): void => { byKey = false; };
+  function setFocus(el: Element | null): void {
+    focus.value = el;
+    keyObserver?.disconnect();
+    if (el) keyObserver?.observe(el, { attributes: true, attributeFilter: ['data-help'] });
+  }
+
   // The pointer left the element for a gap and came back to it: the long text scrolls again (Decision 9)
   let leftElement = false;
   // Scrolling (the table's cursor) puts other elements under a resting pointer: the browser reports
   // them as entered at the same position, and the cursor's text must stay
   let pointerAt = '';
-  const moved = (e: PointerEvent): void => { pointerAt = e.clientX + ',' + e.clientY; };
+  const moved = (e: PointerEvent): void => {
+    const at = e.clientX + ',' + e.clientY;
+    if (at !== pointerAt) byKey = false;
+    pointerAt = at;
+  };
   const over = (e: PointerEvent): void => {
     if (pointerAt === e.clientX + ',' + e.clientY) return;
     // On the line itself the text stays: the mouse comes there to click it
@@ -107,27 +126,30 @@ export function useHelpLine() {
     hover.value = next;
     refresh();
   };
-  const leave = (): void => { hover.value = null; refresh(); };
   // Moving focus is newer than the mouse resting: the keyboard's element wins until the mouse enters another
-  const focusIn = (e: Event): void => { elementEntered(find(e.target)); focus.value = find(e.target); hover.value = null; refresh(); };
+  const focusIn = (e: Event): void => { elementEntered(find(e.target)); setFocus(find(e.target)); hover.value = null; refresh(); };
   // A microtask reads where focus really is: a focus() call from script fires focusout, then focusin
-  const focusOut = (): void => { queueMicrotask(() => { focus.value = find(document.activeElement); refresh(); }); };
+  const focusOut = (): void => { queueMicrotask(() => { setFocus(find(document.activeElement)); refresh(); }); };
 
   onMounted(() => {
     currentElement = current;
     observer = new MutationObserver(refresh);
+    keyObserver = new MutationObserver(() => { if (byKey) { hover.value = null; refresh(); } });
+    document.addEventListener('keydown', keyed, true);
+    document.addEventListener('pointerdown', pressed, true);
     document.addEventListener('pointerover', over);
     document.addEventListener('pointermove', moved);
-    document.documentElement.addEventListener('pointerleave', leave);
     document.addEventListener('focusin', focusIn);
     document.addEventListener('focusout', focusOut);
   });
   onBeforeUnmount(() => {
     currentElement = () => null;
     observer?.disconnect();
+    keyObserver?.disconnect();
+    document.removeEventListener('keydown', keyed, true);
+    document.removeEventListener('pointerdown', pressed, true);
     document.removeEventListener('pointerover', over);
     document.removeEventListener('pointermove', moved);
-    document.documentElement.removeEventListener('pointerleave', leave);
     document.removeEventListener('focusin', focusIn);
     document.removeEventListener('focusout', focusOut);
   });

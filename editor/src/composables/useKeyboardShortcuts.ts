@@ -76,8 +76,10 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
     const target = event.target as HTMLElement;
     // The manual opens over anything and changes nothing; straight from the key (no await before it)
     if (action === 'manual') {
-      const url = table?.manualUrl();
       if (event.repeat) return true;
+      // A focused field's own link (the Selection panel's lines too), else the table cursor's
+      const own = target.closest('.rh-field, [data-manual]');
+      const url = own ? own.getAttribute('data-manual') : table?.manualUrl();
       if (url) openManual(url);
       else showHelpResult('No manual entry for this');
       return true;

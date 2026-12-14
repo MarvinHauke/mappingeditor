@@ -3,7 +3,7 @@
  * with their long names, and a half's value. Plain TypeScript.
  */
 import { binaryHelp, deviceLine } from './variableView';
-import { cellText, describeTriplet, fieldHelp, EMPTY_KEY, type FieldName, type Mark, type Side, type Triplet, type Version } from '@/core';
+import { cellText, describeTriplet, fieldHelp, EMPTY_KEY, manualLink, type FieldName, type Mark, type Side, type Triplet, type Version } from '@/core';
 
 /** The mark if there is one, else the cursor's row (Decision 15, 0012 Decision 24). */
 export type Shown = { kind: 'mark'; rows: number[] } | { kind: 'cursor'; rows: [number] };
@@ -40,6 +40,8 @@ export interface FieldLine {
   short: string;
   long: string;
   help: string;
+  /** XOR's manual for the field, null where it has nothing to show. */
+  manual: string | null;
 }
 
 const NAMES: Record<FieldName, string> = { base: 'Base', function: 'Function', extra: 'Extra' };
@@ -54,6 +56,7 @@ export function fieldLines(side: Side, triplet: Triplet, version: Version, row: 
       short: cellText(side, field, triplet, version).text,
       long: empty ? '—' : parts?.map((part) => part.longName).join(' · ') ?? longName,
       help: fieldHelp(side, field, triplet, version, row),
+      manual: manualLink(side, field, triplet, version),
     };
   });
 }
