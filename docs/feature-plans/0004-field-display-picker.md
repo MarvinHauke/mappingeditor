@@ -509,10 +509,13 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     (hand pointer, a click anywhere but `?` opens the manual).
     Settled by the architect (2026-12-14): the core gets `manualLink(side, field, triplet, version)`
     → URL or null (null for an empty field, variables and rows, unknown words); a function or extra
-    gets a fragment only when its label is a manual term exactly once on the whole page (the
-    destination CALC block refers to the source one, so the first match is the right one), else the
-    base's anchor alone; an unknown base links to the side's `…-detailed` anchor. The anchors and the
-    one-time terms are a generated file (`tools/gen-manual-links/`, `npm run gen:manual`, fetches
+    gets a fragment of its label plus the start of its own manual entry, as few words as make it
+    unique on the page (`#mapping-blk-11:~:text=ADD%20%E2%86%92%20Adds%20the%20first`), taken from
+    the base's own block, the first entry when a label repeats (MUL); destination CALC uses the
+    source CALC block; not unique even with the whole line → the base's anchor alone (nerd-core,
+    2026-12-14: a fragment searches the whole page from the top and ignores case, so a bare label
+    like ADD or INC hits ordinary words earlier; label-only reached 242 of 318); an unknown base links to the side's `…-detailed` anchor. The anchors and the
+    entry phrases are a generated file (`tools/gen-manual-links/`, `npm run gen:manual`, fetches
     https://xor.eu/manual/, matches each `mapping-blk-N` by its `mapcode` label, writes
     `core/tables/generated/manualLinks.ts` and prints what moved or went missing). Run by hand; a
     changed file in `git diff` is the check; `npm test` stays offline. `pickHelp` and `fieldHelp`
