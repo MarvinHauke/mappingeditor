@@ -540,7 +540,7 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     controls), hand pointer and underline on hover; the rest of the line is plain text again. **While
     a picker or editor is open, the table's cells are empty space** for the help line (no hover text),
     so the mouse can go straight down from the picker to the link; the open editor itself and the
-    side columns keep their help. The ending reads `· XOR manual ↗ (use F1 for details)` (user,
+    side columns keep their help. The ending reads `· XOR manual ↗ (F1 for details)` (user,
     2026-12-14): `XOR manual ↗` is the link, the bracket plain text. Step 12: built 1139f13, 3669dea;
     browser-checked 2026-12-14 (picker open, mouse straight down over the cells: text kept; plain
     part does nothing; the link opens MUL, picker stays open; after Esc cells speak again). Decision
@@ -627,7 +627,7 @@ checks it in the browser. Steps 1, 6 and 0012's step 1 can run beside steps 2–
     → no ending; `?` help lists F1 / `gx`.
 
 12. **Manual link: only the link clicks; the table is quiet under a picker** — nerd-ui · blocked
-    by: 11 · Decision 60's 2026-12-14 follow-up. Browser: the ending `· XOR manual ↗ (use F1 for details)`, `XOR manual ↗` yellow, the rest plain, a click
+    by: 11 · Decision 60's 2026-12-14 follow-up. Browser: the ending `· XOR manual ↗ (F1 for details)`, `XOR manual ↗` yellow, the rest plain, a click
     on the plain part does nothing, on the link opens the manual; picker open → mouse straight down
     over the table's cells → the picker's text stays, click the link.
 
