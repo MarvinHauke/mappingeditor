@@ -4,6 +4,14 @@ NerdSEQ is a Eurorack hardware sequencer by XOR Electronics. Its Mappings system
 
 This editor lets you create, edit, and export `.MAP` files visually in a browser, without needing the hardware in front of you. Load an existing file, make changes, and export it back to the binary format the NerdSEQ expects.
 
+## Try it
+
+- **Editor:** https://marvinhauke.github.io/mappingeditor/ (runs in the browser; MIDI learn needs a
+  browser with Web MIDI, e.g. Chrome or Edge)
+- **Documentation:** https://marvinhauke.github.io/mappingeditor/documentation/ (in preparation)
+
+Your mappings stay in your browser (IndexedDB); nothing is uploaded.
+
 ## Features
 
 - 70 configurable mapping rows: source → destination routing
@@ -41,6 +49,7 @@ Opens at http://localhost:5173
 | `npm run build` | Production build (type-check + bundle) |
 | `npm run preview` | Preview production build |
 | `npm run type-check` | TypeScript strict-mode check |
+| `npm test` | Vitest: the core and plain-TS app logic |
 
 ## Project Structure
 
