@@ -1,6 +1,6 @@
 # 0004 — Mapping fields as the device draws them; the field picker
 
-_Stage: steps 1–12 done (last e826dce, 2026-12-14); Decision 61 step 13 open; step 14 done (739983b).
+_Stage: done: steps 1–9 (2026-12-08); Decisions 60–62, steps 10–14 (2026-12-14, last 739983b).
 Wayfinder ticket 09._
 _Owner: nerd-core (cell text, sentences, stepping, groups), nerd-ui (the table, the field picker,
 keys) · Depends on: 0002 (tables, field rules), 0003 (help
@@ -564,7 +564,12 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     sentence stands in only where Appendix A has no effect text (cut, the manual says less than
     Appendix A: CURV, SHFT, PLSE, TICK, SQRW, CDIV, PROB); a text that starts in lower case or points
     elsewhere ("see below", "Same as XXMP.", "Another variation of XXMP.") is dropped; "Operand Y"
-    / "Operand Z" become "operand A" / "operand B" (GLOSSARY: Operand). Step 13.
+    / "Operand Z" become "operand A" / "operand B" (GLOSSARY: Operand). Step 13: built 2a97c80,
+    browser-checked 2026-12-14 (MUL "Multiply operand A with operand B. No overflow.", LFLP keeps
+    Appendix A's text). Result today: 403 labels with a link, 306 with a manual text, and every one
+    of them fills a place where Appendix A has no effect text; where Appendix A has one, the manual's
+    entry is long, cut or excluded. The rule "manual first" stays in the code for a later manual.
+    Decision 61 done.
 62. **The picker's footer is one line** (user, 2026-12-14): `Shift+Backspace → Clear` leaves the
     footer; the `----` entry's line reads `----  (clear)`, the bracket in dim grey (user: just a
     hint; the key stays in the `?` key help); the footer keeps `Enter → Set · Esc → Abort` on one

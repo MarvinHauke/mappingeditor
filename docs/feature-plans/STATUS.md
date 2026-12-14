@@ -9,7 +9,7 @@ _Last updated: 2026-12-14 (0004 Decision 60 done)._
 ## In work
 
 - **2026-12-14: plan 0004 Decision 60 done** (manual link on the help line; 2e1ab87, 228da68,
-  0e5c17f; browser-checked). Step 12 (only the yellow link clicks, the table quiet under a picker; 1139f13, 3669dea, e826dce) checked. Decision 61 (the manual's short text on the help line, ≤ 80 chars): step 13 with nerd-core.
+  0e5c17f; browser-checked). Step 12 (only the yellow link clicks, the table quiet under a picker; 1139f13, 3669dea, e826dce) checked. Decision 61 (the manual's short text, ≤ 80 chars; 2a97c80) and 62 (one-line picker footer, `(clear)`; 739983b) checked. Waiting on the user's own try.
 - [idea] Decision 61 follow-up: manual entries written as ranges (`CV1 .. CV6`, `TR1..TR6`) could give their text and link to each label in the range. `npm run gen:manual` after XOR edits
   the manual. Not pushed.
 - **2026-12-13: built and browser-checked**: 0012 D26, 0015 D13, 0008 D20–24 (shots
