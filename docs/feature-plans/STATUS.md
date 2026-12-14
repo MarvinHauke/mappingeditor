@@ -88,6 +88,10 @@ user chose a fix round before grilling 0005.
 
 ## Small items
 
+- [needs-info] EVRY: XOR's web manual says "Create a pulse every x milliseconds", Appendix A says "1
+  on one execution out of every B". Which is right on the device (v3.03)? The help line keeps
+  Appendix A's text (0004 Decision 61, an exclusion in `tools/gen-manual-links/`); maybe tell XOR.
+
 - [idea] The device's SHIFT+UP+DELETE deletes the cursor row without a mark; the editor deletes
   only a mark (0012) and hints "Mark the rows to delete first". Revisit if users miss it.
 

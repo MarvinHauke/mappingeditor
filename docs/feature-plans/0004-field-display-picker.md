@@ -555,7 +555,12 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     overflow. · XOR manual ↗ (F1 for details)`). Architect: `npm run gen:manual` stores the text
     beside each entry's phrase in `manualLinks.ts`; `pickHelp` / `fieldHelp` choose the text; no new
     public function. Entries written as ranges (`CV1 .. CV6`) stay without text for now (STATUS
-    idea). Step 13.
+    idea). Settled with nerd-core (architect, 2026-12-14): a label with two different long names in
+    one base (GLOB `SCAL`, `RSET`, the `… Screen` labels) gets no manual text and no text fragment
+    (its base's anchor alone), since the first entry is often the other meaning; a manual text that
+    only repeats the long name is not shown; EVRY keeps Appendix A's text (the manual says "a pulse
+    every x milliseconds", Appendix A "1 on one execution out of every B"; a named exclusion in the
+    generator, STATUS needs-info). Step 13.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
