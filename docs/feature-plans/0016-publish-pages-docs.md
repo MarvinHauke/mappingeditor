@@ -1,6 +1,6 @@
 # 0016 — Publish: GitHub Pages and the documentation
 
-_Stage: decided for the Pages workflow (2026-12-14), step 1 in work; the documentation (/documentation/) is a draft, to be grilled._
+_Stage: step 1 (Pages workflow) built and checked locally 2026-12-14, waits for the repo settings and a push; the documentation (/documentation/) is a draft, to be grilled._
 _Owner: nerd-ui · Depends on: none_
 
 ## Problem
@@ -55,7 +55,9 @@ For `/documentation/` (grill later; architect's recommendation first):
    in `scripts/pr-branch.sh`. Checks: `npm run build` then `npm run preview`: the editor loads, the
    preset library lists and opens ONE.MAP; served from a sub-path (`vite preview --base` or a copy
    under a folder) the same holds. After the user's push: the Actions run is green and the page works.
-   Done: 74ef484 (workflow, pr-branch.sh), 6567732 (base, examples fetch).
+   Done: 74ef484 (workflow, pr-branch.sh), 6567732 (base, examples fetch); preview browser-checked
+   2026-12-14 (assets 200, preset library lists ONE/TWO/THREE, ONE replaces slot 1, Undo). Waits for
+   the user's repo settings (Decisions 4, 6) and the push.
 2. **Documentation site** — after the grill.
 
 ## Out of scope
