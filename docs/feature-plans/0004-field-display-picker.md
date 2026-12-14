@@ -1,6 +1,6 @@
 # 0004 — Mapping fields as the device draws them; the field picker
 
-_Stage: steps 1–11 done (last 0e5c17f, 2026-12-14); step 12 (Decision 60 follow-up) open.
+_Stage: done: steps 1–9 (2026-12-08), Decision 60 steps 10–12 (2026-12-14, last 3669dea).
 Wayfinder ticket 09._
 _Owner: nerd-core (cell text, sentences, stepping, groups), nerd-ui (the table, the field picker,
 keys) · Depends on: 0002 (tables, field rules), 0003 (help
@@ -541,7 +541,10 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     a picker or editor is open, the table's cells are empty space** for the help line (no hover text),
     so the mouse can go straight down from the picker to the link; the open editor itself and the
     side columns keep their help. The ending reads `· XOR manual ↗ (use F1 for details)` (user,
-    2026-12-14): `XOR manual ↗` is the link, the bracket plain text. Step 12.
+    2026-12-14): `XOR manual ↗` is the link, the bracket plain text. Step 12: built 1139f13, 3669dea;
+    browser-checked 2026-12-14 (picker open, mouse straight down over the cells: text kept; plain
+    part does nothing; the link opens MUL, picker stays open; after Esc cells speak again). Decision
+    60 done.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 

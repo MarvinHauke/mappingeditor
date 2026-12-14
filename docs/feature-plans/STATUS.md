@@ -9,7 +9,7 @@ _Last updated: 2026-12-14 (0004 Decision 60 done)._
 ## In work
 
 - **2026-12-14: plan 0004 Decision 60 done** (manual link on the help line; 2e1ab87, 228da68,
-  0e5c17f; browser-checked). Step 12 with nerd-ui (user's follow-up: only the yellow link clicks, the table is quiet under a picker). `npm run gen:manual` after XOR edits
+  0e5c17f; browser-checked). Step 12 (only the yellow link clicks, the table quiet under a picker; 1139f13, 3669dea) checked. Waiting on the user's own try. `npm run gen:manual` after XOR edits
   the manual. Not pushed.
 - **2026-12-13: built and browser-checked**: 0012 D26, 0015 D13, 0008 D20–24 (shots
   `.scratch/nerdseq-v303/shots-0008-d20-24/`). Open: the user's verdict on the padlock and the orange;
