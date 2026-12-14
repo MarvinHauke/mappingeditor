@@ -14,7 +14,7 @@ Stages: **draft** → **grilled** → **decided** (spec + steps) → **in work**
 | 0001 | [Architecture: the pure-TS core, layers, tests](0001-architecture.md) | built | architect, nerd-core |
 | 0002 | [v3.03 parity: lookup tables generated from Appendix A](0002-v303-parity.md) | built | nerd-core, nerd-ui |
 | 0003 | [Help line](0003-help-line.md) | built | nerd-ui |
-| [0004](0004-field-display-picker.md) | Mapping fields as the device draws them; the field picker | done (2026-12-14, D60) | nerd-core, nerd-ui |
+| [0004](0004-field-display-picker.md) | Mapping fields as the device draws them; the field picker | D60 step 12 open | nerd-core, nerd-ui |
 | 0005 | Layout: header, side columns, the table in the middle | built (2026-12-10); branch review | nerd-ui |
 | [0006](0006-connections-midi-monitor.md) | Connections and the MIDI monitor | built: monitor steps 1–3; Assign later | nerd-core, nerd-ui |
 | 0007 | [Simulation and debugger](0007-simulation-debugger.md) `[idea: not device-related]` | draft stub | nerd-core, nerd-ui |

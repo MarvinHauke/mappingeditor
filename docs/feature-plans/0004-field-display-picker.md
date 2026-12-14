@@ -1,6 +1,6 @@
 # 0004 — Mapping fields as the device draws them; the field picker
 
-_Stage: done: steps 1–9 (2026-12-08, last 3a3ebab), Decision 60 steps 10–11 (2026-12-14, 0e5c17f).
+_Stage: steps 1–11 done (last 0e5c17f, 2026-12-14); step 12 (Decision 60 follow-up) open.
 Wayfinder ticket 09._
 _Owner: nerd-core (cell text, sentences, stepping, groups), nerd-ui (the table, the field picker,
 keys) · Depends on: 0002 (tables, field rules), 0003 (help
@@ -534,7 +534,13 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     Built 0e5c17f, browser-checked 2026-12-14 (picker entry → sideways → down: text kept, click opens
     DIV.; a cell hover changes it; an arrow key brings back the cursor's text; Selection panel lines
     end in the hint). Limit: left of the source base is the row number, which has its own help, and
-    F1 opens the cursor's field even when the line shows a hovered one. Decision 60 done.
+    F1 opens the cursor's field even when the line shows a hovered one.
+    User, 2026-12-14, after trying it (replaces "the whole line is the link"): **only the
+    `F1: XOR manual ↗` part is the link**, drawn in `--accent` (yellow, as the other clickable
+    controls), hand pointer and underline on hover; the rest of the line is plain text again. **While
+    a picker or editor is open, the table's cells are empty space** for the help line (no hover text),
+    so the mouse can go straight down from the picker to the link; the open editor itself and the
+    side columns keep their help. Step 12.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
@@ -615,6 +621,11 @@ checks it in the browser. Steps 1, 6 and 0012's step 1 can run beside steps 2–
     in the key table. Browser: CALC MUL in the picker → F1 lands on MUL in the manual; a base → its
     block; move the mouse from a cell down to the line → text stays, click opens; `----`, a variable
     → no ending; `?` help lists F1 / `gx`.
+
+12. **Manual link: only the link clicks; the table is quiet under a picker** — nerd-ui · blocked
+    by: 11 · Decision 60's 2026-12-14 follow-up. Browser: the link part yellow, the rest plain, a click
+    on the plain part does nothing, on the link opens the manual; picker open → mouse straight down
+    over the table's cells → the picker's text stays, click the link.
 
 ## Out of scope
 
