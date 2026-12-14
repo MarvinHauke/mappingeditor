@@ -240,11 +240,12 @@ Authoritative for firmware **v3.03** (Nov 2026). Consult before implementing any
 
 ## Tech Stack
 
-- Vue.js 3.4 with Composition API
+- Vue.js 3.5 with Composition API
 - TypeScript 5.3 (strict mode)
-- Vite 5.0
+- Vite 5.4
 - AJV for JSON schema validation
 - IndexedDB for client-side persistence
+- VitePress 1.6 for the documentation (`documentation/`, `npm run docs:dev`; plan 0016)
 
 ## Plans and workflow
 
