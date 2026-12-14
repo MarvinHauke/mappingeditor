@@ -29,6 +29,11 @@ A GitHub Actions workflow builds the editor and publishes it on the fork's GitHu
    set by the user (a repo setting). Deploy with the official `actions/configure-pages`,
    `actions/upload-pages-artifact` (`editor/dist`), `actions/deploy-pages`; one run at a time
    (`concurrency: pages`, the running deploy finishes).
+6. **The fork's default branch becomes `dev`** (user, 2026-12-14, nerd-reviewer's finding): the
+   fork's default branch was `main`; the `github-pages` environment deploys only from the default
+   branch and "Run workflow" shows only for a file on it. Set by the user (Settings → General →
+   Default branch), with Decision 4's Pages source, before the first push. PRs to XOR still come
+   from `marvin`. Rejected: keeping `main` and allowing `dev` under Environments (no run by hand).
 5. **No PR yet** (user, 2026-12-14): the PR to XOR waits; this plan does not touch `marvin`.
 
 ## Open questions
@@ -50,6 +55,7 @@ For `/documentation/` (grill later; architect's recommendation first):
    in `scripts/pr-branch.sh`. Checks: `npm run build` then `npm run preview`: the editor loads, the
    preset library lists and opens ONE.MAP; served from a sub-path (`vite preview --base` or a copy
    under a folder) the same holds. After the user's push: the Actions run is green and the page works.
+   Done: 74ef484 (workflow, pr-branch.sh), 6567732 (base, examples fetch).
 2. **Documentation site** — after the grill.
 
 ## Out of scope
