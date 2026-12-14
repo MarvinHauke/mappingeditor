@@ -7,7 +7,7 @@
  */
 import SymbolIcon from './SymbolIcon.vue';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import type { FieldName, MappingDocument, Triplet, Version, Side } from '@/core';
+import { EMPTY_KEY, type FieldName, type MappingDocument, type Triplet, type Version, type Side } from '@/core';
 import { createKeyMatcher } from '../composables/keyTable';
 import { entryHelp, entryManual, foldOf, foldsOf, longNameOf, pickerOptions, pickerRows, pickerTitle, positionText, type PickerRow } from '../composables/pickerList';
 import { clearHelpNotice } from '../composables/useHelpLine';
@@ -187,11 +187,12 @@ onMounted(async () => {
         <template v-if="r.kind === 'fold'"><SymbolIcon :name="r.open ? 'chevron-down' : 'chevron-right'" /> <span class="fpick-name">{{ r.fold.name }}</span></template>
         <template v-else>
           <span class="fpick-label">{{ r.option.abbr }}</span>
-          <span v-if="longNameOf(r.option)" class="fpick-name">{{ longNameOf(r.option) }}</span>
+          <span v-if="r.option.key === EMPTY_KEY" class="fpick-name fpick-hint">(clear)</span>
+          <span v-else-if="longNameOf(r.option)" class="fpick-name">{{ longNameOf(r.option) }}</span>
         </template>
       </li>
     </ul>
-    <div class="fpick-foot">Enter → Set · Esc → Abort · Shift+Backspace → Clear</div>
+    <div class="fpick-foot">Enter → Set · Esc → Abort</div>
   </div>
 </template>
 
@@ -238,10 +239,12 @@ onMounted(async () => {
 .fpick-entry { display: flex; gap: 1ch; padding: 0 8px; overflow: hidden; cursor: pointer; }
 .fpick-label { flex: none; min-width: 6ch; white-space: pre; }
 .fpick-name { flex: 0 1 28ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The `----` line's "(clear)" (Decision 62), in the long-name column */
+.fpick-hint { color: var(--dim); }
 .fpick-fold { color: var(--dim); }
 .fpick-folded { padding-left: 3ch; }
 .fpick-current .fpick-label { color: var(--accent); }
 .fpick-unknown { color: var(--unknown); }
 .fpick-highlight { background: var(--selection); }
-.fpick-foot { white-space: normal; padding: 2px 8px; border-top: 1px solid var(--line); color: var(--dim); font-size: var(--text-small); }
+.fpick-foot { overflow: hidden; text-overflow: ellipsis; padding: 2px 8px; border-top: 1px solid var(--line); color: var(--dim); font-size: var(--text-small); }
 </style>
