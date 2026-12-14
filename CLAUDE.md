@@ -87,6 +87,7 @@ It moved in step by step (plan 0001, "Steps").
 
 - **core/listeningRows.ts**: `listeningRows(document, msg)`, the rows whose source half reacts to a MIDI message (type, channel, number; the port is not matched; plan 0006 Decision 4).
 - **core/noteName.ts**: `noteName(note)`, a MIDI note as the device writes it (36 = `C-3`; null above 119).
+- **core/manualLink.ts**: `manualLink(side, field, triplet, version)`, the field's place in XOR's web manual (base anchor plus a text fragment, plan 0004 Decision 60), from **core/tables/generated/manualLinks.ts**; regenerate by hand with `npm run gen:manual` (fetches the live manual), never in `npm test`.
 
 ### UI Components (`editor/src/components/`)
 
