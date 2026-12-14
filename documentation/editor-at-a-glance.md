@@ -1,3 +1,9 @@
+<script setup>
+import AreasOverview from './.vitepress/theme/AreasOverview.vue'
+</script>
+
 # The editor at a glance
 
-Coming soon.
+The screen has five areas. Click a number in the picture to read about it.
+
+<AreasOverview />

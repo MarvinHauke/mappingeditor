@@ -1,8 +1,24 @@
 /**
  * The user documentation (plan 0016), built into the editor's `dist/documentation/`. This folder has
  * no node_modules of its own (VitePress is installed in `editor/`, whose `docs:*` scripts run it),
- * so nothing is imported here.
+ * so no package is imported here.
  */
+import { AREAS } from '../../editor/src/composables/areas'
+
+function escapeHtml(text) {
+  return text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+}
+
+/**
+ * The search indexes a page's markdown, not what its components draw: the area sections of "The
+ * editor at a glance" are added for it.
+ */
+function renderForSearch(src, env, md) {
+  const html = md.render(src, env)
+  if (env.relativePath !== 'editor-at-a-glance.md') return html
+  return html + AREAS.map((area) => `<h2 id="${area.id}">${escapeHtml(area.title)} <a class="header-anchor" href="#${area.id}"></a></h2><p>${escapeHtml(area.text)}</p>`).join('')
+}
+
 const path = (relative) => decodeURIComponent(new URL(relative, import.meta.url).pathname)
 
 /** The pages and the theme import `vue`: looked up from the editor, where it is installed. */
@@ -31,7 +47,7 @@ export default {
     ssr: { noExternal: true },
   },
   themeConfig: {
-    search: { provider: 'local' },
+    search: { provider: 'local', options: { _render: renderForSearch } },
     // Its own window: the router must not load the editor as a documentation page.
     nav: [{ text: 'Open the editor', link: '../', target: '_self' }],
     sidebar: [
