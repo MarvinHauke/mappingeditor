@@ -1,6 +1,6 @@
 # 0004 — Mapping fields as the device draws them; the field picker
 
-_Stage: done: steps 1–9 (2026-12-08), Decision 60 steps 10–12 (2026-12-14, last 3669dea).
+_Stage: steps 1–12 done (last e826dce, 2026-12-14); Decision 61 step 13 open.
 Wayfinder ticket 09._
 _Owner: nerd-core (cell text, sentences, stepping, groups), nerd-ui (the table, the field picker,
 keys) · Depends on: 0002 (tables, field rules), 0003 (help
@@ -545,6 +545,17 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     browser-checked 2026-12-14 (picker open, mouse straight down over the cells: text kept; plain
     part does nothing; the link opens MUL, picker stays open; after Esc cells speak again). Decision
     60 done.
+61. **The manual's short text on the help line** (user, 2026-12-14, after Decision 60): where XOR's web
+    manual has an entry for the field (the same entries Decision 60 links to), the help line shows
+    that entry's text after the name, in place of Appendix A's effect text; Appendix A's text stays
+    where the manual has none. The link always follows (`· XOR manual ↗ (F1 for details)`). Short
+    means at most 80 characters (user; 409 of 496 entries are under 120, about 350 under 80): the
+    whole entry, else its first sentence if that fits, else no text and only the link. The text is
+    the part after `→`, whitespace collapsed (`MUL Multiply · Multiply Operand Y with Operand Z. No
+    overflow. · XOR manual ↗ (F1 for details)`). Architect: `npm run gen:manual` stores the text
+    beside each entry's phrase in `manualLinks.ts`; `pickHelp` / `fieldHelp` choose the text; no new
+    public function. Entries written as ranges (`CV1 .. CV6`) stay without text for now (STATUS
+    idea). Step 13.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
@@ -630,6 +641,11 @@ checks it in the browser. Steps 1, 6 and 0012's step 1 can run beside steps 2–
     by: 11 · Decision 60's 2026-12-14 follow-up. Browser: the ending `· XOR manual ↗ (F1 for details)`, `XOR manual ↗` yellow, the rest plain, a click
     on the plain part does nothing, on the link opens the manual; picker open → mouse straight down
     over the table's cells → the picker's text stays, click the link.
+
+13. **The manual's short text** — nerd-core · blocked by: 10 · Decision 61: the generator stores
+    each entry's text; `pickHelp` / `fieldHelp` show it (≤ 80 characters, else the first sentence,
+    else none) instead of Appendix A's effect text. Tests offline. Browser: CALC MUL in the picker
+    and on a cell reads the manual's text; a field with a long entry shows only the link.
 
 ## Out of scope
 
