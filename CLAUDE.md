@@ -20,6 +20,8 @@ npm run build      # Production build (runs type-check + build-only)
 npm run type-check # TypeScript strict mode validation
 npm run preview    # Preview production build
 npm test           # Vitest (src/**/*.test.ts): the core and plain-TS app logic
+npm run docs:dev   # VitePress dev server for documentation/ (plan 0016)
+npm run docs:build # documentation into dist/documentation/ (after npm run build)
 ```
 
 Tests cover the core and plain-TS app logic (plan 0005, Q41), never Vue components; they go in
@@ -30,6 +32,8 @@ Fixtures are the device's files in `examples/`, read in place with their real na
 ## Architecture
 
 ### Directory Structure
+
+The user documentation is the top-level `documentation/` (VitePress; base `/documentation/` or `DOCS_BASE`, plan 0016 Decision 19), published with the editor on GitHub Pages.
 
 ```
 editor/src/
@@ -109,7 +113,7 @@ It moved in step by step (plan 0001, "Steps").
 - **AppShell.vue**: the frame: header, left side column, the table in its own scroll area, right side column, help line; in narrow windows a column folds to a strip that opens as a drawer (Esc, a click outside close it); sizes from `layoutRule.ts` (column states and widths, Variables form). **SplitHandle.vue**: a drag bar (Up/Down, double-click resets); **useRightColumn.ts**: the right column's split between Variables and History | Checks, kept across reloads (plan 0015 Decision 9).
 - **LeftColumn.vue**: the left side column: tabs Selection | Connections, and Debug (**DebugLines.vue**: the debug lines, time · source · text; plan 0015; 0007 may grow it), Pin, the resizable split (**useLeftColumn.ts**, **leftTabs.ts**). **FoldTitle.vue**: a folded section's title line; a click opens it. **useFitSteps.ts**: folds and compacts the Selection panel by measured height so it never scrolls unpinned (plan 0005 Decision 22).
 - **AppHeader.vue**: logo, mapping name, description preview (opens the full text), SlotSwitch, FileMenu, SettingsMenu.
-- **SlotSwitch.vue**: slots 1 / 2, Lock (a padlock), Undo and Redo (plan 0005 Decision 37). A locked slot draws a dashed `--locked` orange frame with a "Locked" label round the table (AppShell `.as-tablebox`, plan 0008 Decision 24); orange always means locked. **HeaderMenu.vue**: the header's keyboard-driven menu; **FileMenu.vue** (open, preset library, the saves, Reset slot) and **SettingsMenu.vue** (row numbers, keys, auto-advance, panels, file info) use it.
+- **SlotSwitch.vue**: slots 1 / 2, Lock (a padlock), Undo and Redo (plan 0005 Decision 37). A locked slot draws a dashed `--locked` orange frame with a "Locked" label round the table (AppShell `.as-tablebox`, plan 0008 Decision 24); orange always means locked. **HeaderMenu.vue**: the header's keyboard-driven menu; **FileMenu.vue** (open, preset library, the saves, Reset slot) and **SettingsMenu.vue** (row numbers, keys, auto-advance, panels, file info, Documentation ↗) use it.
 
 #### Panels
 
