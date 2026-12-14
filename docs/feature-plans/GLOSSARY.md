@@ -131,6 +131,26 @@ A column of panels beside the mapping table. It pushes the table aside and never
 field; its panels are grouped as tabs (plan 0005).
 _Avoid_: sidebar, drawer, floating panel
 
+**Area**:
+One of the five parts of the editor's screen: header, left side column, mapping table, right side
+column, help line. The documentation's introduction and the tour explain the editor area by area
+(plan 0016).
+_Avoid_: region, section, pane
+
+**Tour**:
+A guided walk through the areas in the editor itself: the screen dims, one area at a time is lit
+with a card that explains it (plan 0017).
+_Avoid_: walkthrough, onboarding wizard, tutorial
+
+**Welcome card**:
+The card a first-time visitor sees, offering the tour, a preset or "Not now" (plan 0017).
+_Avoid_: splash screen, intro dialog
+
+**Documentation**:
+The user pages beside the editor at `/documentation/`; they explain the editor and link to XOR's
+manual for what the NerdSEQ does (plan 0016).
+_Avoid_: guide, wiki, help pages
+
 **Assign**:
 Giving a mapping row a received MIDI message as its source (channel, type and number).
 _Avoid_: map, learn (reserved for the NerdSEQ's own MIDI Learn interface)

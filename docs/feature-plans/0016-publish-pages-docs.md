@@ -1,6 +1,6 @@
 # 0016 — Publish: GitHub Pages and the documentation
 
-_Stage: step 1 (Pages workflow) live since 2026-12-14; the documentation (/documentation/) is a draft, to be grilled._
+_Stage: step 1 (Pages workflow) live since 2026-12-14; documentation grilled 2026-12-15, steps 2–4 decided; the tour is plan 0017._
 _Owner: nerd-ui · Depends on: none_
 
 ## Problem
@@ -59,9 +59,36 @@ User, 2026-12-15, grilling round 1 (documentation):
     "seen" kept in this browser; the area texts are data shared by the tour and the guide page, with a
     test that they agree. Details: round 2.
 
+User, 2026-12-15, grilling round 2:
+
+15. **"The editor at a glance"** (Q8): the introduction page after Getting started: one screenshot
+    with numbered markers on the five areas (GLOSSARY: Area), two or three sentences each. Kept
+    light, since parts of the UI may still change (user).
+16. **The area texts are data** (Q9), written once in the editor and read by the introduction page
+    now and the tour later; a test fails when the page and the data drift apart. Groundwork for the
+    tour (user).
+17. **The tour is plan 0017** (Q10), after the documentation's first version; it reuses Decision 16's
+    texts. Agreed for 0017 (Q11–Q13): as in the UC4 Editor (dim, one lit area with its number, a card
+    with title, sentences, "n of 6", Back / Next / Skip, Esc, ← →), five area steps and a closing
+    step; a welcome card on first open (both slots empty, not seen): "Welcome to the NerdSEQ Mapping
+    Editor", Take the tour / Load a preset / Not now, "seen" kept in this browser, Esc = Not now; the
+    closing step "Load your own mapping" opens the Import panel and links the documentation;
+    Settings → Tour starts it again.
+18. **The architect takes the screenshots** (Q14) by hand in the browser, with a preset loaded, and
+    saves them beside their pages.
+
+Settled by the architect (2026-12-15; facts from vitepress.dev): **VitePress 1.6** (the stable line;
+2.0 is alpha), base `'./'` (VitePress allows it: "a relocatable build"; `cleanUrls` off, no
+root-absolute head links), source in the top-level `documentation/`, `outDir`
+`../editor/dist/documentation`, scripts `docs:dev` / `docs:build` in `editor/package.json`, the Pages
+run builds the editor and then the documentation. Default theme, dark, accent from the editor's
+`--accent`. The key page imports `editor/src/composables/keyTable.ts`. `documentation/` is a product
+path (it goes into the PR, unlike the workflow paths). The text: nerd-ui writes the pages from the
+plans and the key help, the architect reads them against the app.
+
 ## Open questions
 
-Round 2 (asked 2026-12-15): the introduction page and the tour.
+None.
 
 ## Steps
 
@@ -74,7 +101,18 @@ Round 2 (asked 2026-12-15): the introduction page and the tour.
    2026-12-14 (assets 200, preset library lists ONE/TWO/THREE, ONE replaces slot 1, Undo). Live
    2026-12-14: first run 49316332785 green (push of dev, fcb56d9), https://marvinhauke.github.io/mappingeditor/
    loads with its assets and the presets' manifest. README links the editor and the documentation (1294c25).
-2. **Documentation site** — after the grill.
+2. **VitePress skeleton** — nerd-ui · blocked by: 1 · `documentation/` with the start page, the
+   sidebar of Decision 11, empty pages with their titles; `docs:dev`, `docs:build`; the Pages workflow
+   builds it into `dist/documentation/`; Settings → "Documentation ↗" (new tab). Checks: `docs:build`;
+   preview: `/documentation/` loads, sidebar, search, dark; from a sub-path too; the Settings entry.
+3. **Area texts and "The editor at a glance"** — nerd-ui · blocked by: 2 · the five area texts as
+   data (Decision 16) and the page drawn from them, with the drift test; the architect's overview
+   screenshot with numbered markers. Checks: test; the page reads right beside the app.
+4. **The pages** — nerd-ui · blocked by: 2 · Getting started, the table, editing a field, mark mode,
+   slots/undo/history, import and export, MIDI, help line/checks/variables (short, linking XOR's
+   manual for the device), and the key page generated from `keyTable.ts`. The architect reads each
+   against the app and adds the few screenshots. Checks: every key in the key help is on the key page;
+   links work; `docs:build` without dead-link warnings.
 
 ## Out of scope
 
