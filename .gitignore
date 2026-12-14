@@ -65,6 +65,9 @@ Thumbs.db
 !.claude/agents/
 CLAUDE.md
 
+# VitePress cache (plan 0016); .temp/ is covered above
+documentation/.vitepress/cache/
+
 # Local reference material (manuals, vendor docs) — not distributed
 docs/references/
 

@@ -1,0 +1,19 @@
+/* The editor's accent, and its --bg as the button text in dark mode (both copied from
+   editor/src/assets/styles/theme.css). In light mode a darker shade of the accent, so links stay
+   readable on white. */
+:root {
+  --vp-c-brand-1: #7a5b0c;
+  --vp-c-brand-2: #936e10;
+  --vp-c-brand-3: #7a5b0c;
+  --vp-c-brand-soft: rgba(232, 195, 106, 0.2);
+}
+
+.dark {
+  --vp-c-brand-1: #e8c36a;
+  --vp-c-brand-2: #d4af58;
+  --vp-c-brand-3: #e8c36a;
+  --vp-c-brand-soft: rgba(232, 195, 106, 0.16);
+  --vp-button-brand-text: #1c1e22;
+  --vp-button-brand-hover-text: #1c1e22;
+  --vp-button-brand-active-text: #1c1e22;
+}
