@@ -1,6 +1,6 @@
 # 0004 — Mapping fields as the device draws them; the field picker
 
-_Stage: steps 1–12 done (last e826dce, 2026-12-14); Decision 61 step 13 and Decision 62 step 14 open.
+_Stage: steps 1–12 done (last e826dce, 2026-12-14); Decision 61 step 13 open; step 14 done (739983b).
 Wayfinder ticket 09._
 _Owner: nerd-core (cell text, sentences, stepping, groups), nerd-ui (the table, the field picker,
 keys) · Depends on: 0002 (tables, field rules), 0003 (help
@@ -568,7 +568,7 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
 62. **The picker's footer is one line** (user, 2026-12-14): `Shift+Backspace → Clear` leaves the
     footer; the `----` entry's line reads `----  (clear)`, the bracket in dim grey (user: just a
     hint; the key stays in the `?` key help); the footer keeps `Enter → Set · Esc → Abort` on one
-    line. Step 14.
+    line. Step 14: built 739983b, browser-checked 2026-12-14 (base and MIDI function pickers). Done.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
