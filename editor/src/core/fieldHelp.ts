@@ -8,7 +8,7 @@ import { SOURCE_BASE, DESTINATION_BASE } from './bases.js';
 import { describeTriplet, operandOf, tripletOf, type Side, type FieldName, type Triplet, type Version, type FieldMeaning, type Reference } from './lookup.js';
 import { halfSentence } from './sentence.js';
 import { usesOf } from './uses.js';
-import { manualLink } from './manualLink.js';
+import { manualLink, manualText } from './manualLink.js';
 import { isRowInUse } from './importMapping.js';
 import type { MappingDocument } from './documentModel.js';
 import { hexRow, type RowName } from './rowName.js';
@@ -37,20 +37,21 @@ export function scalingOf(destination: Triplet): string | null {
 
 /**
  * The help line of a field: "<half sentence> · <effect text> · <scaling> · <note>", each left out
- * where there is none. An empty or unknown field, or a half without a sentence, reads
- * "<Field> · <label> <long name>". `row` (0-69) names the chained row of a CALC.
+ * where there is none; the effect text is the manual's where it has a short one (Decision 61). An
+ * empty or unknown field, or a half without a sentence, reads "<Field> · <label> <long name>". `row` (0-69) names the chained row of a CALC.
  */
 export function fieldHelp(side: Side, field: FieldName, triplet: Triplet, version: Version, row?: number): string {
   const m = describeTriplet(side, triplet, version)[field];
   const sentence = m.known && !m.empty ? halfSentence(side, triplet, version, row) : null;
-  if (sentence === null) return namedField(side, field, triplet, m);
+  const manual = manualText(side, field, triplet, version);
+  if (sentence === null) return namedField(side, field, triplet, m, manual);
   const scaling = side === 'destination' ? scalingOf(triplet) : null;
   // the sentence may be built from the long name: don't say it twice
-  const effect = sentence.includes(m.longName) ? withoutName(m) : m.help;
+  const effect = manual ?? (sentence.includes(m.longName) ? withoutName(m) : m.help);
   return [sentence, effect, scaling, m.note].filter(Boolean).join(' · ');
 }
 
-function namedField(side: Side, field: FieldName, triplet: Triplet, m: FieldMeaning): string {
+function namedField(side: Side, field: FieldName, triplet: Triplet, m: FieldMeaning, manual: string | null): string {
   const out: string[] = [SIDE_WORD[side] + ' ' + FIELD_WORD[field]];
   if (m.empty) {
     out.push('empty');
@@ -59,9 +60,10 @@ function namedField(side: Side, field: FieldName, triplet: Triplet, m: FieldMean
   else if (!m.known) out.push(m.label + ' unknown value ' + m.value + (m.note?.includes('kept') ? '' : ', kept as read'));
   else {
     // a packed value's long name already lists its parts; some long names are the start of their help text: say each once
-    const text = m.help?.startsWith(m.longName) ? m.help : m.longName;
+    const text = !manual && m.help?.startsWith(m.longName) ? m.help : m.longName;
     out.push(m.label + (text && text !== m.label ? ' ' + text : ''));
-    if (m.help && text !== m.help && m.help !== m.longName) out.push(m.help);
+    const effect = manual ?? (m.help !== m.longName ? m.help : undefined);
+    if (effect && effect !== text) out.push(effect);
   }
   if (m.note) out.push(m.note);
   return out.join(' · ');
@@ -94,7 +96,8 @@ function referenceHelp(ref: Reference, document: MappingDocument, rowName: RowNa
 /**
  * The help line for the highlighted entry of an open field picker; `triplet` is the half with the
  * entry set. A variable or row entry says who uses it or what it does. Any other entry reads
- * "<label> <long name> · <effect text> · <scaling> · <note>" (the list may cut the name, Decision 59);
+ * "<label> <long name> · <effect text> · <scaling> · <note>" (the list may cut the name, Decision 59),
+ * the effect text the manual's where it has a short one (Decision 61).
  * When there is nothing after the name and XOR's manual has no place to link to (manualLink; the app
  * adds the link's ending), "no description from XOR", alone for an empty entry (no name).
  * `rowName` formats row numbers as the app does (hex by default).
@@ -104,7 +107,7 @@ export function pickHelp(side: Side, field: FieldName, triplet: Triplet, version
   if (m.reference) return referenceHelp(m.reference, document, rowName);
   const scaling = side === 'destination' && field !== 'base' ? scalingOf(triplet) : null;
   const name = m.longName && !m.empty ? (m.longName === m.label ? m.label : m.label + ' ' + m.longName) : null;
-  const rest = [withoutName(m), scaling, m.note].filter(Boolean).join(' · ')
+  const rest = [manualText(side, field, triplet, version) ?? withoutName(m), scaling, m.note].filter(Boolean).join(' · ')
     || (manualLink(side, field, triplet, version) ? '' : 'no description from XOR');
   return [name, rest].filter(Boolean).join(' · ');
 }

@@ -18,7 +18,7 @@ describe('pickHelp', () => {
   const doc = mapping();
   it('the label and long name, then the effect text and a destination its scaling', () => {
     expect(pickHelp('source', 'function', t(S.CALC, 26), V, doc)).toBe('LFLP Flipflop · logical flipflop 1st set, 2nd reset');
-    expect(pickHelp('destination', 'extra', t(D.TRCK, 0, 3), V, doc)).toBe('TPS Transpose · 0–FFF → −60…+60 semitones, centre at 800');
+    expect(pickHelp('destination', 'extra', t(D.TRCK, 0, 3), V, doc)).toBe('TPS Transpose · Transpose Track. · 0–FFF → −60…+60 semitones, centre at 800');
   });
   it("the name alone where XOR's manual has a place to link to (Decision 60)", () => {
     expect(pickHelp('source', 'base', t(S.CALC), V, doc)).toBe('CALC Calculate from two operands');

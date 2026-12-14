@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { fieldHelp, scalingOf, choicesFor, describeTriplet, packExtra, SOURCE_BASE, DESTINATION_BASE } from './index';
+import { manualText } from './manualLink';
 
 const V = { majorVersion: 3, minorVersion: 3 };
 const E = 0xffff;
@@ -62,7 +63,7 @@ describe('fieldHelp: the half first (plan 0004 Decisions 43, 57)', () => {
   it('a destination adds its scaling, on every field of the half', () => {
     const half = t(DESTINATION_BASE.TRCK, 0, 3);
     for (const field of ['base', 'function', 'extra'] as const) {
-      expect(fieldHelp('destination', field, half, V)).toMatch(/Transpose · 0–FFF → −60…\+60 semitones, centre at 800$/);
+      expect(fieldHelp('destination', field, half, V)).toMatch(/Transpose( Track\.)? · 0–FFF → −60…\+60 semitones, centre at 800$/);
     }
   });
   it('names the chained row when the row is given', () => {
@@ -77,6 +78,8 @@ describe('fieldHelp: the half first (plan 0004 Decisions 43, 57)', () => {
       for (const b of bases.kind === 'list' ? bases.entries : []) {
         const fns = choicesFor(side, 'function', { base: b.value });
         for (const f of fns.kind === 'list' ? fns.entries : []) {
+          // the manual's own text is shown as XOR wrote it (Decision 61)
+          if (manualText(side, 'function', t(b.value, f.value), V)) continue;
           const [sentence, effect] = fieldHelp(side, 'function', t(b.value, f.value), V).split(' · ');
           const name = describeTriplet(side, t(b.value, f.value), V).function.longName;
           if (effect && name && sentence.includes(name)) expect(effect.startsWith(name), b.label + ' ' + f.label).toBe(false);
