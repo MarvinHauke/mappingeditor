@@ -119,6 +119,9 @@ None.
 3. **Area texts and "The editor at a glance"** — nerd-ui · blocked by: 2 · the five area texts as
    data (Decision 16) and the page drawn from them, with the drift test; the architect's overview
    screenshot with numbered markers. Checks: test; the page reads right beside the app.
+   Done: 53d2628 (`composables/areas.ts`, `editor-at-a-glance.md`, drift test); browser-checked
+   2026-12-15 (markers and outlines on the five areas, marker → section, "On this page"; the texts
+   match the app). To redo in step 4: the overview shot shows the mouse pointer.
 4. **The pages** — nerd-ui · blocked by: 2 · Getting started, the table, editing a field, mark mode,
    slots/undo/history, import and export, MIDI, help line/checks/variables (short, linking XOR's
    manual for the device), and the key page generated from `keyTable.ts`. The architect reads each
