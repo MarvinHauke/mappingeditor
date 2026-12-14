@@ -24,7 +24,7 @@ Stages: **draft** → **grilled** → **decided** (spec + steps) → **in work**
 | [0012](0012-mark-mode.md) | Mark mode: mark, copy, paste, insert, delete as on the NerdSEQ | steps 1–3 built; step 4 waits for the device checks | nerd-ui, nerd-core |
 | [0014](0014-import-panel.md) | Import: replace first, a panel at the side | built (2026-12-09) | nerd-ui |
 | [0015](0015-history-problems.md) | History and Problems: a simpler Log | built (2026-12-10) | nerd-ui |
-| [0016](0016-publish-pages-docs.md) | Publish: GitHub Pages and the documentation | step 1 (Pages workflow) in work; docs to grill | nerd-ui |
+| [0016](0016-publish-pages-docs.md) | Publish: GitHub Pages and the documentation | step 1 live (Pages); docs to grill | nerd-ui |
 | 0008 | [Themes: the prototype look, xor.eu, Bootstrap out](0008-style-consolidation.md) | in work: steps 1, 2, 4 done; step 3 (themes) open | nerd-ui |
 
 The numbers are reserved by the wayfinder map `.scratch/nerdseq-v303/map.md` (charted 2026-12-02);

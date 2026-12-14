@@ -1,6 +1,6 @@
 # 0016 — Publish: GitHub Pages and the documentation
 
-_Stage: step 1 (Pages workflow) built and checked locally 2026-12-14, waits for the repo settings and a push; the documentation (/documentation/) is a draft, to be grilled._
+_Stage: step 1 (Pages workflow) live since 2026-12-14; the documentation (/documentation/) is a draft, to be grilled._
 _Owner: nerd-ui · Depends on: none_
 
 ## Problem
@@ -56,8 +56,9 @@ For `/documentation/` (grill later; architect's recommendation first):
    preset library lists and opens ONE.MAP; served from a sub-path (`vite preview --base` or a copy
    under a folder) the same holds. After the user's push: the Actions run is green and the page works.
    Done: 74ef484 (workflow, pr-branch.sh), 6567732 (base, examples fetch); preview browser-checked
-   2026-12-14 (assets 200, preset library lists ONE/TWO/THREE, ONE replaces slot 1, Undo). Waits for
-   the user's repo settings (Decisions 4, 6) and the push.
+   2026-12-14 (assets 200, preset library lists ONE/TWO/THREE, ONE replaces slot 1, Undo). Live
+   2026-12-14: first run 49316332785 green (push of dev, fcb56d9), https://marvinhauke.github.io/mappingeditor/
+   loads with its assets and the presets' manifest. README links the editor and the documentation (1294c25).
 2. **Documentation site** — after the grill.
 
 ## Out of scope

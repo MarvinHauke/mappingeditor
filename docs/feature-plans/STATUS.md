@@ -8,9 +8,9 @@ _Last updated: 2026-12-14 (0004 Decision 60 done)._
 
 ## In work
 
-- **2026-12-14: plan 0016 (publish)**: the Pages workflow decided (from `dev`, base `./`, tests +
-  build gate), step 1 built (74ef484, 6567732) and checked on the local preview; waits for the user: fork's default branch → `dev`, Pages source → GitHub Actions, then a push. `/documentation/` to be grilled. No PR yet (user). The fork's
-  `dev` is 437 commits behind local `dev`; push only when the user says so.
+- **2026-12-14: plan 0016 (publish)**: the editor is live at https://marvinhauke.github.io/mappingeditor/
+  (Pages from the fork's `dev`, the default branch; every push of `dev` publishes). `dev` pushed
+  (1294c25). Next: grill `/documentation/` (Q1–Q4). No PR yet (user).
 - **2026-12-14: plan 0004 Decision 60 done** (manual link on the help line; 2e1ab87, 228da68,
   0e5c17f; browser-checked). Step 12 (only the yellow link clicks, the table quiet under a picker; 1139f13, 3669dea, e826dce) checked. Decision 61 (the manual's short text, ≤ 80 chars; 2a97c80) and 62 (one-line picker footer, `(clear)`; 739983b) checked. Waiting on the user's own try.
 - [idea] Decision 61 follow-up: manual entries written as ranges (`CV1 .. CV6`, `TR1..TR6`) could give their text and link to each label in the range. `npm run gen:manual` after XOR edits
