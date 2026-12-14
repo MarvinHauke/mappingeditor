@@ -4,10 +4,14 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-08 (0004 done)._
+_Last updated: 2026-12-14 (0004 Decision 60 grilled)._
 
 ## In work
 
+- **2026-12-14: plan 0004 Decision 60 grilled**: an inline `· F1: XOR manual ↗` link instead of
+  "no description from XOR" (text fragment per function, the whole help line clickable). Steps 10
+  (nerd-core) and 11 (nerd-ui) in plan 0004. XOR's `nerdSEQ_docs` repo holds only the .odt, so no PR
+  there.
 - **2026-12-13: built and browser-checked**: 0012 D26, 0015 D13, 0008 D20–24 (shots
   `.scratch/nerdseq-v303/shots-0008-d20-24/`). Open: the user's verdict on the padlock and the orange;
   the help line's lock refusals are orange (1411774, 0e7ea7f, 19fbdbd, checked). Not yet clicked through: the
@@ -86,11 +90,6 @@ user chose a fix round before grilling 0005.
 
 - [idea] The device's SHIFT+UP+DELETE deletes the cursor row without a mark; the editor deletes
   only a mark (0012) and hints "Mark the rows to delete first". Revisit if users miss it.
-
-- [needs-triage] Every base in the field picker gives the help line "no description from XOR"
-  (`pickHelp` falls back when there is no effect text and never repeats the name), while the list
-  shows a short text beside each base. Correct per Decision 57 but reads odd; maybe say what
-  picking the base leads to (nerd-core, small; 0004 step 8 check).
 
 - [needs-info] On the device (EDTEST mark check, 0012 Decision 15): after inserting or deleting rows
   inside a SKIP n / CTRL block, does the device adjust the count? Do inserted rows' own row

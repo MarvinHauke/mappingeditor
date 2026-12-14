@@ -1,6 +1,7 @@
 # 0004 — Mapping fields as the device draws them; the field picker
 
-_Stage: done (2026-12-08): all 9 steps built, reviewed and browser-checked; the last is 3a3ebab.
+_Stage: steps 1–9 done (2026-12-08, last 3a3ebab); Decision 60 (manual link) grilled 2026-12-14,
+steps 10–11 open.
 Wayfinder ticket 09._
 _Owner: nerd-core (cell text, sentences, stepping, groups), nerd-ui (the table, the field picker,
 keys) · Depends on: 0002 (tables, field rules), 0003 (help
@@ -481,6 +482,44 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     calc(35ch + 18px) for every list, the 46ch minimum dropped), checked 2026-12-13 (bases and CALC
     functions both 292px, "Write to a CV or MOD outp…"). Follow-up: 2a15f5b (operand lists'
     name column 28ch, group and fold names cut with "…"), checked 2026-12-13. Decision 59 done.
+60. **A link to XOR's manual instead of "no description from XOR"** (user's wish, 2026-12-14; draft,
+    grilling): where the help line has no effect text, it points to the matching description in
+    https://xor.eu/manual/#mapping. Facts (architect, curl 2026-12-14): the manual has one anchor per
+    base, none per function or extra: sources `#mapping-blk-1` CV … `-15` CTRL, destinations
+    `#mapping-blk-16` CV … `-34` CALC (same order as Appendix A's base lists), each block starting
+    with its base label; also `#mapping-mapping-sources-detailed` / `-destinations-detailed`. The
+    numbers are positional and shift if XOR inserts a block.
+    User, 2026-12-14 (relayed by the session "XOR-Hilfetext mit Manual-Link"): **F1** opens the manual
+    at the current field (Q60.2), with Vim keys also **`gx`**; the link is on **every** help line about
+    a base, function or extra, picker and cells (Q60.3); a **check script** in `tools/`, run by hand,
+    not in `npm test` (Q60.5). Q60.4 as recommended (architect): `manualLink(side, base)` in `@/core`,
+    `pickHelp` stays a string. The user asked whether XOR's manual repo could take per-function
+    anchors. Found (architect, 2026-12-14): `XORElectronics/nerdSEQ_docs` holds only
+    `nerdseq_manual_eng.odt` (last commit 370cb7b, 2026-10-19); the web page's ids (`mapping-blk-N`,
+    `mapping-overview-t`) are not the ODT's bookmarks (`__RefHeading___Toc…`), so they come from a
+    converter not in the repo, and a PR there cannot add web anchors. The web page does list each
+    function as `<b class="term">MUL</b>` inside its base's block (CALC: 72 terms), so a text
+    fragment (`#mapping-blk-11:~:text=MUL`) can reach the line without XOR; where the text does not
+    match, the browser stays at the base's anchor. Some labels repeat (`MUL` twice in CALC).
+    User, 2026-12-14 (this session): **per function by text fragment** (Q60.1a): the link is the
+    base's anchor plus `:~:text=<label>` (percent-encoded) for a function or extra; no PR to XOR.
+    **Inline** (Q60.1b): the help text ends in `· F1: XOR manual ↗`, which replaces "no description
+    from XOR" (`MUL: Multiply 0.1 with overflow · F1: XOR manual ↗`). **The help line keeps its text
+    while the mouse is on it** (Q60.2b), and while it carries a link **the whole line is the link**
+    (hand pointer, a click anywhere but `?` opens the manual).
+    Settled by the architect (2026-12-14): the core gets `manualLink(side, field, triplet, version)`
+    → URL or null (null for an empty field, variables and rows, unknown words); a function or extra
+    gets a fragment only when its label is a manual term exactly once on the whole page (the
+    destination CALC block refers to the source one, so the first match is the right one), else the
+    base's anchor alone; an unknown base links to the side's `…-detailed` anchor. The anchors and the
+    one-time terms are a generated file (`tools/gen-manual-links/`, `npm run gen:manual`, fetches
+    https://xor.eu/manual/, matches each `mapping-blk-N` by its `mapcode` label, writes
+    `core/tables/generated/manualLinks.ts` and prints what moved or went missing). Run by hand; a
+    changed file in `git diff` is the check; `npm test` stays offline. `pickHelp` and `fieldHelp`
+    stay strings; where `manualLink` gives a URL they leave out "no description from XOR", and the app
+    adds the `· F1: XOR manual ↗` ending. The manual opens in a new tab (`noopener`). F1 and, with Vim
+    keys, `gx` (key table, so the `?` help lists them) open it for the field under the cursor, or for
+    the highlighted entry in an open picker.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
@@ -545,6 +584,18 @@ checks it in the browser. Steps 1, 6 and 0012's step 1 can run beside steps 2–
 9. **`?` key help and clean-up** — nerd-ui · blocked by: 6, 7 · the key help overlay from the key
    table, vim keys only with the setting on (Decisions 31, 47); the last browser lists, extra
    components and popups from step 1 removed; no `title` left.
+
+10. **Manual link (Decision 60)** — nerd-core · blocked by: none · `tools/gen-manual-links/` and
+    `npm run gen:manual` → `core/tables/generated/manualLinks.ts`; `manualLink(side, field, triplet,
+    version)` in `@/core`; `pickHelp` / `fieldHelp` drop "no description from XOR" where a link
+    exists. Tests offline (the generated file, a few bases and functions, an ambiguous label, empty
+    and reference fields → null).
+11. **Manual link in the help line** — nerd-ui · blocked by: 10 · the `· F1: XOR manual ↗` ending on
+    every help line about a base, function or extra (picker and cells); the line holds its text while
+    the mouse is on it; the whole line (but `?`) opens the manual then, hand pointer; F1 and Vim `gx`
+    in the key table. Browser: CALC MUL in the picker → F1 lands on MUL in the manual; a base → its
+    block; move the mouse from a cell down to the line → text stays, click opens; `----`, a variable
+    → no ending; `?` help lists F1 / `gx`.
 
 ## Out of scope
 
