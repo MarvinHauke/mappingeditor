@@ -593,6 +593,10 @@ checks it in the browser. Steps 1, 6 and 0012's step 1 can run beside steps 2–
     version)` in `@/core`; `pickHelp` / `fieldHelp` drop "no description from XOR" where a link
     exists. Tests offline (the generated file, a few bases and functions, an ambiguous label, empty
     and reference fields → null).
+    Built: 414 of 3175 function and extra labels have a fragment, 196 of them functions (of 1385).
+    The manual's labels mostly match Appendix A's where it names one value per entry; it writes many
+    runs as one term (`IN1,IN2, IN3, IN4`, `CV1 .. CV6`, `TR1..TR6`) and `MUL:` as a second `MUL`
+    (likewise `DIV:`), so those open at the base; 13 entries have no unique text.
 11. **Manual link in the help line** — nerd-ui · blocked by: 10 · the `· F1: XOR manual ↗` ending on
     every help line about a base, function or extra (picker and cells); the line holds its text while
     the mouse is on it; the whole line (but `?`) opens the manual then, hand pointer; F1 and Vim `gx`
