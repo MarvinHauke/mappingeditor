@@ -562,8 +562,9 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     every x milliseconds", Appendix A "1 on one execution out of every B"; a named exclusion in the
     generator, STATUS needs-info). Step 13.
 62. **The picker's footer is one line** (user, 2026-12-14): `Shift+Backspace → Clear` leaves the
-    footer and stands dim and right-aligned on the `----` entry's line, in brackets (`----   (Shift+Backspace
-    → Clear)`); the footer keeps `Enter → Set · Esc → Abort` on one line. Step 14.
+    footer; the `----` entry's line reads `----  (clear)`, the bracket in dim grey (user: just a
+    hint; the key stays in the `?` key help); the footer keeps `Enter → Set · Esc → Abort` on one
+    line. Step 14.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
@@ -656,7 +657,7 @@ checks it in the browser. Steps 1, 6 and 0012's step 1 can run beside steps 2–
     and on a cell reads the manual's text; a field with a long entry shows only the link.
 
 14. **One-line picker footer** — nerd-ui · blocked by: none · Decision 62. Browser: the footer is
-    one line; the `----` line shows the Clear hint at its right; the operand lists unchanged unless
+    one line; the `----` line reads `----  (clear)` in dim grey; the operand lists unchanged unless
     they carry the same footer.
 
 ## Out of scope
