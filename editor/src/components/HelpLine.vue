@@ -67,7 +67,7 @@ const follow = (): void => { if (props.url) openManual(props.url); };
     <div ref="box" class="hl-text" :class="{ 'hl-cut': reduceMotion }">
       <span ref="inner" class="hl-inner">
         <span class="hl-words">{{ text }}</span>
-        <span v-if="url" class="hl-tail">{{ ' · ' }}<span class="hl-manual" @click="follow">F1: XOR manual ↗</span></span>
+        <span v-if="url" class="hl-tail">{{ ' · ' }}<span class="hl-manual" @click="follow">XOR manual ↗</span> (use F1 for details)</span>
       </span>
     </div>
     <button type="button" class="hl-keys" aria-label="Key help" data-help="Key help: all keys (?)" @click="openKeys">?</button>
