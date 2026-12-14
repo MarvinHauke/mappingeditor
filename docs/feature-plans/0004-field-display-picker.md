@@ -541,7 +541,7 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     a picker or editor is open, the table's cells are empty space** for the help line (no hover text),
     so the mouse can go straight down from the picker to the link; the open editor itself and the
     side columns keep their help. The ending reads `· XOR manual ↗ (F1 for details)` (user,
-    2026-12-14): `XOR manual ↗` is the link, the bracket plain text. Step 12: built 1139f13, 3669dea;
+    2026-12-14): `XOR manual ↗` is the link, the bracket plain text. Step 12: built 1139f13, 3669dea, e826dce (wording);
     browser-checked 2026-12-14 (picker open, mouse straight down over the cells: text kept; plain
     part does nothing; the link opens MUL, picker stays open; after Esc cells speak again). Decision
     60 done.
