@@ -20,6 +20,7 @@ DST=${DST:-marvin}
 WORKFLOW=(
     CLAUDE.md
     .claude
+    .github
     .serena
     docs/agents
     docs/feature-plans
