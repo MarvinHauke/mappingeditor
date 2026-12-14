@@ -90,7 +90,7 @@ export function findFirstFreeRow(rows: SlotRowLike[]): number {
 
 export function usePresetImport() {
   async function fetchPresetManifest(): Promise<PresetManifestEntry[]> {
-    const response = await fetch('/examples/manifest.json');
+    const response = await fetch(`${import.meta.env.BASE_URL}examples/manifest.json`);
     if (!response.ok) {
       throw new Error(`Failed to load preset manifest: ${response.statusText}`);
     }
@@ -99,7 +99,7 @@ export function usePresetImport() {
   }
 
   async function loadPreset(filename: string): Promise<{ doc: MappingDocument; warnings: string[]; notes: string[] }> {
-    const response = await fetch(`/examples/${filename}`);
+    const response = await fetch(`${import.meta.env.BASE_URL}examples/${filename}`);
     if (!response.ok) {
       throw new Error(`Failed to load preset "${filename}": ${response.statusText}`);
     }
