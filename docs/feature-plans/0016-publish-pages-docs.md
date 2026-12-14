@@ -36,17 +36,32 @@ A GitHub Actions workflow builds the editor and publishes it on the fork's GitHu
    from `marvin`. Rejected: keeping `main` and allowing `dev` under Environments (no run by hand).
 5. **No PR yet** (user, 2026-12-14): the PR to XOR waits; this plan does not touch `marvin`.
 
+User, 2026-12-15, grilling round 1 (documentation):
+
+7. **For NerdSEQ users only** (Q1): no developer documentation for now; README and `docs/` serve
+   developers.
+8. **The editor, not the device** (Q2): the pages explain the editor; what the NerdSEQ does (bases,
+   functions, CALC, SKIP) is linked to XOR's manual, as the help line does.
+9. **English** (Q3).
+10. **VitePress** (Q4) in a top-level `documentation/` folder, built into `editor/dist/documentation/`
+    in the same Pages run.
+11. **First version: the nine pages** (Q5): getting started; the table; editing a field; mark mode;
+    slots, undo and history; import and export; MIDI; help line, checks and variables; keys
+    (generated from `keyTable.ts`, which imports nothing). Plus (user's remark) **a basic
+    introduction: which panels there are and what they do.**
+12. **Few screenshots** (Q6), only where they help.
+13. **Linked from Settings only** (Q7): "Documentation ↗" in the Settings menu; a tour (below) will
+    link to it later.
+14. **A tour through the editor, as in the UC4 Editor** (user's remark): it shows a new user the
+    basic use. UC4's tour (its plan 0012): the editor dims, one area at a time is lit with its number,
+    a card beside it (title, two or three sentences, "n of N", Back / Next / Skip, Esc, ← →); a
+    welcome card on first open decides (Take the tour / … / Not now); Settings → Tour starts it again;
+    "seen" kept in this browser; the area texts are data shared by the tour and the guide page, with a
+    test that they agree. Details: round 2.
+
 ## Open questions
 
-For `/documentation/` (grill later; architect's recommendation first):
-
-- Q1 Tool: VitePress in its own folder `documentation/`, built into `dist/documentation/`, the
-  editor's theme colours; or plain Markdown → HTML.
-- Q2 Language: English first, as the UI and XOR's manual.
-- Q3 First scope: a short guide per area (table and keys, picker, mark mode, import and slots, MIDI
-  learn, help line and the manual link) plus the key table generated from `keyTable.ts`; device facts
-  link to XOR's manual.
-- Q4 A link from the editor (header or `?` help) to `/documentation/`.
+Round 2 (asked 2026-12-15): the introduction page and the tour.
 
 ## Steps
 
