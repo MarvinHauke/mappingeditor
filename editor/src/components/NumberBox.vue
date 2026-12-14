@@ -5,7 +5,7 @@
  * Enter or Set writes, Esc or a press outside keeps the old value. Its keys are the picker's.
  */
 import { computed, onMounted, ref, watch } from 'vue';
-import { numberBox, type Side, type Triplet, type Version } from '@/core';
+import { manualLink, numberBox, type Side, type Triplet, type Version } from '@/core';
 import { createKeyMatcher } from '../composables/keyTable';
 import { numberHelp, readTyped } from '../composables/numberEntry';
 import { clearHelpNotice, showHelpError } from '../composables/useHelpLine';
@@ -33,6 +33,7 @@ const input = ref<HTMLInputElement | null>(null);
 
 // null for the moment a changed row has no number extra any more and the box is not yet gone
 const limits = computed(() => numberBox(props.side, props.triplet));
+const manual = computed(() => manualLink(props.side, 'extra', props.triplet, props.version));
 const current = computed(() => limits.value?.text ?? '');
 const typed = ref(current.value);
 /** Nothing typed yet, or the box emptied: Enter keeps the stored word. */
@@ -94,6 +95,7 @@ onMounted(() => {
     role="dialog"
     :aria-label="'Enter ' + side + ' extra'"
     :data-help="help"
+    :data-manual="manual ?? undefined"
     @keydown="onKey"
     @click.stop
   >

@@ -78,7 +78,7 @@ const uses = computed(() => usesOf(doc()));
 watchDisplayRowIndexAsHex(() => analyzeDocument());
 
 // Help line (plan 0003): the hovered or focused element's data-help, else the idle line
-const { text: helpText, serial: helpSerial, isError: helpIsError, isLocked: helpIsLocked } = useHelpLine();
+const { text: helpText, url: helpUrl, serial: helpSerial, isError: helpIsError, isLocked: helpIsLocked } = useHelpLine();
 const helpLineText = computed(() => helpText.value ?? idleLine(doc(), uses.value));
 /** The row number's help: who uses its result, its warnings, how to mark it. */
 const rowIndexHelp = (index: number): string => {
@@ -242,7 +242,7 @@ const SAVE = {
 
 <template>
   <ToastNotifications ref="toasts" />
-  <HelpLine :text="helpLineText" :serial="helpSerial" :error="helpIsError" :locked="helpIsLocked" :vim-keys="vimKeys" />
+  <HelpLine :text="helpLineText" :serial="helpSerial" :error="helpIsError" :locked="helpIsLocked" :url="helpUrl" :vim-keys="vimKeys" />
   <AppShell
     ref="shell"
     :left-empty="leftTabs.shown.length === 0 && !importPanel.open.value"

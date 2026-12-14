@@ -5,7 +5,7 @@
  * cellText. The popup of the open cell comes in through the `popup` slot.
  */
 import { computed } from 'vue';
-import { calcResult, cellText, fieldHelp, type MappingDocument, type Row, type Version } from '@/core';
+import { calcResult, cellText, fieldHelp, manualLink, type MappingDocument, type Row, type Version } from '@/core';
 import { fieldAt, STOPS } from '../composables/tableCursor';
 import { litRows } from '../composables/useRowLight';
 import { rowColorName } from '../composables/rowColorName';
@@ -50,6 +50,7 @@ const cells = computed(() => Array.from({ length: STOPS - 1 }, (_, i) => {
   return {
     col, field,
     cell: cellText(side, field, triplet, props.version),
+    manual: manualLink(side, field, triplet, props.version),
     help: [fieldHelp(side, field, triplet, props.version, props.row.index), calcResult(side, triplet, props.document)].filter(Boolean).join(' · '),
   };
 }));
@@ -88,6 +89,7 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
           :class="['mrl-' + c.field, { 'mrl-cursor': cursorCol === c.col, 'mrl-empty': c.cell.empty, 'mrl-unknown': !c.cell.known, 'mrl-marked': isMarked(c.col) }]"
           :data-stop="preview ? undefined : row.index + ':' + c.col"
           :data-help="preview ? undefined : c.help"
+          :data-manual="preview ? undefined : c.manual ?? undefined"
           :tabindex="preview ? undefined : cursorCol === c.col ? 0 : -1"
           @click="emit('field', c.col, $event)"
         ><template v-for="(v, i) in c.cell.values" :key="i"><span v-if="i > 0 && c.cell.divider" class="mrl-divider">|</span><span :class="{ 'mrl-inverted': v.inverted }">{{ v.text }}</span></template></span>

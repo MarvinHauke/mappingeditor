@@ -8,7 +8,7 @@
 import { nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import {
   EMPTY_KEY,
-  cellText, columnOf, type FieldName, type Mark, type Row, type Side, type Version,
+  cellText, columnOf, manualLink, type FieldName, type Mark, type Row, type Side, type Version,
 } from '@/core';
 import MappingRowLine from './MappingRowLine.vue';
 import FieldEditor from './FieldEditor.vue';
@@ -99,6 +99,15 @@ function nothingToEdit({ row, col }: CursorPos): string | null {
   if (control !== 'list' || extraOptions(side, triplet, props.version).length > 1) return null;
   const name = cellText(side, triplet.function === EMPTY_KEY ? 'base' : 'function', triplet, props.version).text;
   return `${name} has no extra`;
+}
+
+/** F1: an open picker's highlighted entry, else the field being edited or under the cursor. */
+function manualUrl(): string | null {
+  const picker = root.value?.querySelector('.fpick-box');
+  if (picker) return picker.getAttribute('data-manual');
+  const { row, col } = open.value ?? cursor.value;
+  const { side, field } = fieldAt(col)!;
+  return manualLink(side, field, tripletOf(props.rows[row][side]), props.version);
 }
 
 /** Ends editing with a reason on the help line; the focus settles first, or it would take the line back. */
@@ -273,7 +282,7 @@ async function showRows(first: number, last: number): Promise<void> {
 }
 
 defineExpose({
-  showRows, move, focusCursor, open: openAtCursor, openAt, goTo, clear: clearAtCursor, step, switchMode, markKey: marking.key, close,
+  showRows, move, focusCursor, open: openAtCursor, openAt, goTo, clear: clearAtCursor, step, switchMode, markKey: marking.key, close, manualUrl,
   isEditing: () => open.value !== null,
   isMarking: () => mark.value !== null,
   runBlock: marking.run, shiftRows,

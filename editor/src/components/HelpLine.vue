@@ -4,12 +4,14 @@
  * help text of the element under the mouse or focus, else the idle line. Text too long for the line holds
  * for 1 s, scrolls slowly (about 40 px/s) to its end and stays there; it starts again from the beginning
  * when the element changes (`serial`). With "Reduce motion" on, it is cut with "…" instead.
+ * With a `url` the whole line but `?` is the link to XOR's manual (plan 0004 Decision 60).
  */
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import KeyHelp from './KeyHelp.vue';
 import { keyHelpOpen } from '../composables/keyHelp';
+import { openManual } from '../composables/useHelpLine';
 
-const props = defineProps<{ text: string; serial: number; error?: boolean; locked?: boolean; vimKeys: boolean }>();
+const props = defineProps<{ text: string; serial: number; error?: boolean; locked?: boolean; vimKeys: boolean; url?: string | null }>();
 
 const HOLD_MS = 1000;
 const SPEED_PX_PER_S = 40;
@@ -55,15 +57,21 @@ onBeforeUnmount(() => {
 });
 
 const openKeys = (): void => { keyHelpOpen.value = true; };
+const follow = (): void => { if (props.url) openManual(props.url); };
+/** The focus stays where it is while the link is pressed. */
+const press = (event: MouseEvent): void => { if (props.url) event.preventDefault(); };
 </script>
 
 <template>
-  <div class="hl-line" :class="{ 'hl-error': error, 'hl-locked': locked }" role="status" aria-live="off">
+  <div
+    class="hl-line" :class="{ 'hl-error': error, 'hl-locked': locked, 'hl-link': url }" role="status" aria-live="off"
+    data-help-line @mousedown="press" @click="follow"
+  >
     <div ref="box" class="hl-text" :class="{ 'hl-cut': reduceMotion }">
       <span ref="inner" class="hl-inner">{{ text }}</span>
     </div>
     <!-- mousedown.prevent: the cursor keeps the focus -->
-    <button type="button" class="hl-keys" aria-label="Key help" data-help="Key help: all keys (?)" @mousedown.prevent @click="openKeys">?</button>
+    <button type="button" class="hl-keys" aria-label="Key help" data-help="Key help: all keys (?)" @mousedown.prevent @click.stop="openKeys">?</button>
   </div>
   <KeyHelp v-if="keyHelpOpen" :vim-keys="vimKeys" />
 </template>
@@ -91,6 +99,8 @@ const openKeys = (): void => { keyHelpOpen.value = true; };
 .hl-error { color: var(--danger); border-top-color: var(--danger); }
 /* A slot's refusal: orange, as everything locked (Decision 24) */
 .hl-locked { color: var(--locked); border-top-color: var(--locked); }
+.hl-link { cursor: pointer; }
+.hl-link:hover .hl-text { color: var(--accent); }
 .hl-text { flex: 1; min-width: 0; overflow: hidden; }
 .hl-inner { display: inline-block; will-change: transform; }
 .hl-keys { margin-left: 12px; padding: 0 8px; background: transparent; border: 1px solid var(--line); color: var(--dim); font: inherit; line-height: 1.4; cursor: pointer; }

@@ -1,4 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { withManual } from './helpLine';
 import { lockedText } from './slotLock';
 
 /**
@@ -30,6 +31,11 @@ export function showHelpResult(message: string): void {
   noticeState.value = { message, anchors: [currentElement()], kind: 'result' };
 }
 
+/** XOR's manual in a new tab. Call it straight from the click or key: the manual's page only scrolls to the line then. */
+export function openManual(url: string): void {
+  window.open(url, '_blank', 'noopener');
+}
+
 /** Takes the notice off the line: the element it came from has something new to say (a picker's next entry). */
 export function clearHelpNotice(): void {
   noticeState.value = null;
@@ -44,15 +50,19 @@ function elementEntered(next: Element | null): void {
 /**
  * The help line's source (plan 0003, Decision 2): the `data-help` text of the element under the mouse,
  * else of the focused one. One delegated listener on the document; the Vue version of the UC4 Editor's help.
- * A gap between elements keeps the last text: only entering an element with help changes it.
+ * A gap between elements keeps the last text: only entering an element with help changes it, and the
+ * help line itself never does. `data-manual` beside `data-help` makes the line a link to XOR's manual.
  */
 export function useHelpLine() {
   const hover = shallowRef<Element | null>(null);
   const focus = shallowRef<Element | null>(null);
   /** The text of the current element, re-read when its data-help changes. */
   const elementText = ref<string | null>(null);
+  const elementUrl = ref<string | null>(null);
+  /** The manual page the line links to; a notice has none. */
+  const url = computed(() => (noticeState.value || !elementText.value ? null : elementUrl.value));
   /** The notice (error or result) first, else the element's text. */
-  const text = computed(() => noticeState.value?.message ?? elementText.value);
+  const text = computed(() => noticeState.value?.message ?? (elementText.value && withManual(elementText.value, url.value)));
   const isError = computed(() => noticeState.value?.kind === 'error');
   const isLocked = computed(() => noticeState.value?.kind === 'locked');
   /** Counts every change of the current element: the scroll restarts when the pointer leaves and comes back (Decision 9). */
@@ -70,11 +80,12 @@ export function useHelpLine() {
   function refresh(): void {
     const el = current();
     elementText.value = el?.getAttribute('data-help') || null; // an empty text shows the idle line
+    elementUrl.value = el?.getAttribute('data-manual') ?? null;
     if (el !== observed) {
       serial.value++;
       observer?.disconnect();
       observed = el;
-      if (el) observer?.observe(el, { attributes: true, attributeFilter: ['data-help'] });
+      if (el) observer?.observe(el, { attributes: true, attributeFilter: ['data-help', 'data-manual'] });
     }
   }
 
@@ -86,6 +97,8 @@ export function useHelpLine() {
   const moved = (e: PointerEvent): void => { pointerAt = e.clientX + ',' + e.clientY; };
   const over = (e: PointerEvent): void => {
     if (pointerAt === e.clientX + ',' + e.clientY) return;
+    // On the line itself the text stays: the mouse comes there to click it
+    if (e.target instanceof Element && e.target.closest('[data-help-line]')) return;
     const next = find(e.target);
     if (!next) { leftElement = true; return; }
     elementEntered(next);
@@ -119,5 +132,5 @@ export function useHelpLine() {
     document.removeEventListener('focusout', focusOut);
   });
 
-  return { text, serial, isError, isLocked };
+  return { text, url, serial, isError, isLocked };
 }

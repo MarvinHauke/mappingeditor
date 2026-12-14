@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted, type Ref } from 'vue';
 import { keyHelpOpen } from './keyHelp';
-import { showHelpResult } from './useHelpLine';
+import { openManual, showHelpResult } from './useHelpLine';
 import { createKeyMatcher, isMarkAction, isPickAction, isStepAction, type KeyAction, type MoveAction, type StepAction } from './keyTable';
 
 /** What the keys need of the mapping table. */
@@ -15,6 +15,8 @@ export interface TableKeys {
   switchMode: () => void;
   /** Turns the value under the cursor. */
   step: (action: StepAction) => void;
+  /** XOR's manual for the field under the cursor, or for an open picker's highlighted entry. */
+  manualUrl: () => string | null;
   /** A mark is on the table. */
   isMarking: () => boolean;
   /** An editing popup is open: it owns the keys. */
@@ -72,6 +74,14 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
   function dispatch(action: KeyAction, event: KeyboardEvent): boolean {
     const table = options.table();
     const target = event.target as HTMLElement;
+    // The manual opens over anything and changes nothing; straight from the key (no await before it)
+    if (action === 'manual') {
+      const url = table?.manualUrl();
+      if (event.repeat) return true;
+      if (url) openManual(url);
+      else showHelpResult('No manual entry for this');
+      return true;
+    }
     // With a popup open only Esc, undo and redo are taken. Undo and redo close it first: it may
     // stand on a field the change takes away
     if (table?.isEditing()) {
@@ -161,13 +171,14 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions) {
     // An empty picker filter and a list have nothing of their own to undo: Ctrl/⌘ keys go on, so
     // undo and redo work while a walk has the next field open
     const passes = (event.ctrlKey || event.metaKey) && (target.tagName === 'SELECT' || target.hasAttribute('data-table-undo'));
-    if (typing && !passes) return;
+    // F1 types nothing, so it works from a text box too
+    if (typing && !passes && event.key !== 'F1') return;
     if (event.defaultPrevented) return;
 
     const binding = match(event, options.vimKeys.value, 'table', options.table()?.isMarking());
     if (!binding) return;
     if (binding === 'pending') return;
-    if (typing && binding.action !== 'undo' && binding.action !== 'redo') return;
+    if (typing && !['undo', 'redo', 'manual'].includes(binding.action)) return;
     if (dispatch(binding.action, event)) event.preventDefault();
   }
 

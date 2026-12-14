@@ -6,7 +6,7 @@
  * a press outside, or Enter in its last box.
  */
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
-import { partBoxes, type PartBox, type Side, type Triplet, type Version } from '@/core';
+import { manualLink, partBoxes, type PartBox, type Side, type Triplet, type Version } from '@/core';
 import { createKeyMatcher } from '../composables/keyTable';
 import { partHelp, readPart, switchedCcMode } from '../composables/numberEntry';
 import { clearHelpNotice, showHelpError } from '../composables/useHelpLine';
@@ -32,6 +32,7 @@ const emit = defineEmits<{
 
 const root = ref<HTMLElement | null>(null);
 const boxes = computed(() => partBoxes(props.side, props.triplet, props.version) ?? []);
+const manual = computed(() => manualLink(props.side, 'extra', props.triplet, props.version));
 const isCc = computed(() => boxes.value[0]?.name === 'controller');
 const isEvent = computed(() => boxes.value.length > 1 && isCc.value);
 const title = computed(() => (isCc.value ? 'MIDI CC: controller' + (isEvent.value ? ' and value' : '') : 'I2C: address and port'));
@@ -158,6 +159,7 @@ onMounted(() => {
     role="dialog"
     :aria-label="title"
     :data-help="help"
+    :data-manual="manual ?? undefined"
     @keydown="onKey"
     @click.stop
   >

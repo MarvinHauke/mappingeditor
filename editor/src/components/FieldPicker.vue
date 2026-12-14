@@ -9,7 +9,7 @@ import SymbolIcon from './SymbolIcon.vue';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import type { FieldName, MappingDocument, Triplet, Version, Side } from '@/core';
 import { createKeyMatcher } from '../composables/keyTable';
-import { entryHelp, foldOf, foldsOf, longNameOf, pickerOptions, pickerRows, pickerTitle, positionText, type PickerRow } from '../composables/pickerList';
+import { entryHelp, entryManual, foldOf, foldsOf, longNameOf, pickerOptions, pickerRows, pickerTitle, positionText, type PickerRow } from '../composables/pickerList';
 import { clearHelpNotice } from '../composables/useHelpLine';
 import { usePressOutside } from '../composables/usePressOutside';
 import { lockedText, readOnlyText } from '../composables/slotLock';
@@ -52,6 +52,8 @@ const entry = computed(() => (looked.value?.kind === 'entry' ? looked.value.opti
 const help = computed(() => (looked.value?.kind === 'fold'
   ? `${looked.value.fold.name}: ${looked.value.count} entries · Right or Enter opens, Left folds`
   : entryHelp(props.side, props.field, props.triplet, props.version, props.document, entry.value)));
+
+const manual = computed(() => entryManual(props.side, props.field, props.triplet, props.version, entry.value));
 
 watch(typed, () => {
   highlighted.value = Math.max(0, rows.value.findIndex((r) => r.kind === 'entry'));
@@ -148,6 +150,7 @@ onMounted(async () => {
     role="dialog"
     :aria-label="pickerTitle(side, field)"
     :data-help="help"
+    :data-manual="manual ?? undefined"
     @keydown="onKey"
     @click.stop
   >

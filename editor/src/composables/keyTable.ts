@@ -36,7 +36,7 @@ export type KeyAction =
   | MoveAction | AreaAction
   | 'open' | 'clearField' | 'ccMode'
   | PickAction | StepAction | MarkAction
-  | 'slotA' | 'slotB' | 'undo' | 'redo' | 'keyHelp'
+  | 'slotA' | 'slotB' | 'undo' | 'redo' | 'keyHelp' | 'manual'
   | 'copyRows' | 'cutRows' | 'pasteRows' | 'clearRows' | 'endMark';
 
 export type KeyArea = 'moving' | 'editing' | 'stepping' | 'picker' | 'mark' | 'rows' | 'undo' | 'slots' | 'help';
@@ -54,6 +54,8 @@ interface Chord {
   code?: string;
   /** The key pressed twice (`gg`). */
   twice?: true;
+  /** The second key of a pair (`gx`): only right after this one. */
+  after?: string;
   /** Not while marking, where the key acts at once (`d`, `y`). */
   outsideMark?: true;
 }
@@ -127,6 +129,10 @@ export const KEY_TABLE: readonly KeyBinding[] = [
   { action: 'pickFold', area: 'picker', context: 'picker', chips: ['→', '←'], what: 'Long lists: open and fold a range', chords: [] },
   { action: 'pickColumn', area: 'picker', context: 'picker', chips: ['Tab'], what: 'Operand editor: switch between A and B', chords: [] },
 
+  // Before `x`: after a `g` it is the manual, on its own it clears the mark
+  { action: 'manual', area: 'help', chips: ['F1'], what: 'XOR\'s manual for the field under the cursor, or the highlighted entry (new tab)', chords: [{ key: 'F1' }] },
+  { action: 'manual', area: 'help', chips: ['gx'], what: 'As F1', chords: [{ key: 'x', after: 'g' }], vim: true },
+
   { action: 'mark', area: 'mark', chips: ['Shift+M'], what: 'Start a mark; again: copy it and end', chords: [{ key: 'm', shift: true }] },
   { action: 'markCells', area: 'mark', chips: ['v'], what: 'Mark fields', chords: [{ key: 'v' }], vim: true },
   { action: 'markRows', area: 'mark', chips: ['V'], what: 'Mark whole rows', chords: [{ key: 'v', shift: true }], vim: true },
@@ -188,7 +194,7 @@ function matches(chord: Chord, press: KeyPress): boolean {
   return press.key === chord.key && press.shiftKey === !!chord.shift && !press.altKey;
 }
 
-/** A matcher with the memory `gg` needs. Returns the binding, 'pending' after a first key, or null. */
+/** A matcher with the memory `gg` and `gx` need. Returns the binding, 'pending' after a first key, or null. */
 export function createKeyMatcher(now: () => number = Date.now) {
   let pending: { key: string; at: number } | null = null;
   return function match(press: KeyPress, vim: boolean, context: KeyContext = 'table', marking = false): KeyBinding | 'pending' | null {
@@ -196,15 +202,16 @@ export function createKeyMatcher(now: () => number = Date.now) {
     if (['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock'].includes(press.key)) return null;
     const first = pending;
     pending = null;
+    const follows = (key: string): boolean => first?.key === key && now() - first.at <= TWICE_MS;
     for (const binding of KEY_TABLE) {
       if (binding.vim && !vim) continue;
       if ((binding.context ?? 'table') !== context) continue;
-      const chord = binding.chords.find((c) => !(marking && c.outsideMark) && matches(c, press));
+      const chord = binding.chords.find((c) => !(marking && c.outsideMark) && (!c.after || follows(c.after)) && matches(c, press));
       if (!chord) continue;
       if (!chord.twice) return binding;
       // A held key is not a second press
       if (press.repeat) return null;
-      if (first && first.key === chord.key && now() - first.at <= TWICE_MS) return binding;
+      if (follows(chord.key)) return binding;
       pending = { key: chord.key, at: now() };
       return 'pending';
     }
