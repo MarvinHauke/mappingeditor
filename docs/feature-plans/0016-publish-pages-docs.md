@@ -113,6 +113,9 @@ None.
    sidebar of Decision 11, empty pages with their titles; `docs:dev`, `docs:build`; the Pages workflow
    builds it into `dist/documentation/`; Settings → "Documentation ↗" (new tab). Checks: `docs:build`;
    preview: `/documentation/` loads, sidebar, search, dark; from a sub-path too; the Settings entry.
+   Done: 920d4fc, a633fa4; browser-checked 2026-12-15 (editor smoke on Vue 3.5 / Vite 5.4 without
+   warnings; Settings → Documentation opens a new tab; served from /x/mappingeditor/: sidebar, deep
+   reload, search "mark", Open the editor).
 3. **Area texts and "The editor at a glance"** — nerd-ui · blocked by: 2 · the five area texts as
    data (Decision 16) and the page drawn from them, with the drift test; the architect's overview
    screenshot with numbered markers. Checks: test; the page reads right beside the app.
