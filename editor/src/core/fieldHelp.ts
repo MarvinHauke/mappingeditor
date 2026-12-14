@@ -8,6 +8,7 @@ import { SOURCE_BASE, DESTINATION_BASE } from './bases.js';
 import { describeTriplet, operandOf, tripletOf, type Side, type FieldName, type Triplet, type Version, type FieldMeaning, type Reference } from './lookup.js';
 import { halfSentence } from './sentence.js';
 import { usesOf } from './uses.js';
+import { manualLink } from './manualLink.js';
 import { isRowInUse } from './importMapping.js';
 import type { MappingDocument } from './documentModel.js';
 import { hexRow, type RowName } from './rowName.js';
@@ -94,7 +95,8 @@ function referenceHelp(ref: Reference, document: MappingDocument, rowName: RowNa
  * The help line for the highlighted entry of an open field picker; `triplet` is the half with the
  * entry set. A variable or row entry says who uses it or what it does. Any other entry reads
  * "<label> <long name> · <effect text> · <scaling> · <note>" (the list may cut the name, Decision 59);
- * "no description from XOR" when there is nothing after the name, alone for an empty entry (no name).
+ * When there is nothing after the name and XOR's manual has no place to link to (manualLink; the app
+ * adds the link's ending), "no description from XOR", alone for an empty entry (no name).
  * `rowName` formats row numbers as the app does (hex by default).
  */
 export function pickHelp(side: Side, field: FieldName, triplet: Triplet, version: Version, document: MappingDocument, rowName: RowName = hexRow): string {
@@ -102,8 +104,9 @@ export function pickHelp(side: Side, field: FieldName, triplet: Triplet, version
   if (m.reference) return referenceHelp(m.reference, document, rowName);
   const scaling = side === 'destination' && field !== 'base' ? scalingOf(triplet) : null;
   const name = m.longName && !m.empty ? (m.longName === m.label ? m.label : m.label + ' ' + m.longName) : null;
-  const rest = [withoutName(m), scaling, m.note].filter(Boolean).join(' · ') || 'no description from XOR';
-  return name ? name + ' · ' + rest : rest;
+  const rest = [withoutName(m), scaling, m.note].filter(Boolean).join(' · ')
+    || (manualLink(side, field, triplet, version) ? '' : 'no description from XOR');
+  return [name, rest].filter(Boolean).join(' · ');
 }
 
 /** The help line for an operand (code 0-255) in the CALC / SKIP editor. */

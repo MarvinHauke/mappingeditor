@@ -20,9 +20,9 @@ describe('pickHelp', () => {
     expect(pickHelp('source', 'function', t(S.CALC, 26), V, doc)).toBe('LFLP Flipflop · logical flipflop 1st set, 2nd reset');
     expect(pickHelp('destination', 'extra', t(D.TRCK, 0, 3), V, doc)).toBe('TPS Transpose · 0–FFF → −60…+60 semitones, centre at 800');
   });
-  it('says after the name when XOR has no description (Decision 59)', () => {
-    expect(pickHelp('source', 'base', t(S.CALC), V, doc)).toBe('CALC Calculate from two operands · no description from XOR');
-    expect(pickHelp('source', 'function', t(S.CALC, 7), V, doc)).toBe('MUL: Multiply 0.1 with overflow · no description from XOR');
+  it("the name alone where XOR's manual has a place to link to (Decision 60)", () => {
+    expect(pickHelp('source', 'base', t(S.CALC), V, doc)).toBe('CALC Calculate from two operands');
+    expect(pickHelp('source', 'function', t(S.CALC, 7), V, doc)).toBe('MUL: Multiply 0.1 with overflow');
   });
   it('an unknown value carries its name, an empty entry only says there is no description', () => {
     expect(pickHelp('source', 'function', t(S.CALC, 999), V, doc)).toBe('F?999 Unknown function 999 · no description from XOR');

@@ -18,6 +18,7 @@ export {
   type FieldMeaning, type TripletMeaning, type RowMeaning, type Choices, type Packing,
 } from './lookup';
 export { fieldHelp, pickHelp, operandHelp, scalingOf } from './fieldHelp';
+export { manualLink } from './manualLink';
 export { setField } from './setField';
 export { stepField } from './stepField';
 export { halfSentence } from './sentence';
