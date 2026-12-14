@@ -35,6 +35,11 @@ jobs:
       - run: npm test
       - run: npm run build
       - uses: actions/configure-pages@v6
+        id: pages
+      # After the editor's build, which empties dist/: the documentation goes into dist/documentation/.
+      - run: npm run docs:build
+        env:
+          DOCS_BASE: ${{ steps.pages.outputs.base_path }}/documentation/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: editor/dist
