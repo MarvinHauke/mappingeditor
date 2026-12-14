@@ -1,6 +1,6 @@
 # 0004 — Mapping fields as the device draws them; the field picker
 
-_Stage: steps 1–12 done (last e826dce, 2026-12-14); Decision 61 step 13 open.
+_Stage: steps 1–12 done (last e826dce, 2026-12-14); Decision 61 step 13 and Decision 62 step 14 open.
 Wayfinder ticket 09._
 _Owner: nerd-core (cell text, sentences, stepping, groups), nerd-ui (the table, the field picker,
 keys) · Depends on: 0002 (tables, field rules), 0003 (help
@@ -561,6 +561,9 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     only repeats the long name is not shown; EVRY keeps Appendix A's text (the manual says "a pulse
     every x milliseconds", Appendix A "1 on one execution out of every B"; a named exclusion in the
     generator, STATUS needs-info). Step 13.
+62. **The picker's footer is one line** (user, 2026-12-14): `Shift+Backspace → Clear` leaves the
+    footer and stands dim and right-aligned on the `----` entry's line, in brackets (`----   (Shift+Backspace
+    → Clear)`); the footer keeps `Enter → Set · Esc → Abort` on one line. Step 14.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
@@ -651,6 +654,10 @@ checks it in the browser. Steps 1, 6 and 0012's step 1 can run beside steps 2–
     each entry's text; `pickHelp` / `fieldHelp` show it (≤ 80 characters, else the first sentence,
     else none) instead of Appendix A's effect text. Tests offline. Browser: CALC MUL in the picker
     and on a cell reads the manual's text; a field with a long entry shows only the link.
+
+14. **One-line picker footer** — nerd-ui · blocked by: none · Decision 62. Browser: the footer is
+    one line; the `----` line shows the Clear hint at its right; the operand lists unchanged unless
+    they carry the same footer.
 
 ## Out of scope
 
