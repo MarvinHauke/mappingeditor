@@ -78,13 +78,21 @@ User, 2026-12-15, grilling round 2:
     saves them beside their pages.
 
 Settled by the architect (2026-12-15; facts from vitepress.dev): **VitePress 1.6** (the stable line;
-2.0 is alpha), base `'./'` (VitePress allows it: "a relocatable build"; `cleanUrls` off, no
-root-absolute head links), source in the top-level `documentation/`, `outDir`
+2.0 is alpha), ~~base `'./'`~~ an absolute base (below), source in the top-level `documentation/`, `outDir`
 `../editor/dist/documentation`, scripts `docs:dev` / `docs:build` in `editor/package.json`, the Pages
 run builds the editor and then the documentation. Default theme, dark, accent from the editor's
 `--accent`. The key page imports `editor/src/composables/keyTable.ts`. `documentation/` is a product
 path (it goes into the PR, unlike the workflow paths). The text: nerd-ui writes the pages from the
 plans and the key help, the architect reads them against the app.
+
+19. **The documentation's base is absolute** (architect, 2026-12-15, nerd-reviewer verified in
+    VitePress 1.6.4's client: `pathToFile` slices `location.pathname` by the base's length, so `'./'`
+    gives 404 pages): `base = DOCS_BASE || '/documentation/'`; the Pages run sets `DOCS_BASE` from
+    `configure-pages`' base path + `/documentation/`. Each Pages run builds the documentation for its own
+    address; the editor keeps `'./'`.
+20. **One `node_modules`** (architect, 2026-12-15): VitePress is a devDependency of `editor/`; it lifts
+    Vue 3.4 → 3.5 and Vite 5.0 → 5.4 (inside their `^` ranges); the editor gets a browser smoke run.
+    Rejected: a separate `documentation/package.json` (a second install and lockfile).
 
 ## Open questions
 
