@@ -560,7 +560,11 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     (its base's anchor alone), since the first entry is often the other meaning; a manual text that
     only repeats the long name is not shown; EVRY keeps Appendix A's text (the manual says "a pulse
     every x milliseconds", Appendix A "1 on one execution out of every B"; a named exclusion in the
-    generator, STATUS needs-info). Step 13.
+    generator, STATUS needs-info). After review (nerd-reviewer, architect, 2026-12-14): a first
+    sentence stands in only where Appendix A has no effect text (cut, the manual says less than
+    Appendix A: CURV, SHFT, PLSE, TICK, SQRW, CDIV, PROB); a text that starts in lower case or points
+    elsewhere ("see below", "Same as XXMP.", "Another variation of XXMP.") is dropped; "Operand Y"
+    / "Operand Z" become "operand A" / "operand B" (GLOSSARY: Operand). Step 13.
 62. **The picker's footer is one line** (user, 2026-12-14): `Shift+Backspace → Clear` leaves the
     footer; the `----` entry's line reads `----  (clear)`, the bracket in dim grey (user: just a
     hint; the key stays in the `?` key help); the footer keeps `Enter → Set · Esc → Abort` on one

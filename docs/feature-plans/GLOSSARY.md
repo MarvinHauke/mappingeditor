@@ -43,6 +43,12 @@ _Avoid_: subtype
 The third field; what it means depends on base and function (a value, a row count, two operands).
 _Avoid_: parameter, option
 
+**Operand**:
+One of the two values a CALC or SKIP extra names, **A** (left) and **B** (right), as Appendix A
+and the operand editor call them. XOR's web manual calls them Y and Z; manual text on the help line
+is rewritten to A and B (plan 0004 Decision 61).
+_Avoid_: Y, Z, parameter
+
 **Lookup table**:
 The list of every base, function and extra the NerdSEQ knows, with its label, long name and
 effect text, as Appendix A gives them.
