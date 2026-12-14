@@ -4,7 +4,7 @@
  * help text of the element under the mouse or focus, else the idle line. Text too long for the line holds
  * for 1 s, scrolls slowly (about 40 px/s) to its end and stays there; it starts again from the beginning
  * when the element changes (`serial`). With "Reduce motion" on, it is cut with "…" instead.
- * With a `url` the whole line but `?` is the link to XOR's manual (plan 0004 Decision 60).
+ * With a `url` the text ends in the link to XOR's manual; only that part is clickable (plan 0004 Decision 60).
  */
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import KeyHelp from './KeyHelp.vue';
@@ -41,7 +41,7 @@ async function restart(): Promise<void> {
   el.style.transform = `translateX(-${overflow}px)`;
 }
 
-watch(() => [props.text, props.serial], () => { void restart(); });
+watch(() => [props.text, props.serial, props.url], () => { void restart(); });
 // The window's width changes how much overflows
 const onResize = (): void => { void restart(); };
 onMounted(() => {
@@ -58,20 +58,19 @@ onBeforeUnmount(() => {
 
 const openKeys = (): void => { keyHelpOpen.value = true; };
 const follow = (): void => { if (props.url) openManual(props.url); };
-/** The focus stays where it is while the link is pressed. */
-const press = (event: MouseEvent): void => { if (props.url) event.preventDefault(); };
 </script>
 
 <template>
-  <div
-    class="hl-line" :class="{ 'hl-error': error, 'hl-locked': locked, 'hl-link': url }" role="status" aria-live="off"
-    data-help-line @mousedown="press" @click="follow"
-  >
+  <!-- mousedown.prevent: a press on the line leaves the focus where it is -->
+  <div class="hl-line" :class="{ 'hl-error': error, 'hl-locked': locked }" role="status" aria-live="off" data-help-line @mousedown.prevent>
+    <!-- The link is for the mouse; the keyboard has F1 -->
     <div ref="box" class="hl-text" :class="{ 'hl-cut': reduceMotion }">
-      <span ref="inner" class="hl-inner">{{ text }}</span>
+      <span ref="inner" class="hl-inner">
+        <span class="hl-words">{{ text }}</span>
+        <span v-if="url" class="hl-tail">{{ ' · ' }}<span class="hl-manual" @click="follow">F1: XOR manual ↗</span></span>
+      </span>
     </div>
-    <!-- mousedown.prevent: the cursor keeps the focus -->
-    <button type="button" class="hl-keys" aria-label="Key help" data-help="Key help: all keys (?)" @mousedown.prevent @click.stop="openKeys">?</button>
+    <button type="button" class="hl-keys" aria-label="Key help" data-help="Key help: all keys (?)" @click="openKeys">?</button>
   </div>
   <KeyHelp v-if="keyHelpOpen" :vim-keys="vimKeys" />
 </template>
@@ -99,13 +98,15 @@ const press = (event: MouseEvent): void => { if (props.url) event.preventDefault
 .hl-error { color: var(--danger); border-top-color: var(--danger); }
 /* A slot's refusal: orange, as everything locked (Decision 24) */
 .hl-locked { color: var(--locked); border-top-color: var(--locked); }
-.hl-link { cursor: pointer; }
-.hl-link:hover .hl-text { color: var(--accent); }
+.hl-manual { color: var(--accent); cursor: pointer; }
+.hl-manual:hover { text-decoration: underline; }
+.hl-tail { white-space: pre; }
 .hl-text { flex: 1; min-width: 0; overflow: hidden; }
 .hl-inner { display: inline-block; will-change: transform; }
 .hl-keys { margin-left: 12px; padding: 0 8px; background: transparent; border: 1px solid var(--line); color: var(--dim); font: inherit; line-height: 1.4; cursor: pointer; }
 .hl-keys:hover, .hl-keys:focus-visible { border-color: var(--accent); color: var(--fg); }
 /* Reduce motion: no scrolling, cut with an ellipsis */
-.hl-cut { text-overflow: ellipsis; }
-.hl-cut .hl-inner { display: inline; }
+.hl-cut .hl-inner { display: flex; }
+.hl-cut .hl-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hl-cut .hl-tail { flex: none; }
 </style>

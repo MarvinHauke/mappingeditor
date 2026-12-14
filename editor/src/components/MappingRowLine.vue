@@ -73,6 +73,7 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
       :class="{ 'mrl-warning': warning, 'mrl-marked': isMarked(0), 'mrl-lit': lit }"
       :data-stop="preview ? undefined : row.index + ':0'"
       :data-help="preview ? undefined : numberHelp"
+      data-help-cell
       @click="emit('number', $event)"
     >{{ number }}<span v-if="warning" class="mrl-mark">!</span></span>
 
@@ -82,6 +83,7 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
         class="mrl-run"
         :class="{ 'mrl-skipped': skippedBy !== null }"
         :data-help="preview ? undefined : runHelp"
+        data-help-cell
       >{{ skippedBy !== null ? 'X' : '>' }}</span>
       <span class="mrl-slot">
         <span
@@ -89,6 +91,7 @@ const number = computed(() => (void props.displayRowIndexAsHex, rowNumber(props.
           :class="['mrl-' + c.field, { 'mrl-cursor': cursorCol === c.col, 'mrl-empty': c.cell.empty, 'mrl-unknown': !c.cell.known, 'mrl-marked': isMarked(c.col) }]"
           :data-stop="preview ? undefined : row.index + ':' + c.col"
           :data-help="preview ? undefined : c.help"
+          data-help-cell
           :data-manual="preview ? undefined : c.manual ?? undefined"
           :tabindex="preview ? undefined : cursorCol === c.col ? 0 : -1"
           @click="emit('field', c.col, $event)"

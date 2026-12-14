@@ -290,7 +290,8 @@ defineExpose({
 </script>
 
 <template>
-  <div ref="root" class="mt-table" :class="{ 'mt-marking': mark }" @mousedown="mouse.down" @mouseover="mouse.over">
+  <!-- data-help-quiet: under an open editor the cells don't speak (plan 0004 Decision 60) -->
+  <div ref="root" class="mt-table" :class="{ 'mt-marking': mark }" :data-help-quiet="open ? '' : undefined" @mousedown="mouse.down" @mouseover="mouse.over">
     <div v-for="row in rows" :key="row.index" class="mt-row" :data-row-index="row.index" :class="rowClass(row.index)">
       <MappingRowLine
         :row="row"

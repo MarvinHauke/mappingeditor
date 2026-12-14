@@ -4,9 +4,6 @@
 import { isRowInUse, type DocumentUses, type MappingDocument, type Uses } from '@/core';
 import { rowNumber } from '../services/rowWords';
 
-/** What a help line with a manual link ends in (plan 0004 Decision 60). */
-export const withManual = (text: string, url: string | null): string => (url ? `${text} · F1: XOR manual ↗` : text);
-
 /** "name · v3.03 · 12 of 70 rows · 4 variables in use" (Decision 7). */
 export function idleLine(document: MappingDocument, uses: DocumentUses): string {
   const { fileName, majorVersion, minorVersion } = document.header;

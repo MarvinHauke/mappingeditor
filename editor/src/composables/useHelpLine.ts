@@ -1,5 +1,4 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
-import { withManual } from './helpLine';
 import { lockedText } from './slotLock';
 
 /**
@@ -54,7 +53,8 @@ function elementEntered(next: Element | null): void {
  * entering an element with help, a focus change or a key that changes the focused element's text does,
  * and the help line itself never does. So the mouse leaves an item sideways, then goes down to the line.
  * An empty data-help counts as none (an ancestor's help shows).
- * `data-manual` beside `data-help` makes the line a link to XOR's manual.
+ * `data-manual` beside `data-help` ends the line in a link to XOR's manual.
+ * A `data-help-cell` element inside `data-help-quiet` counts as none (the table under an open editor).
  */
 export function useHelpLine() {
   const hover = shallowRef<Element | null>(null);
@@ -65,7 +65,7 @@ export function useHelpLine() {
   /** The manual page the line links to; a notice has none. */
   const url = computed(() => (noticeState.value || !elementText.value ? null : elementUrl.value));
   /** The notice (error or result) first, else the element's text. */
-  const text = computed(() => noticeState.value?.message ?? (elementText.value && withManual(elementText.value, url.value)));
+  const text = computed(() => noticeState.value?.message ?? elementText.value);
   const isError = computed(() => noticeState.value?.kind === 'error');
   const isLocked = computed(() => noticeState.value?.kind === 'locked');
   /** Counts every change of the current element: the scroll restarts when the pointer leaves and comes back (Decision 9). */
@@ -73,8 +73,11 @@ export function useHelpLine() {
   let observer: MutationObserver | null = null;
   let observed: Element | null = null;
 
-  const find = (target: EventTarget | null): Element | null =>
-    target instanceof Element ? target.closest('[data-help]:not([data-help=""])') : null;
+  const find = (target: EventTarget | null): Element | null => {
+    const el = target instanceof Element ? target.closest('[data-help]:not([data-help=""])') : null;
+    // Under an open picker or editor the table's cells are empty space (plan 0004 Decision 60)
+    return el?.matches('[data-help-cell]') && el.closest('[data-help-quiet]') ? null : el;
+  };
 
   function current(): Element | null {
     return hover.value?.isConnected ? hover.value : focus.value?.isConnected ? focus.value : null;

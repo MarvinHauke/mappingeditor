@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { withManual, variableHelp } from './helpLine';
+import { variableHelp } from './helpLine';
 
 const uses = { reads: [], writes: [] };
 
@@ -12,9 +12,3 @@ describe('variableHelp', () => {
   });
 });
 
-describe('withManual', () => {
-  it('ends a line with a link in the F1 hint and leaves others', () => {
-    expect(withManual('MUL: Multiply', 'https://xor.eu/manual/#mapping')).toBe('MUL: Multiply · F1: XOR manual ↗');
-    expect(withManual('----', null)).toBe('----');
-  });
-});
