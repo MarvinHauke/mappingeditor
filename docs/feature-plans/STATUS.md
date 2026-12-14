@@ -4,17 +4,13 @@ The working state: what is in work, what waits for a check, and open questions. 
 architect. The order of features is in the [plan index](README.md#next-in-dependency-order); decisions
 live in the numbered plans. Finished work is in the git history: when an item is done, delete it.
 
-_Last updated: 2026-12-14 (0004 Decision 60 grilled)._
+_Last updated: 2026-12-14 (0004 Decision 60 done)._
 
 ## In work
 
-- **2026-12-14: plan 0004 Decision 60 grilled**: an inline `· F1: XOR manual ↗` link instead of
-  "no description from XOR" (text fragment per function, the whole help line clickable). Steps 10
-  (nerd-core) and 11 (nerd-ui) in plan 0004. XOR's `nerdSEQ_docs` repo holds only the .odt, so no PR
-  there. Step 10 done (2e1ab87, 62cd344; 414 of 3175 function/extra labels get a fragment,
-  the rest open at the base). Checked in Chrome: a clicked link lands on the MUL line; a typed or
-  scripted navigation stops at the base (fragments need a user-started navigation). Step 11 with
-  nerd-ui (started 2026-12-14); nerd-core stopped.
+- **2026-12-14: plan 0004 Decision 60 done** (manual link on the help line; 2e1ab87, 228da68,
+  0e5c17f; browser-checked). Waiting on the user's own try. `npm run gen:manual` after XOR edits
+  the manual. Not pushed.
 - **2026-12-13: built and browser-checked**: 0012 D26, 0015 D13, 0008 D20–24 (shots
   `.scratch/nerdseq-v303/shots-0008-d20-24/`). Open: the user's verdict on the padlock and the orange;
   the help line's lock refusals are orange (1411774, 0e7ea7f, 19fbdbd, checked). Not yet clicked through: the

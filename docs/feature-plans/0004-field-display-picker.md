@@ -1,7 +1,6 @@
 # 0004 — Mapping fields as the device draws them; the field picker
 
-_Stage: steps 1–9 done (2026-12-08, last 3a3ebab); Decision 60 (manual link) grilled 2026-12-14,
-steps 10–11 open.
+_Stage: done: steps 1–9 (2026-12-08, last 3a3ebab), Decision 60 steps 10–11 (2026-12-14, 0e5c17f).
 Wayfinder ticket 09._
 _Owner: nerd-core (cell text, sentences, stepping, groups), nerd-ui (the table, the field picker,
 keys) · Depends on: 0002 (tables, field rules), 0003 (help
@@ -532,6 +531,10 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     leaves an item sideways, then goes down to the line. Architect: the Selection panel's field lines
     (RowHalf) get the ending too ("every help line"); the operand editor's line keeps none (it is
     about an operand; F1 there opens the field).
+    Built 0e5c17f, browser-checked 2026-12-14 (picker entry → sideways → down: text kept, click opens
+    DIV.; a cell hover changes it; an arrow key brings back the cursor's text; Selection panel lines
+    end in the hint). Limit: left of the source base is the row number, which has its own help, and
+    F1 opens the cursor's field even when the line shows a hovered one. Decision 60 done.
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
