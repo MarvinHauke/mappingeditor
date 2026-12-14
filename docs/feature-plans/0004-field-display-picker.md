@@ -523,6 +523,15 @@ User, 2026-12-07, after the fifth prototype pass (Q32, Q33 and remarks):
     adds the `· F1: XOR manual ↗` ending. The manual opens in a new tab (`noopener`). F1 and, with Vim
     keys, `gx` (key table, so the `?` help lists them) open it for the field under the cursor, or for
     the highlighted entry in an open picker.
+    Step 11 built (228da68), browser-checked 2026-12-14 (picker CALC → its block, MUL / MUL! / SUB
+    land on their line, destination CALC in the source block, click on the line keeps the picker
+    open, `----` has no ending, `?` lists F1 and `gx`). Follow-ups (user, 2026-12-14): F1 is the main
+    way; in the picker only F1 (`gx` types into the filter). **Right-angle path**: moving the mouse
+    onto a place with no help text (the space beside the rows, gaps) keeps the last text instead of
+    falling back; only another item with a help text, or a keyboard move, changes it; so the mouse
+    leaves an item sideways, then goes down to the line. Architect: the Selection panel's field lines
+    (RowHalf) get the ending too ("every help line"); the operand editor's line keeps none (it is
+    about an operand; F1 there opens the field).
 34. **Command mode** (`:` as in vim, e.g. register commands) is an idea for later (STATUS Ideas), not
     this plan.
 
