@@ -10,7 +10,7 @@ _Last updated: 2026-12-14 (0004 Decision 60 done)._
 
 - **2026-12-14: plan 0016 (publish)**: the editor is live at https://marvinhauke.github.io/mappingeditor/
   (Pages from the fork's `dev`, the default branch; every push of `dev` publishes). `dev` pushed
-  (1294c25). Documentation grilled 2026-12-15 (Decisions 7–18; steps 2–4); the tour became plan 0017 (draft). No PR yet (user).
+  (1294c25). Documentation built and checked 2026-12-15 (steps 2–4, last 510087a), waits for the user's push; the tour is plan 0017 (draft). Open: a MIDI page screenshot (needs a MIDI input). No PR yet (user).
 - **2026-12-14: plan 0004 Decision 60 done** (manual link on the help line; 2e1ab87, 228da68,
   0e5c17f; browser-checked). Step 12 (only the yellow link clicks, the table quiet under a picker; 1139f13, 3669dea, e826dce) checked. Decision 61 (the manual's short text, ≤ 80 chars; 2a97c80) and 62 (one-line picker footer, `(clear)`; 739983b) checked. Waiting on the user's own try.
 - [idea] Decision 61 follow-up: manual entries written as ranges (`CV1 .. CV6`, `TR1..TR6`) could give their text and link to each label in the range. `npm run gen:manual` after XOR edits

@@ -1,6 +1,6 @@
 # 0016 — Publish: GitHub Pages and the documentation
 
-_Stage: step 1 (Pages workflow) live since 2026-12-14; documentation grilled 2026-12-15, steps 2–4 decided; the tour is plan 0017._
+_Stage: step 1 (Pages workflow) live since 2026-12-14; documentation built 2026-12-15 (steps 2–4), waits for a push; the tour is plan 0017._
 _Owner: nerd-ui · Depends on: none_
 
 ## Problem
@@ -129,7 +129,8 @@ None.
    links work; `docs:build` without dead-link warnings.
    Done: 0c21842 (pages, key page from `keyTable.ts`, docs:dev fix); screenshots by the architect
    c8740c5 (seven pages; MIDI without, no input here); table.md's X sentence corrected; checked
-   2026-12-15 (pages and keys page in the preview, key facts against `keyTable.ts`).
+   2026-12-15 (pages and keys page in the preview, key facts against `keyTable.ts`). The overview
+   retaken without the pointer in the table: 510087a, checked.
 
 ## Out of scope
 
