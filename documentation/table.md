@@ -2,12 +2,12 @@
 
 The table shows the 70 mapping rows the way the NerdSEQ draws them. Each row reads: row number, the source's three fields, the run mark, the destination's three fields. The three fields are the base, the function and the extra. What they do on the device is in [XOR's manual](https://xor.eu/manual/#mapping).
 
-<!-- shot: a few filled rows, with an X run mark, a coloured row and an inverted constant -->
+![Rows of TURING1: a blue and a green row, ! at rows with a warning, CALC and SKIP operands](./images/table.jpg)
 
 ## Reading a row
 
 - `----` is an empty field.
-- The run mark is `>`. It is `X` when a SKIP row can skip this row; point at it and the help line names that row.
+- The run mark is `>`. It is `X` when a SKIP row above surely skips this row, which the editor can only tell when the SKIP compares two constants; point at it and the help line names that row.
 - A constant in a CALC or SKIP extra is drawn inverted, so it cannot be taken for a row number.
 - A `!` at the row number means the row has a warning; see [Checks](./help-checks-variables.md#checks).
 - Row numbers are hexadecimal, `00` to `45`. **Settings → Row numbers** switches to decimal; the numbers inside the fields stay as the NerdSEQ draws them.

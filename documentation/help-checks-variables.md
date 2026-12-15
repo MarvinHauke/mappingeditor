@@ -13,7 +13,7 @@ The **Variables** tab on the right shows the variables **A** to **P**.
 
 The editor does not run the mapping: it shows the start values.
 
-<!-- shot: the Variables tab on Uses, with a "!" on one variable -->
+![The Variables tab on Uses: the rows that write and read each variable, with a ! where something looks wrong](./images/help-checks-variables.jpg)
 
 ## Checks
 

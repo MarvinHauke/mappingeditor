@@ -13,7 +13,7 @@ The Import panel shows the incoming rows dimmed in the table before anything cha
 
 Click a field in the table and pick a value from the list, or move the cursor there and press **Enter**. See [Editing a field](./editing-a-field.md). **Undo** in the header takes a change back.
 
-<!-- shot: the field picker open on a source base, with a preset loaded -->
+![The editor with TURING1 loaded and the field picker open on an empty source base, filtered to CALC](./images/getting-started.jpg)
 
 ## Save it and take it to the NerdSEQ
 

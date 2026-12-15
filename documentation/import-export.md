@@ -10,7 +10,7 @@
 
 A locked slot refuses both.
 
-<!-- shot: the Import panel with a preset chosen and "Add rows instead" open, ghost rows in the table -->
+![The Import panel with TURING1.map chosen and Add rows instead open; the incoming rows are drawn dimmed in the table](./images/import-export.jpg)
 
 ## Exporting
 

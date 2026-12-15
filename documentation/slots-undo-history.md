@@ -22,4 +22,4 @@ Press the number of the slot you are in again, or click the padlock, to lock it.
 - The rows the step changed are marked in the table.
 - Messages that need you, such as a file that could not be read, appear here too. **×** clears them; the download button saves the history as a file.
 
-<!-- shot: the History tab with a few edits, one of them undone (struck through) -->
+![The History tab: an import, two colour changes, the last one undone and struck through](./images/slots-undo-history.jpg)

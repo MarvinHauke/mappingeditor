@@ -12,7 +12,6 @@ The **Connections** tab on the left shows what arrives, one line per input, chan
 - **Clear** empties the list.
 - Each line names the mapping rows whose source listens to that message. Click a row number to jump there. The editor does not know which NerdSEQ port a message would arrive on, so a row on any port with the same channel counts.
 
-<!-- shot: the Connections tab with a few lines, one naming a row -->
 
 ## MIDI learn
 

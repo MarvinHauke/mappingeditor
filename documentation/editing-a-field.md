@@ -13,7 +13,7 @@ Bases, functions and many extras are picked from a list, like the Mapping Select
 
 Changing the base empties the function and the extra. Changing the function keeps the extra.
 
-<!-- shot: the field picker on a destination function, with a few letters typed in the filter -->
+![The field picker on a source base, with CA typed in the filter](./images/editing-a-field.jpg)
 
 ## Numbers
 

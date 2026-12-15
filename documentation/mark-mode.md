@@ -11,7 +11,7 @@ A **mark** is a rectangle of fields, or whole rows, that you copy, paste, insert
 
 A mark over all six fields of its rows is a row mark: comments and colours go along.
 
-<!-- shot: a mark over several rows, with the Selection panel's actions -->
+![A mark over rows 03 to 06, all six fields; the Selection panel shows one comment field per row and the actions](./images/mark-mode.jpg)
 
 ## What you can do with it
 
