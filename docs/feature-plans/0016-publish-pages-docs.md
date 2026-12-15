@@ -94,6 +94,12 @@ plans and the key help, the architect reads them against the app.
     Vue 3.4 → 3.5 and Vite 5.0 → 5.4 (inside their `^` ranges); the editor gets a browser smoke run.
     Rejected: a separate `documentation/package.json` (a second install and lockfile).
 
+21. **The documentation on the dev server** (architect, 2026-12-15, the user could not reach it
+    locally): `npm run dev` served the editor itself at `/documentation/` (Vite's fallback).
+    `npm run dev` now starts the VitePress dev server beside Vite, and Vite proxies `/documentation/`
+    to it (WebSocket too, for its reload), so Settings → Documentation works on the dev server as
+    on Pages. Step 5.
+
 ## Open questions
 
 None.
@@ -131,6 +137,9 @@ None.
    c8740c5 (seven pages; MIDI without, no input here); table.md's X sentence corrected; checked
    2026-12-15 (pages and keys page in the preview, key facts against `keyTable.ts`). The overview
    retaken without the pointer in the table: 510087a, checked.
+5. **Documentation on the dev server** — nerd-ui · blocked by: 2 · Decision 21. Checks: `npm run
+   dev` starts both; Settings → Documentation opens the docs on the dev server's port; editing a page
+   reloads it; search works; `npm run build` / Pages unchanged.
 
 ## Out of scope
 
