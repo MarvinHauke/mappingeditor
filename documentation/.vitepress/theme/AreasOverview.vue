@@ -8,13 +8,13 @@ import overview from '../../images/editor-overview.jpg'
 
 // Where the areas are, in the screenshot's pixels (x, y, width, height), and each marker's centre.
 // A new screenshot needs new numbers.
-const SHOT = { width: 1456, height: 825 }
+const SHOT = { width: 1512, height: 801 }
 const PLACES = {
-  header: { box: [0, 0, 1456, 42], marker: [400, 21] },
-  left: { box: [0, 42, 460, 756], marker: [220, 93] },
-  table: { box: [460, 42, 592, 756], marker: [500, 72] },
-  right: { box: [1052, 42, 404, 756], marker: [1200, 94] },
-  helpline: { box: [0, 798, 1456, 27], marker: [480, 811] },
+  header: { box: [0, 0, 1512, 44], marker: [600, 22] },
+  left: { box: [0, 44, 478, 729], marker: [240, 97] },
+  table: { box: [478, 44, 616, 729], marker: [522, 66] },
+  right: { box: [1094, 44, 418, 729], marker: [1270, 98] },
+  helpline: { box: [0, 773, 1512, 28], marker: [1000, 787] },
 }
 
 const across = (x) => `${(x / SHOT.width) * 100}%`
