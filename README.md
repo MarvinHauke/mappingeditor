@@ -45,7 +45,7 @@ Opens at http://localhost:5173
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Start Vite dev server |
+| `npm run dev` | Start the editor's dev server and the documentation's (port 5175, at `/documentation/`) |
 | `npm run build` | Production build (type-check + bundle) |
 | `npm run preview` | Preview production build |
 | `npm run type-check` | TypeScript strict-mode check |

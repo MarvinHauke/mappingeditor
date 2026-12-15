@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "run-p --continue-on-error \"dev:app -- {@}\" dev:docs --",
+    "dev:app": "vite",
+    "dev:docs": "vitepress dev ../documentation --port 5175 --strictPort",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "build-only": "vite build",

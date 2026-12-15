@@ -49,6 +49,11 @@ const noPrebundleWarnings = {
   },
 }
 
+// The documentation's server beside the editor's (`npm run dev`): VitePress would put the shared
+// terminal into raw mode for its key shortcuts, and Ctrl-C would no longer stop the two servers.
+const besideTheEditor = process.env.npm_lifecycle_event === 'dev:docs'
+if (besideTheEditor) process.stdin.isTTY = false
+
 export default {
   title: 'NerdSEQ Mapping Editor',
   description: 'User documentation of the NerdSEQ Mapping Editor',
@@ -60,6 +65,7 @@ export default {
   outDir: '../editor/dist/documentation',
   appearance: 'dark',
   vite: {
+    clearScreen: !besideTheEditor,
     plugins: [vueFromEditor, noPrebundleWarnings],
     // The server render is bundled whole: left external, its imports would be looked up from here.
     ssr: { noExternal: true },
