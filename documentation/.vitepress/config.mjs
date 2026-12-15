@@ -4,6 +4,7 @@
  * so no package is imported here.
  */
 import { AREAS } from '../../editor/src/composables/areas'
+import { keyHelpSections } from '../../editor/src/composables/keyHelp'
 
 function escapeHtml(text) {
   return text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -11,12 +12,18 @@ function escapeHtml(text) {
 
 /**
  * The search indexes a page's markdown, not what its components draw: the area sections of "The
- * editor at a glance" are added for it.
+ * editor at a glance" and the key lists are added for it.
  */
 function renderForSearch(src, env, md) {
   const html = md.render(src, env)
-  if (env.relativePath !== 'editor-at-a-glance.md') return html
-  return html + AREAS.map((area) => `<h2 id="${area.id}">${escapeHtml(area.title)} <a class="header-anchor" href="#${area.id}"></a></h2><p>${escapeHtml(area.text)}</p>`).join('')
+  const section = (id, title, text) => `<h2 id="${id}">${escapeHtml(title)} <a class="header-anchor" href="#${id}"></a></h2><p>${escapeHtml(text)}</p>`
+  if (env.relativePath === 'editor-at-a-glance.md') return html + AREAS.map((area) => section(area.id, area.title, area.text)).join('')
+  if (env.relativePath === 'keys.md') {
+    return html + keyHelpSections(true).map((s) => section(
+      s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'), s.title, s.lines.map((line) => line.chips.join(' ') + ' ' + line.what).join('. '),
+    )).join('')
+  }
+  return html
 }
 
 const path = (relative) => decodeURIComponent(new URL(relative, import.meta.url).pathname)
@@ -31,6 +38,17 @@ const vueFromEditor = {
   },
 }
 
+/**
+ * VitePress asks `npm run docs:dev` to pre-bundle some of its own packages by names that can't be
+ * resolved from here, and warns. They are ES modules and load without it: the request is dropped.
+ */
+const noPrebundleWarnings = {
+  name: 'docs-no-prebundle-warnings',
+  configResolved(config) {
+    config.optimizeDeps.include = config.optimizeDeps.include?.filter((id) => !id.startsWith('vitepress > '))
+  },
+}
+
 export default {
   title: 'NerdSEQ Mapping Editor',
   description: 'User documentation of the NerdSEQ Mapping Editor',
@@ -42,7 +60,7 @@ export default {
   outDir: '../editor/dist/documentation',
   appearance: 'dark',
   vite: {
-    plugins: [vueFromEditor],
+    plugins: [vueFromEditor, noPrebundleWarnings],
     // The server render is bundled whole: left external, its imports would be looked up from here.
     ssr: { noExternal: true },
   },

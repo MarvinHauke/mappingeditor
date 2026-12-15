@@ -21,18 +21,24 @@ const TITLES: Record<KeyArea, string> = {
 
 export interface KeyHelpSection {
   title: string;
-  lines: { chips: string[]; what: string }[];
+  /** `vimChips`: those of the chips that work only with Vim keys on. */
+  lines: { chips: string[]; what: string; vimChips: string[] }[];
 }
 
 /** One line per action of an area, all its keys together; Vim keys only with the setting on. */
 export function keyHelpSections(vim: boolean): KeyHelpSection[] {
   const sections = (Object.keys(TITLES) as KeyArea[]).map((area) => {
-    const lines = new Map<string, { chips: string[]; what: string }>();
+    const lines = new Map<string, KeyHelpSection['lines'][number]>();
     for (const binding of KEY_TABLE) {
       if (binding.area !== area || (binding.vim && !vim)) continue;
       const line = lines.get(binding.action);
-      if (line) line.chips.push(...binding.chips);
-      else lines.set(binding.action, { chips: [...binding.chips], what: binding.what });
+      const vimChips = binding.vim ? binding.chips : [];
+      if (line) {
+        line.chips.push(...binding.chips);
+        line.vimChips.push(...vimChips);
+      } else {
+        lines.set(binding.action, { chips: [...binding.chips], what: binding.what, vimChips: [...vimChips] });
+      }
     }
     return { title: TITLES[area], lines: [...lines.values()] };
   });
