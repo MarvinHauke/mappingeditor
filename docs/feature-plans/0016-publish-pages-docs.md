@@ -127,6 +127,9 @@ None.
    manual for the device), and the key page generated from `keyTable.ts`. The architect reads each
    against the app and adds the few screenshots. Checks: every key in the key help is on the key page;
    links work; `docs:build` without dead-link warnings.
+   Done: 0c21842 (pages, key page from `keyTable.ts`, docs:dev fix); screenshots by the architect
+   c8740c5 (seven pages; MIDI without, no input here); table.md's X sentence corrected; checked
+   2026-12-15 (pages and keys page in the preview, key facts against `keyTable.ts`).
 
 ## Out of scope
 
