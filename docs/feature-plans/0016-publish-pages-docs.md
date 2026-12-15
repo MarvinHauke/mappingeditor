@@ -140,6 +140,8 @@ None.
 5. **Documentation on the dev server** — nerd-ui · blocked by: 2 · Decision 21. Checks: `npm run
    dev` starts both; Settings → Documentation opens the docs on the dev server's port; editing a page
    reloads it; search works; `npm run build` / Pages unchanged.
+   Done: 2036214; checked 2026-12-15 on the dev server (port 5174): Settings → Documentation, a deep
+   page, search, Open the editor, a page edit reloads in place.
 
 ## Out of scope
 

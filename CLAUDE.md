@@ -15,12 +15,12 @@ NerdSEQ Mapping Editor - A web-based editor for creating and managing NerdSEQ ha
 ```bash
 cd editor
 npm install        # Install dependencies
-npm run dev        # Start Vite dev server (http://localhost:5173)
+npm run dev        # the editor (http://localhost:5173) and the docs dev server (5175, proxied at /documentation/)
 npm run build      # Production build (runs type-check + build-only)
 npm run type-check # TypeScript strict mode validation
 npm run preview    # Preview production build
 npm test           # Vitest (src/**/*.test.ts): the core and plain-TS app logic
-npm run docs:dev   # VitePress dev server for documentation/ (plan 0016)
+npm run docs:dev   # the docs dev server alone (plan 0016)
 npm run docs:build # documentation into dist/documentation/ (after npm run build)
 npm run docs:preview # serve the built documentation
 ```
